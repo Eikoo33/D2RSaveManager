@@ -76,6 +76,24 @@
               "+5% to Maximum Poison Resist",
               "Poison Resist +30%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 20,
+                "min": 15,
+                "max": 25,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 148,
+                "min": 130,
+                "max": 160,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -792,6 +810,24 @@
                 "value": 40
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 237,
+                "min": 150,
+                "max": 250,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -850,6 +886,40 @@
               "+15 Defense",
               "Physical Damage Received Reduced by 13%",
               "Magic Damage Reduced by 11"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 13,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 8,
+                "min": 6,
+                "max": 8,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 171,
+                "min": 150,
+                "max": 180,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -911,6 +981,16 @@
               "+20 Maximum Stamina",
               "Requirements -25%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 195,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -969,6 +1049,40 @@
               "+98% Enhanced Defense",
               "+14 to Strength",
               "+9 Life after each Kill"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 98,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 9,
+                "min": 7,
+                "max": 10,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 9,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 14,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1103,6 +1217,24 @@
                 "value": 14
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 16,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 14,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1167,6 +1299,32 @@
                 "stat": "magicFind",
                 "property": 1,
                 "value": 35
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 35,
+                "min": 20,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 111,
+                "min": 80,
+                "max": 160,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 14,
+                "min": 10,
+                "max": 15,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1301,6 +1459,32 @@
               "Poison Resist +75%",
               "+3 Magic Absorb",
               "Attacker Takes Damage of 14"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 96,
+                "min": 89,
+                "max": 112,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 27,
+                "min": 25,
+                "max": 35,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 10,
+                "value": 3,
+                "min": 3,
+                "max": 8,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [
@@ -1677,6 +1861,32 @@
               "Poison Resist +79%",
               "+7 Magic Absorb",
               "Attacker Takes Damage of 14"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 106,
+                "min": 89,
+                "max": 112,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 28,
+                "min": 25,
+                "max": 35,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 11,
+                "value": 7,
+                "min": 3,
+                "max": 8,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

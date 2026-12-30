@@ -144,6 +144,16 @@
               "Fire Resist +47%",
               "+10% Damage Taken Goes To Mana"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 47,
+                "min": 40,
+                "max": 50,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "+15 to Dexterity",
               "+15 to Dexterity",
@@ -206,6 +216,24 @@
               "200% Extra Gold from Monsters",
               "30% Better Chance of Getting Magic Items",
               "+2 to Light Radius"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 30,
+                "min": 25,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 24,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -704,6 +732,16 @@
               "Poison Resist +20%",
               "Cannot Be Frozen"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 164,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1058,6 +1096,16 @@
               "Monster Magic Immunity is Sundered",
               "Magic Resist -60%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": -60,
+                "min": -65,
+                "max": -45,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1187,6 +1235,16 @@
                 "value": 100
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 13,
+                "min": 12,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1304,6 +1362,32 @@
                 "stat": "magicFind",
                 "property": 1,
                 "value": 32
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 32,
+                "min": 20,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 85,
+                "min": 80,
+                "max": 160,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 14,
+                "min": 10,
+                "max": 15,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1426,6 +1510,16 @@
               "+20 to Strength",
               "+20 to Vitality",
               "All Resistances +72"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 165,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

@@ -1,6 +1,7 @@
 /** @module-tag integration */
 import { describe, expect, it } from 'vitest'
 import css from './style.css?raw'
+import textures from './textures.css?raw'
 
 /**
  * No component keeps a local value that contradicts the variables of style.css: its literal colours, its rounded
@@ -89,6 +90,7 @@ const COLOURS: Allowed = {
     '#2f7a3a': FREE_ROOM,
     'rgba(24, 92, 38, 0.35)': FREE_ROOM,
   },
+  ComparedCards: { 'rgba(0, 0, 0, 0.8)': SHADOW },
   EquipmentDoll: {
     '#3f3933': WELL,
     'rgba(30, 25, 19, 0.85)': TILE,
@@ -116,6 +118,7 @@ const COLOURS: Allowed = {
 }
 
 const RADII: Allowed = {
+  ComparedLine: { '4px': 'line lit in the text of a card, value of the mockup' },
   ExportMenu: { 'calc(var(--radius-float) - 4px)': NESTED },
   SizeSelect: { '6px': 'row lit inside the rounded open list, value of the mockup' },
 }
@@ -192,21 +195,22 @@ describe('variables of the colours shared by the components', () => {
 
 describe('fixes of the local styles', () => {
   it('keeps the header of the log on the background of its window', () => {
-    expect(rule('LogPanel', 'th')).toContain('background: var(--panel);')
+    expect(rule('LogList', 'th')).toContain('background: var(--panel);')
   })
 
   it('fills the height of its tab with the log, whose list is the only part that scrolls', () => {
     expect(rule('SettingsDialog', '.fills')).toContain('flex: 1 0 0;')
     expect(sources.SettingsDialog).toContain(`role="tabpanel" :class="{ fills: tab === 'log' }"`)
     expect(rule('LogPanel', '.log-panel')).toContain('flex: 1 1 0;')
-    expect(rule('LogPanel', '.table-wrap')).toContain('flex: 1 1 0;')
-    expect(rule('LogPanel', '.table-wrap')).toContain('overflow: auto;')
-    expect(rule('LogPanel', '.table-wrap')).not.toContain('max-height')
+    expect(rule('LogList', '.log-list')).toContain('flex: 1 1 0;')
+    expect(rule('LogList', '.table-wrap')).toContain('flex: 1 1 0;')
+    expect(rule('LogList', '.table-wrap')).toContain('overflow: auto;')
+    expect(rule('LogList', '.table-wrap')).not.toContain('max-height')
   })
 
   it('gives the row of an error and of a warning a coloured edge', () => {
-    expect(rule('LogPanel', '.error > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--game-red);')
-    expect(rule('LogPanel', '.warn > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--warn);')
+    expect(rule('LogList', '.error > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--game-red);')
+    expect(rule('LogList', '.warn > td:first-child')).toContain('box-shadow: inset 3px 0 0 var(--warn);')
   })
 
   it('derives the border of a tinted badge from its text, whatever the form of the colour', () => {
@@ -416,9 +420,28 @@ describe('elements that float', () => {
     expect(shared('.grip')).toContain('touch-action: none;')
   })
 
+  it('draws the dot of the band in the green of a success while the game runs, in the red of an error otherwise', () => {
+    expect(rule('OverlayBand', '.dot.on')).toContain('background: var(--ok);')
+    expect(rule('OverlayBand', '.dot.off')).toContain('background: var(--error);')
+  })
+
+  // the game shows through the head of the card: light dots with a dark rim show on snow as in a cave
+  it('draws the dots of the grip of an overlay card in light gold with a dark rim', () => {
+    const dots = rule('OverlaySurface', '.overlay-head.grip::before')
+    expect(dots).toMatch(/radial-gradient\(circle, var\(--gold-pale\) [\d.]+px, var\(--black\)/)
+  })
+
+  it('draws the pin and the ✕ of an overlay card in light gold with a dark rim, a pinned pin staying gold', () => {
+    const tools = '.overlay-head.grip :deep(.tools button'
+    expect(rule('OverlaySurface', `${tools}:not(:hover, [aria-pressed='true']))`)).toContain('color: var(--gold-pale);')
+    const sides = rule('OverlaySurface', `${tools})`).match(/drop-shadow\((-?[01](px)? ){2}0 var\(--black\)\)/g)
+    expect(sides).toHaveLength(4)
+  })
+
   it.each([
     ['MoveView', '.item-cards'],
     ['FavouritesView', '.item-cards'],
+    ['SpareView', '.item-cards'],
     ['CharacterDetail', '.item-cards'],
     ['StashDetail', '.item-cards'],
   ])('draws the cards moved over the windows of %s above their frames', (view, selector) => {
@@ -480,12 +503,28 @@ describe('card of an item, a column of blocks', () => {
     expect(floating).toContain('box-shadow: var(--shadow-float);')
   })
 
-  it.each(['CopiesPanel', 'CopyList', 'ItemCardColumn', 'ItemFavouriteLists', 'ItemTooltip', 'SetPanel'])(
-    'leaves the frame of the blocks of %s to the shared rules',
-    (component) => {
-      expect(source(component)).not.toMatch(/border-radius|box-shadow/)
-    },
-  )
+  it.each([
+    'CopiesPanel',
+    'CopyList',
+    'ItemCardColumn',
+    'ItemFavouriteLists',
+    'ItemTooltip',
+    'ReferenceItemText',
+    'SetPanel',
+    'itemText',
+  ])('leaves the frame of the blocks of %s to the shared rules', (component) => {
+    expect(source(component)).not.toMatch(/border-radius|box-shadow/)
+  })
+
+  it('writes a value that varies in the gold of the rolls, among the blue of the other properties', () => {
+    expect(rule('itemText', '.props')).toContain('color: var(--q-magic);')
+    expect(rule('ReferenceItemText', '.variable')).toContain('color: var(--gold);')
+  })
+
+  it('writes the bonuses of the whole set in their pale gold, over the green of the own bonuses of the item', () => {
+    expect(rule('itemText', '.set')).toContain('color: var(--q-set);')
+    expect(rule('ReferenceItemText', '.set.q-set-bonus')).toContain('color: var(--q-set-bonus);')
+  })
 
   it('shows four favourite lists at most, then scrolls, never cutting a line', () => {
     const px = (text: string, property: string) => Number(new RegExp(`\\b${property}: (\\d+)px;`).exec(text)?.[1])
@@ -508,7 +547,7 @@ describe('card of an item, a column of blocks', () => {
   })
 
   it('keeps its buttons in the corner of its band, docked or floating, over the shared plate', () => {
-    const band = rule('ItemCardColumn', '.where')
+    const band = rule('CardPlace', '.where')
     expect(band).toContain('position: relative;')
     // the metal and its gold strip are in textures.css: a background or a border here would hide them
     expect(band).not.toMatch(/background|border/)
@@ -518,36 +557,29 @@ describe('card of an item, a column of blocks', () => {
     expect(rule('ItemCardColumn', '.where.closable')).toContain('--tools: 26px;')
     expect(rule('ItemCardColumn', '.where.pinnable')).toContain('--tools: 54px;')
     expect(rule('ItemCardColumn', '.where.foldable')).toContain('--tools: 82px;')
-    const room = rule('ItemCardColumn', '.lines::before')
+    const room = rule('CardPlace', '.lines::before')
     // the buttons end where the second line starts (padding of 9 px, line of 20 px): no text runs under them
     expect(rule('CardTools', '.tools')).toMatch(/top: 8px;[^}]*height: 21px;/)
     expect(room).toMatch(/float: right;\s*width: var\(--tools, 0\);\s*height: 20px;/)
-    expect(source('ItemCardColumn')).not.toContain('padding-right')
+    expect(source('ItemCardColumn') + source('CardPlace')).not.toContain('padding-right')
   })
 
   it('draws a smaller portrait in a narrow card, for its lines to keep their room', () => {
-    expect(source('ItemCardColumn')).toMatch(/\.where \{[^}]*container: item-band \/ inline-size;/)
+    expect(source('CardPlace')).toMatch(/\.where \{[^}]*container: item-band \/ inline-size;/)
     expect(rule('OwnerPortrait', '.owner-portrait')).toMatch(/width: 64px;\s*height: 84px;/)
     const narrow = source('OwnerPortrait').split('@container item-band (width <= 290px) {')[1]
     expect(narrow).toMatch(/\.owner-portrait \{\s*width: 52px;\s*height: 68px;/)
   })
 
   it('wraps a long name of item or of owner inside its band, and shortens the one of a folder', () => {
-    expect(rule('ItemCardColumn', '.lines')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
-    expect(source('ItemCardColumn')).toMatch(/<FolderBadge class="folder" :folder="place\.folder" \/>/)
+    expect(rule('CardPlace', '.lines')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
+    expect(source('CardPlace')).toMatch(/<FolderBadge class="folder" :folder="place\.folder" \/>/)
   })
 
-  it('never cuts nor scrolls the description, unless the column is as high as a list (.card-beside)', () => {
+  it('never cuts nor scrolls the description, unless the page limits its height (.card-beside, .in-view)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
-    const styles = [source('ItemCardColumn'), source('ItemTooltip')].join()
+    const styles = ['ItemCardColumn', 'CardPlace', 'ItemTooltip', 'itemText'].map(source).join()
     expect(styles).not.toMatch(/overflow(-[xy])?:/)
-  })
-
-  it('scrolls the description of a floating card limited in height, under its band alone', () => {
-    expect(shared('.card-column.floating > .description')).toMatch(/flex-shrink: 1;\s*overflow-y: auto;/)
-    // the favourite lists stay whole: only the description gives its height
-    expect(shared('.card-column.floating > .item-favourite-lists')).toContain('flex: none;')
-    expect(shared('.card-column.floating > .description > .where')).toMatch(/position: sticky;\s*z-index: 1;\s*top: 0;/)
   })
 
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
@@ -620,6 +652,50 @@ describe('card of an item docked beside a list', () => {
   })
 })
 
+describe('floating card kept inside a page that never scrolls as a whole', () => {
+  /** body of a rule of style.css; its selector is at the start of a line */
+  const card = (selector: string) => css.split(`\n.card-column.in-view > ${selector} {`)[1]?.split('}')[0] ?? ''
+
+  it('takes the height of the rolls first, then of the description, then of the favourite lists', () => {
+    expect(card('.card-block')).toMatch(/flex: 0 1000000 auto;\s*min-height: min\(93px, 0\.24 \* var\(--shared\)\);/)
+    expect(card('.description')).toMatch(/flex-shrink: 1000;\s*min-height: 0;/)
+    expect(card('.description:not(:has(> .folded))')).toContain('min-height: min(210px, 0.5 * var(--shared));')
+    expect(card('.item-favourite-lists')).toMatch(/flex-shrink: 1;\s*min-height: min\(78px, 0\.2 \* var\(--shared\)\);/)
+  })
+
+  it('takes the height of the favourite lists before the one of the description under a short band', () => {
+    expect(card('.description:has(> .short) ~ .card-block:not(.card-tabs)')).toMatch(
+      /flex-shrink: 1000000;\s*min-height: min\(78px, 0\.24 \* var\(--shared\)\);/,
+    )
+    expect(rule('CardPlace', '.where:is(.folded, .short)')).toContain('min-height: 35px;')
+  })
+
+  it('shares out its height less the tabs and the gaps: the lowest card fits too', () => {
+    const column = css.split('\n.card-column.in-view {')[1].split('}')[0]
+    expect(column).toContain('--shared: calc(var(--card-limit, 100cqh) - 60px);')
+  })
+
+  it('keeps the tabs at the height of their line, out of the parts that give their height', () => {
+    expect(card('.card-tabs')).toMatch(/flex: none;\s*min-height: 0;/)
+  })
+
+  it('scrolls each part under its band, which stays in view with the owner and the buttons', () => {
+    expect(card('.card-block > :is(.tooltip, ul)')).toMatch(/min-height: 0;\s*overflow-y: auto;/)
+    expect(card('.card-block > :is(.where, .card-band)')).toContain('flex: none;')
+  })
+})
+
+describe('row of a result in the panel of the overlay', () => {
+  // 90 px hold "×12 exemplaires": up to two digits, the owners stay aligned from row to row
+  it('keeps its number of copies on one line, whatever its length: the name gives the room', () => {
+    expect(rule('OverlayResult', '.copies')).toContain('white-space: nowrap;')
+    expect(rule('OverlayResult', '.result')).toContain(
+      'grid-template-columns: 30px minmax(0, 1fr) 210px minmax(90px, max-content);',
+    )
+    expect(rule('OverlayResult', '.line')).toMatch(/overflow: hidden;\s*text-overflow: ellipsis;/)
+  })
+})
+
 describe('shared style sheet', () => {
   it('has square corners, or the shared radius of what floats', () => {
     expect(css).toMatch(/--radius: 0;\n\s*--radius-float: 12px;/)
@@ -636,5 +712,47 @@ describe('shared style sheet', () => {
     expect(css.split('\n.item-name {')[1].split('}')[0]).toContain('font-family: var(--body);')
     // the only Georgia left: the fallback of the titles
     expect(css.match(/.*Georgia.*/g)).toEqual(["  --display: 'Cinzel', Georgia, serif;"])
+  })
+})
+
+/**
+ * A hovered element that changes its size can leave the mouse: it takes its size back, is hovered again, and so on. A
+ * repeated size is refused too: it wins over the size that a more precise place gives to the element.
+ */
+describe('hover', () => {
+  const SIZE = /^((min-|max-)?(width|height)|(margin|padding)(-.+)?|font(-size)?|line-height)$/
+  /** a border has no width in its colour, its style nor its image */
+  const BORDER = /^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?$/
+  const isSize = (property: string) => SIZE.test(property) || BORDER.test(property)
+  const sheets = { style: css, textures, ...sources }
+
+  /** the rules of a sheet, or of the styles of a component, that are for the hover and set a size */
+  const resized = (text: string) => {
+    const styles = [...text.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(([, style]) => style)
+    const rules = (text.includes('<template>') ? styles.join('') : text).replace(/\/\*[^]*?\*\//g, '')
+    return [...rules.matchAll(/([^{}]+){([^{}]*)}/g)]
+      .filter(([, selector]) => selector.replace(/:not\([^()]*\)/g, '').includes(':hover'))
+      .flatMap(([, selector, body]) => {
+        const properties = body.split(';').map((declaration) => declaration.split(':')[0].trim())
+        return properties.filter(isSize).map((property) => `${selector.trim().split(/\s*,\s*/).pop()}: ${property}`)
+      })
+  }
+
+  it('sees a size in a rule shared with the hover, and nothing in the other ones', () => {
+    expect(resized('.a,\n.a:hover { padding: 0; border: 0; color: red; } .b { width: 1px; }')).toEqual([
+      '.a:hover: padding',
+      '.a:hover: border',
+    ])
+    expect(resized('.a:hover { border-color: red; } .a:not(:hover) { width: 1px; }')).toEqual([])
+  })
+
+  it('never changes nor repeats the size of an element', () => {
+    const found = Object.entries(sheets).map(([name, text]) => [name, resized(text)] as const)
+    expect(Object.fromEntries(found.filter(([, sizes]) => sizes.length))).toEqual({})
+  })
+
+  // the first copy takes the clicks of its whole row only while nothing positions it
+  it('leaves the first copy of a row of the overlay on its whole row', () => {
+    expect(rule('OverlayListRow', '.copy:hover:not(:disabled)')).not.toContain('position')
   })
 })

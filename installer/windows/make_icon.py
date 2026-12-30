@@ -7,7 +7,8 @@ It reads two drawings, both in frontend/public/:
 
 It writes:
 - d2r-save-manager.ico, twice and identical (build.sh checks it): installer/windows/ (icon of
-  the setup) and backend/crates/d2r-server/icons/ (embedded in the executables);
+  the setup) and backend/crates/d2r-server/icons/ (embedded in the executables,
+  that of the overlay included);
 - backend/crates/d2r-server/icons/tray-32.rgba: the 32 px image as raw RGBA, rows top to
   bottom, the icon of the notification area;
 - frontend/public/favicon-16.png and favicon-32.png: the icons of the browser tab.

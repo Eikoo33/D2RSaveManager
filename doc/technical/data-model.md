@@ -16,6 +16,10 @@ The JSON DTOs returned by the API.
 | File | DTOs |
 |---|---|
 | `backend/crates/d2r-core/src/describe/described_item.rs` | `DescribedItem` |
+| `backend/crates/d2r-core/src/describe/badges.rs` | `Badge` |
+| `backend/crates/d2r-core/src/describe/rolls.rs` | `RolledValue` |
+| `backend/crates/d2r-core/src/describe/reference.rs` | `ReferenceItem`, `ReferenceProperty`, `ReferenceSetBonus` |
+| `backend/crates/d2r-core/src/describe/reference_base.rs` | `ReferenceBase`: the first fields of `ReferenceItem`. `BaseRange`: the type `ValueRange` |
 | `backend/crates/d2r-app/src/scan/saves_dto.rs` | `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `backend/crates/d2r-app/src/scan/quests_dto.rs` | `QuestAct`, `QuestLine`, `WaypointLine`. `QuestStatus` is `d2r_core::quest_status::QuestStatus` |
 | `backend/crates/d2r-app/src/scan/skills_dto.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `SkillBonus`, `ItemSkillLine`. Made from the skill levels of `d2r_core::statistics::skills` for both weapon sets, with their sources as `SourceLine`s |
@@ -28,11 +32,13 @@ The JSON DTOs returned by the API.
 | `backend/crates/d2r-app/src/scan/timed_skills_dto.rs` | `TimedSkillOption`. Made from the `TimedSkill`s of `d2r_core::statistics::timed_skills` |
 | `backend/crates/d2r-app/src/scan/items_dto.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
 | `backend/crates/d2r-app/src/scan/sets_and_uniques_dto.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
+| `backend/crates/d2r-app/src/spare/spare_dto.rs` | `SpareItems`, `BetterCopy`, `SpareItem` |
 | `backend/crates/d2r-app/src/archive/archive_dto.rs` | `MoveResult` |
 | `backend/crates/d2r-app/src/logs/logs_dto.rs` | `RecentLogs`, `LogEntry` |
 | `backend/crates/d2r-app/src/backup/restore_dto.rs` | `BackupCopy`, `RestoreResult` |
 | `backend/crates/d2r-app/src/export/export_dto.rs` | `ExportSheet` |
-| `backend/crates/d2r-app/src/collection/collection_dto.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
+| `backend/crates/d2r-app/src/collection/collection_dto.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryPicture`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint`, `CollectionBackup`, `CollectionRestored`, `DatedOutcome` |
+| `backend/crates/d2r-app/src/collection/catalogue_dto.rs` | `CatalogueMatch`, `CatalogueKind` |
 | `backend/crates/d2r-app/src/collection/dated_collections_dto.rs` | `DatedCollections`, `DatedCollectionSummary`, `DatedCollectionState`, `TrophyEntry`, `DatedCollectionStarted`, `DatedCollectionDeleted` |
 | `backend/crates/d2r-app/src/data/data_dto.rs` | `DataImportInspection`, `ImportedCollection`, `CurrentCollection`, `ImportedFavouriteList`, `ImportedHistory`, `ImportedDatedCollection`, `ImportedTrophies`, `HistoryKind`, `DataImportResult`, `DatedImported`, `TrophiesImported` |
 | `backend/crates/d2r-app/src/item_move/move_answer.rs` | `MovePreview` (`MoveAnswer`), `MoveSeriesPreview` (`SeriesAnswer`, one `SeriesItemAnswer` per item), `MoveWarning` |
@@ -75,6 +81,7 @@ An item as the game describes it, in a given language.
   sockets: number,
   properties: string[],
   badges?: Badge[],
+  rolls?: RolledValue[],
   setBonuses: string[],
   socketed: DescribedItem[],
   setKey?: string, setItemId?: number,
@@ -94,6 +101,7 @@ An item as the game describes it, in a given language.
 | `requiredClass` | the class the type of the base is restricted to. `id` as `CharacterInfo.classId` (0 Amazon … 7 Warlock), `name` in the item language. Null when every class can use it |
 | `properties` | the lines as displayed in the game: the stats of the item, of its runeword and of its socketed items (gems, runes, jewels), merged |
 | `badges` | the statistics shown as icons in the item lists, see [Badge](#badge). Absent when there is none |
+| `rolls` | the values the game picked in a range when it made the unique item, the set item or the runeword, see [RolledValue](#rolledvalue). Absent when there is none |
 | `socketed` | the socketed items, sorted in socket order |
 | `setKey`, `setItemId` | a set item |
 | `uniqueId` | a unique item (`uniqueitems.txt`) |
@@ -139,6 +147,53 @@ A statistic shown as an icon in the item lists.
 | `text` | `skillTab`: the line without its class, in the item language |
 
 The backend chooses the statistics and their order. The front end draws them (`itemBadges.ts`). No text of a property is read back, so the icons are the same in every language. Rules in [business-rules.md](../functional/business-rules.md).
+
+### RolledValue
+
+A value the game picked in a range when it made a unique item, a set item or a runeword.
+
+```ts
+{ place: "properties" | "setBonuses" | "sockets", line?: number,
+  value: number | null, min: number, max: number, inRange: boolean, text?: string }
+```
+
+| Field | Meaning |
+|---|---|
+| `place` | the list of the item that holds the line of the value: `properties` or `setBonuses`. `sockets` stands for the number of sockets, the field `sockets` of the item |
+| `line` | the index of the line in that list. Absent when the card has no line for the value |
+| `value` | the value of the item, without what its sockets add. For a runeword, it also leaves out what a superior base adds. This last point is deduced from the save format, to check. Null when the item does not hold the property |
+| `min`, `max` | the range of the game tables. `max` is the best value, also in a negative range (-90 to -70). For `sockets`, `max` is never above what the base takes |
+| `inRange` | true when `value` is between `min` and `max`, both included. False when `value` is null |
+| `text` | the text of the roll alone, in the item language. Present only without `line`, and never for `sockets` |
+
+The card has no line for the value in three cases:
+
+| Case | `value` | `text` |
+|---|---|---|
+| `place` is `sockets` | the number of sockets | absent |
+| the item does not hold the property | null | shows `min` |
+| the damage of a socketed jewel hides a two-handed damage | the value of the item | shows `value` |
+
+Examples:
+
+```json
+{ "place": "properties", "line": 7, "value": 34, "min": 30, "max": 50, "inRange": true }
+{ "place": "properties", "line": 1, "value": 207, "min": 250, "max": 300, "inRange": false }
+{ "place": "properties", "value": null, "min": 2, "max": 5, "inRange": false, "text": "+2 to Zeal (Paladin Only)" }
+{ "place": "sockets", "value": 1, "min": 1, "max": 2, "inRange": true }
+```
+
+- The order is that of the properties in the row of the game table. The bonuses of the set come last.
+- An item that is not identified has its rolls too, like its `properties`.
+- A socketed item can split "All Resistances" into four lines. `line` is then the line of the fire resistance.
+- A minimum damage and a maximum damage are two rolls that can have the same `line`.
+- The text of the line can show a higher number than `value`. The line also counts the socketed items. For a runeword, it also counts what a superior base adds. This last point is deduced from the save format, to check: no reference save holds a runeword in a superior base.
+- `value` is the number of the save. `min` and `max` are the numbers of the game table, in the same unit.
+- A value per character level is not served. Example: the life per level of the runeword Fortitude. The save and the line do not give such a value in the same unit.
+- Some texts write a minus themselves. The roll shown as "-5% to Enemy Magic Resistance" has the `value` 5.
+- A roll of a statistic without text in the game is not served: `maxdurability`, `item_extrablood`, `coldlength`.
+- A socketed unique jewel has its own `rolls`, in `socketed`.
+- Rules: [Ranges of the variable values of an item](../functional/business-rules.md#ranges-of-the-variable-values-of-an-item).
 
 ## ItemRecord
 
@@ -963,15 +1018,16 @@ For `runes`, `gems` and `materials`: a stack of the materials tab counts its qua
 FolderInfo      { name, label, active, characterCount, holdsOtherModes }
 ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[],
                   codes: Facet[] }
-ItemGroup       { key, items: ItemRecord[] }
+ItemGroup       { key, catalogueKey, items: ItemRecord[] }
 Facet           { key, label, count }
 ExportSheet     { sheet, label, items: ItemRecord[] }
 ```
 
 | Type | Field | Meaning |
 |---|---|---|
-| `ItemPage` | `codes` | the base types of the chosen category. Bases with the same name form one entry. Its key is their codes joined by ",". Empty without a category |
+| `ItemPage` | `codes` | the base types of the chosen categories. Bases with the same name form one entry. Its key is their codes joined by ",". Empty without a category |
 | `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>:<category key of the base>` (such as `runeword:spirit:shld`; [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) or `item:<id>` |
+| `ItemGroup` | `catalogueKey` | the `key` of its entry in the catalogue of the collection ([`CatalogueMatch`](#collection)): `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The item language does not change it. Null when the catalogue of the kind of game shown does not hold the item |
 | `ExportSheet` | `sheet` | `uniques`, `sets`, `runewords`, `rares`, `tempered`, `crafted`, `magic`, `normal`, `charms` or `materials` |
 | `ExportSheet` | `label` | the label of the sheet in the interface language |
 | `ExportSheet` | `items` | as the item search returns them. At least one |
@@ -995,6 +1051,27 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 | `RunewordInfo` | `categoryLabel` | the label of that category, that of its first copy (`DescribedItem.categoryLabel`) |
 | `RunewordInfo` | `owners` | the copies made in a base of that category, at least one. Active owners come first, then by owner name. The sort ignores accents and capitals. It reads a ligature as its two letters ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)) |
 
+### Spare copies of an item
+
+```ts
+SpareItems      { better: BetterCopy[], spare: SpareItem[], cells: number }
+BetterCopy      { worn: ItemRecord, stored: ItemRecord }
+SpareItem       { copy: ItemRecord, kept: ItemRecord, cells: number }
+```
+
+| Type | Field | Meaning |
+|---|---|---|
+| `SpareItems` | `better` | the stored copies better than a worn one. A worn copy has one row for each better copy that no other one beats. Of several equal copies, only the first one has a row |
+| `SpareItems` | `spare` | the copies that you do not need ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)) |
+| `SpareItems` | `cells` | the number of cells that all the spare copies take in the grids. It is the sum of the `cells` of `spare` |
+| `BetterCopy` | `worn` | the copy worn by a character that is not a mule, or by its mercenary |
+| `BetterCopy` | `stored` | the stored copy, better than `worn`. A mule or its mercenary can wear it |
+| `SpareItem` | `copy` | the spare copy |
+| `SpareItem` | `kept` | the kept copy that makes `copy` spare. The same kept copy can be in several rows |
+| `SpareItem` | `cells` | the number of cells that `copy` takes in a grid: `invWidth` × `invHeight` of `copy.item`. It is 0 when a mule or its mercenary wears `copy` |
+
+A `stored` copy of `better` is never the `copy` of a row of `spare`. It can be the `kept` copy of such a row. The order of the two lists is in the description of [`GET /api/spare`](api.md#spare-copies).
+
 ### State and settings
 
 ```ts
@@ -1003,7 +1080,8 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   liveScan, version, gameMode, gameModes: GameMode[], settingsVersion, collectionNovelties }
 Settings        { savesDir, savesDirImposed, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
                   showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked,
-                  maxFloatingCards, settingsVersion }
+                  maxFloatingCards, overlayOpacity, overlayStartWithGame, overlayPlace, overlayShortcut,
+                  settingsVersion }
 GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
@@ -1025,9 +1103,13 @@ LogEntry        { time, level, category, message, details }
 | `Settings` | [`showMiscItems`](configuration.md#showmiscitems) | the miscellaneous items (potions, tomes, scrolls…) are listed. False by default |
 | `Settings` | [`datedCollections`](configuration.md#datedcollections) | the dated collections are used. True by default. When false, the dated collection in progress pauses and the trophies stay as they are. The scans record nothing in them. What is found meanwhile never counts |
 | `Settings` | [`maxFloatingCards`](configuration.md#maxfloatingcards) | the highest number of floating cards open at the same time on one screen. 10 by default, at least 1. Set in `settings.json` only: a change request ignores it |
+| `Settings` | [`overlayOpacity`](configuration.md#overlayopacity) | the opacity of the surfaces of the overlay, in percent. A whole number from 10 to 100, 50 by default |
+| `Settings` | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | whether the overlay starts when the game starts. True by default. At the end of the game, the application asks the overlay to stop, whatever the value |
+| `Settings` | [`overlayPlace`](configuration.md#overlayplace) | where the band and the panel of the overlay sit at the top of the screen: `left`, `centre` (default) or `right` |
+| `Settings` | [`overlayShortcut`](configuration.md#overlayshortcut) | the shortcut that opens and folds the overlay. Its text follows a [fixed form](configuration.md#shortcut-of-the-overlay), such as `Ctrl+Alt+F5`. `Ctrl+Space` by default |
 | `Settings` | [`logLevel`](configuration.md#loglevel) | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
-| `RecentLogs` | `categories` | every category the application writes, sorted |
+| `RecentLogs` | `categories` | every category of the logs, sorted. The list is the same for the logs of the application and for those of the overlay |
 | `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`). A text, not a date of the API |
 | `LogEntry` | `level` | `ERROR`, `WARN`, `INFO` or `DEBUG` |
 | `LogEntry` | `category` | the part of the application that wrote the line (`scan`, `git`, `move`…, see [configuration.md](configuration.md#categories)) |
@@ -1309,6 +1391,8 @@ DatedCollectionSummary { state, startedAt, endedAt, found }
 TrophyEntry        { startedAt, endedAt, found }
 DatedCollectionStarted { startedAt }
 DatedCollectionDeleted { found, setAside }
+CatalogueMatch     { key, kind, name, baseName, code, category, uniqueId, setItemId, runes: string[], state,
+                     copyCount, socketedCount }
 ```
 
 **`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25). Rules in [business-rules.md](../functional/business-rules.md#collection). The same view also shows the dated collection of the mode and its trophies. The parameter `which` of `GET /api/collection` chooses which one (see [api.md](api.md#collection)). It is built from:
@@ -1381,7 +1465,7 @@ The tree of the wall:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`). A runeword row of the results has another key, which adds the category of its base |
+| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`). A runeword row of the results has another key, which adds the category of its base. `ItemGroup.catalogueKey` holds the key of the entry of the row, or null |
 | `name` | string | in the item language |
 | `code` | string or null | the code of the base, for its picture. Null for a runeword |
 | `category` | string or null | the category of the base (`DescribedItem.category`), for its pictogram when no picture exists. Null for a runeword |
@@ -1394,11 +1478,47 @@ The tree of the wall:
 
 | `state` | When |
 |---|---|
-| `missing` | never found. A rune made in the Horadric Cube stays `missing` too, though the last scan holds it: it is not a find |
+| `missing` | never found. A rune can stay `missing` though the last scan holds it, see the two cases under [`copyCount`](#catalogue-match-missing) |
 | `owned` | found, and the last scan sees a copy |
 | `notOwned` | found, but no copy in the last scan |
 
 An entry has no picture variant (`DescribedItem.graphic`). A ring, an amulet, a jewel or a charm without an own picture shows its first variant.
+
+**`CatalogueMatch`**: an entry of the catalogue whose name matches a search. The answer of `GET /api/catalogue` is a list of them (see [api.md](api.md#search-of-the-catalogue)). The list gives an entry whether the saves hold it or not.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `key`, `name`, `code`, `category`, `uniqueId`, `setItemId`, `runes` | as in `CollectionEntry` | the entry, its name and its picture |
+| `kind` | string | `unique`, `setItem`, `rune` or `runeword` |
+| `baseName` | string or null | the name of the base, in the item language. Null for a runeword |
+| `state` | string or null | the `state` of `CollectionEntry`, in the global collection of the mode shown. Null when this collection is not started or cannot be read |
+| `copyCount` | integer | the number of copies the last scan holds. It includes the copies in a socket. See below |
+| `socketedCount` | integer | how many of these copies are in a socket of another item |
+
+`copyCount` by kind of entry:
+
+| Entry | Counted |
+|---|---|
+| a unique, a set item | each item |
+| a runeword | each item, whatever its base |
+| a rune | each rune. A stack counts its quantity |
+
+The search results (`GET /items`) list no item in a socket. For a unique, a set item or a runeword, they hold `copyCount` − `socketedCount` copies. In these results, a runeword has one row per category of base.
+
+Example: one copy in a socket and one copy outside give `copyCount` 2 and `socketedCount` 1.
+
+`state` and `copyCount`:
+
+| `state` | `copyCount` |
+|---|---|
+| `owned` | 1 or more. A unique jewel or a rune can have all its copies in sockets |
+| `notOwned` | 0 |
+| `missing` | 0 without a copy. 1 or more when the collection did not record the copy |
+
+<a id="catalogue-match-missing"></a>The collection does not record a rune in two cases:
+
+- the scan takes the rune as made in the Horadric Cube. It does so when the runes just below that are gone are enough to make it. This is a guess: a rune that was picked up can be left out too;
+- the last scan could not read every save. The rune waits for a scan that reads them all.
 
 **`EntryFind`**:
 
@@ -1525,6 +1645,89 @@ The interface computes the duration of a trophy from `startedAt` and `endedAt`.
 |---|---|---|
 | `found` | integer or null | entries of the catalogue it had found, now lost. Null when it could not be read |
 | `setAside` | string or null | the full path of the file set aside, `<data folder>\set-aside\YYYYMMDD\dated-collection-<suffix>-HHMMSS.json`. When that name was taken, the file ends with `-2`, `-3`… before `.json`. Null when it had no file |
+
+### ReferenceItem
+
+A unique or a set item described from the game tables. The saves do not have to hold it. `GET /api/reference` returns it (see [api.md](api.md#item-described-from-the-tables)). The rules are in [Whole description of an item from the tables](../functional/business-rules.md#whole-description-of-an-item-from-the-tables).
+
+```ts
+{
+  key, name, baseName, code, category, categoryLabel, quality, qualityLabel, tier?,
+  uniqueId?: number, setItemId?: number, setKey?: string,
+  invWidth: number, invHeight: number,
+  requiredClass?: { id: number, name: string },
+  levelReq?: number, strengthReq?: number, dexterityReq?: number,
+  defense?: ValueRange, oneHandDamage?: ValueRange, twoHandDamage?: ValueRange, throwDamage?: ValueRange,
+  maxDurability?: number, sockets?: ValueRange, ethereal: boolean,
+  properties: ReferenceProperty[], setBonuses: ReferenceSetBonus[],
+  undescribed: number
+}
+```
+
+A field marked `?` above is always written. It is null when the item has no such value. The texts are in the item language.
+
+| Field | Meaning |
+|---|---|
+| `key` | the key of the item: `unique:<id>` or `set:<id>`, as in [`CatalogueMatch`](#collection) |
+| `name`, `baseName`, `code`, `category`, `categoryLabel`, `tier`, `requiredClass`, `invWidth`, `invHeight` | as in [`DescribedItem`](#describeditem) |
+| `quality`, `qualityLabel` | `unique` or `set`, and its label |
+| `uniqueId` | the identifier of a unique. Null for a set item |
+| `setItemId`, `setKey` | the identifier of a set item, and its set. Null for a unique |
+| `levelReq` | the required level: the highest of the level of the item in its table, the level of its base and the levels of the skills it gives |
+| `strengthReq`, `dexterityReq` | the required strength and dexterity |
+| `defense` | the defense of the base, without the properties of the item, except `ethereal` |
+| `oneHandDamage`, `twoHandDamage` | the damage of a weapon in one hand and in both hands, without the properties of the item, except `ethereal` |
+| `throwDamage` | the damage of a thrown weapon, without the properties of the item, except `ethereal` |
+| `maxDurability` | the maximum durability of the base, without the properties of the item, except `ethereal`. Null for an indestructible item and for a base without durability |
+| `sockets` | the number of sockets that the properties of the item give. Null when they give none |
+| `ethereal` | whether the item is always ethereal |
+| `properties` | the lines of its properties, in the order of the game |
+| `setBonuses` | the bonuses that come with other pieces of its set. `[]` for a unique |
+| `undescribed` | the number of properties and of set bonuses that cannot be described from the tables |
+
+A skill picked at random does not count in `levelReq`.
+
+An item that is always ethereal has the values of an ethereal item:
+
+- `strengthReq` and `dexterityReq` are 10 less;
+- `defense`, `oneHandDamage`, `twoHandDamage` and `throwDamage` are half more than those of the base, rounded down;
+- `maxDurability` is half that of the base, rounded down, plus 1.
+
+When it is indestructible, its `maxDurability` stays null.
+
+**`ValueRange`**: the two ends of a value.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `min` | integer | the lowest value |
+| `max` | integer | the highest value. Equal to `min` when the value is fixed |
+
+**`ReferenceProperty`**: a property line.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `text` | string | the line of the game, with its ranges: `+(60-70)% Enhanced Damage` |
+| `min`, `max` | integer | the two ends of its range. Left out unless the line has exactly one range |
+
+**`ReferenceSetBonus`**: bonuses that come together.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `pieces` | integer | the number of worn pieces of the set that the bonuses need, from 2 to 6. Left out in the two cases below |
+| `full` | boolean | whether the bonuses need the full set |
+| `own` | boolean | `true` for the bonuses of the item, `false` for those of its set |
+| `lines` | string[] | the lines of the bonuses, in the order of the game, with their ranges |
+
+`pieces` is left out in two cases:
+
+- the bonuses need the full set;
+- each line names the piece it needs.
+
+The groups come in this order:
+
+1. the bonuses of the item;
+2. the partial bonuses of the set;
+3. the bonuses of the full set.
 
 ### Import of the data
 

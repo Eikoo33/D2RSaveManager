@@ -1087,12 +1087,16 @@ Where the code is, and the API code of each refusal: [Implementation of the busi
 |---|---|
 | the settings | the move buffers: they only hold references to items of the saves |
 | the collection, the dated collection and the trophies of each game mode | the versions of characters and of collections set aside |
-| the favourite lists of each game mode | the logs |
+| the favourite lists of each game mode | the log of the application |
 | the history of the scans and the history of the backups | the lock of the running instance, the fingerprints of the git servers, the temporary files of the writes, the files of older versions |
+| the log of the overlay, its older files included | the files of the browser engine of the overlay, the lock of the overlay |
 
 - Each file is exported as it is on the disk, only when it exists.
+- The older files of the log of the overlay are numbered from 1. The export takes them in order and stops at the first missing number.
+- The current log of the overlay can be missing for an instant, while the overlay renames it. The zip then holds its older files.
 - The export writes nothing, in the data folder nor in the saves.
-- A file that cannot be read fails the whole export: no partial zip is sent.
+- The export leaves out a log of the overlay that cannot be read. It goes on with the other files.
+- Any other file that cannot be read fails the whole export. No partial zip is sent.
 
 ### What is imported
 
@@ -1117,16 +1121,18 @@ The import reads a zip made by the export. It runs in two steps:
 |---|---|
 | the size | the zip holds more than 10,000 files, or more than 256 MiB once its files are inflated |
 | the manifest | it is missing, not the first file of the zip, not the manifest of an export, or of another version than 1 |
-| the paths | a file is not one of those an export holds (the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history), or is twice in the zip |
-| each file | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
+| the paths | a file is not one of those an export holds, or is twice in the zip |
+| each file, except the logs of the overlay | its reader of the application refuses it: a file that is not valid JSON, a missing field, a newer version of its format |
 
 - The size is checked twice: first what the files declare, then what they really inflate to while they are read. A declared size may lie.
+- The files an export holds are the settings, a collection, a dated collection, the trophies of a mode, a favourite list, a history and a log of the overlay.
 - A folder, an absolute path, `..` or `\` is never one of the files an export holds.
 - A zip refused by these checks writes nothing.
 
 **What the import writes:**
 
-- each file of the zip replaces the file at the same path, as it is in the zip;
+- each file of the zip replaces the file at the same path, as it is in the zip. The logs of the overlay, the trophies and the dated collections are exceptions. The settings have one too: the folder of the saves configured at the start of the application stays in use. The next points describe these exceptions;
+- the import does not write the logs of the overlay. They are in the zip for a person to read. This computer keeps its own logs;
 - the files replaced are not copied first;
 - the files of the data folder that the zip does not hold are kept. Only one file can be deleted: the dated collection in progress, when a trophy of the zip already won it (below);
 - the settings of the zip are taken as a whole, with one exception: the folder of the saves configured at the start of the application (command line or environment variable). When there is one, the configured folder stays;
@@ -1162,7 +1168,7 @@ flowchart TD
     Manifest -- no --> Refused[refused: not an export, nothing written]
     Manifest -- yes --> Paths{each path a file of an export, once?}
     Paths -- no --> Refused
-    Paths -- yes --> Read{each file read by its reader?}
+    Paths -- yes --> Read{each file, except the logs of the overlay,<br/>read by its reader?}
     Read -- no --> Unreadable[refused: the file cannot be read, nothing written]
     Read -- yes --> Inspect[inspection: what would be replaced]
     Inspect --> Confirm{confirmed by the user?}
@@ -1171,7 +1177,7 @@ flowchart TD
     Busy -- yes --> BusyRefused[refused, naming what runs, nothing written]
     Busy -- no --> Dated{another dated collection in progress<br/>and no choice?}
     Dated -- yes --> DatedRefused[refused: the user must choose, nothing written]
-    Dated -- no --> Write[each file written in the order of the zip]
+    Dated -- no --> Write[each file, except the logs of the overlay,<br/>written in the order of the zip]
     Write -- a file cannot be written --> Stopped[stopped: the files written before it named]
     Write -- all written --> Reload[settings, histories and collections read again]
     Stopped --> Reload
@@ -1208,7 +1214,9 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 Some properties name a monster. They are the statistics whose description function is 22 or 23. The description function is the column `descfunc` of `itemstatcost.txt`. Among these statistics is the statistic 155 "Reanimate as".
 
 - The table of the monsters, `monstats.txt`, is not bundled with the application.
-- The description only knows the monsters that game items carry: index 1, "Returned" ("Ranimé" in French), read from the game on 2026-12-08.
+- The description only knows the name of the index 1: "Returned" ("Ranimé" in French). This name was read from the game on 2026-12-08.
+- Tomb Reaver and the runeword Faith carry the index 1.
+- Grim's Burning Dead carries the index 575, in Reign of the Warlock only. The application does not know its name.
 - An unknown index is displayed as `#<index>`.
 - The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else.
 
@@ -1301,9 +1309,347 @@ The properties of an item are merged into one list, from four origins:
 - Each socketed item is still described on its own: a jewel keeps its own properties.
 - The search and the export use these merged properties.
 
+### Lines of an item described from its row
+
+([`EF-OBJ-01`](functional-specification.md#ef-obj-01))
+
+Sources: `uniqueitems.txt` and `setitems.txt` (the columns of each property), `properties.txt` (`func1` to `func7`), `itemstatcost.txt` (`descpriority`, `descfunc`, `dgrp`, `op param`), the texts of the game.
+
+A unique item or a set item can be described without a copy of it. Its row in the tables gives its properties. The card of a copy shows one value. The description from the tables shows its [range](#ranges-of-the-variable-values-of-an-item) instead. The range holds every value that the game can pick.
+
+The row of an item has two readings:
+
+| Reading | What it takes | What it gives | Where |
+|---|---|---|---|
+| the lines of the whole item | all the properties of the row together | the lines, in their order, with the ranges and the rules per level | this section |
+| the effect of one property | one property alone | what a saved item would hold for it, at its minimum when the game picks the value | [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+
+The two readings agree on the statistics of a fixed value.
+
+**How a value is written.**
+
+| Value | What the line shows | Example in English | Example in French |
+|---|---|---|---|
+| fixed | the text of the card | `+8 to Strength` | `+8 à la Force` |
+| picked in a range | the same text, with the range in place of the number | `+(150-200)% Enhanced Damage` | `+(150-200)% de dégâts supplémentaires` |
+| negative range | the two numbers with their signs | `Fire Resist (-90 – -70)%` | `Résistance au Feu : (-90 – -70)%` |
+| reduction below 0 | "Increased", without the signs, as on a card | `Physical Damage Received Increased by (10-20)%` | `Dégâts physiques subis augmentés de (10-20) %` |
+| per level | the rule: what each level adds | `+1.25 to Life Per Level` | `+1,25 aux points de vie par niveau` |
+
+**Lines made of several statistics.** The card of a copy joins some statistics into one line. The description from the tables joins them only when the card of every copy joins them.
+
+| Line | When the statistics join | Otherwise |
+|---|---|---|
+| "All Resistances", "all Attributes" | their values are equal, and they are all fixed or all from the same roll | one line per statistic |
+| "Enhanced Damage" (minimum and maximum) | the same | one line per statistic |
+| one number for a minimum and a maximum damage, such as `+3 damage` | the same | a line with the two values |
+
+- Example: the property `res-all` from 30 to 50 is one roll. It gives one line, `All Resistances +(30-50)`.
+- Four properties, one per resistance, are four rolls. They give four lines, even with equal ranges. A copy has the four values equal only by chance.
+- A minimum and a maximum damage always share a line, as on a card. Each value has its own range. Example: `Adds (5-10)-(20-30) damage` on Cliffkiller.
+- The two ends of a fixed damage are not a range. Example: `Adds 1-30 lightning damage` on Highlord's Wrath.
+
+**Value per level.** The rule is the value of the row divided by 2^`op param`. It is a number of points or a percentage.
+
+| `op param` | Unit of the row | Statistics |
+|---|---|---|
+| 1 | halves | the attack ratings: in points, in percent, against demons, against undead |
+| 3 | eighths | every other statistic per level that has a text |
+
+- The game rounds the total down, not the rule. Example: 1.25 per level gives 2 at level 2.
+- The rule ends with "Per Level", a text of the game. The card says "(Based on Character Level)" instead.
+- When the parameter is empty, the value is in the minimum and the maximum. See [Values per level](#values-per-level).
+
+| Minimum and maximum, when the parameter is empty | What the description shows | Example |
+|---|---|---|
+| equal | the rule | `+0.25 Absorbs Cold Damage Per Level` on Griswold's Valor |
+| different | no line: the rule is not known | no unique nor set item |
+
+**Order of the lines.** The lines follow `descpriority`, from the highest. The range does not count. Lines of equal priority follow the identifier of their statistic. An item saves its statistics in the order of the identifiers, as the reference saves show.
+
+**Properties without line.**
+
+| Case | Examples | What it means |
+|---|---|---|
+| the game has no text for the statistic | `dur` (durability), `cold-len` (length of the cold damage), `bloody` | a card shows nothing either |
+| the function is 12, 14, 19, 20, 23, 24 or 36 | sockets, charges, indestructible | these lines do not cover it. The other reading describes it, except a monster without a name: see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| the code has no row in `properties.txt` | `*hp`, `Gelid-Affix1` | the tables do not say what it does |
+| a chance to cast a skill has the level 0 | `hit-skill` of Stormrider | the row does not give the level |
+| a range starts below 0 and ends at 0 or above | no unique item and no set item has one | the two ends would have different texts |
+
+- The length of the poison (`pois-len`) has no line of its own. The line of the poison damage shows it, in seconds.
+- The other reading does not describe three cases either: a code without row, a skill cast at the level 0, and a monster without a name. Their numbers and their items are in [Properties that cannot be described](#properties-that-cannot-be-described).
+
+### Properties of an item read from its row alone
+
+An item that nobody saved has only its row in `uniqueitems.txt` or `setitems.txt`. The reading of the row alone gives, for each property, what a saved item would hold. The describer can then write the same text as for a saved item.
+
+This section reads each property alone. It gives the minimum of a value that the game picks. The lines of the whole item, with the ranges, are another reading: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+
+The section [From a property code to stats](calculation-engine.md#from-a-property-code-to-stats) covers the functions 1, 2, 3, 5, 6, 7, 8, 10, 11, 15, 16, 17, 21 and 22. Seven other functions need a rule of their own:
+
+| Function | Property | What a saved item holds | What the row gives |
+|---|---|---|---|
+| 12 | `skill-rand` | the statistic `item_singleskill`, with the skill as parameter | a [skill picked at random](#skill-or-class-picked-at-random) |
+| 14 | `sock` | a number of sockets, apart from the statistics | a [number of sockets](#sockets-read-from-the-row) |
+| 19 | `charged` | the statistic `item_charged_skill` | the [charges of a skill](#charges-read-from-the-row) |
+| 20 | `indestruct` | the statistic `item_indesctructible`, with the value 1 | the same statistic |
+| 23 | `ethereal` | the ethereal flag of the item, not a statistic | the same flag |
+| 24 | `reanimate`, `state` | a statistic with a monster or a state as parameter | the [same statistic](#monster-or-state-read-from-the-row) |
+| 36 | `randclassskill` | the statistic `item_addclassskills`, with the class as parameter | a [class picked at random](#skill-or-class-picked-at-random) |
+
+- The column `stat1` of `indestruct` is empty.
+- A saved Ethereal Edge confirms the statistic of `indestruct` and the flag of `ethereal`.
+
+#### Charges read from the row
+
+Source: `par1` …, `min1` … and `max1` … of `uniqueitems.txt` and `setitems.txt`. The columns `*Parameter`, `*Min` and `*Max` of `properties.txt` explain them, in the table of the Expansion.
+
+| Column of the row | What it gives |
+|---|---|
+| parameter | the skill: its number or its name |
+| minimum | the number of charges |
+| maximum | the level of the skill |
+
+- Example: Spellsteel has `charged` with 54, 20 and 1. It gives "Level 1 Teleport (20/20 Charges)".
+- The reading gives a new item: all its charges are left. This is a choice of the application.
+- The save keeps the level on 6 bits. So the level goes from 1 to 63.
+- The save keeps the charges on 8 bits. So the charges go from 1 to 255.
+- A level or a number of charges that is zero or negative is not described. No row of a unique or set item has one. The tables do not say what it means. To check in the game.
+
+#### Sockets read from the row
+
+Source: `par1` …, `min1` … and `max1` … of `uniqueitems.txt` and `setitems.txt`; `gemsockets` of `weapons.txt` and `armor.txt`.
+
+| Minimum and maximum | Number of sockets | Example |
+|---|---|---|
+| different | from the minimum to the maximum | Crown of Ages: 1 to 2 |
+| equal | this number | Hellrack: 2 |
+| empty | the parameter | Black Hades: 3 |
+
+- The number never goes above what the base takes. Example: Blade of Ali Baba has the parameter 3. Its base, the Tulwar, takes 2. It gives 2 sockets.
+- The use of the parameter is deduced. To check in the game.
+- A saved copy of The Ward agrees with it. In Reign of the Warlock, its row has `sock` with the parameter 1. The saved copy has 1 socket. The row of the Expansion has no `sock`.
+- A row without any number is not described. No unique nor set item has one.
+
+#### Monster or state read from the row
+
+Source: `par1` … and `min1` … of `uniqueitems.txt`, `setitems.txt` and `sets.txt`; `stat1` of `properties.txt`; `descfunc` of `itemstatcost.txt`.
+
+| Property | Parameter | Value | Text |
+|---|---|---|---|
+| `reanimate` | the number of the monster in `monstats.txt` | the minimum, which is the chance | "10% Reanimate as: Returned" for Tomb Reaver |
+| `state` | the state of the wearer | 1 | none |
+
+- The statistic `state` has no description function. So it has no text.
+- The application knows the name of one monster, the number 1. See [Monster names](#monster-names).
+- Grim's Burning Dead names the monster 575, in Reign of the Warlock only. The application does not know its name. So this property is not described.
+- Only the full bonuses of some sets have the property `state`. No unique nor set item has it.
+
+#### Skill or class picked at random
+
+Source: `par1` …, `min1` … and `max1` … of `uniqueitems.txt`; `val1` of `properties.txt`; `charclass` of `skills.txt`.
+
+| Property | Number of levels | What the game picks |
+|---|---|---|
+| `skill-rand` | the parameter | one skill, from the minimum to the maximum |
+| `randclassskill` | `val1` of `properties.txt`: 3 | one class, from the minimum to the maximum |
+
+Example: Ormus' Robes has `skill-rand` with 3, 36 and 60. It gives 3 levels of one of the skills 36 to 60. All these skills are of the Sorceress.
+
+The row names neither the skill nor the class. The text written for it says so:
+
+| Property | English | French | Where the text comes from |
+|---|---|---|---|
+| `randclassskill` | +3 to a Random Class' Skill Levels | +3 au niv. de compétence d’une classe aléatoire | the game (`ChronicleRandomClassSkillLevel`) |
+| `skill-rand` | +3 to a random skill (Sorceress Only) | +3 à une compétence aléatoire (Sorcière uniquement) | wording of the application. Only the part in brackets comes from the game |
+
+- The game has a text for a random skill too. Its key is `ChronicleItemModifierClassSkillRandom`. Its English text is "%+d to a random %s Skill %s". The files do not say what fills its two `%s`. To check in the game.
+- The skills 61 to 65 of the Sorceress are outside the range of Ormus' Robes. The text does not say it.
+- Skills of two classes, or of no class, are not described. No row has them.
+
+#### Value per level without parameter
+
+A property can have the function 17 and an empty parameter. The reading of a row alone then depends on the place of the function 17:
+
+| Place of the function 17 | Value given | Example |
+|---|---|---|
+| `func1` | the minimum | `abs-cold/lvl` of Griswold's Valor: 2, which is 0.25 per level |
+| a later function | 0 | `dmg-cold`: the length of the cold |
+
+The statistics of a wearer give 0 in both cases. See [From a property code to stats](calculation-engine.md#from-a-property-code-to-stats) and [Values per level](#values-per-level).
+
+#### Properties that cannot be described
+
+The meaning of a property is never guessed. When the tables do not give it, the reading of the row returns no effect: the property is not described.
+
+These cases exist in the tables:
+
+| Case | Properties of unique items | Example |
+|---|---|---|
+| the code has no row in `properties.txt` | 4 in the Expansion, on 4 items. 44 in Reign of the Warlock, on 19 items | `*hp`, `Gethit-skill`, `skilltab-war` |
+| the monster has no name in the application | 1, in Reign of the Warlock | Grim's Burning Dead |
+| a chance to cast a skill (function 11) has the level 0 | 7 in each kind of game | see below |
+
+- That makes 11 properties in the Expansion and 52 in Reign of the Warlock.
+- Every property of the set items is described, their own set bonuses included.
+- The seven unique items whose level is 0 are Stormrider, Boneslayer Blade, Snowclash, Hellslayer, Lightsabre, Stormspire and The Rising Sun.
+- The game does not cast these skills at level 0. The saved Stormrider and the saved Boneslayer Blade have the level 20. The tables do not say how the game finds this level. To check in the game.
+
+No unique nor set item has these other cases. They are not described either:
+
+| Function | Case |
+|---|---|
+| any | the function is in neither of the two lists, as for `dur%`, or the code has no function, as for `gems%/lvl` |
+| 11, 19, 22 | the skill is not in `skills.txt` |
+| 11 | the level is negative, or above 63 |
+| 12 | the skills are of two classes, or of no class, or one is not in `skills.txt` |
+| 14 | the row gives no number of sockets |
+| 19 | the level is not from 1 to 63, or the charges are not from 1 to 255 |
+
+Some properties are described but have no line when they are read alone. Their statistic has no text of its own. They are not in the count of the properties not described.
+
+| Property | What it gives | Unique items | Set items |
+|---|---|---|---|
+| `dur` | durability | 37 | 1 |
+| `cold-len` | length of a cold damage | 2 | 0 |
+| `pois-len` | length of a poison damage | 2 | 0 |
+| `bloody` | more blood | 2 | 0 |
+
+The line of a poison damage shows the length of `pois-len`, when the item is described as a whole.
+
+### Whole description of an item from the tables
+
+A unique item or a set item can be described whole without any copy of it. This section gives the rules of this description.
+
+The description joins three readings of the tables:
+
+| Part of the description | Rules |
+|---|---|
+| names, size, requirements, defense, damage, durability | [Base of an item described from the tables](#base-of-an-item-described-from-the-tables) |
+| most property lines, with their ranges | [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
+| the other properties: charges, sockets, indestructible… | [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+
+This section says how the three readings join. It also gives the bonuses of the set.
+
+A rune and a runeword have no such description.
+
+**Where each property goes.**
+
+| Property | What the description holds |
+|---|---|
+| a statistic with a text | a line, with its range |
+| the charges of a skill, `indestruct`, `reanimate` with a known monster | a line, at the place that a copy gives it |
+| a skill picked at random | a line, at the place of the statistic `item_singleskill` |
+| a class picked at random | a line, at the place of the statistic `item_addclassskills` |
+| `sock` | the lowest and the highest number of sockets |
+| `ethereal` | the ethereal state |
+| a property without a text in the game, such as `dur` | nothing, as the card of a copy shows nothing |
+| a property that cannot be described | nothing, but the description counts it |
+
+- A copy holds the statistic `item_singleskill` or `item_addclassskills` for what the game picked. The line of a random skill or class comes after the lines of the same `descpriority`.
+- A fixed number of sockets gives the same number twice.
+
+**Properties not described.** The description gives the number of properties that cannot be described. The three cases are in [Properties that cannot be described](#properties-that-cannot-be-described). A property without a text in the game does not count.
+
+| Kind of game | Properties not described | Items that have some |
+|---|---|---|
+| Expansion | 11 | 11 uniques |
+| Reign of the Warlock | 52 | 27 uniques |
+
+Every bonus of a set is described.
+
+**Item that is always ethereal.** Its row has the property `ethereal`.
+
+| Value | Rule | Source |
+|---|---|---|
+| required strength and dexterity | 10 less, as in [Required strength and dexterity](#required-strength-and-dexterity) | an owned Ethereal Edge and an owned Wraithflight |
+| maximum durability | half that of the base, rounded down, plus 1 | the ethereal items of the reference saves |
+| maximum durability of an indestructible item | none, as for every indestructible item (below) | choice of the application |
+| damage in one hand, in both hands, when thrown | half more than that of the base, rounded down | the rule of the defense, below. Deduced from the game, to check |
+| defense | half more than that of the base, rounded down | the ethereal armours of the reference saves, below |
+
+- Wraithflight then has a required strength of 79 and a required dexterity of 127, like the owned one. It has a durability of 9. The owned one [holds another maximum](#base-of-an-item-described-from-the-tables). To check in the game.
+- The damage of the wearer uses the same rule for an ethereal weapon. See [Damage of the character](calculation-engine.md#damage-of-the-character).
+- The rule raises each end of the range on its own.
+- The enhanced damage of the item stays a property line. It does not change the damage shown.
+- No armour of the tables is always ethereal. So no item described from the tables shows this defense.
+
+| Unique | Damage | Of the base | Shown |
+|---|---|---|---|
+| Ethereal Edge | in both hands | 62 to 110 | 93 to 165 |
+| Ghostflame | in one hand | 31 to 47 | 46 to 70 |
+| Shadowkiller | in one hand | 36 to 42 | 54 to 63 |
+| Wraithflight | in one hand | 19 to 60 | 28 to 90 |
+| Wraithflight | when thrown | 30 to 85 | 45 to 127 |
+
+The reference saves hold eleven ethereal armours. Their saved defense follows the rule:
+
+| Ethereal armours | Saved defense |
+|---|---|
+| the five with an enhanced defense | the highest defense of the base plus 1, then raised by half |
+| the six others | between the two raised ends of the base |
+
+Ethereal Heavy Gloves are an example of the first case. Their base has a defense of 5 to 6. They hold 10. This is 7 raised by half, rounded down.
+
+A save does not hold the damage of a weapon. So the saves cannot confirm the rule of the damage.
+
+**Indestructible item.** Its row has the property `indestruct`. The description gives it no maximum durability. It keeps the line "Indestructible". This is a choice of the application. Examples: Crown of Ages, Immortal King's Stone Crusher, Ethereal Edge.
+
+**Set bonuses.** Each group holds the bonuses that come together. The groups are in this order:
+
+| Order | Group | Condition | Source |
+|---|---|---|---|
+| 1 | the own bonuses of the item | by number of pieces, from 2. Exceptions: Civerb's Ward, Civerb's Cudgel and Trang-Oul's Claws, below | `aprop1a` to `aprop5b` and `add func` of `setitems.txt` |
+| 2 | the partial bonuses of the set | by number of pieces, from 2 to 5 | `PCode2a` to `PCode5b` of `sets.txt` |
+| 3 | the bonuses of the full set | every piece | `FCode1` to `FCode8` of `sets.txt` |
+
+- The conditions are those of the statistics of a wearer. See [Own set bonuses of a set item](calculation-engine.md#own-set-bonuses-of-a-set-item) and [Bonuses of the whole set](calculation-engine.md#bonuses-of-the-whole-set).
+- A group shows only what its number of pieces adds. The groups before it still count.
+- The lines follow the same rules as the property lines. The text of a line holds its range.
+- Only the own bonuses of Civerb's Ward have ranges.
+- A bonus without a text in the game has no line. An example is `state`, a visual effect.
+- A group without line is left out.
+
+The own bonuses of Civerb's Ward each need a given piece. They make one group, without a number of pieces. Each line names its piece:
+
+| Language | Line |
+|---|---|
+| English | `+(21-22) to Mana (with Civerb's Icon)` |
+| French | `+(21-22) au Mana (avec Icône de Civerb)` |
+
+The application writes the words around the name of the piece. They are not a text of the game.
+
+The Icon gives the first bonus. The Cudgel gives the second one. This order is checked in the game. See [Own set bonuses of a set item](calculation-engine.md#own-set-bonuses-of-a-set-item).
+
+Civerb's Cudgel and Trang-Oul's Claws have own bonuses that always count. See [The two items without a list](calculation-engine.md#own-set-bonuses-without-a-list). The description shows these bonuses among the ordinary properties of the item. They follow the same rules as the other property lines. They make no group of set bonuses.
+
+| Item | English line | French line |
+|---|---|---|
+| Civerb's Cudgel | `+1 to Maximum Damage Per Level` | `+1 aux dégâts max. par niveau` |
+| Trang-Oul's Claws | `+25% to Poison Skill Damage` | `+25% aux dégâts de Poison` |
+
+**Agreement with the owned items.** The reference saves hold 45 unique and set items with a property outside the reading of the lines. The comparison puts the values of the copy in place of the ranges:
+
+| Items | Result |
+|---|---|
+| 40 | the same lines, in the same order |
+| Ethereal Edge | the lines of the row of the Expansion |
+| Boneslayer Blade, Stormrider, Crafted Bone Break, Crafted Flame Rift | other lines than the copy. At least one property of the row cannot be described |
+
+The comparison changes three things before it compares the lines:
+
+- the charges of a skill go back to their highest number, as on a new item;
+- a value per level is compared without its number. The copy gives the value at a level, the description gives the rule;
+- the class of a Hellfire Torch counts as "a random class".
+
+The copy of Ethereal Edge is older than the change of its row.
+
+The saved own bonuses agree too. Angelic Mantle and Isenhart's Parry have the bonuses of the Expansion. These two items are older than the change of their row.
+
 ### Ligatures in the searched text
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05))
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-PERS-02`](functional-specification.md#ef-pers-02), [`EF-PERS-05`](functional-specification.md#ef-pers-05), [`EF-COF-02`](functional-specification.md#ef-cof-02), [`EF-COL-05`](functional-specification.md#ef-col-05), [`EF-OVL-03`](functional-specification.md#ef-ovl-03), [`EF-OVL-08`](functional-specification.md#ef-ovl-08))
 
 The French texts of the game write some names with the ligature `œ`, such as "Œil sans paupière de Tal Rasha". Most keyboards have no key for it. In the French names, the apostrophe is nearly always the curly one, `’`, as in "L’Œil d’Etlich". Most keyboards type `'`. The rule is a choice of the application.
 
@@ -1317,7 +1663,8 @@ The rule holds for every search. The searches differ in how they read the text t
 
 | Search | Is the text typed cut into words? | Where a word or the text is found |
 |---|---|---|
-| the item search, in the Items tab and in "Add items" of the favourite lists | yes, but a text in quotes stays whole | at the start of a word |
+| the item search, in the Items tab, in "Add items" of the favourite lists and in the search of the overlay | yes, but a text in quotes stays whole | at the start of a word |
+| the names of the catalogue, in the search of the overlay | yes, but a text in quotes stays whole | at the start of a word of the name |
 | the filter of the sheet of a character or of the shared stash | yes. Every word must be found | anywhere in the name, the base or the properties |
 | the filter of the characters | yes, as explained below. Every part must be found, in any order | anywhere in the name |
 | "Find by name" of the collection wall | yes, as explained below. Every part must be found, in any order | anywhere in the name |
@@ -1344,13 +1691,13 @@ In the item search:
 | `l'oeil` or `l’œil` | the items with "L’Œil" in their texts, such as "L’Œil d’Etlich" |
 | `eil` | not "Œil": a word is found by its start |
 
-In the other searches, `eil` finds "Œil".
+In the filters and in "Find by name", `eil` finds "Œil".
 
 The sorted lists read the ligatures in the same way: see [Ligatures in the sorted names](#ligatures-in-the-sorted-names).
 
 ### Ligatures in the sorted names
 
-([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-RECH-04`](functional-specification.md#ef-rech-04), [`EF-OBJ-06`](functional-specification.md#ef-obj-06), [`EF-FAV-02`](functional-specification.md#ef-fav-02))
+([`EF-RECH-02`](functional-specification.md#ef-rech-02), [`EF-RECH-04`](functional-specification.md#ef-rech-04), [`EF-OBJ-06`](functional-specification.md#ef-obj-06), [`EF-FAV-02`](functional-specification.md#ef-fav-02), [`EF-COF-03`](functional-specification.md#ef-cof-03), [`EF-RST-02`](functional-specification.md#ef-rst-02))
 
 A list sorted by name reads a ligature as its two letters: `œ` as `oe`, `æ` as `ae`. A French dictionary does the same. The capital ligatures follow the same rule. The rule is a choice of the application.
 
@@ -1370,6 +1717,10 @@ The rule holds for these lists:
 | the folders of a character, in the message of a refused restore | the archive folders |
 | the [skill bonuses](calculation-engine.md#skill-bonuses-of-the-items) of a character | the sources, then the targets |
 | the list of the characters | the characters |
+| the characters of a backup, in the "Restore" window | the archive folders |
+| the stacks of the shared stash that have the same place in the order of the game | the stacks |
+
+The browser sorts the last three lists. The list of the characters follows the language of the interface. The folders of a backup and the stacks follow the language of the browser. In these two lists, the language of the browser can change the place of a ligature: [Implementation](../technical/rules-implementation.md#ligatures-in-the-sorted-names).
 
 The German `ß` is not a ligature for this rule. Its reading depends on the place:
 
@@ -1377,7 +1728,7 @@ The German `ß` is not a ligature for this rule. Its reading depends on the plac
 |---|---|
 | the searches and the filters | as `ß`. `ss` does not find it |
 | the lists sorted by the server | as `ß`, after `z` |
-| the list of the characters, sorted by the browser | as `ss` |
+| the lists sorted by the browser: the characters, the folders of a backup, the stacks of the shared stash | as `ss` |
 
 ### Sockets in the searched text
 
@@ -1691,11 +2042,141 @@ A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing P
 | its tier: normal, exceptional, elite | `normcode` / `ubercode` / `ultracode` |
 | its required level | `levelreq` |
 | its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
+| its defense, from the lowest to the highest (armours only) | `minac`, `maxac` |
+| its maximum durability (weapons and armours only) | `durability` |
+| its damage when thrown (javelins, throwing knives, throwing axes) | `minmisdam`, `maxmisdam` |
 | two-handed | `2handed` |
 | can be held in one hand by a barbarian ([its damage](calculation-engine.md#two-handed-sword-of-a-barbarian)) | `1or2handed` |
 | its size in a grid, width × height | `invwidth` × `invheight` |
 | whether a quantity is saved | `stackable` |
 | quest item | `quest`, `questdiffcheck` |
+
+The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game. Their column `nodurability` is not 0. The application does not read this column. Their column `durability` is filled all the same:
+
+| Weapon | Its column `durability` |
+|---|---|
+| a bow, a crossbow | a number above 0 |
+| one of the six throwing potions | 2 |
+| Phase Blade | 0 |
+
+The reference saves hold the number of a bow and of a crossbow, as the maximum durability of the item.
+
+`misc.txt` has no column `durability`.
+
+### Base of an item described from the tables
+
+A unique item or a set item can be described without owning it. The description then reads only the game tables of the kind of game asked. This section gives the base part of that description. The properties of the item are another part: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+
+**What the base part gives.**
+
+| What | Value | Source |
+|---|---|---|
+| name | the text of the key of the row, in the item language | `uniqueitems.txt` / `setitems.txt`, column `index` |
+| base of a unique item | the base of the row | `uniqueitems.txt`, column `code` |
+| base of a set item | the base of the row | `setitems.txt`, column `item` |
+| set | the set of a set item | `setitems.txt`, column `set` |
+| name, tier and size of the base | see [Item bases](#item-bases) | the table of the base |
+| category | see [Item types](#item-types) | the `type` of the base, then the types it descends from in `itemtypes.txt` |
+| required class | see [Required class](#required-class) | `itemtypes.txt`, column `Class` |
+| defense | from the lowest to the highest defense of the base | `minac`, `maxac` |
+| damage in one hand | the damage of the base, for a weapon | `mindam`, `maxdam` |
+| damage in both hands | the damage of the base, for a weapon | `2handmindam`, `2handmaxdam` |
+| damage when thrown | the damage of the base, for a weapon | `minmisdam`, `maxmisdam` |
+| maximum durability | the durability of the base, when it is above 0 | `durability` |
+
+These points are choices of the application:
+
+- The defense and the damage are those of the base. The properties of the item do not change them. The only exception is `ethereal`, in the whole description (see [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables)).
+- Only a weapon shows a damage. The tables also give a damage to the shields and to the boots, for example 12 to 34 for a Monarch. The description does not show it.
+- A weapon that can be held both ways shows its two damages. The Grandfather is an example.
+- The durability follows the card of an owned item. A bow shows one, although it has none in the game. A Phase Blade shows none.
+- A throwing weapon follows the same rule. Titan's Revenge shows 6. To check in the game: the durability of a throwing weapon.
+- The base part does not tell that an item is indestructible. A property of the item says it.
+
+**Required level.** It is the highest of three levels:
+
+- the level of the row (`lvl req`);
+- the level of the base (`levelreq`);
+- the level of each skill that the item gives. The rule is the one of an owned item (see [Required level](#required-level)).
+
+The skills raise the level of two uniques:
+
+| Unique | Highest level of its row and its base | Its skills above this level | Level shown |
+|---|---|---|---|
+| Rusthandle | 17 | Vengeance, 18 | 18 |
+| Stormeye | 23 | Holy Shock, 24. Fist of the Heavens, 30 | 30 |
+
+A skill picked at random does not count. The tables do not tell which one the item gets. Only Ormus' Robes has one. Its level is 75. No skill of the game asks more than 30. So the level is right all the same.
+
+The set bonuses do not count, as for an owned item.
+
+**Required strength and dexterity.** They start from those of the base (`reqstr`, `reqdex`). The property `ease` of the row gives its requirement percent. This percent is the statistic 91, `item_req_percent`.
+
+| Property `ease` of the row | Requirement given |
+|---|---|
+| none | that of the base |
+| a fixed value (`min` equal to `max`) | that of the base, changed by the percent |
+| a range | that of the base |
+
+The section [Required strength and dexterity](#required-strength-and-dexterity) gives the computation with the percent.
+
+The case of a range is a choice of the application. The line of the property then gives the range. No row of the game has a range.
+
+A requirement of 0 is shown as no requirement.
+
+**What the base part leaves out.** An owned item counts more things. The base part leaves these out:
+
+| Left out | Effect |
+|---|---|
+| the 10 points less of an ethereal item | the requirements are too high for the items that are always ethereal |
+| the lower durability of an ethereal item | the durability is too high for an ethereal item that is not indestructible |
+| the higher defense and damage of an ethereal item | the damage is too low for the items that are always ethereal. The defense is not concerned today: none of them is an armour |
+| what lies in the sockets | none: an item never found has nothing in its sockets |
+
+The [whole description](#whole-description-of-an-item-from-the-tables) applies the rules of the ethereal items. It gives no durability to an indestructible item.
+
+Four uniques are always ethereal: Ethereal Edge, Ghostflame, Shadowkiller and Wraithflight.
+
+The reference saves show these facts about the ethereal items:
+
+- An owned Ethereal Edge and an owned Wraithflight require 10 less.
+- The maximum durability of an ethereal item is half that of the base, rounded down, plus 1. Of the 21 ethereal items that are not indestructible, 20 follow this rule. The other one is Wraithflight.
+- An owned Ethereal Edge keeps the durability of its base: 35. This item is indestructible.
+- The save of an owned Wraithflight holds a maximum durability of 16, the one of its base. It holds a current durability of 9, the number the rule gives for the maximum. The maximum that the game shows is to check.
+
+The durability of the four uniques follows from their properties `ethereal` and `indestruct`:
+
+| Unique | Indestructible | Durability given here | Durability of an owned item |
+|---|---|---|---|
+| Ethereal Edge | yes | 35 | 35, seen in the reference saves |
+| Ghostflame | yes | 47 | not seen. 47 if it follows Ethereal Edge |
+| Shadowkiller | yes | 72 | not seen. 72 if it follows Ethereal Edge |
+| Wraithflight | no | 16 | 16, seen in the reference saves. The rule above gives 9 |
+
+To check in the game:
+
+- the level the game asks for Rusthandle and Stormeye;
+- the requirements of Ghostflame and Shadowkiller;
+- the durability of Ghostflame, Shadowkiller and Wraithflight;
+- the damage of the four uniques.
+
+The property `levelreq` would add levels to the item. No unique nor set item of the tables has it.
+
+**Agreement with the owned items.** The reference saves hold 259 unique and set items that are not ethereal. With their sockets emptied, their descriptions agree with the base part on these points:
+
+- the names;
+- the category and the tier;
+- the size;
+- the class;
+- the requirements;
+- the maximum durability.
+
+There are two exceptions:
+
+- An Atlantean was made with older tables. It keeps its requirements of 127 strength and 88 dexterity. In Reign of the Warlock, the row has a percent of −20 %. The row of the Expansion has none.
+- A Goldwrap has another base than its row: a Troll Belt instead of a Heavy Belt. The base was upgraded in the cube. This is deduced from the game, to check.
+
+The defense cannot be compared as one number. An owned item holds the one value the game picked. An item with an enhanced defense holds the highest value of the base plus 1.
 
 ### Item types
 
@@ -2255,6 +2736,444 @@ Five runewords of the game allow bases of two categories. Every other runeword a
 | Spirit | `swor` (swords), `shld` | weapon, shield |
 
 Exile allows the item type `pala` (paladin items). This type descends from no category. Its bases are paladin auric shields (`ashd`), so its copies are shields.
+
+### Ranges of the variable values of an item
+
+Sources: `uniqueitems.txt`, `setitems.txt`, `properties.txt`, `runes.txt`, `weapons.txt` and `armor.txt` (`gemsockets`), `itemtypes.txt` (`MaxSockets1` to `MaxSockets3`, `MaxSocketsLevelThreshold1` and `MaxSocketsLevelThreshold2`); reference saves.
+
+Two copies of the same unique can have different values. So can two copies of the same runeword. The game picks some values when it makes the item. Such a value is called a **roll**. It lies between a minimum and a maximum. These two values are its **range**.
+
+A row of `uniqueitems.txt`, `setitems.txt` or `runes.txt` names properties. A property is a code of `properties.txt`, such as `str` (strength). Each property has four columns:
+
+| What it holds | `uniqueitems.txt` | `setitems.txt` | Bonuses of a set item with the other items of its set | `runes.txt` |
+|---|---|---|---|---|
+| the code | `prop1` to `prop12` | `prop1` to `prop9` | `aprop1a` to `aprop5b` | `T1Code1` to `T1Code7` |
+| the parameter | `par1` … | `par1` … | `apar1a` … | `T1Param1` … |
+| the minimum | `min1` … | `min1` … | `amin1a` … | `T1Min1` … |
+| the maximum | `max1` … | `max1` … | `amax1a` … | `T1Max1` … |
+
+The parameter is a number, or the name of a skill.
+
+A property is a roll when two conditions are met:
+
+1. its minimum differs from its maximum;
+2. its function reads these two columns as a range.
+
+There is one exception: the application leaves out the [values per level](#values-per-level).
+
+The function of a property is the column `func1` of its row in `properties.txt`.
+
+```mermaid
+flowchart TD
+    A[Property of a unique item, a set item or a runeword] --> B{Minimum = maximum?}
+    B -- yes --> N[Not a roll]
+    B -- no --> C{Code in properties.txt?}
+    C -- no --> N
+    C -- yes --> D{Function func1}
+    D -- "1, 2, 5, 6, 7, 8, 10, 21, 22" --> S[Roll, saved on a statistic]
+    D -- 14 --> K[Roll, the number of sockets]
+    D -- 17 --> L["Left out, see Values per level"]
+    D -- another one --> N
+```
+
+Some functions do not have a range on every kind of item:
+
+| Function | On a unique item | On a set item | On a runeword |
+|---|---|---|---|
+| 5, 10, 21 | yes | no | no |
+| 6, 14 | yes | yes | no |
+| 8 | in Reign of the Warlock only, such as Gheed's Wager | no | four runewords, in both kinds of game: Dream, Grief, Spirit and Unbending Will |
+| 17 | no | no | one runeword, left out, see [Values per level](#values-per-level) |
+
+#### Properties that are rolls
+
+The parameter of a statistic says what the statistic applies to: a skill, a class or a skill tab. The parameter is 0 when the table below gives none.
+
+| `func1` | Codes (examples) | Statistic that holds the value | Parameter of the statistic |
+|---|---|---|---|
+| 1 | `str`, `mag%`, `res-fire` | `stat1` of the row | |
+| 1, with 3 for the next statistics | `res-all`, `all-stats` | `stat1` of the row. The other statistics repeat the same value | |
+| 2 | `ac%` (enhanced defense) | `item_armor_percent` | |
+| 5 | `dmg-min` (minimum damage) | one of the three minimum damages, see below | |
+| 6 | `dmg-max` (maximum damage) | one of the three maximum damages, see below | |
+| 7 | `dmg%` (enhanced damage) | `item_maxdamage_percent` and `item_mindamage_percent`, equal | |
+| 8 | `cast1`, `move1`, `balance1` (speeds) | `stat1` of the row | |
+| 10 | `skilltab` (a skill tab) | `item_addskill_tab` | the class and the tab, see below |
+| 14 | `sock` (sockets) | none: the value is the number of sockets of the item | |
+| 21 | `sor`, `pal` (skills of a class) | `item_addclassskills` | `val1` of the row: the class |
+| 22 | `skill`, `oskill`, `aura` | `item_singleskill`, `item_nonclassskill`, `item_aura` | the parameter of the property: the skill |
+
+The saved value has the same unit as the minimum and the maximum of the table.
+
+**Minimum and maximum damage.** The rows of the functions 5 and 6 name no statistic. The value can be on three statistics:
+
+| Property | Statistics that can hold it |
+|---|---|
+| `dmg-min` | `mindamage`, `secondary_mindamage`, `item_throw_mindamage` |
+| `dmg-max` | `maxdamage`, `secondary_maxdamage`, `item_throw_maxdamage` |
+
+The application does not look at the kind of the item. It reads the first of the three statistics that the item holds.
+
+The reference saves hold these properties with fixed values. They show which statistics an item saves:
+
+| Item | `dmg-min` | `dmg-max` | Examples in the saves |
+|---|---|---|---|
+| a weapon held in one hand | `mindamage` | `maxdamage` | Gull |
+| a weapon held in both hands | `secondary_mindamage` | not seen | Brainhew |
+| a sword held in one or both hands | not seen | `maxdamage` and `secondary_maxdamage` | Ripsaw |
+| a throwing weapon | not seen | not seen | none |
+| any other item | the three statistics | the three statistics | Bloodfist, Razortail |
+
+- When an item saves several of these statistics, they have the same value.
+- No reference save holds a rolled minimum or maximum damage. A roll is saved like a fixed value. This is deduced from the game, to check.
+- Example: the bow Cliffkiller rolls `dmg-min` from 5 to 10. Its value should be on `secondary_mindamage`.
+
+**Skill tab.** A skill tab is a skill tree of a class. The tables and the save do not number the tabs in the same way:
+
+| Where | Number of the tab |
+|---|---|
+| parameter of `skilltab` in the tables | class × 3 + tab |
+| parameter of `item_addskill_tab` in the save | class × 8 + tab |
+
+- The class is a number, its identifier. Examples: 0 for the Amazon, 3 for the Paladin.
+- The tab goes from 0 to 2.
+- Example: Seraph's Hymn has the parameter 11 (3 × 3 + 2). It is the tab 2 of the Paladin. The save holds 26 (3 × 8 + 2).
+- The reference saves confirm these numbers on fourteen uniques and set items, of six classes.
+
+**Sockets.** The row of `sock` names the statistic `item_numsockets`. The save keeps the number of sockets apart from the statistics of the item.
+
+A base takes a limited number of sockets. The column `gemsockets` of `weapons.txt` and `armor.txt` gives this limit. The maximum of the table can be above the limit. The range shown then stops at the limit:
+
+| Item | Base | Range of the table | The base takes | Range shown |
+|---|---|---|---|---|
+| Aldur's Rhythm | Jagged Star | 2 to 5 | 3 | 2 to 3 |
+| Heaven's Light | Mighty Scepter | 1 to 3 | 2 | 1 to 2 |
+
+- The game never gives more sockets than the base takes. This is deduced from the game, to check. The two copies of Aldur's Rhythm in the reference saves have 3 and 2 sockets.
+- The minimum of the table is always below this limit. So the minimum never changes.
+- The type of the base also has a limit (`MaxSockets1` to `MaxSockets3` of `itemtypes.txt`). This second limit depends on the level of the item. `MaxSocketsLevelThreshold1` and `MaxSocketsLevelThreshold2` are the levels where it changes. This reading of the columns is deduced from the game, to check. At the level of each row (`lvl`), the second limit is never lower than the maximum shown. So the application does not read this second limit.
+
+#### Values per level
+
+The properties per level have the function 17 in `func1`. Examples: `hp/lvl` (life), `str/lvl` (strength). Their code ends with `/lvl`.
+
+Two codes with this ending are exceptions. They have no function in at least one kind of game:
+
+| Property | Expansion | Reign of the Warlock |
+|---|---|---|
+| `gems%/lvl` | no function, no statistic | no function, no statistic |
+| `dmg-mag/lvl` | no function, no statistic | the function 17, on the statistic `item_magic_damagemax_perlevel` |
+
+A property without a function gives no statistic. It is never a roll. No item of the tables names these two codes.
+
+Three other properties have the function 17 in `func1` too. They do not depend on the level:
+
+| Property | What it gives |
+|---|---|
+| `rep-dur` | the item repairs its durability with time |
+| `rep-quant` | the item restores its quantity with time |
+| `fade` | a visual effect |
+
+Normally, the function 17 takes its value from the parameter of the property. The minimum and the maximum are then empty. So the property has no range.
+
+Four rows leave the parameter empty. Their value is in the minimum and the maximum:
+
+| Row | Property | Minimum and maximum |
+|---|---|---|
+| runeword Leaf | `ac/lvl` (defense per level) | 16 and 16 |
+| set item Griswold's Valor | `abs-cold/lvl` (cold absorb per level) | 2 and 2 |
+| full set bonus of Natalya's Odium | `fade` | 1 and 1 |
+| runeword Fortitude | `hp/lvl` (life per level) | 8 and 12 |
+
+So only Fortitude has a range:
+
+- Its property `hp/lvl` goes from 8 to 12.
+- A reference save holds a Fortitude with the value 8 on the statistic `item_hp_perlevel`.
+- The game picks the value in this range. This is deduced from the game, to check.
+- The value counts eighths of a point of life per level. The value 8 gives 1 point per level. The value 12 gives 1.5 points.
+- The card shows the life for the level of the character. Example: at level 90, the value 8 shows "+90 to Life (Based on Character Level)".
+
+The saved value and the number on the card do not have the same unit. So the application leaves out every range of the function 17. It keeps the other rolls of Fortitude, such as its resistances.
+
+#### Properties that are never rolls
+
+Their minimum and maximum can differ, but they mean something else.
+
+| `func1` | Codes (examples) | What the minimum and the maximum are |
+|---|---|---|
+| 15, with 16 for the next statistic | `dmg-fire`, `dmg-norm`, `dmg-cold` | the two ends of a damage, both fixed |
+| 11 | `hit-skill`, `gethit-skill` | the chance to cast a skill and its level |
+| 19 | `charged` | the charges of a skill and its level |
+| 12 | `skill-rand` (Ormus' Robes) | the first and the last skill the game can pick |
+| 36 | `randclassskill` (Hellfire Torch) | the first and the last class the game can pick |
+
+- The game picks one skill for `skill-rand`. This is deduced from the game, to check: no reference save holds Ormus' Robes. The parameter is the level of the skill.
+- The game picks one class for `randclassskill`. The reference saves confirm it: their six Hellfire Torches give the skills of five different classes.
+- In the table, the classes go from 0 to 6 in the Expansion, and from 0 to 7 in Reign of the Warlock.
+
+Two other cases are never rolls:
+
+- The functions 20 (`indestruct`), 23 (`ethereal`) and 24 (`reanimate`, `state`) give a fixed property. Their minimum and maximum are equal in every row.
+- Some codes have no row in `properties.txt`. Examples in `uniqueitems.txt`: `*hp`, `Gelid-Affix1`, `magdam-rand`, `skilltab-war`. `runes.txt` has one such code, in Reign of the Warlock only: `eternity-update`, on the runeword Eternity. The tables do not say what they do.
+
+No unique item, set item nor runeword gives a range to another function.
+
+#### Negative ranges
+
+The minimum stays the lower number, as in the table. The higher number is the better one.
+
+Example: the sunder charm Flame Rift lowers the fire resistance of its wearer. Its range goes from −90 to −70. The best charm has −70.
+
+#### Items outside their range
+
+A patch can change a range: the two kinds of game have different ranges for some items. It does not change the items already made. This is deduced from the game, to check. So an item can have a value outside its range, or miss a statistic that its row now gives.
+
+Example: the unique The Atlantean in a reference save of Reign of the Warlock.
+
+| Value | Enhanced damage |
+|---|---|
+| on the item | 207% |
+| range in Reign of the Warlock | 250% to 300% |
+| range in the Expansion | 200% to 250% |
+
+The save has the version 99. The current version is 105. The item was made with the older range. This is deduced from the game, to check.
+
+The unique Ethereal Edge of another reference save gives the same clue. Its enhanced damage is 158%. The range is 220% to 260% in Reign of the Warlock, and 150% to 180% in the Expansion.
+
+A roll has one of four outcomes:
+
+| Case | What it means |
+|---|---|
+| the item holds the value, from the minimum to the maximum | the value is in range |
+| the item holds the value, below the minimum or above the maximum | the value is **out of range** |
+| the item does not hold the statistic | the value is **missing**, not 0 |
+| the game has no text for the statistic | the roll is **left out**, see [Rolls without a line on the card](#rolls-without-a-line-on-the-card) |
+
+```mermaid
+flowchart TD
+    A[Roll of the row] --> K{Is it the number of sockets?}
+    K -- yes --> B[The maximum stops at what the base takes]
+    B --> R{Value inside the range?}
+    K -- no --> T{Does the game have a text for it?}
+    T -- no --> L[Left out]
+    T -- yes --> S{Does the item hold the statistic?}
+    S -- no --> M[Missing]
+    S -- yes --> R
+    R -- yes --> I[In range]
+    R -- no --> O[Out of range]
+```
+
+The reference saves hold two such items. Every other value of their unique items, set items and runewords is inside its range.
+
+| Item | Property | Value | Range |
+|---|---|---|---|
+| The Atlantean | enhanced damage | 207% | 250% to 300% |
+| The Atlantean | levels of Zeal | missing | 2 to 5 |
+| The Atlantean | attack rating | missing | 100 to 125 |
+| Ethereal Edge | enhanced damage | 158% | 220% to 260% |
+
+A missing value cannot be a value of 0. No range holds 0.
+
+#### Value of the item and line of its card
+
+- The range applies to the value that the item itself saves. What its sockets add does not count.
+- A line of the card can show another value. It adds the runes, gems and jewels of the sockets. Example: the unique Measured Wrath of a reference save shows "All Resistances +41" with its sockets. Its own value is 22.
+- A runeword adds its own statistics to those of its base. The range applies to the statistics of the runeword alone.
+  - Example: a superior base has 15% of enhanced damage. The runeword Insight gives 240%. The card shows 255%. The value of the roll is 240.
+  - This is deduced from the save format, to check. No reference save holds a runeword in a superior base.
+- One line can hold two rolls. Example: "Adds 7-22 damage" shows a minimum damage and a maximum damage. Each one has its range.
+- One roll can give several statistics the same value, such as the four resistances. The card then shows one line.
+- A socketed item can split this line into one line per statistic.
+  - Example: a jewel of fire resistance changes the fire resistance alone. The card then shows four lines.
+  - The range goes with the line of the first statistic only. This statistic is the fire resistance or the strength.
+- A roll of a set bonus is read in the bonus itself. Only Civerb's Ward has some. No reference save holds this item. How the save holds these rolls is deduced from the game, to check.
+
+#### Rolls without a line on the card
+
+- The card shows the number of sockets apart from the properties.
+- A missing value has no line.
+- A jewel with a minimum or maximum damage hides the damages of a weapon held in both hands. The card then shows the damages of one hand only. No reference save holds such a weapon. This is deduced from the game, to check.
+
+The game has no text for three statistics. Their rolls are left out:
+
+| Statistic | Code | Items |
+|---|---|---|
+| maximum durability (`maxdurability`) | `dur` | six uniques, such as Umbral Disk |
+| extra blood (`item_extrablood`) | `bloody` | two uniques, such as Swordback Hold |
+| length of the cold damage (`coldlength`) | `cold-len` | one unique, The Eye of Etlich |
+
+#### Items without a range here
+
+This section covers the unique items, the set items and the runewords.
+
+- A magic, rare or crafted item takes its values from its affixes. Its ranges are not covered.
+- The runes of a runeword give fixed values. They have no range.
+- The enhanced damage or defense of a superior base has no range here.
+
+### Spare copies
+
+Source: a choice of the application, not a rule of the game. The rolls come from the [ranges of the variable values](#ranges-of-the-variable-values-of-an-item).
+
+A **spare copy** is a copy that its owner does not need. The owner loses nothing without it. Another copy of the same item is kept, and it is at least as good on every value ([`RG-OBJ-08`](functional-specification.md#rg-obj-08)). No score is computed.
+
+The application compares the copies of one game mode. It looks in every folder, archive folders included.
+
+#### Items whose copies are compared
+
+- Only the unique items, the set items and the runewords are compared.
+- Two runewords are copies of each other by the rule [Copies of a runeword](#copies-of-a-runeword).
+- An item in a socket of another item is not a copy.
+- A unique item whose base is a quest item is left out. The column `quest` of such a base is not 0. Example: the Horadric Staff.
+
+#### An item seen twice
+
+An archive folder can hold an old copy of a character. The scan then sees each item of this character twice. An item seen twice is one item, not two copies.
+
+Two items are the same one when both of these are equal:
+
+- the identifier the game gave to the item;
+- the content of the item in its save, sockets included. Its place does not count.
+
+The application chooses only one of them, in this order:
+
+1. the one of the active saves, before the one of the archive folders;
+2. then the one in use, before a stored one;
+3. then the first one in the order of the scan.
+
+The others are ignored. They are never spare, kept, worn nor better than a worn copy.
+
+- An item without an identifier is never seen as the same item as another one.
+- When only the identifier or only the content is equal, there are two items. They are compared like any others. Example: the archived copy of an item that has changed since.
+- The one chosen can lie on a corpse or in another place left out. The item is then not compared at all.
+
+#### Copies in use and stored copies
+
+| Where the copy lies | What it is |
+|---|---|
+| worn by a character that is not a [mule](#mules), both weapon sets included | in use |
+| worn by the mercenary of a character that is not a mule | in use |
+| a charm in the inventory of a character that is not a mule | in use |
+| worn by a mule, both weapon sets included | stored |
+| worn by the mercenary of a mule | stored |
+| a charm in the inventory of a mule | stored |
+| any other item in an inventory | stored |
+| the Horadric Cube, the personal stash, a tab of a shared stash | stored |
+| the belt, the cursor, a corpse, the iron golem, an unknown place | left out |
+
+- A mule only stores items. Nothing it holds is in use.
+- A copy in use is never spare. It counts as a kept copy.
+- A copy left out is never spare. It makes no other copy spare.
+
+#### Alike copies
+
+Two copies are compared only when they are alike. They then have in common:
+
+- the base;
+- the ethereal state;
+- the number of sockets;
+- every statistic the save holds on the item outside its rolls. Examples: the class of a Hellfire Torch, the skill of Ormus' Robes, the bonus of the superior base of a runeword.
+
+The other data of the item do not count: its level, the name a player gave it, its current durability and its image.
+
+Some copies are never compared:
+
+| Copy | Reason |
+|---|---|
+| not identified | its values are not known in the game |
+| a roll missing or out of its range | the item was made with other tables |
+| something in a socket (spare copies only) | the copy is worth more than its rolls |
+
+Two copies with something in a socket are not compared either.
+
+The sockets count only to find the spare copies. They do not count in the comparison with a worn copy ([Better than what is worn](#better-than-what-is-worn)).
+
+The runes of a runeword are the runeword itself. They do not count as something in a socket.
+
+The charges left of a skill do not count. A vendor recharges them. Example: a copy with 5 charges out of 11 and a copy with 11 are alike. The skill, its level and its highest number of charges must be the same.
+
+Two values are not rolls here. They make two copies different:
+
+- a value per level that the game rolls. Only the life of the runeword Fortitude is in this case;
+- a roll [left out of the card](#rolls-without-a-line-on-the-card), such as the durability.
+
+A fixed value per level is compared as the save holds it. The level of the owner does not matter.
+
+#### Copy at least as good
+
+| Value compared | The better one |
+|---|---|
+| each roll | the closer one to the best end of the range |
+| the defense of the item, when it has one | the higher one |
+
+- Example of a negative range: -70 is better than -90.
+- The game picks the defense of the base when it makes the item. Example: a Harlequin Crest has a defense from 98 to 141.
+
+A copy is at least as good as another one when it is better or equal on every value. Two copies that each have a strong point are both kept.
+
+#### Copy kept among several ones
+
+A copy is spare only behind a copy that is itself kept. A stored copy reported as [better than what is worn](#better-than-what-is-worn) is always kept. Without it, something is lost.
+
+```mermaid
+flowchart TD
+    A[Copy of a unique, a set item or a runeword] --> F{Is it an item already seen in a place that comes before?}
+    F -- yes --> I[Ignored]
+    F -- no --> L{Does its place count?}
+    L -- no --> O[Left out]
+    L -- yes --> N{Can it be compared?}
+    N -- no --> M[Not compared: never spare, makes no other copy spare]
+    N -- yes --> B{In use?}
+    B -- yes --> K[Kept]
+    B -- no --> E{Is it given as better than a worn copy?}
+    E -- yes --> K
+    E -- no --> C{Is an alike copy better on a value and worse on none?}
+    C -- yes --> S[Spare]
+    C -- no --> D{Is an equal copy before it in the order?}
+    D -- yes --> S
+    D -- no --> K
+```
+
+The order of equal copies is:
+
+1. the copies in use;
+2. the copies of the active saves;
+3. the copies of the archive folders.
+
+In each of these groups, the copies follow the order of the scan.
+
+One kept copy is named beside each spare copy. It is the first one of this order that is at least as good.
+
+#### Cells of the spare copies
+
+The cells of a spare copy are the cells of a grid that it frees when it leaves.
+
+| Where the spare copy lies | Its cells |
+|---|---|
+| in a grid: an inventory, the Horadric Cube, a personal stash, a tab of a shared stash | its width × its height |
+| worn by a mule or by its mercenary | 0. It lies in no grid |
+
+The total is the sum of the cells of all the spare copies.
+
+#### Better than what is worn
+
+A stored copy is better than a worn one when it is better on at least one value and worse on none.
+
+- Only the copies of the same item are compared. The base, the ethereal state and what lies outside the rolls must be the same.
+- The number of sockets and their content do not count. A roll of the number of sockets does not count either. A worn item nearly always has its socket filled.
+- A charm in use is not worn. No stored copy is shown as better than it.
+- A copy worn by a mule or by its mercenary is stored. No copy is shown as better than it. It can itself be better than a worn one.
+- Several stored copies can be better than a worn one. Only those that no other one beats are given. Among equal copies, the first one of the order above is given.
+- A stored copy given as better is never spare, even when another wearer has a better one.
+- The other stored copies can still be spare behind it.
+
+Example with four Harlequin Crests:
+
+| Defense | Where the copy lies | Result |
+|---|---|---|
+| 102 | worn by a character that is not a mule | in use |
+| 141 | worn by another character that is not a mule | in use |
+| 130 | stored | kept: it is better than the one of 102 |
+| 120 | stored | spare |
 
 ### Identifier and ethereal
 
@@ -2979,6 +3898,7 @@ A choice of the application.
 - An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
 - A rune made in the Horadric Cube stays missing while the saves hold it, without its copies: it is not a find (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
 - A copy counts wherever the scan sees it, as for the take-over (see [Taking over what exists](#taking-over-what-exists)). A copy in a socket lies where the item that holds it lies.
+- A copy in a socket counts as a copy.
 - The find of an entry gives its date, its origin and, for a find of the Chronicle, the name of what dropped it in the item language, when the game knows that source.
 
 ### Percentages of the collection

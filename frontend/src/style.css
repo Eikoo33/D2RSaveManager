@@ -49,6 +49,13 @@
   /* warning, that does not stop the action, and the border of its badge */
   --warn: #ffcc66;
   --warn-border: #6b5320;
+  /* two copies compared: the amber of the worse one (text, frame, background). The green of the better one is --ok, with
+     its own frame and background */
+  --worse: #f0b765;
+  --worse-border: #c98a35;
+  --worse-bg: #3a2a12;
+  --better-border: #58a05c;
+  --better-bg: #16301a;
   /* what the application does by itself (scheduled scan, daily backup), and the border of its badge */
   --automatic: #9fc7e8;
   --automatic-border: #2f4a61;
@@ -170,6 +177,21 @@ body {
     var(--bg);
 }
 
+/* page of the overlay above the game (overlay.html): the game shows through its windows, around their surfaces */
+:root.overlay,
+.overlay > body {
+  background: transparent;
+}
+/* a window has the exact size of its surface: the room of one scroll bar would call the other one, and both would stay.
+   In a window too low, the page still scrolls, without a bar */
+:root.overlay {
+  scrollbar-width: none;
+}
+/* the window of a card: the card scrolls inside itself */
+:root:has(> body > #app > :is(.overlay-surface.floats, .overlay-pair)) {
+  overflow: hidden;
+}
+
 h1,
 h2,
 h3 {
@@ -191,6 +213,7 @@ h3 {
 .section-title,
 .panel-title,
 .card-band,
+.band-title,
 .group-title,
 .subgroup-title,
 .sub-title,
@@ -436,7 +459,6 @@ button.link {
 
 button.link:hover:not(:disabled),
 button.link:focus-visible {
-  border: none;
   background: none;
   color: var(--gold);
   text-decoration-color: currentColor;
@@ -712,15 +734,16 @@ input::placeholder {
 :is(.tile-grid > li, .item-frame):hover {
   border-color: var(--gold);
 }
-/* the image of a tile, and of a row in the open list of Transfer › Favourites: whole in the same area, without the
-   frame of ItemTypeIcon nor the height that it writes on a tall item (inline, hence !important) */
-#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon {
+/* the image of a tile, and of a row in the open list of Transfer › Favourites or in Transfer › Sort out: whole in the
+   same area, without the frame of ItemTypeIcon nor the height that it writes on a tall item (inline, hence
+   !important) */
+#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon {
   width: 40px;
   height: 56px !important;
   border: 0;
   background: none;
 }
-#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon img {
+#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon img {
   max-width: 100%;
   max-height: 100%;
 }
@@ -741,6 +764,19 @@ input::placeholder {
 /* nothing to show: the reading of the copies failed */
 .card-block:empty {
   display: none;
+}
+/* part of a card whose tab is not open */
+.card-block[hidden] {
+  display: none;
+}
+/* tabs of a card: a band joined to the block of the open one. The room at the bottom is for the gem of the open tab */
+.card-block.card-tabs {
+  flex: none;
+  padding-bottom: 4px;
+}
+.card-tabs ~ .card-block {
+  margin-top: calc(-1 * var(--card-gap));
+  border-top: 0;
 }
 /* header of a block: its title on the left, its count on the right. A long title wraps, the count never moves. The
    metal and the gold strip, which lies in the bottom padding, are in textures.css */
@@ -809,19 +845,14 @@ input::placeholder {
   background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
   box-shadow: var(--shadow-float);
 }
-/* only a card limited in height by its place (`maxHeight` of floatingPlace.ts) scrolls: its description, under the
-   band, whose buttons stay in view. The favourite lists stay whole */
-.card-column.floating > .description {
-  flex-shrink: 1;
-  overflow-y: auto;
+.card-column.floating > .card-tabs {
+  border-bottom-left-radius: var(--radius);
+  border-bottom-right-radius: var(--radius);
 }
-.card-column.floating > .item-favourite-lists {
-  flex: none;
-}
-.card-column.floating > .description > .where {
-  position: sticky;
-  z-index: 1;
-  top: 0;
+.card-column.floating > .card-tabs ~ .card-block {
+  border-top: 0;
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
 }
 /* list and, at its right, the docked card of the chosen item: .card-beside holds the list, then ItemCardColumn. It takes
    the height left in its window; the list and the card scroll apart, and without a card the list has the whole width.
@@ -856,6 +887,9 @@ input::placeholder {
 .card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *) {
   min-height: 94px;
 }
+.card-beside > .card-column > .card-tabs {
+  flex: none;
+}
 .card-beside > .card-column > .item-favourite-lists {
   flex: none;
   min-height: 0;
@@ -875,6 +909,49 @@ input::placeholder {
   .card-beside > .card-column {
     width: 306px;
   }
+}
+/* floating card of a page that never scrolls as a whole (the sub-tabs of Transfer, each a container of its size): never
+   higher than the page, nor than the space above its floor (`--card-limit`, floatingCards.ts) */
+.card-column.in-view {
+  /* what its parts share out: the rest is for the tabs and the gaps */
+  --shared: calc(var(--card-limit, 100cqh) - 60px);
+  max-height: var(--card-limit, 100cqh);
+}
+/* the rolls give their height first, down to their band and one roll; then the description, then the favourite lists.
+   Where these heights are too much, a part of the limit each: the card always fits */
+.card-column.in-view > .card-block {
+  flex: 0 1000000 auto;
+  min-height: min(93px, 0.24 * var(--shared));
+}
+.card-column.in-view > .description {
+  flex-shrink: 1000;
+  min-height: 0;
+}
+/* one line, which has nothing to scroll */
+.card-column.in-view > .card-tabs {
+  flex: none;
+  min-height: 0;
+}
+/* some lines of the text under the band of the portrait; a folded card has no such height to keep */
+.card-column.in-view > .description:not(:has(> .folded)) {
+  min-height: min(210px, 0.5 * var(--shared));
+}
+.card-column.in-view > .item-favourite-lists {
+  flex-shrink: 1;
+  min-height: min(78px, 0.2 * var(--shared));
+}
+/* the band is short to leave its height to the text of the item (floatingCards.ts): so do the favourite lists */
+.card-column.in-view > .description:has(> .short) ~ .card-block:not(.card-tabs) {
+  flex-shrink: 1000000;
+  min-height: min(78px, 0.24 * var(--shared));
+}
+/* each part scrolls under its band: the owner and the buttons of the card stay in view */
+.card-column.in-view > .card-block > :is(.where, .card-band) {
+  flex: none;
+}
+.card-column.in-view > .card-block > :is(.tooltip, ul) {
+  min-height: 0;
+  overflow-y: auto;
 }
 /* floating card being moved (useDraggableCard) */
 .floats.dragging,
@@ -1085,7 +1162,7 @@ kbd {
    main text colour, readable on the highlight. The bar starts at the edge of the row, under its border: a gold border
    (open list of Transfer › Favourites) draws its first pixel and adds nothing to it. A ticked favourite keeps its own
    mark, above */
-#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked)) {
+#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked)) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));

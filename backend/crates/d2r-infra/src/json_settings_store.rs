@@ -69,6 +69,10 @@ pub(crate) fn parse(text: &str) -> Result<StoredSettings, String> {
         hardcore: boolean(&map, "hardcore"),
         game_mode_locked: boolean(&map, "gameModeLocked"),
         max_floating_cards: int(&map, "maxFloatingCards"),
+        overlay_opacity: int(&map, "overlayOpacity"),
+        overlay_start_with_game: boolean(&map, "overlayStartWithGame"),
+        overlay_place: string(&map, "overlayPlace"),
+        overlay_shortcut: string(&map, "overlayShortcut"),
         backup_enabled: boolean(&map, "backupEnabled"),
         backup_dir: string(&map, "backupDir"),
         backup_on_startup: boolean(&map, "backupOnStartup"),
@@ -142,6 +146,16 @@ fn json(settings: &Settings) -> String {
         ("hardcore", settings.game_mode.hardcore.to_string()),
         ("gameModeLocked", settings.game_mode_locked.to_string()),
         ("maxFloatingCards", settings.max_floating_cards.to_string()),
+        ("overlayOpacity", settings.overlay_opacity.to_string()),
+        (
+            "overlayStartWithGame",
+            settings.overlay_start_with_game.to_string(),
+        ),
+        ("overlayPlace", quoted(settings.overlay_place.key())),
+        (
+            "overlayShortcut",
+            quoted(&settings.overlay_shortcut.to_string()),
+        ),
         ("backupEnabled", backup.enabled.to_string()),
         ("backupDir", quoted(&backup.dir)),
         ("backupOnStartup", backup.on_startup.to_string()),
@@ -201,6 +215,8 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use d2r_app::settings::log_level::LogLevel;
+    use d2r_app::settings::overlay_place::OverlayPlace;
+    use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
     use d2r_app::settings::{
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, Settings, SettingsUpdate, TimeOfDay,
@@ -239,6 +255,10 @@ mod tests {
             game_mode: GameMode::new(GameKind::Expansion, true),
             game_mode_locked: true,
             max_floating_cards: 6,
+            overlay_opacity: 80,
+            overlay_start_with_game: false,
+            overlay_place: OverlayPlace::Right,
+            overlay_shortcut: OverlayShortcut::parse("Ctrl+Alt+F5").expect("a shortcut"),
             backup: Backup {
                 enabled: true,
                 dir: "D:\\Copies".to_owned(),
@@ -281,6 +301,10 @@ mod tests {
                 "  \"hardcore\" : true,",
                 "  \"gameModeLocked\" : true,",
                 "  \"maxFloatingCards\" : 6,",
+                "  \"overlayOpacity\" : 80,",
+                "  \"overlayStartWithGame\" : false,",
+                "  \"overlayPlace\" : \"right\",",
+                "  \"overlayShortcut\" : \"Ctrl+Alt+F5\",",
                 "  \"backupEnabled\" : true,",
                 "  \"backupDir\" : \"D:\\\\Copies\",",
                 "  \"backupOnStartup\" : false,",
@@ -359,6 +383,10 @@ mod tests {
                 hardcore: Some(true),
                 game_mode_locked: Some(true),
                 max_floating_cards: Some(6),
+                overlay_opacity: Some(80),
+                overlay_start_with_game: Some(false),
+                overlay_place: Some("right".to_owned()),
+                overlay_shortcut: Some("Ctrl+Alt+F5".to_owned()),
                 backup_enabled: Some(true),
                 backup_dir: Some("D:\\Copies".to_owned()),
                 backup_on_startup: Some(false),
@@ -514,6 +542,10 @@ mod tests {
               "hardcore" : "true",
               "gameModeLocked" : 1,
               "maxFloatingCards" : "6",
+              "overlayOpacity" : "80",
+              "overlayStartWithGame" : 0,
+              "overlayPlace" : 1,
+              "overlayShortcut" : ["Ctrl", "Space"],
               "unknown" : true
             }"#,
         );

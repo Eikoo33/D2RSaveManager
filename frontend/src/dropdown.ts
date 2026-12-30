@@ -2,8 +2,8 @@ import { onBeforeUnmount, ref, type Ref } from 'vue'
 import { floatingAround, openWindows } from './escape'
 
 /**
- * Home-made drop-down list, shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar and
- * CollectionProgressChart; `root` is the template reference of the element that holds the button and the list. `show()`
+ * Home-made drop-down list, shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions
+ * and CollectionProgressChart; `root` is the template reference of the element that holds the button and the list. `show()`
  * opens it, `close()` closes it, and so do a press elsewhere in the page and Escape. The page is listened to only while
  * the list is open; a component that goes away open stops listening to it.
  */

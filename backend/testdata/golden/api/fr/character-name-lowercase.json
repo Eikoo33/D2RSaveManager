@@ -128,6 +128,24 @@
               "Ajoute 1 à 10 pts de dégâts de Foudre",
               "+10 à la Force"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 134,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 105,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -189,6 +207,16 @@
               "Ralentit l’adversaire de 25%",
               "+15 à la Force",
               "+8 à la Dextérité"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 38,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -312,6 +340,15 @@
               "Ajoute 50 à 75 pts de dégâts de Foudre",
               "5% de mana volé à chaque coup",
               "10% de vie volée à chaque coup"
+            ],
+            "rolls": [
+              {
+                "place": "sockets",
+                "value": 2,
+                "min": 2,
+                "max": 3,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "+15 à la Force",
@@ -493,6 +530,16 @@
               "Résistance au Froid : +15%",
               "Ne peut pas être gelé"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 99,
+                "min": 80,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -551,6 +598,16 @@
               "+50% de chances de coup mortel",
               "Toucher la cible l’aveugle",
               "Ralentit l’adversaire de 30%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 205,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -794,6 +851,16 @@
               "+20 à l’absorption de la Foudre",
               "L’adversaire subit des dégâts de Foudre de 25"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 214,
+                "min": 180,
+                "max": 220,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -851,6 +918,16 @@
               "Résistance au Poison : +90%",
               "Effet du poison réduit de 50%",
               "+2 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 88,
+                "min": 60,
+                "max": 100,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -970,6 +1047,24 @@
               "+245 au score d’attaque",
               "Empêche les monstres de guérir",
               "Rend +20 PV"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 245,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 181,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1153,6 +1248,16 @@
               "+15 à toutes les résistances",
               "+4 à la portée lumineuse"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 64,
+                "min": 60,
+                "max": 80,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1215,6 +1320,16 @@
               "+30 au Mana",
               "+3 à la portée lumineuse"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 72,
+                "min": 60,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1276,6 +1391,16 @@
               "Dégâts contre les Morts-vivants : +100%",
               "+30% de chances de coup mortel",
               "+10 à toutes les résistances"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 45,
+                "min": 40,
+                "max": 60,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1397,6 +1522,16 @@
               "Dégâts réduits de 2",
               "+50% des dégâts subis sont soustraits au mana"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 47,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1456,6 +1591,16 @@
               "Défense augmentée de +175%",
               "Résistance au Poison : +75%",
               "Niveau 6 Explosion empoisonnée (30/40 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 175,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1517,6 +1662,16 @@
               "+37% des dégâts subis sont soustraits au mana",
               "10% de chances suppl. d’obtenir des objets magiques",
               "Conditions requises : -20%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 10,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [
               "+60 à la défense",
@@ -1582,6 +1737,16 @@
               "Résistance au Froid : +40%",
               "+5 à la portée lumineuse"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 40,
+                "min": 40,
+                "max": 50,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "+15 à l’Énergie",
               "+15 à l’Énergie",
@@ -1642,6 +1807,16 @@
               "+100% de dégâts supplémentaires",
               "-8 à la défense",
               "+15 à la Dextérité"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 100,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

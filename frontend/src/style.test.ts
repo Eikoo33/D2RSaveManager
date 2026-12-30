@@ -5,6 +5,7 @@ import { CLASS_COLOR } from './classIcons'
 import tooltip from './components/common/item-card/ItemTooltip.vue?raw'
 import css from './style.css?raw'
 import textures from './textures.css?raw'
+import overlayLists from './components/overlay/overlayListPart.css?raw'
 
 // files of the fonts folder: only the keys matter, none is loaded
 const fontFiles = Object.keys(import.meta.glob('./assets/fonts/*')).map((path) => path.split('/').pop()!)
@@ -54,6 +55,7 @@ const TITLES = [
   '.section-title',
   '.panel-title',
   '.card-band',
+  '.band-title',
   '.group-title',
   '.subgroup-title',
   '.sub-title',
@@ -118,8 +120,11 @@ const ratio = (text: string, background: string) => {
   return (light + 0.05) / (dark + 0.05)
 }
 
-/** contrast ratio of two colours of `:root` */
-const contrast = (text: string, background: string) => ratio(root(text)!, root(background)!)
+/** contrast ratio of two colours of `:root`, or written here, #rrggbb */
+const contrast = (...colours: [string, string]) => {
+  const [text, background] = colours.map((colour) => (colour.startsWith('#') ? colour : root(colour)!))
+  return ratio(text, background)
+}
 
 /** a colour (red, green, blue) under a black veil of this opacity */
 const under = (pixel: number[], veil: string) =>
@@ -175,7 +180,8 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     const stone = under([91, 90, 93], veil)
     const qualities = [...rule(css, ':root')!.matchAll(/(--q-[\w-]+): #/g)].map(([, name]) => name)
     expect(qualities.length).toBeGreaterThan(5)
-    for (const text of [...qualities, '--muted', '--faint', '--duplicate', '--warn', '--buffer', '--gold']) {
+    const others = ['--muted', '--faint', '--duplicate', '--warn', '--buffer', '--gold', '--worse', '--ok']
+    for (const text of [...qualities, ...others]) {
       expect(ratio(root(text)!, stone), text).toBeGreaterThanOrEqual(4.5)
     }
   })
@@ -206,6 +212,103 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     for (const background of backgrounds) {
       expect(contrast(text, background), background).toBeGreaterThanOrEqual(floor)
     }
+  })
+})
+
+describe('colours of two copies compared', { tags: ['integration'] }, () => {
+  // the highlight of the row whose cards are open, where it is the lightest, over the background of a hovered row
+  const LIT_ROW = '#483a22'
+
+  it.each([
+    ['--worse', '--worse-bg'],
+    ['--ok', '--better-bg'],
+  ])('keep %s readable on its band and its lines, and on the rows, hovered or lit', (text, own) => {
+    for (const background of [own, '--panel-2', '--panel-3', LIT_ROW]) {
+      expect(contrast(text, background), background).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('are the same in a row, on a band and on a line', () => {
+    for (const [name, worse, better] of [
+      ['SpareValues', 'dt.worse,\n.worse .values', 'dt.better,\n.better .values'],
+      ['CardBand', '.worse', '.better'],
+      ['ComparedLine', '.worse', '.better'],
+    ]) {
+      expect(rule(scoped(name), worse), name).toContain('color: var(--worse);')
+      expect(rule(scoped(name), better), name).toContain('color: var(--ok);')
+    }
+  })
+})
+
+describe('two cards side by side', { tags: ['integration'] }, () => {
+  const cards = scoped('ComparedCards')
+
+  // happy-dom computes no layout: the tops themselves were measured in a browser
+  it('share the rows of one grid down to the lines of their texts and of their rolls', () => {
+    expect(rule(cards, '.cards')).toContain('grid-template-rows: var(--rows);')
+    // the card of the favourite lists or of the buttons of the overlay leaves its row to the one that has none
+    expect(rule(cards, '.card :deep(:is(.item-favourite-lists, .card-actions))')).toContain('grid-row: lists;')
+    const ends = ".card.floating:has(> :is(.item-favourite-lists, .card-actions:not([style*='none']))) > .description"
+    expect(rule(cards, ends)).toContain('grid-row-end: lists-gap;')
+    const levels = rule(cards, '.card,\n.description,\n.card :deep(:is(.where, .rolls-panel, .rolls))')
+    expect(levels).toContain('grid-template: subgrid / subgrid;')
+    expect(rule(tooltip, '.aligned')).toContain('grid-template: subgrid / subgrid;')
+    expect(rule(tooltip, '.aligned :is(.props, .set, .sockets)')).toContain('display: contents;')
+  })
+
+  it('share the rows of their places too, one per line, beside the portrait of the owner', () => {
+    // a container cannot be a subgrid
+    expect(rule(cards, '.card :deep(.where)')).toMatch(/container: none;[^}]*grid-row: place \/ text;/)
+    expect(rule(cards, '.card :deep(.where > .lines)')).toMatch(
+      /display: grid;\s*grid-row: 1 \/ -1;\s*grid-template: subgrid \/ subgrid;\s*padding-left: 63px;/,
+    )
+    // it would be a line of the grid
+    expect(rule(cards, '.card :deep(.where > .lines::before)')).toContain('content: none;')
+    // out of the grid, in the size of a narrow card, whose width and gap are the room of the lines
+    expect(rule(cards, '.card :deep(.owner-portrait)')).toMatch(/position: absolute;[^}]*width: 52px;\s*height: 68px;/)
+  })
+
+  it('have the same width, and bands of one line', () => {
+    expect(rule(cards, '.cards')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));')
+    expect(rule(scoped('CardBand'), '.band')).toContain('white-space: nowrap;')
+  })
+
+  it('have their tools above the bands, which stay in view while the cards scroll', () => {
+    expect(rule(cards, '.band')).toMatch(/position: sticky;[^}]*z-index: 1;[^}]*top: 0;/)
+    expect(rule(cards, '.compared-cards > :deep(.tools)')).toContain('z-index: 2;')
+  })
+
+  it('have their tools on the line of the titles of the bands', () => {
+    const px = (text: string | undefined, name: string) => Number(new RegExp(`${name}: (-?\\d+)px;`).exec(text!)![1])
+    const middle = px(rule(cards, '.cards'), '--band') / 2
+    const buttons = px(rule(scoped('CardTools'), '.tools'), 'height') / 2
+    expect(px(rule(cards, '.compared-cards > :deep(.tools)'), 'top')).toBe(middle - buttons)
+  })
+
+  it('scroll together, never each one on its own', () => {
+    expect(rule(cards, '.scroll')).toMatch(/max-height: var\(--pair-height, none\);[^}]*overflow-y: auto;/)
+    expect(cards.match(/overflow/g)).toHaveLength(1)
+  })
+
+  it('are one under the other, each with its rows, where they would be too narrow', () => {
+    const stacked = cards.split('@container (width < 510px) {')[1]
+    // both cards are in one block: the band of the second one can stay in view below the first card
+    expect(rule(stacked, '.cards')).toContain('display: block;')
+    expect(rule(stacked, '.card')).toContain('display: contents;')
+    expect(rule(stacked, '.card.floating > .description')).toMatch(
+      /--band: 0px;[^}]*--block-gap: 0px;[^}]*grid-template: var\(--rows\) \/ minmax\(0, 1fr\);/,
+    )
+    expect(rule(stacked, '.card:last-child .band')).toContain('bottom: 0;')
+    // the tools are over the band in view, whichever it is
+    const bands = '.with-tools .card:first-child .band,\n  .with-tools .card:last-child .band'
+    expect(rule(stacked, bands)).toContain('padding-right: 98px;')
+    // the band spans every row: without this column, the grid of a single card would put the text beside it
+    expect(rule(cards, '.card > :deep(*)')).toContain('grid-column: 1;')
+    // the widths of the sub-tab under which a card would have less than 250 px beside its row
+    expect(rule(scoped('SpareView'), '.item-card')).toContain('width: min(618px, 40cqw + 12px);')
+    expect(rule(scoped('SpareView'), '.item-card.better')).toContain('width: min(618px, 60cqw - 5px);')
+    expect(scoped('SpareView')).toMatch(/\(width < 1245px\) \{\s*\.item-card\.spare \{\s*width: 320px;/)
+    expect(scoped('SpareView')).toMatch(/\(width < 860px\) \{\s*\.item-card\.better \{\s*width: 320px;/)
   })
 })
 
@@ -304,11 +407,13 @@ describe('fonts', { tags: ['integration'] }, () => {
 
   it.each([
     ['CollectionEntryDetail', 'entry.name'],
+    ['CollectionReferenceCard', 'entry.name'],
     ['ItemTooltip', 'item.name'],
     ['MercenaryAuras', 'aura.name'],
     ['QuestDetails', 'l.name'],
     ['QuestsPanel', 'q.name'],
     ['QuestsPanel', 'wp.name'],
+    ['ReferenceItemText', 'item.name'],
     ['SetPanel', 'm.name'],
     ['SheetItems', 'r.item.name'],
     ['SkillTreesPanel', 's.name'],
@@ -665,7 +770,6 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
   it('fills the height of the Favourites sub-tab with three windows, narrower on the sides in a narrow page', () => {
     const view = rule(scoped('FavouritesView'), '.favourites-view')
     expect(view).toContain('height: 100%;')
-    expect(view).toContain('container: favourites-view / inline-size;')
     const layout = rule(scoped('FavouritesView'), '.layout')
     expect(layout).toContain('height: 100%;')
     expect(layout).toContain('grid-template-columns: 272px minmax(0, 1fr) 348px;')
@@ -674,6 +778,20 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
       /@container favourites-view \(width <= 1300px\) \{\s*\.layout \{[^}]*: 232px minmax\(0, 1fr\) 300px;/,
     )
     expect(scoped('FavouritesView')).not.toContain('overflow')
+  })
+
+  it.each([
+    ['MoveView', 'move-view'],
+    ['FavouritesView', 'favourites-view'],
+  ])('never makes a card of %s higher than the sub-tab, which never scrolls as a whole', (view, name) => {
+    expect(rule(scoped(view), `.${name}`)).toContain(`container: ${name} / size;`)
+    expect(template(view)).toMatch(/class="item-card in-view"/)
+    expect(rule(css, '.card-column.in-view')).toContain('max-height: var(--card-limit, 100cqh);')
+  })
+
+  it('never makes the two cards of SpareView higher than the sub-tab', () => {
+    expect(rule(scoped('SpareView'), '.spare-view')).toContain('container: spare-view / size;')
+    expect(rule(scoped('SpareView'), '.item-card')).toContain('--pair-height: 100cqh;')
   })
 
   // stretched between two sides, it would cover the whole sub-tab
@@ -887,8 +1005,10 @@ describe('scroll bars', { tags: ['integration'] }, () => {
   })
 
   it('leaves no other colour of scroll bar', () => {
+    // the page of the overlay has no bar at all around its surfaces (overlayHtml.test.ts)
+    const inCss = ['scrollbar-width: thin', 'scrollbar-color: var(--gold-deep) #0a0908', 'scrollbar-width: none']
     for (const source of [css, ...Object.values(components)]) {
-      expect(source.match(/scrollbar-(color|width):/g) ?? []).toHaveLength(source === css ? 2 : 0)
+      expect(source.match(/scrollbar-(color|width):[^;]+/g) ?? []).toEqual(source === css ? inCss : [])
     }
   })
 })
@@ -903,6 +1023,9 @@ describe('tabs of the header and sub-tabs', { tags: ['integration'] }, () => {
     expect(tabBars).toEqual([
       './App.vue',
       './components/character-sheet/CharacterDetail.vue',
+      './components/common/item-card/CardTabs.vue',
+      './components/overlay/OverlayTabs.vue',
+      './components/settings/LogPanel.vue',
       './components/settings/SettingsDialog.vue',
       './components/stash/StashDetail.vue',
       './components/transfer/TransferView.vue',
@@ -1390,7 +1513,7 @@ const TILE = ':is(.tile-grid > li, .item-frame)'
 /** the item shown among the tiles, and the ticked favourites in both places */
 const MARKED = '#app :is(.tile-grid > li:is(.shown, .picked), .favourites-view li.picked)'
 /** the image of a tile, and the one of a row of the Favourites sub-tab */
-const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon'
+const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon'
 
 describe('tiles of the buffer and of the favourites panel', { tags: ['integration'] }, () => {
   const px = (value?: string) => Number(/^(\d+)px$/.exec(value ?? '')?.[1])
@@ -1481,6 +1604,14 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
     expect(rule(entries, '.name')).toContain('font-weight: 600;')
   })
 
+  it('gives the same look to a row of Sort out', () => {
+    const row = scoped('SpareRow')
+    for (const name of ['border', 'border-radius', 'background', 'padding']) {
+      expect(declared(row, '.entry', name), name).toBe(declared(css, TILE, name))
+    }
+    expect(rule(row, '.entry:hover')).toBe(rule(css, `${TILE}:hover`))
+  })
+
   it('outlines the asked item in gold twice as thick as its neighbours, without the fill of the item shown', () => {
     const asked = rule(entries, '.entry.target')!
     expect(asked).toContain('border-color: var(--gold);')
@@ -1497,7 +1628,7 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
   })
 
   it('lays the gold of the item shown over the background of its row, which nothing hides', () => {
-    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked))')
+    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked))')
     expect(mark).toContain('background-image:')
     expect(mark).not.toMatch(/background(-color)?:/)
     // the button of a result covers its row: it stays transparent, hovered or not
@@ -1538,6 +1669,129 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
 
   it('never cuts the image of a result: its row has no height of its own', () => {
     for (const selector of ['.result', '.pick']) expect(rule(results, selector)).not.toContain('height')
+  })
+})
+
+describe('card of the overlay', { tags: ['integration'] }, () => {
+  it('is never higher than its window: its head, buttons and tabs stay, its open tab gives its height, then its text', () => {
+    const surface = scoped('OverlaySurface')
+    const height = rule(surface, '.overlay-surface.floats')
+    // one more pixel: the window rounds its height down to a pixel of the screen, which would call a scroll bar
+    expect(height).toContain('max-height: calc(var(--screen-height) + 1px);')
+    expect(height).toContain('overflow: clip;')
+    expect(rule(surface, '.floats .overlay-head')).toContain('flex: none;')
+    expect(rule(surface, '.floats .overlay-content')).toContain('min-height: 0;')
+    expect(rule(scoped('OverlayCardActions'), '.card-actions')).toContain('flex: none;')
+    expect(rule(scoped('CardTabs'), '.subtabs')).toContain('flex: none;')
+    const part = components['./components/overlay/overlayCardPart.css']
+    expect(rule(part, '.card-part')).toContain('flex: 0 10000000000 auto;')
+    expect(rule(part, '.card-part')).toContain('min-height: 104px;')
+    expect(rule(part, '.text')).toContain('flex: 0 100000 auto;')
+    for (const name of ['OverlayCard', 'OverlayCardSet', 'OverlayReferenceCard'])
+      expect(components[`./components/overlay/${name}.vue`]).toContain('<style scoped src="./overlayCardPart.css">')
+    expect(rule(part, '.text')).toContain('overflow: hidden auto;')
+    expect(rule(scoped('OverlayReferenceCard'), '.no-copy')).toContain('flex: none;')
+  })
+
+  // its window grows up to the height of the screen: a limit of their own would make them scroll for nothing
+  it('never limits the height of its lists: neither the one of a tab, nor the menu of the favourite lists', () => {
+    expect(components['./components/overlay/overlayCardPart.css']).not.toContain('max-height')
+    expect(scoped('OverlayCopiesList')).not.toContain('max-height')
+    expect(rule(scoped('OverlayCardActions'), '.card-actions .lists-menu :deep(.lines)')).toContain('max-height: none;')
+  })
+
+  // the last part to give its height: the card would cut the lists that its window has no room for
+  it('scrolls the menu of the favourite lists when its text has no more height to give', () => {
+    const actions = scoped('OverlayCardActions')
+    const block = rule(actions, '.card-actions:has(> .lists-menu)')
+    for (const line of ['display: flex;', 'flex-direction: column;', 'flex-shrink: 1;', 'min-height: 118px;'])
+      expect(block).toContain(line)
+    const menu = rule(actions, '.card-actions .lists-menu')
+    for (const line of ['display: flex;', 'flex-direction: column;', 'min-height: 0;']) expect(menu).toContain(line)
+    expect(rule(actions, '.buttons,\n.message')).toContain('flex: none;')
+  })
+
+  it('gives a pair the same limit: both cards scroll together under their bands, without a shadow of their own', () => {
+    const pair = scoped('OverlayPair')
+    const height = rule(pair, '.overlay-pair')
+    for (const line of ['width: 618px;', 'max-width: 100%;', 'max-height: calc(var(--screen-height) + 1px);'])
+      expect(height).toContain(line)
+    const cards = rule(pair, '.overlay-pair > :deep(.compared-cards)')
+    for (const line of ['display: flex;', 'min-height: 0;', 'filter: none;']) expect(cards).toContain(line)
+    expect(rule(pair, '.bare :deep(.tools),\n.bare :deep(.grip::before)')).toContain('visibility: hidden;')
+  })
+
+  // a bar that took some width would cut the lines elsewhere: the text would need another height, and call it again
+  it('keeps the lines of its text whether they scroll or not', () => {
+    expect(rule(scoped('OverlaySurface'), '.floats .overlay-content')).toContain('container-type: inline-size;')
+    expect(rule(components['./components/overlay/overlayCardPart.css'], '.text > .tooltip')).toContain('width: 100cqw;')
+  })
+
+  it('never scrolls the page of its window, which the panel still does on a low screen', () => {
+    const page = ':root:has(> body > #app > :is(.overlay-surface.floats, .overlay-pair))'
+    expect(rule(css, page)).toContain('overflow: hidden;')
+    expect(rule(css, ':root.overlay')).not.toContain('overflow')
+  })
+
+  // a message in place of the item is under the head too
+  it('has a gold line under its head, the one above the part of a tab; the list of the copies has none', () => {
+    const under = '.text,\n.overlay-content > .note,\n.card-part'
+    const part = components['./components/overlay/overlayCardPart.css']
+    expect(rule(part, under)).toBe('\n  border-top: 1px solid var(--gold-deep);\n')
+    expect(rule(scoped('OverlayCopiesList'), '.overlay-content > .note,\n.card-part')).toContain('border-top: 0;')
+  })
+
+  it('writes the whole name of the item in its head, and never under the pin and the ✕', () => {
+    for (const [name, title] of [
+      ['OverlayCard', '.described'],
+      ['OverlayReferenceCard', '.name'],
+    ]) {
+      const body = rule(scoped(name), title)
+      for (const line of ['flex: 1;', 'min-width: 0;', 'padding-right: 56px;', 'overflow-wrap: anywhere;'])
+        expect(body).toContain(line)
+    }
+  })
+
+  // hidden, the buttons of its head keep their room
+  it('draws none of its buttons while the panel is folded, and does not move its head', () => {
+    const source = scoped('OverlaySurface')
+    expect(rule(source, '.overlay-surface.bare :deep(button)')).toMatch(/^\s*visibility: hidden;\s*$/)
+    expect(rule(source, '.floats .overlay-head')).toContain('padding-left: 20px;')
+    expect(source).not.toContain('.overlay-head.grip {')
+  })
+
+  // the shell makes the window of the card narrower on a screen under 960 logical px (`placement.rs` of d2r-overlay):
+  // a card that kept its 304 px would have its close button cut
+  it('is never wider than its window', () => {
+    const card = rule(scoped('OverlaySurface'), '.overlay-surface.floats')
+    expect(card).toContain('width: 304px;')
+    expect(card).toContain('max-width: 100%;')
+  })
+})
+
+describe('long lists of the overlay', { tags: ['integration'] }, () => {
+  // each growth would lay out again every row already drawn
+  it.each([
+    ['OverlaySpare', 'spare-rows', scoped('OverlaySpare'), '84px'],
+    ['OverlayFavourites', 'plain-rows', overlayLists, '48px'],
+    ['OverlayBuffer', 'plain-rows', overlayLists, '48px'],
+  ])('cost the browser nothing for their rows out of view, and keep their room: %s', (view, list, source, height) => {
+    expect(template(view)).toMatch(new RegExp(`<ul[^>]* class="[^"]*\\b${list}"`))
+    const row = rule(source, `.${list} :deep(.list-row)`)
+    expect(row).toContain('content-visibility: auto;')
+    expect(row).toContain(`contain-intrinsic-height: auto ${height};`)
+  })
+})
+
+describe('end of the rows drawn of a long list', { tags: ['integration'] }, () => {
+  // in a grid of tiles, it would have the frame of a tile
+  it('is never seen, whatever the look of the rows', () => {
+    expect(rule(scoped('GrowingRows'), '.end')).toContain('visibility: hidden;')
+  })
+  // the strip of the favourites of Transfer › Move scrolls sideways
+  it('comes near as soon on the left as above', () => {
+    const near = rule(scoped('GrowingRows'), '.near')
+    expect(near).toMatch(/right: 0;[^]*width: 1000px;[^]*height: 1000px;/)
   })
 })
 
@@ -1585,12 +1839,16 @@ describe('vertical gold bar of a selection', () => {
       'FavouriteListMenu.vue .line.on',
       'FavouriteLists.vue .lists li.on',
       'FolderSidebar.vue li.active:not(.drop)',
+      'OverlayCopiesList.vue .line[aria-current], .line[aria-current]:hover:not(:disabled)',
+      'OverlayListRow.vue .list-row:has(.copy[aria-current]:only-child), .copy[aria-current]:not(:only-child)',
+      "OverlaySearch.vue .option[aria-selected='true']",
       'QuestsPanel.vue tbody tr.selected > :first-child',
       // no selection: the notice of the simulated exchange of the weapons, with the same bar
       'SheetCharacter.vue .simulation',
       'SkillDetails.vue .facts tr.shown > :first-child',
+      'overlayCardPart.css .card-part li[aria-current]',
       'style.css #app .result:has(> .row.child.sel)',
-      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked))',
+      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked))',
     ])
   })
 
@@ -1628,7 +1886,7 @@ describe('vertical gold bar of a selection', () => {
 describe('marks of the item shown and of the item picked', { tags: ['integration'] }, () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked))'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked))'
   const child = '#app .result:has(> .row.child.sel)'
   const owners = [
     'ItemGrid',

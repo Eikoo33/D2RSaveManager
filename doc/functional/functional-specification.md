@@ -16,7 +16,7 @@ D2R Save Manager is a **local** manager for the saves of *Diablo II: Resurrected
 - find a mule that still has room;
 - regularly back up the saves into dated folders, with an optional git commit and push;
 - move items between characters and shared stashes, or inside a save (section 4.14);
-- keep named lists of favourite items and put a whole list in the move buffer (section 4.16);
+- keep named lists of favourite items, and tick some of these items to put them in the move buffer (section 4.16);
 - see the statistics of a character and of its mercenary, base and with their items, and the requirements of an item (sections 4.2 and 4.5).
 
 Out of scope:
@@ -560,7 +560,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Content**: the card is a column of rounded blocks. Its top band shows the portrait of the owner. Beside it, the band gives the name of the item, its owner, its place, its size and the folder of an archived owner. Under the band come:
     1. the description, never cut;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
-    3. the pieces of its set, or the copies of the unique or of the runeword.
+    3. one tab at a time: its copies, its rolls or the pieces of its set ([EF-OBJ-02](#ef-obj-02)).
   - **Place at the opening**:
 
     | Case | Place |
@@ -597,7 +597,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the properties and the set bonuses | hidden |
     | the line of an ethereal item or of an item with sockets | hidden |
     | the list of the socketed items | hidden |
-    | the favourite lists, the pieces of the set and the copies | hidden |
+    | the favourite lists, the tabs and their content | hidden |
 
     - Each card folds on its own. A new card always opens unfolded.
     - The card stays folded until the user unfolds it or closes it. A move, the pin, another tab of the sheet and a scan do not unfold it.
@@ -1306,6 +1306,7 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | the sheet of a mule ([EF-MULE-02](#ef-mule-02)) | the free cells and the room left per size |
     | the room search ([EF-MULE-04](#ef-mule-04)) | the room left for one size |
+    | the tab "Mules" of the overlay ([EF-OVL-10](#ef-ovl-10)) | the free cells, the room left for one size and its spots |
     | the Transfer tab, for a character that is a mule or not ([EF-DEP-04](#ef-dep-04)) | the free cells and the room left per size |
     | the Transfer tab, for each tab of a shared stash and for all of them together | the free cells only |
     | the Overview of the shared stash sheet, for the same tabs ([EF-COF-02](#ef-cof-02)) | the free cells only |
@@ -1372,6 +1373,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Gems**, by stone then by quality;
   - **Materials**, by subcategory: keys, organs, essences and token, shards, statues.
 
+  An item type without a place in these orders comes last, under "Other" / "Autres". The item types of this group are sorted by name. The order is the alphabetical order of the browser.
+
   Each item type has its icon and its quantity, each subcategory and each tab has its total. Empty stacks are ignored.
 
 - <a id="ef-cof-04"></a>**EF-COF-04** The Overview and Items tabs share the selected item, as on the character sheet. The item stays selected when another tab of the sheet is opened.
@@ -1430,12 +1433,60 @@ The interface is a web application, served on the user's machine by the backend,
   - **Shown**: the card of the item shows them ([`EF-OBJ-05`](#ef-obj-05)). Fields of the API: [data-model.md](../technical/data-model.md).
   - **Move warnings**: the strength and dexterity warnings of the move compare with these values ([`RG-DEP-08`](#rg-dep-08)).
 
-- <a id="ef-obj-02"></a>**EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
-  - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
-  - for a unique, a box that lists all its copies and their holders, the current copy highlighted. Its title is "Copies" / "Exemplaires". The number of copies is on the right;
-  - for a runeword, the box of [`EF-OBJ-06`](#ef-obj-06).
+- <a id="ef-obj-02"></a>**EF-OBJ-02** The sheet comes with the item's size in the inventory. The copies of the item, its [rolls](#ef-obj-07) and its set follow. Each one has its tab. One tab shows at a time.
 
-- <a id="ef-obj-06"></a>**EF-OBJ-06** Below the sheet of a runeword: a box of its copies, exactly like the box of a unique. The kind of the bases comes before the number ("Shields · 2" / "Boucliers · 2").
+  | Tab | When it exists | What it shows |
+  |---|---|---|
+  | "Copies" / "Exemplaires" | the item is a unique, a runeword, or a set piece owned several times | the box of the copies |
+  | "Rolls" / "Tirages" | the item has at least one roll | the box of the rolls ([EF-OBJ-07](#ef-obj-07)) |
+  | "Set" / "Ensemble" | the item belongs to a set | the box of the set |
+
+  - The first tab of the item is open. The user can choose another one. The chosen tab stays open for the next item, when this item has it too. It also stays for the next card that opens. The other cards already open keep their own tab.
+  - With a single tab, there is no tab bar. Its box shows at once.
+  - In the Transfer tab of the application, the card only shows the rolls.
+  - A mule has the badge "Mule" after its name, in the copies and in the set.
+
+  The boxes:
+  - Every box of the copies has the title "Copies" / "Exemplaires". The number of copies is on the right;
+  - **Set**: all the pieces of the set and the number of pieces owned. Each piece shows its holders and its location, archives included.
+  - **Copies of a set piece** owned several times: its copies and their holders. A single copy has no such box, because the band of the card already tells where it is.
+  - **Copies of a unique**: all its copies and their holders. The current copy is highlighted.
+  - **Copies of a runeword**: the box of [`EF-OBJ-06`](#ef-obj-06).
+
+- <a id="ef-obj-07"></a>**EF-OBJ-07** Rolls of a unique, of a set item or of a runeword. A roll is a value that the game picked in a range when it made the item ([Ranges of the variable values of an item](business-rules.md#ranges-of-the-variable-values-of-an-item)).
+  - **Where**: the tab "Rolls" / "Tirages" on the card of the item, under the favourite lists ([EF-OBJ-02](#ef-obj-02)). It is on every item card of the application, also in the Transfer tab and on the sheet of a backup. The card of the overlay has this tab too ([`EF-OVL-04`](#ef-ovl-04)).
+  - **When**: only for an item that has at least one roll. A folded card does not show it.
+  - **Each roll** shows:
+    - the text of the property, as in the description;
+    - a bar that places the value between the lowest one and the best one;
+    - the value, then the range.
+  - **Value**: it is the one of the roll alone. The text of the property can give another number:
+
+    | Case | What the text gives |
+    |---|---|
+    | the sockets give the same property | the total, with the socketed items |
+    | a runeword in a superior base | the total, with the bonus of the base |
+
+    - No reference save shows a runeword in a superior base. This case is still to check ([Value of the item and line of its card](business-rules.md#value-of-the-item-and-line-of-its-card)).
+
+  - **Value per level**: some values grow with the level of the character. The roll of such a value does not show. The game keeps this roll in a unit of its own. Only the runeword Fortitude has such a roll, on its life. The description still shows the line of this life. Example: "+90 to Life (Based on Character Level)".
+  - **Sockets**: when their number is a roll, they have their own line, "Sockets" / "Châsses".
+  - **Cases without a bar**:
+
+    | Case | What shows | Tooltip |
+    |---|---|---|
+    | the value is out of the range | "out of range" / "hors plage", the value and the range | "Outside the current range of the game." / "Hors de la plage actuelle du jeu." |
+    | the item does not have the property | "missing" / "absent" and the range. The text of the property gives its lowest value | "The item does not have this property." / "L’objet n’a pas cette propriété." |
+
+  - **Unidentified item**: its rolls show, like its properties.
+  - **Tall card**: many rolls can make a floating card taller than the window. The user scrolls to see its end:
+    - on the sheet of a character or of a shared stash, the card keeps its height and the sheet scrolls;
+    - in the Transfer tab, the card stays inside the window and scrolls inside itself. The rolls give their height first, then the description, then the favourite lists. The owner, the place, the size and the buttons of the card stay in view;
+    - in the Transfer tab, a card can have very little height. Its band is short when less than 420 px are free and the card does not fit. The band then loses the portrait, the name of the item, the owner, the place, the size and the folder. The text of the item takes their room. The buttons stay, and the card can still be moved. The favourite lists then give their height before the description. The two cards of Sort out change together. The whole band comes back as soon as there is room.
+  - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
+  - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
+
+- <a id="ef-obj-06"></a>**EF-OBJ-06** Tab "Copies" of a runeword: a box of its copies, exactly like the box of a unique. The kind of the bases comes before the number ("Shields · 2" / "Boucliers · 2").
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
   - The copies are sorted: active holders first, then by holder name. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
@@ -1445,6 +1496,17 @@ The interface is a web application, served on the user's machine by the backend,
   - A Phoenix made in a shield and a Phoenix made in a weapon are not.
   - The kind is that of the base, given by the game data, never deduced from a name.
   - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
+
+- <a id="rg-obj-08"></a>**RG-OBJ-08** Spare copies. The application compares the unique items, the set items and the runewords of the game mode shown. It finds two lists:
+  - **Spare copies**: the copies that the user does not need. The screens name them "Not as good or the same" / "Moins bons ou pareils". Another copy of the same item is kept. The kept copy is at least as good on every value. Each spare copy comes with the kept one and with the cells it takes in a grid.
+  - **Better than what is worn**: the stored copies that are better than the copy worn by a character or its mercenary. The screens name them "Upgrades" / "Améliorations". A stored copy of this list is never spare.
+  - **Worn items**: an item worn by a character that is not a mule, or by its mercenary, is never spare.
+  - **Mules**: an item worn by a mule ([EF-MULE-01](#ef-mule-01)) or by its mercenary counts as stored. It can be spare. It can be better than a worn one. No copy is shown as better than it. It takes no cell of a grid, so it counts for 0 cells.
+  - **Folders**: every folder is searched, archives included. Each copy gives its owner, its folder and its place.
+  - **Item seen twice**: an old copy of a character in an archive folder holds the same items as the active character. Such an item is one item. Only one of them is compared, the active one first.
+  - **Order**: by name in the item language.
+  - **Effect**: finding them changes nothing in the saves.
+  - **Business rule**: [Spare copies](business-rules.md#spare-copies). **Technical**: [Spare copies](../technical/rules-implementation.md#spare-copies).
 
 - <a id="rg-obj-07"></a>**RG-OBJ-07** The application describes each item with the game data of its kind of game. The Expansion and Reign of the Warlock have their own data.
   - **Kind of a save**: a character has the kind of its game version. A shared stash has the kind of its file name. A character of an unknown game version is described as one of Reign of the Warlock.
@@ -1534,12 +1596,13 @@ The interface is a web application, served on the user's machine by the backend,
   - **Searched**:
     - the name, the base, the code, the category and the quality;
     - the properties and set bonuses;
+    - for an ethereal item, the words "ethereal" and "éthéré", whatever the item language;
     - the sockets;
     - the socketed items;
     - the owner, its location, its class and its archive folder.
   - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
   - **Ligatures and apostrophes**: "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too. The rule is in [business-rules.md](business-rules.md#ligatures-in-the-searched-text).
-  - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets, filled or empty. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
+  - **Sockets**: one word finds every item with sockets. The words are "socket", "sockets", "socketed", "serti", "châsse", "châsses", "emplacement" and "emplacements". They work in both item languages. A number just before the word finds the items with exactly that number of sockets. Filled and empty sockets both count. The rule is in [business-rules.md](business-rules.md#sockets-in-the-searched-text).
   - **Field**: a ✕, "Clear the search" / "Vider la recherche", empties it. The cursor then goes back to the field. The ✕ shows only while the field holds text.
   - **Help**: the syntax is written under the field.
   - **Examples**: buttons under the help. A click on an example replaces the text of the field.
@@ -1673,9 +1736,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Blocks**, under each other:
     1. the description;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
-    3. the pieces of its set, or the copies of the unique or of the runeword.
+    3. one tab at a time: its copies, its rolls or the pieces of its set ([EF-OBJ-02](#ef-obj-02)).
   - **A copy** takes one line: its owner, then its place. The copy shown is in gold and bold.
-  - **Height**: the card never leaves the window. When the room is short, the third block shrinks first and scrolls. The description scrolls after it.
+  - **Height**: the card never leaves the window. When the room is short, the open tab shrinks first and scrolls. The description scrolls after it.
   - **✕** of the band closes the card and removes the choice. The row of the item takes the keyboard focus. ↑ / ↓ then go on from this row.
   - **Escape** does the same as ✕, wherever the focus is. Something else can use the key first. The first case that applies counts:
 
@@ -1915,7 +1978,7 @@ The interface is a web application, served on the user's machine by the backend,
   | Tab | Content |
   |---|---|
   | "General" / "Général", open first | the settings listed below |
-  | "Log" / "Journal" | the last events of the log ([`EF-JRN-03`](#ef-jrn-03)) |
+  | "Log" / "Journal" | the last events of the log of the application and of the log of the overlay ([`EF-JRN-03`](#ef-jrn-03)) |
   | "Data" / "Données" | the export and the import of the data (§ 4.21) |
 
   The General tab holds its settings in titled groups, on two columns:
@@ -2273,10 +2336,10 @@ Moving items between saves, and inside one save.
 
 - <a id="ef-dep-04"></a>**EF-DEP-04** Transfer tab ("Transfer" / "Transfert", after Items), sub-tab **Move** ("Move" / "Déplacer", [EF-FAV-01](#ef-fav-01)).
   - **Strip**, at the top. It holds:
-    1. the two sub-tabs;
+    1. the three sub-tabs;
     2. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
     3. the pick bar ([EF-DEP-02](#ef-dep-02)).
-  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole.
+  - **Windows**: they fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole. A tall item card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)).
 
     | Place | Window |
     |---|---|
@@ -2344,12 +2407,12 @@ Moving items between saves, and inside one save.
   - **Same place**: a drop exactly on the item's own place (same owner, place and cell, or slot of the same weapon set) does nothing.
   - **After a move**: the owners are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
   - **Floating cards**: hovering an item opens its card over the windows. This works on a grid, on a doll, in the buffer and in the Favourites panel. A favourite opens the card of its first copy.
-    - **Content**: the band, the description, then the favourite lists that hold the item. The card shows no copies.
+    - **Content**: the band, the description, the favourite lists that hold the item, then its rolls ([EF-OBJ-07](#ef-obj-07)). The card shows no copies.
     - **Band**: it shows the portrait of the owner, or a chest for a shared stash. It gives the name of the item, its owner, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer, it opens beside its tile.
-    - **Card of a favourite**: for an item of the Favourites panel, the card opens just above the panel, level with its tile. It does not cover the tiles nor the buttons of the panel, unless the user moves it. When the card is taller than the space above the panel, its description scrolls. The band and the favourite lists stay visible.
-    - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it. The card of a favourite stays above the panel. A card moved by the user keeps its place. A scroll does not move the cards.
-    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. When the tab opens again, the card is beside its grid.
+    - **Card of a favourite**: for an item of the Favourites panel, the card opens just above the panel, level with its tile. It does not cover the tiles nor the buttons of the panel, unless the user moves it. When the card is taller than the space above the panel, its parts scroll ([EF-OBJ-07](#ef-obj-07)).
+    - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it, inside the window. The card of a favourite stays above the panel. A card moved by the user keeps its place. A scroll does not move the cards.
+    - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. The card goes up only when the window becomes too low for it. The card still closes by itself, like any other card. If the tab opens again before the card closes, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one in front, focused or opened last. Without an open card, no item has this mark. When a card closes, the mark depends on the case:
 
       | Case | Mark |
@@ -2367,7 +2430,7 @@ Moving items between saves, and inside one save.
       - When the card closes, a keyboard focus outside it does not move. A focus left inside it by a click is lost.
       - Escape can empty a search field. This does not change the count.
       - The count does not run while another tab or sub-tab is shown. It starts again when the user comes back.
-    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time. It closes the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. Each tab counts its own cards.
+    - **Like the cards of a character sheet** ([EF-PERS-12](#ef-pers-12)): the move by the band, the pin, the fold, the limit of the number of cards, ✕ and the click outside work the same way. Escape closes one card at a time. It closes the one focused last, even pinned. A search field that has the focus and holds a text empties first. A card that grows stays inside the window. A tall card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)). Each tab counts its own cards.
 
     What a hover does. The first case that applies wins:
 
@@ -2401,7 +2464,8 @@ Moving items between saves, and inside one save.
     | another tab or sub-tab is shown | the cards come back with it, as they were |
 
 - <a id="ef-dep-05"></a>**EF-DEP-05** Move buffer ("tampon" in French), to collect items from several saves and drop them later.
-  - **Putting an item in it**: with the buffer button at the end of its row (sheets and results of the Items tab), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
+  - **Putting an item in it**: with the buffer button at the end of its row (sheets, results of the Items tab, spare copies), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
+  - **Putting several items in it**: with the button of a favourite list ([EF-FAV-05](#ef-fav-05)) or of the spare copies ([EF-DEP-08](#ef-dep-08)).
   - **The item stays in its save** until it is dropped ([RG-DEP-15](#rg-dep-15)).
   - **Marks**:
     - an item in the buffer carries a cyan buffer mark on its image and after its name ("In the buffer" / "Dans le tampon"). The banner of a group of copies shows `×N`;
@@ -2461,6 +2525,61 @@ Moving items between saves, and inside one save.
     | the Move sub-tab is shown, and a side shows the owner of origin | at the top of its window, as for a refused drop |
     | the Move sub-tab is shown, but no side shows this owner | above the windows |
     | the Move sub-tab is no longer shown | at the bottom right, as an error message |
+
+- <a id="ef-dep-08"></a>**EF-DEP-08** Sort out sub-tab of the Transfer tab ("Sort out" / "Faire le tri"). It lists the spare copies, and the stored copies better than a worn one. [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
+  - **Help line**, in the strip beside the sub-tabs. It is the sentence of the overlay ([EF-OVL-11](#ef-ovl-11)). It says which copies the user does not need. It also says that the application moves and deletes nothing by itself.
+  - **Two windows**, side by side. They fill the height of the screen. Each one scrolls its own content.
+
+    | Place | Window |
+    |---|---|
+    | left | "Upgrades" / "Améliorations": the stored copies better than a worn one |
+    | right | "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer": the spare copies. When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
+
+  - **Search field**, above the two windows. It filters both of them.
+    - The text is searched as in the Items tab ([EF-RECH-02](#ef-rech-02)).
+    - The left window keeps the rows whose stored copy is found. The right window keeps the rows whose spare copy is found.
+    - The filter follows the typing after a short delay. The rows already shown stay until the answer.
+    - The title of the right window counts the cells of the rows shown.
+    - An empty field shows every row.
+    - The field keeps its text when the user goes to another sub-tab.
+  - **Content of a row**: the image, the name, the owner and the place of the copy, then the [comparison of the two copies](#comparison-of-two-copies). A spare copy also gives the cells it takes in a grid. A copy worn by a mule or by its mercenary takes none, so its row gives no number. Each row has the buffer button ([EF-DEP-05](#ef-dep-05)).
+  - **Colours of the comparison**: the label and the values of the worse copy are amber. Those of the better copy are green. The two cards of the row have the same colours. The band of each card starts with the same word as its line.
+  - **Click on an owner**: it opens the owner on the copy. This works for both copies of the comparison.
+  - **Hover of a row**: it opens the cards of its two copies, side by side. The row is marked in gold. A band above each card names its copy:
+
+    | Window | First card, amber | Second card, green |
+    |---|---|---|
+    | "Not as good or the same" | "This one", "not as good" / "Celui-ci", "moins bon" | "Kept", "the best one" / "Gardé", "le meilleur" |
+    | "Not as good or the same", two copies with the same values | "This one", "the same" / "Celui-ci", "pareil" | "Kept", "same values" / "Gardé", "mêmes valeurs" |
+    | "Upgrades" | "Worn" / "Porté" | "This one", "better" / "Celui-ci", "meilleur" |
+
+    - The lines that differ are highlighted in the colour of their card. Each one gives its gap, such as "▼ 5" on the first card and "▲ 5" on the second one.
+    - A line can hold two values, such as the two ends of a damage. It then gives one gap per value: "▲ 0 / 2". A 0 means that the value is the same on both copies.
+    - A line can also count what the socketed items add. The compared value is then under it: "26 without its socketed items" / "26 sans ses objets sertis".
+    - Two copies with the same values have no highlighted line.
+    - Both cards are aligned. Each part starts at the same height on both. A part that only one copy has leaves an empty space on the other card.
+    - Each card gives the owner and the place of its copy. The rolls and the favourite lists of the copy are under it.
+    - Both cards are one card for the user. The user opens, moves, folds, pins and closes them together. They have one set of buttons. Their other gestures are those of the floating cards of Move ([EF-DEP-04](#ef-dep-04)).
+    - Cards higher than the sub-tab scroll together.
+    - In a narrow window, the second card is under the first one. Its band stays at the bottom until the user reaches it.
+  - **"Put all in the buffer"** / "Tout mettre dans le tampon", in the foot of the right window. It puts every spare copy in the buffer.
+    - When the search field filters the rows, the button takes the rows shown only. Its text gives their number: "Put these 12 in the buffer" / "Mettre ces 12 dans le tampon". For one row, it is "Put 1 copy in the buffer" / "Mettre 1 exemplaire dans le tampon".
+    - A sentence beside it says: "The buffer is in the Move sub-tab. Nothing moves before you drop an item there." / "Le tampon est dans le sous-onglet Déplacer. Rien ne bouge avant que vous y déposiez un objet.".
+    - The button is disabled during the action, and while there is no spare copy. During the action, it says "Putting in the buffer…" / "Mise dans le tampon…".
+    - A refused copy does not stop the next ones.
+    - The action goes on when the user leaves the sub-tab.
+    - It writes no save. So it works while the game runs ([RG-DEP-10](#rg-dep-10)).
+  - **Result of the button**: a block above the foot has one line per outcome. An outcome without a copy has no line. The block stays until its ✕ or the next use of the button.
+
+    | Outcome | Line |
+    |---|---|
+    | put in the buffer | "36 items put in the buffer." / "36 objets mis dans le tampon." |
+    | already there | "2 items were already in the buffer." / "2 objets étaient déjà dans le tampon." |
+    | no longer a spare copy, because the saves changed during the action | "Changed meanwhile, left where they are: {names}." / "Modifiés entre-temps, laissés à leur place : {names}." |
+    | refused | "Not put in the buffer: {names}. {reason}" / "Pas mis dans le tampon : {names}. {reason}". Each reason has one line |
+
+  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
+  - **Messages**: they are those of the overlay ([EF-OVL-11](#ef-ovl-11)). Each window gives its own message of an empty list, of a search without a result or of the first reading. The reason of a failed reading or of a failed search shows once, above the two windows.
 
 - <a id="rg-dep-01"></a>**RG-DEP-01** The Horadric Cube stays with its character.
 
@@ -2798,6 +2917,7 @@ Moving items between saves, and inside one save.
     - a bin button, to delete the backup ([EF-RST-04](#ef-rst-04)).
   - **Characters of a backup.** A click on a backup lists its characters inside the Restore window, in place of the backups.
     - The characters are simple rows, grouped by folder. They look like the rows of the narrow list ([`EF-PERS-07`](#ef-pers-07)). The active characters come first, then the archive folders.
+    - The archive folders are sorted by name. The order is the alphabetical order of the browser.
     - Above them, the window shows:
       - the way back, "All backups" / "Tous les backups";
       - the day of the backup;
@@ -2927,13 +3047,14 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 - **Routes**: [api.md](../technical/api.md#favourite-lists).
 - **Files**: [storage.md](../technical/storage.md#favourite-lists).
 
-- <a id="ef-fav-01"></a>**EF-FAV-01** The Transfer tab has two sub-tabs:
+- <a id="ef-fav-01"></a>**EF-FAV-01** The Transfer tab has three sub-tabs:
   - **Move** ("Move" / "Déplacer"), shown by default: the screen of [EF-DEP-04](#ef-dep-04), which takes the full width;
-  - **Favourites** ("Favourites" / "Favoris").
+  - **Favourites** ("Favourites" / "Favoris"): the screen of [EF-FAV-02](#ef-fav-02);
+  - **Sort out** ("Sort out" / "Faire le tri"): the screen of [EF-DEP-08](#ef-dep-08).
 
-  The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Both sub-tabs take the full width of the application.
+  The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its open cards. The sub-tab bar is at the left of the strip. Every sub-tab takes the full width of the application.
 
-- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole.
+- <a id="ef-fav-02"></a>**EF-FAV-02** The Favourites sub-tab has three windows, side by side. They fill the height of the screen. Each one scrolls its own content. The sub-tab never scrolls as a whole. A tall item card scrolls inside itself ([EF-OBJ-07](#ef-obj-07)).
 
   | Place | Window |
   |---|---|
@@ -2962,7 +3083,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     A refused addition from "Add items" shows an error toast instead.
   - **Window of the lists**. The lists are sorted by name regardless of case. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
     - Each list gives its number of items. When some are not found, it also gives their number: "3 items · 1 not found" / "3 objets · 1 introuvable".
-    - A click opens a list. The first one is open when none is chosen. The open list has a gold line on its left.
+    - A click opens a list. Its items show from the top. The first list is open when none is chosen. The open list has a gold line on its left.
     - ✎ ("Rename" / "Renommer") turns the name into a field. The name is selected in the field. The keys are written under it: "Enter renames, Escape cancels." / "Entrée renomme, Échap annule.".
 
       | Action | Result |
@@ -3046,7 +3167,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - It shows one line per list, in the order of the lists. A line holds a gold ★, the name of the list and its number of items ("12 items" / "12 objets").
     - It shows four lines at most. Beyond four, the lines scroll.
     - It comes right after the description, before the set or the copies.
-    - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move and Transfer › Favourites.
+    - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move, Transfer › Favourites and Transfer › Sort out.
     - A click on a name opens the Favourites sub-tab on this list, among the lists of the item ([EF-FAV-08](#ef-fav-08)).
     - It changes no list. It follows the card.
     - No box for an item in no list.
@@ -3197,7 +3318,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
 ### 4.17 Logs
 
-The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
+The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). The overlay writes a log of its own, in the same format. The Log tab of the Settings window shows both logs ([EF-JRN-03](#ef-jrn-03)). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
 
 - <a id="ef-jrn-01"></a>**EF-JRN-01** What the log records, in English, each line with its date, its level and its category:
 
@@ -3246,10 +3367,44 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a deletion of a dated collection refused ([EF-COL-15](#ef-col-15)) | information |
   | a deletion of a dated collection that fails ([EF-COL-15](#ef-col-15)) | error |
   | the dated collections turned off or on ([EF-COL-16](#ef-col-16)) | information |
+  | the opacity of the overlay changed | information |
+  | the start of the overlay with the game, turned off or on | information |
+  | the place or the shortcut of the overlay changed | information |
+  | an unknown place or shortcut of the overlay in the settings file | warning |
+  | the start and the stop of the overlay, in a file of its own | information |
+  | the overlay started or stopped by the application, with the reason: the menu of the icon, the game or Quit ([EF-OVL-05](#ef-ovl-05)) | information |
+  | a start of the application without the program of the overlay | information |
+  | a start of the overlay asked while one already runs | information |
+  | a stop asked a second time, for an overlay started by the application | information |
+  | the settings of the overlay opened from the menu of the icon, or not opened because the overlay does not run | information |
+  | the overlay that the application cannot start | warning |
+  | the start of an overlay that will not end at once if the application is killed ([EF-OVL-05](#ef-ovl-05)) | warning |
+  | an order that the overlay does not take, without an end by force | warning |
+  | an overlay ended by force, with the reason: it takes no order, or it does not end in time | warning |
+  | an overlay started by the application, then stopped by the user from its panel. When another program closes the open panel, the log says the same | information |
+  | an overlay started by the application that ends without being asked, with its exit code | warning |
+  | a check of the game for the overlay that fails | warning |
+  | the overlay that stops because the application no longer answers | information |
+  | a second overlay that ends at once, because one already runs on the same data folder | information |
+  | an order of the notification-area icon received by the overlay | information |
+  | a stop of the overlay asked in its panel | information |
+  | the shortcut that the overlay listens to, at its start and after a change | information |
+  | the band of the overlay shown for the first time | information |
+  | an opening of the overlay asked before its band shows, and ignored | information |
+  | the place that the overlay takes on the top edge of the screen, at its start or after a change. Nothing is recorded at the start when this place is the centre | information |
+  | an order of the notification-area icon refused by the overlay | warning |
+  | the overlay that cannot receive the orders of the notification-area icon | warning |
+  | a card of the overlay closed because too many cards are open | information |
+  | the shortcut or the keyboard that Windows refuses to the overlay | warning |
+  | the keyboard that Windows leaves to a card of the overlay | warning |
+  | an address or a message of the page of the overlay, refused | warning |
+  | the overlay that cannot start: WebView2 is missing, its data folder cannot be locked or its first window cannot be created | error |
+  | the overlay that stops just after its start, because its band cannot be created | error |
   | a dated collection paused, then resumed with the number of items added to its start ([EF-COL-16](#ef-col-16)) | information |
   | a resume of a dated collection that waits for a save that cannot be read, the first time; then while it still waits ([EF-COL-16](#ef-col-16)) | information; debug |
   | an export of the data, with its number of files and its size ([EF-DON-01](#ef-don-01)) | information |
-  | an export of the data that fails on a file that cannot be read | error |
+  | a log of the overlay left out of an export of the data, because it cannot be read ([EF-DON-01](#ef-don-01)) | warning |
+  | an export of the data that fails, because another file cannot be read | error |
   | an import of the data inspected, with its number of files and the version that exported it ([EF-DON-02](#ef-don-02)) | information |
   | an import of the data done, with the number of files of each kind, and the finds of each collection before and after | information |
   | an import of the data refused: not an export, a file that cannot be read, a backup, a deletion of a backup, another import or a restore of the collection running | information |
@@ -3271,9 +3426,16 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
-- <a id="ef-jrn-02"></a>**EF-JRN-02** Log level. The setting "Log level" / "Niveau des journaux" of the General tab chooses the lowest level written: Error, Warning, Information (default) or Debug. It applies as soon as the settings are saved, without a restart.
+- <a id="ef-jrn-02"></a>**EF-JRN-02** Log level. The setting "Log level" / "Niveau des journaux" of the General tab chooses the lowest level written: Error, Warning, Information (default) or Debug. It applies as soon as the settings are saved, without a restart. This setting concerns the log of the application only. The overlay always writes from the level Information.
 
-- <a id="ef-jrn-03"></a>**EF-JRN-03** Log tab of the Settings window: the last events of the log, the most recent on top, in a table.
+- <a id="ef-jrn-03"></a>**EF-JRN-03** Log tab of the Settings window. It has two sub-tabs:
+
+  | Sub-tab | Log shown |
+  |---|---|
+  | "Application" in both languages, open first | the log of the application |
+  | "Overlay" in both languages | the log of the overlay |
+
+  Each sub-tab shows the last events of its log in a table, the most recent on top. It keeps its own filters while the Log tab stays open.
 
   | Column | Content |
   |---|---|
@@ -3290,14 +3452,23 @@ The application keeps a log of what it does, to understand a problem afterwards 
   - The filter by level opens on the level written at present. While this level is not known yet, it opens on Debug.
   - Under the filters, the tab gives that level: "Level written at present: Information (General tab)" / "Niveau écrit actuellement : Information (onglet Général)". "General" is a link to the setting of the log level.
   - An entry of the filter below the level written is marked "(not written at present)" / "(non écrit actuellement)". It can still be chosen: the log may hold older lines, written when the level was lower.
-  - "Refresh" / "Actualiser" reads the log again. The log is also read each time the tab opens.
+  - "Refresh" / "Actualiser" reads the log again. The log is also read each time its sub-tab opens.
   - Without any event, the tab says "No lines" / "Aucune ligne".
+
+  The Overlay sub-tab works the same way, except for these points:
+
+  | Point | On the Overlay sub-tab |
+  |---|---|
+  | filter by category, column of the category | not shown. Every event of the overlay has the same category |
+  | level on which the filter by level opens | Information, the lowest level the overlay writes |
+  | level written at present, and the mark "(not written at present)" | not shown. The setting of the log level does not concern the overlay |
+  | no event, with the filter on Information or Debug | "The overlay has not written any event yet." / "L'overlay n'a encore écrit aucun événement." |
 
 - <a id="ef-jrn-04"></a>**EF-JRN-04** "Open the logs folder" / "Ouvrir le dossier des journaux" opens the folder of the log files in the Explorer of Windows. It is a button of the Log tab, a button of the Data tab and an entry of the menu of the notification-area icon.
 
-- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
+- <a id="rg-jrn-01"></a>**RG-JRN-01** Personal data. The application never sends the log anywhere. The zip of an export holds the log of the overlay ([EF-DON-01](#ef-don-01)). That log leaves the machine only with that zip. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
-- <a id="rg-jrn-02"></a>**RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
+- <a id="rg-jrn-02"></a>**RG-JRN-02** Size. There are two logs: the log of the application and the log of the overlay. Each one is a single file, cut when it reaches its size limit. A limited number of older files is kept, and the oldest is deleted. The limits are the same for both logs. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
 
 ### 4.18 Game modes
 
@@ -3423,6 +3594,8 @@ The data folder is the folder where the application keeps its settings, its hist
   |---|---|
   | the settings, when the new folder has settings too | merged: each setting of the old folder keeps its value, and the settings only the new folder has are kept |
   | the settings, otherwise | copied |
+  | the locks of the application and of the overlay | not copied. Each program creates its own again |
+  | the files of WebView2 | not copied. The overlay creates them again. Its recent searches are lost |
   | any other file, sub-folders included, that the new folder does not hold | copied |
   | any other file that the new folder already holds | replaced or kept, by the answer to the question below |
   | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
@@ -3480,6 +3653,22 @@ The data folder is the folder where the application keeps its settings, its hist
 
   - The lock of the game mode ([`EF-MOD-03`](#ef-mod-03)) is never changed by the installer.
   - A silent installation shows no page ([`EF-INS-03`](#ef-ins-03)). It writes a game mode only when the settings hold none. It writes the mode given as parameters, or Reign of the Warlock softcore without them.
+
+- <a id="ef-ins-06"></a>**EF-INS-06** Overlay and WebView2. The installer installs the overlay above the game with the application. The overlay needs WebView2, a component of Microsoft. Windows 11 already has it. When WebView2 is missing, the installer offers to install it with a box. The box is ticked. Its text is: "Download and install Microsoft Edge WebView2. It is missing from this computer. The overlay needs it. The rest of the application works without it." / "Télécharger et installer Microsoft Edge WebView2. Il manque sur cet ordinateur. L'overlay en a besoin. Le reste de l'application fonctionne sans lui."
+
+  | Case | What happens |
+  |---|---|
+  | WebView2 is there | no box. The installer downloads nothing |
+  | box ticked | the installer downloads WebView2 from Microsoft, then installs it for the user |
+  | box unticked, or download stopped by the user | WebView2 is not installed. The installation goes on |
+  | the download or the installation of WebView2 fails | a message says so and gives the address of WebView2. A silent installation shows no message. The installation goes on |
+  | silent installation | WebView2 is not installed, unless a parameter asks for it |
+
+  - Without WebView2, the application works and the overlay does not start.
+  - The box is offered at each installation while WebView2 is missing.
+  - An update or an uninstallation stops the overlay of the installation folder before it touches its files. It stops it even when the user started it by hand.
+  - An overlay started from another folder goes on.
+  - The uninstaller leaves WebView2 on the computer.
 
 ### 4.20 Collection
 
@@ -3605,7 +3794,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   | State | When |
   |---|---|
-  | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube too, though the saves hold it ([EF-COL-09](#ef-col-09)) |
+  | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube is missing too, though the saves hold it ([EF-COL-09](#ef-col-09)). A missing unique or set item opens its card ([EF-COL-07](#ef-col-07)) |
   | owned | found, and at least one copy is in the saves of the last scan |
   | no longer owned | found, but no copy is in the saves any more: shown with a discreet mark |
 
@@ -3617,17 +3806,34 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - Each line gives the owner, then the place. A place too long for its line is shortened. The tooltip of the line gives it whole.
   - Each line opens the sheet of its owner on the item.
 
-  A click on the tile of a found entry opens its card. Its top band gives the picture of the entry and its name. Under the band comes its find ([EF-COL-06](#ef-col-06)). The rest depends on the entry:
+  A click on a tile opens the card of its entry, when it has one. The card depends on the entry:
 
   | Entry clicked | What opens |
   |---|---|
   | owned | its card, which ends with its copies |
   | no longer owned | its card, which says that no copy is left in the saves |
-  | missing | nothing |
+  | missing, a unique or a set item | its card, which describes the item |
+  | missing, a rune or a runeword | nothing |
 
-  The card floats over the wall. The wall does not move.
+  **The card of a found entry** has a top band with the picture of the entry and its name. Under the band comes its find ([EF-COL-06](#ef-col-06)), then its copies.
 
-  - **Place**: the card opens on the right of the tile, level with its top. It opens on the left when there is no room on the right. It opens inside the visible part of the wall.
+  **The card of a missing unique or set item** describes the item from the data of the game. The user has no copy of it. The text is in the language of the items. The band of the card says "Missing" / "Manquant". Under the band:
+
+  - the picture, the name, the base, the quality, the type and the tier;
+  - the defense, the damage in one hand, in two hands and when thrown, the durability, the requirements, the sockets and the ethereal state. The card leaves out a line that does not concern the item;
+  - the properties. The card gives the range of a value that varies: "+(150-180)% Enhanced Defense". Its colour is not the one of the fixed values. A line with two ranges, "Adds (10-12)-(15-25) fire damage", keeps the colour of the fixed values;
+  - for a set item, its own bonuses, then the bonuses of its whole set. Each block has its title and its colour. Above its bonuses, a line says what they ask for: a number of pieces, or "Full set" / "Ensemble complet". Bonuses that give neither have no such line;
+  - the number of properties and set bonuses that could not be described, when there are some. The card calls them all "properties".
+
+  | Reading of the item | What the card gives under the band |
+  |---|---|
+  | in progress, no text read yet | the name of the item and "Loading…" / "Chargement…" |
+  | in progress again, after a change of the saves or of the settings | the text read before, until the new one |
+  | failed | the name of the item and the reason |
+
+  Every card floats over the wall. The wall does not move.
+
+  - **Place**: the card opens on the right of the tile, level with its top. It opens on the left when there is no room on the right. It opens inside the visible part of the wall. A card taller than this part starts at its top. The user scrolls the wall to read the rest.
   - **Scroll**: the card scrolls with its tile. The edge of the wall can then hide it.
   - **Tiles that move**: the tiles move when the window of the wall changes its size, when a group is folded or unfolded, and when the filter or the search changes the rows. The card stays beside its tile. A card moved by the user keeps its place.
   - **Long list**: beyond about ten copies, the list of the copies scrolls inside the card.
@@ -3652,8 +3858,8 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | the wall shows the tile | it goes back to the tile |
     | the filter, the search or a fold hides the tile | it goes to no control |
 
-    A click on the tile of a found entry or on a last find does not count as a click outside. It opens a card.
-  - **After a scan**: each card shows its entry as it is now. A card closes when its entry is no longer found in the collection shown.
+    A click on a tile that opens a card or on a last find does not count as a click outside. It opens a card.
+  - **After a scan**: each card shows its entry as it is now. The card of a found entry closes when its entry is no longer found in the collection shown. The card of a missing item closes when the item has been found, or when it is no longer in the collection shown.
   - **Filter, search or fold**: a card stays open when one of them hides its tile.
 
 - <a id="ef-col-08"></a>**EF-COL-08** Statistics of the collection. The tab gives them in the summary, under the list of the collections, and in the window "Statistics" ([EF-COL-18](#ef-col-18)).
@@ -3950,18 +4156,20 @@ The data of the application live in its data folder ([storage.md](../technical/s
   |---|---|
   | the settings | the buffers of the items to move |
   | the collection of each game mode | the versions set aside: characters, collections and dated collections |
-  | the dated collection of each game mode | the logs |
+  | the dated collection of each game mode | the log of the application |
   | the trophies of each game mode | the technical files of the data folder |
-  | the favourite lists of each game mode | |
+  | the favourite lists of each game mode | the files of the browser engine of the overlay |
   | the history of the scans and the history of the backups | the saves of the game |
+  | the log of the overlay, with its older files | |
 
-  - The Data tab lists what the export holds and what it does not hold. The saves are in the second list. The technical files of the data folder are in neither list.
+  - The Data tab lists what the export holds and what it does not hold. The log of the overlay is in the first list. The log of the application and the saves are in the second list. The technical files of the data folder are in neither list.
   - The Data tab also says where the files are. Its button "Open the logs folder" opens the logs folder ([EF-JRN-04](#ef-jrn-04)).
   - Each file is exported as it is, only when it exists. The export changes nothing.
-  - When a file cannot be read, nothing is exported, and the error names the file.
+  - The export leaves out a log of the overlay that cannot be read. The rest is exported. The window does not say that a log is left out. The log of the application records it as a warning.
+  - When any other file cannot be read, nothing is exported. The error names the file.
   - Each export, done or failed, is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
-- <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. What the zip does not hold is kept.
+- <a id="ef-don-02"></a>**EF-DON-02** Import of the data, from the Settings. The user chooses the zip of an export. The Data tab already says the rule before that choice. The files listed replace those of the application, without a copy. The log of the overlay is the exception. The import never writes it. The window does not list it. What the zip does not hold is kept.
   1. **Inspection**: the application checks the whole zip and shows what it holds, without writing anything:
 
      | Shown | Detail |
@@ -3996,7 +4204,8 @@ The data of the application live in its data folder ([storage.md](../technical/s
      - take those of the zip. Those in progress are set aside first.
 
      "Import" stays disabled until an answer is picked. The bottom of the window says why: "Choose which dated collections you keep." / "Choisissez les collections datées à garder.". This choice is asked whatever the setting. When the application still asks for the choice at the import, the same question comes, and "Import" waits for an answer.
-  3. **Import**: each file of the zip replaces the one on this machine, without a copy. The files the zip does not hold are kept.
+  3. **Import**: the files of the zip replace those on this machine, without a copy. The files the zip does not hold are kept.
+     - The log of the overlay is not imported. This machine keeps its own.
      - The trophies of the zip are added to those of the mode.
      - Each dated collection of the zip follows the rules of a restore ([EF-COL-11](#ef-col-11)). One choice of the user covers the whole zip.
      - A trophy of the zip can have the start date of the dated collection in progress. It then ends that dated collection, as at a restore, even when the zip holds no dated collection of that mode. That dated collection is the only file an import can delete.
@@ -4025,6 +4234,779 @@ The data of the application live in its data folder ([storage.md](../technical/s
     When the setting "Dated collections" is off, the message gives neither the dated collections nor the number of trophies, unless the user made a choice. The message stays on screen until the user closes it.
   - Each inspection, import and refusal is written to the log ([EF-JRN-01](#ef-jrn-01)).
 
+### 4.22 Overlay above the game
+
+The overlay is a small window above Diablo II: Resurrected. The application starts it with the game, or from the menu of its notification-area icon. The installer installs it with the application ([`EF-INS-06`](#ef-ins-06)). Its page also runs in a browser.
+
+- <a id="ef-ovl-01"></a>**EF-OVL-01** Settings of the overlay. They are in the overlay itself. The ⚙ Settings of the application do not show them.
+
+  | Setting | Field | Default |
+  |---|---|---|
+  | "Opacity" / "Opacité" | a slider from 10 to 100 %, in steps of 5, with its value | 50 % |
+  | "Place on the top edge" / "Place sur le bord haut" | a choice: "Left" / "Gauche", "Centre" / "Centre" or "Right" / "Droite" | centre |
+  | "Open and fold" / "Ouvrir et replier" | the keyboard shortcut, captured from the keys pressed | Ctrl + Space |
+  | "Start the overlay with the game" / "Lancer l'overlay avec le jeu" | a checkbox | ticked |
+
+  - The opacity applies to the background of every surface of the overlay. It also applies to the gold strip under the band and under the head of the panel.
+  - The texts, the images and the outlines stay opaque.
+  - Some light gold backgrounds do not follow the opacity:
+    - the chosen filter;
+    - the chosen part of the tab "Mules", the chosen size and the chosen favourite list;
+    - the chosen place;
+    - the chosen row;
+    - the ticked list of a card;
+    - the row under the pointer.
+  - Every window of the overlay follows the slider while it moves. These windows are the settings, the band, the open cards and the list of the copies.
+  - The opacity is saved when the user releases the slider. If the settings close before that, the windows take the saved opacity again.
+  - The place is saved as soon as it is chosen.
+  - To change the shortcut, the user activates its field, then presses the keys. The shortcut is saved at once.
+    - A shortcut needs Ctrl or Alt. Shift can be added. The last key is a letter, a digit, F1 to F12, Space or Tab.
+    - Shift without Ctrl or Alt is refused. Such a shortcut would take the capital letters from every program.
+    - Alt + Tab and Alt + F4 are refused, because Windows uses them. They are also refused with Ctrl or Shift added.
+    - The settings file follows the same rule. The application ignores a refused shortcut in the file. It then uses the default one.
+    - When the keys are refused, a red line under the field says what is expected. Nothing is saved. The field still waits for the keys.
+    - Escape stops the capture without any change. This Escape does not fold the overlay.
+    - The capture also stops when the field loses the keyboard.
+    - A button "Back to Ctrl + Space" / "Revenir à Ctrl + Espace" gives the default shortcut back. It shows only when the saved shortcut is not Ctrl + Space.
+    - When the save of the shortcut fails or is refused, the view shows the reason in red under the field.
+  - The overlay follows the chosen place and the chosen shortcut as soon as they are saved, without a restart. [EF-OVL-02](#ef-ovl-02) gives their effect.
+  - A second line shows under the shortcut when Windows refused the saved shortcut:
+
+    | Shortcut that still opens the overlay | Line |
+    |---|---|
+    | the former one | "Windows refused Ctrl + Shift + D. Ctrl + Space still opens the overlay." / "Windows a refusé Ctrl + Maj + D. Ctrl + Espace ouvre toujours l'overlay." |
+    | none | "Windows refused Ctrl + Shift + D. The overlay has no shortcut: click its band to open it." / "Windows a refusé Ctrl + Maj + D. L'overlay n'a pas de raccourci : cliquez sur son bandeau pour l'ouvrir." |
+
+    - The line is red. It gives no reason.
+    - The line goes away by itself when the saved shortcut works.
+  - There is no setting for the screen.
+  - A click on the checkbox saves it at once.
+  - A line under the checkbox says "The overlay stops when the game closes." / "L'overlay s'arrête à la fermeture du jeu.". This stop does not depend on the checkbox. [EF-OVL-05](#ef-ovl-05) gives every stop of the overlay.
+  - When a save fails or is refused, the view shows the reason in red. The saved values show again.
+
+- <a id="ef-ovl-02"></a>**EF-OVL-02** Opening of the overlay.
+
+  - A keyboard shortcut opens the overlay above the game. The same shortcut folds it. It is Ctrl + Space by default.
+  - The shortcut is a setting of the overlay ([EF-OVL-01](#ef-ovl-01)). The overlay follows a change as soon as it is saved, without a restart.
+  - Another program may already use the shortcut:
+
+    | Case | What happens |
+    |---|---|
+    | the overlay already has a shortcut | the overlay keeps it. It still works |
+    | every shortcut was refused since the start of the overlay | the overlay goes on without a shortcut. The user opens it with a click on the band |
+
+    In both cases, the log gives the refusal. The settings of the overlay show it too ([EF-OVL-01](#ef-ovl-01)). The overlay tries again every few seconds. It takes the shortcut once the other program no longer uses it.
+  - **Band**: it shows a dot, an arrow and the place of a count. The count is not there yet.
+    - The dot is green while the game runs. It is red while the game does not run. It is grey until the overlay knows the state of the game.
+    - The dot turns red about 2 s after the end of the game. It turns green about 10 s after the start of the game, often sooner. A scan in progress can delay these changes.
+    - The arrow points down while the overlay is folded. A click then opens the overlay.
+    - The arrow points up while the overlay is open. A click then folds it.
+  - The band comes back above the game each time the overlay opens or folds.
+  - The overlay opens on the last view shown. This view is the settings, or one of the [tabs](#ef-ovl-09).
+  - The first time, the overlay opens on the search.
+  - The overlay shows on the screen of the game. It shows on the main screen when the window of the game is minimised or not found. No setting chooses the screen.
+  - When the overlay starts, nothing shows until it knows its place. The band then shows at once at this place. It never jumps from one place to another at the start.
+    - This wait is short when the application answers. If the application does not answer, nothing shows. The overlay then stops by itself ([EF-OVL-05](#ef-ovl-05)).
+    - During this wait, the overlay has no shortcut yet. The keys go to the game as usual.
+    - The user can ask for the settings of the overlay from the menu of the icon during this wait. Nothing opens. The request is lost: the settings do not open later by themselves. The user asks again once the band shows.
+  - The overlay looks for the screen of the game when it starts, just before the band shows for the first time and each time it opens. If the game changed screen, the band goes there at the next opening.
+  - The open cards go to the new screen with the overlay ([EF-OVL-04](#ef-ovl-04)).
+  - **Place on the top edge**: the band stands at the left, at the centre or at the right of the top edge of the screen. The place is a setting ([EF-OVL-01](#ef-ovl-01)).
+    - At the left and at the right, the band keeps a small margin from the side of the screen. So do the search and the settings.
+    - The overlay follows a change as soon as it is saved, without a restart. The search and the settings move too when they are open.
+    - A card that is not pinned follows the search or the settings to the new place. A card that the user has moved stays where it is, pinned or not. Any other pinned card stays too, unless the [open list of the copies](#ef-ovl-04) needs its place.
+    - The cards opened afterwards take their places around the search or the settings.
+  - The search and the settings open right under the band. The first card opens beside them. These windows do not cover one another when they open. The next cards have [their own places](#ef-ovl-04).
+  - On a narrow screen, the search and the settings move to leave room for the card. If the room is still too small, the search, the settings and the card become narrower.
+  - On a low screen, the first card opens higher. It never goes higher than the bottom of the band. If the room is still too small, the card becomes shorter. On an even lower screen, the search and the settings become shorter too.
+  - Folding the overlay closes the cards that are not pinned. A pinned card stays on the screen.
+  - The overlay folds by itself when the user goes back to the game, for example with a click in the game. It stays open when the user goes to another application, such as a browser.
+  - The user folds the overlay with the arrow of the band, with Escape, with the shortcut or with the command `/fold` ([EF-OVL-07](#ef-ovl-07)). The search and the settings have no button that folds.
+  - **Escape** acts in the search, in the settings, in the list of the copies and in a card. While the [list of the copies](#ef-ovl-04) is open, Escape closes this list only. The next Escape folds the overlay. Held down, the key acts once. Three cases differ:
+
+    | Where Escape is pressed | What happens |
+    |---|---|
+    | in the settings, while the user types a new shortcut | only the typing of the shortcut stops |
+    | in a card, while its favourite lists are open | only these favourite lists close |
+    | in the band | nothing |
+
+  - Only two clicks in the overlay fold it: a click on the arrow of the band, and a click on `/fold` in the list of the commands. Any other click in a window of the overlay does not fold it.
+  - Windows can leave the keyboard to the game when the overlay opens. The overlay then does not fold by itself. The user folds it. A click in the search or in the settings gives the keyboard to the overlay. From then on, the overlay folds by itself again.
+  - Only one overlay runs per data folder. A second one opens no window and ends at once.
+
+- <a id="ef-ovl-03"></a>**EF-OVL-03** Search of an item in the overlay.
+  - **Place**: the search is the first [tab](#ef-ovl-09) of the overlay. Its field stays above the tabs, whatever tab is open.
+  - **Field**: it searches while the tab "Search" is open. It filters the list shown while another tab is open ([EF-OVL-09](#ef-ovl-09)). It takes the keyboard as soon as the overlay opens. A ✕, "Clear the search" / "Vider la recherche", empties it.
+  - **Search**: it is the search of the Items tab. The syntax is the same ([EF-RECH-02](#ef-rech-02)). The hidden items are the same ([RG-OBJ-01](#rg-obj-01)). A blank field searches nothing. A text that starts with "/" is a command, not a search ([EF-OVL-07](#ef-ovl-07)).
+  - **Quick filters**, one at a time:
+
+    | Filter | Items shown |
+    |---|---|
+    | "All" / "Tous" | every item |
+    | "Unique" / "Unique" | the uniques |
+    | "Set" / "Ensemble" | the set pieces |
+    | "Runeword" / "Mot runique" | the runewords |
+    | "Magic and rare" / "Magique et rare" | the rare items, then the magic items |
+    | "Bases" / "Bases" | the weapons and the pieces of armour of superior quality, then normal, then inferior |
+
+    "All" is in the interface language. The five other filters are in the item language. The quality of each row is in the item language too.
+  - **Row**: the image, the name in the colour of its quality, the base and the quality. A runeword is gold, like a unique. A rune is orange.
+    - A quantity of two or more follows the name: "Ber Rune ×4".
+    - The base is absent when it has the same name as the item. It is also absent when the copies have different bases.
+    - One item: its owner, with its archive folder, then its location.
+    - Several copies ([EF-RECH-05](#ef-rech-05)): the number of copies, the first three owners, then the number of the other owners. Example: "Eikar, Ilda, Lydia +2".
+    - An item that the Collection tracks: when it has a single row, this row also answers "Do I own it?" ([EF-OVL-08](#ef-ovl-08)).
+  - **Order of the rows**: by name. "Magic and rare" and "Bases" sort by quality first, in the order of the table above. The lines "Do I own it?" have [their own places](#ef-ovl-08).
+  - **Number of rows**: the first 100 rows are shown. When the search finds more, the foot says "100 of 247 rows shown" / "100 lignes affichées sur 247". The number shown can be a little higher than 100. When the text names items whose results are missing, the search adds the results of 5 of these items at most ([EF-OVL-08](#ef-ovl-08)).
+  - **Scrolling**: only the list of the rows scrolls. The panel has no scroll bar around it.
+  - **Choice**:
+
+    | Action | What happens |
+    |---|---|
+    | ↑ / ↓ | the choice goes through the rows and the [lines that open a card](#ef-ovl-08), from top to bottom. The first press chooses the first row or line |
+    | Enter | the chosen row or line opens. Without a choice, nothing opens |
+    | a click on a row, or on its number of copies | the row is chosen and opens |
+
+    Some of the lines that open a card are above the rows.
+
+    The text joins the recent searches after Enter or after a click on a row ([EF-OVL-06](#ef-ovl-06)). After Enter, it joins them even without a choice.
+
+    What a row opens depends on the copies that the search finds:
+
+    | Copies found | What opens |
+    |---|---|
+    | one | the [card](#ef-ovl-04) of this copy |
+    | several | the [list of these copies](#ef-ovl-04), and the card of the first one |
+
+    The user chooses a copy in this list. A click on the row closes its list when it is already open. The cards that are not pinned close too.
+
+    While the list is open, ↑, ↓ and Enter act in the list. These keys do not move the chosen row.
+
+  - **Time of the data**, at the foot: "Saves read at 09:14 PM" / "Sauvegardes lues à 21:14". When it was another day: "Saves read on 12/23/2026, 09:14 PM" / "Sauvegardes lues le 23/12/2026 21:14".
+  - **New data**: when the saves change, the results are read again. The text and the filter stay. The chosen row stays chosen when the new results still hold it.
+  - **Choice lost**: a row that leaves the results is no longer chosen. When it comes back later, it is not chosen again. An emptied field loses the choice too. A failed search keeps it.
+  - **Reopening**: the text, the filter and the open tab are still there.
+  - **Messages**:
+
+    | Case | Message |
+    |---|---|
+    | the field is blank, and there is no recent search | "Type a name or a property." / "Saisissez un nom ou une propriété." |
+    | the field is blank | "Type / for the commands." / "Tapez / pour les commandes.", under the recent searches or under the message above |
+    | the field holds a text, and neither an item nor an entry of the Collection matches | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
+    | the field holds a text, and the game mode has no save | the message of the Items tab, which names the mode |
+    | the backend does not answer | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?", in red |
+    | the backend refuses the search | its message, in red |
+
+    - A message in red takes the place of the other messages of this table. The search shows only one message in red at a time. The result of a command has its own lines, above this message. A failed command writes its reason in these lines, in red too ([EF-OVL-07](#ef-ovl-07)).
+    - The search asks for two things: the items, and the entries of the Collection that the text names ([EF-OVL-08](#ef-ovl-08)). Each one can fail alone:
+
+      | What fails | Message in red | What stays under it |
+      |---|---|---|
+      | the search of the items | its reason | the entries, on 5 lines at most. The results leave |
+      | the reading of the entries | its reason | the results, without any answer "Do I own it?". The lines of the entries leave |
+      | both | the reason of the search of the items | nothing |
+      | the backend stops answering after a search | "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" | everything, until the next search |
+
+    - When the field becomes blank, the rows and the reason of a failed search leave at once. While the backend does not answer, the message "Backend unreachable: is it running?" / "Backend injoignable : est-il démarré ?" stays.
+  - **Failed search**: it starts again by itself.
+    - When the backend refuses the search, a new search starts every few seconds.
+    - When the backend does not answer, a new search starts once it answers again.
+
+- <a id="ef-ovl-04"></a>**EF-OVL-04** Card of an item in the overlay. The first card opens beside the search or the settings. Several cards can be open at once. A row of the spare copies or of the upgrades opens [two cards](#two-cards-in-the-overlay) in one window. They count as one card.
+  - **Choice of a copy**: a row of the search can have several copies. A click on this row, or Enter on it, opens the list of these copies. It also opens the card of the first copy. The list is a small window beside the search. It shows the copies that the search finds. The number counts the same copies. It can also count the copies set in a socket. These copies have no line in the list ([EF-OVL-08](#ef-ovl-08)).
+
+    | Action | What happens |
+    |---|---|
+    | a click on a row with several copies, without an open list | the list opens, with the card of its first copy |
+    | the same click, when the list shows this row | the list closes. The cards that are not pinned close too |
+    | the same click, when the list shows another row | the list takes the copies of the clicked row. The card of its first copy opens |
+    | a click on a row with a single copy, while the list of another row is open | the list closes and the card opens. ↑ and ↓ go through the rows again |
+    | a click on a line that opens a [reference card](#card-of-an-item-without-a-copy), while the list of a row is open | the same |
+    | Enter on a row with several copies, without an open list | the list opens, with the card of its first copy |
+    | ↑ / ↓ in the search while the list is open | the highlight goes to the previous or to the next copy. It stops at the first one and at the last one |
+    | Enter in the search while the list is open | the card of the highlighted copy opens. The list stays open |
+    | a click on a copy of the list | the card of this copy opens. The list highlights this copy and stays open |
+    | the ✕ of the list | the list closes |
+    | Escape | the list closes. The next Escape folds the overlay. [EF-OVL-02](#ef-ovl-02) gives the cases where Escape does something else |
+    | the text of the search or the quick filter changes | the list closes. A typed command changes the text too |
+    | the settings open | the list closes |
+    | another [tab](#ef-ovl-09) opens | the list closes |
+    | the overlay folds | the list closes too |
+
+    - **Row chosen just after typing**: the user can choose a row before the new results come.
+      - The list already holds the copies of the new text. The card describes the first copy of this list.
+      - The new results then come. A copy chosen in the list keeps its card.
+      - When the new results no longer hold the row, the list closes. It also closes when the new search fails.
+    - **Number of copies**: it is marked while its list is open. A click on this number does the same as a click on its row.
+    - **Single copy**: when the search finds a single copy, the row has no list. A click on the row, or Enter, opens the card of this copy at once.
+      - A second click on the same row closes this card, unless it is pinned. Enter never closes it.
+      - The next click opens the card again.
+      - A line that opens a [reference card](#card-of-an-item-without-a-copy) follows the same rule.
+    - **Another row**: its card takes the place of the open card that is not pinned ([Another item](#another-item)). The pinned cards stay.
+    - **Highlight**: the first copy is highlighted when the list opens. An arrow or a click moves the highlight.
+      - When the saves change, the highlight stays on its copy. When this copy is gone, the first one is highlighted again.
+      - After an arrow, the list scrolls to the highlighted copy.
+      - The pointer does not move the highlight. It only puts a lighter mark on the copy under it.
+    - **Keyboard**: it stays in the search when the list opens. The user can type another text at any time.
+      - When the user holds Enter down, only the list and the card of its first copy open.
+      - Once the list is closed, ↑ and ↓ go through the rows again. They start from the chosen row.
+      - A second click on a row closes its card. This row is then no longer chosen. ↓ takes the first row or line that opens something. It can be a line above the rows.
+      - A pinned card stays open after this second click. Its row stays chosen.
+    - Each line gives the owner and the place of a copy, as in the card. The title gives the name of the item.
+    - Example: the text `shako -mule` finds three of the five copies of an item. The number says 3, and the list has three lines.
+    - Spaces before or after the text do not change the search. The list stays open.
+    - The list follows the saves. A copy that is gone leaves the list. The number of the row changes too.
+    - When the search finds no copy any more, the list says "No item matches the search." / "Aucun objet ne correspond à la recherche.".
+    - When the reading fails, the list gives the reason in red, like the card.
+    - The list does not count in the number of cards.
+    - The user cannot move nor pin the list.
+    - The card of a copy is a card like the others. The rules below apply to it.
+  - **Head**: its title is the name of the item, in the colour of its quality. A runeword is gold, like a unique. A rune is orange. The pin and the ✕ are on the right.
+    - The owner of the copy described is under the title. The place of the copy is under its owner. A mule has its badge. An archived character shows the name of its folder.
+    - A long name goes on the next line. It is never cut, and never goes under the pin and the ✕.
+    - A gold line closes the head. The description is under this line.
+    - The card has no item to show during the first reading, after a failed reading, or when the item is gone. The title is then "Item card" / "Carte de l'objet". Nothing is under this title.
+  - **Description**: the item as in the game, in the item language ([EF-OBJ-01](#ef-obj-01)). Its name is there too, under its image. When an item has several copies, the card describes the copy that the user has opened.
+  - **Buttons**: they are under the description. They act on the copy described.
+
+    | Button | What it does |
+    |---|---|
+    | "Put in the buffer" / "Mettre dans le tampon" | puts the copy in the move buffer. The button then says "In the buffer" / "Dans le tampon". A new click removes the copy |
+    | "☆ Favourite" / "☆ Favori" | opens the favourite lists in the card. The user ticks a list or unticks it ([EF-FAV-03](#ef-fav-03)). The star is filled when the copy is in a list |
+
+    - The overlay never moves an item. The buffer only marks it for a later move, in the application. Both buttons work while the game runs ([RG-DEP-10](#rg-dep-10)).
+    - Some items can never go in the buffer ([RG-DEP-15](#rg-dep-15)). They have no buffer button, like in the lists of the application.
+    - Some items cannot be favourites ([RG-FAV-02](#rg-fav-02)). The second button is then disabled. Its tooltip says why.
+    - The user creates a list in the application, not from the card. The card has no text field, because it never takes the keyboard from the game.
+    - Without any list, a click on "☆ Favourite" shows a line under the buttons: "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application.".
+    - The card has no link to manage the lists. The application does it.
+    - A refusal shows in red under the buttons. It leaves at the next action, or when the saves change.
+    - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). The card can be the first to learn it. The message then shows under its buttons until the user closes it. The application does not show it again.
+  - **Tabs**: they are under the buttons. A tab shows only when it has something to say about the item.
+
+    | Tab | When it shows | Content |
+    |---|---|---|
+    | "Rolls" / "Tirages" | the item has at least one roll | its number of rolls, then each roll ([EF-OBJ-07](#ef-obj-07)) |
+    | "Set" / "Ensemble" | the item belongs to a set | the pieces of the set |
+
+    - A click opens a tab. The card opens on the first one.
+    - With a single tab, the card has no tab bar. It shows the content of this tab under the buttons.
+    - The card can take another item. The chosen tab stays open when the new item has it too.
+  - **Other copies**: the card does not list them. The list beside the search shows the copies that the text finds. The card of the application keeps its tab "Copies" / "Exemplaires" ([EF-OBJ-02](#ef-obj-02)).
+  - **Set**: the name of the set and the number of pieces owned, then every piece of the set. The names of the set and of its pieces are in the item language.
+    - Each piece shows one line per copy: its owner, then its place. A mule has the badge "Mule" after its name. An owner of two copies has two lines. The active owners come first. The archived ones follow, with the name of their folder.
+    - A piece that nobody has shows "Not owned" / "Non possédé".
+    - The list marks the piece and the copy described.
+    - The user cannot open an owner from the card. A click on a piece or on an owner does nothing.
+    - When the pieces cannot be read, the tab gives the reason in red. The pieces already read stay under it. The card tries again every few seconds while the application runs.
+  - **Fixed parts**: the head, the two buttons and the tab bar never move.
+  - **Height**: the card shows whole, without a scroll bar, as long as the screen has room.
+    - When the card would pass the bottom of the screen, it goes up, just enough. It does not go up over the band. A pinned card and a card moved by the user go up too.
+    - A card that went up can cover the head of a card behind it, when both share a column.
+    - The overlay can place this card again, for another item or beside the list of the copies. The card then comes down as far as its height allows. A card that the user has pinned or moved does not come down.
+    - The content can be higher than the screen under the band. Parts of the card then get shorter and scroll. A part does so only when the previous ones are not enough:
+      1. the list of the open tab;
+      2. the description, in its own area;
+      3. an open menu of the favourite lists.
+  - **Changes**: the card follows the saves. It keeps the copy that the user has opened, whatever its rank.
+  - **Item gone**: the card says "This item is no longer in the saves." / "Cet objet n'est plus dans les sauvegardes." as soon as its copy is gone. It does so even when other copies are left. It never shows another copy in its place.
+  - **Item lost by the card**: the card shows the same message when it no longer recognises its item. The item can still be in the saves. A new search then finds it.
+
+    | Item of the card | The card loses it when |
+    |---|---|
+    | an item without an identifier in the game, like a rune or a gem | its number in its save no longer names it, or its character changes folder |
+    | a duplicate, with another one in the same save | the same cases as in the row above, or its content changes |
+    | a duplicate, with the other ones in other saves | it changes owner, or its character changes folder |
+    | an item that has an identifier in the game | it becomes a duplicate |
+    | a duplicate | it is no longer a duplicate |
+    | a runeword | the item language changes, and the runeword has another name in the new language |
+
+    The card keeps a stack of runes, of gems or of materials when only its quantity changes.
+  - **Failed reading**: the application does not answer, or refuses. The card gives the reason in red. It tries again every few seconds while the application runs.
+  - <a id="card-of-an-item-without-a-copy"></a>**Card of an item without a copy to show** (reference card): a [line of the search](#ef-ovl-08) opens it. It exists for a unique and for a set item only. It describes the item, not a copy.
+
+    | Item of the line | Example |
+    |---|---|
+    | the user has no copy | an item never found |
+    | every copy is in a socket | a jewel set in a helm |
+    | the text leaves out every copy | `gnasher -mule`, when only mules have this item |
+
+    | Part | Content |
+    |---|---|
+    | head | the name of the item, in the colour of its quality. A gold line closes the head |
+    | description | the same text as on [the card of a missing item](#ef-col-07) of the Collection tab, in the item language |
+    | last line | what the saves hold of this item (table below) |
+
+    | Copies in the saves | Last line |
+    |---|---|
+    | none | "No copy in the saves." / "Aucun exemplaire dans les sauvegardes." |
+    | only in a socket of another item | "Only socketed in another item." / "Seulement serti dans un autre objet." |
+    | at least one outside a socket | none |
+
+    - In the description, a value that varies shows its minimum and its maximum.
+    - This card has no button for a copy and no tab.
+    - The last line follows the saves, as in the table above. The card stays open when the player finds the item. When the new copy is outside a socket, the last line disappears. When it is in a socket, the last line says "Only socketed in another item." / "Seulement serti dans un autre objet."
+    - The last line waits until the copies have been read, those in a socket included.
+    - The head shows the title "Item card" / "Carte de l'objet" until the item has been read. It keeps this title when the first reading of the item fails.
+    - The card can fail to read its item again. The name then stays in the head. The reason takes the place of the description and of the last line.
+    - It is a card like the others. The rules on failed readings, on the number of cards, on their place, on the pin and on the fold apply to it.
+  - <a id="another-item"></a>**Another item**:
+
+    | Case | Result |
+    |---|---|
+    | its card is already open, pinned or not | this card goes above the others. The other cards that are not pinned close |
+    | one or more cards are not pinned | the item takes the place of the card opened last among them. The other cards that are not pinned close |
+    | every open card is pinned | a new card opens |
+
+    The pinned cards stay, within the limit below.
+
+  - **Number of cards**: the limit is that of the floating cards of the application ([EF-PERS-12](#ef-pers-12)). It is 10 by default. Beyond it, the oldest card closes, even pinned. The overlay counts its own cards only.
+  - **Place of the next cards**: a card takes the first free place, in this order:
+
+    1. at the right of the search or the settings;
+    2. at the left of the search or the settings. The first card opens there when the overlay is at the right of the screen;
+    3. a little lower than the first card, step by step. The head of the card below stays in view;
+    4. the same steps a little further towards the search or the settings, when the bottom of the screen stops the previous ones;
+    5. exactly on the place of the first card, when no place is free.
+
+    When the list of the copies is open at the left of the search, the first two lines change places. The card first looks for a place at the left, then at the right.
+
+    A new card does not take the place of the open list of the copies, as long as another place beside the search or the settings is free. Otherwise, it can cover a part of the list.
+
+    A card that is already open can go to a new place by the same rule:
+
+    | Card | When the user chooses an item |
+    |---|---|
+    | not pinned, and it takes the item | it goes to the first free place |
+    | not pinned, and it already shows this item | it goes to the first free place |
+    | pinned | it does not move, unless the list of the copies needs its place |
+    | moved by the user | it does not move |
+
+  - **Place of the list of the copies**: the list opens against the search, at its right if there is room. The card stands on the other side of the list.
+
+    | Room beside the search | Places, from left to right |
+    |---|---|
+    | the list and the card both fit at the right | search, list, card |
+    | they do not both fit at the right, but both fit at the left | card, list, search |
+    | they fit on neither side, and the search goes to the left | search, list, card |
+    | they fit on neither side, and the search goes to the right | card, list, search |
+    | the screen is too narrow for the three | search, list |
+    | the screen is too narrow, and the overlay is at the right | list, search |
+
+    The list and the card can fit on neither side. If the screen is wide enough for the three, the search first makes room for them:
+
+    - The search goes the shorter way. It goes no further than needed.
+    - When both ways have the same length, it goes to the left. This is the case with the overlay at the centre.
+    - With the overlay at the right, it goes to the right.
+    - A card that the user has moved can take the room on one side. The search can then go the other way. With the overlay at the centre, it goes to the right when this card takes the room at the right.
+    - The band does not move.
+    - The search comes back to its place when the list closes.
+    - A card alone never moves the search.
+
+    On a screen too narrow for the three, the search does not move. The card covers a part of the list.
+
+    A pinned card can take the place that another card needs beside the list. The search then goes further away, in the direction opposite to the list. The list and the two cards then fit on the same side. When the screen is too narrow, the card that is not pinned takes another place.
+
+    Cards that the user has moved can take the places of the list and of its card. The list and the card can then stand on both sides of the search.
+
+    An open card can stand where the list opens. The table says what each kind of card does:
+
+    | Card | When the list opens | When only the list closes |
+    |---|---|---|
+    | not pinned | it goes beside the list | it comes back against the search, if this place is free |
+    | pinned, on the place of the list | it goes beside the list | it does not move |
+    | pinned, elsewhere | it does not move | it does not move |
+    | moved by the user, pinned or not | it does not move. The list takes another place | it does not move |
+
+  - **Pin**: a button of the head. Its tooltip is "Pin this card" / "Épingler cette fiche". On a pinned card, its tooltip is "Unpin this card" / "Détacher cette fiche". A new card is not pinned. A pinned card stays on the screen when the overlay folds. While the overlay is folded:
+    - the card keeps its description and the content of its open tab;
+    - the card shows no button: no pin, no ✕, no "Put in the buffer", no "☆ Favourite", no tab;
+    - the two buttons under the description leave no empty place. The card gets shorter. A message under these buttons stays;
+    - the tab bar leaves no empty place either. The tab that was open keeps its content. It is still open when the bar comes back;
+    - the places of the pin and of the ✕ stay empty;
+    - the head no longer shows the dots of the move;
+    - an open menu of the lists closes;
+    - the card never takes the keyboard from the game;
+    - a click on the card goes through it and reaches the game;
+    - the user cannot move, unpin nor close the card. The user opens the overlay first. The card then gets its buttons and its height back. It receives the clicks again.
+  - **Change of screen**: the game can go to another screen. The overlay goes there at its next opening ([EF-OVL-02](#ef-ovl-02)).
+    - Every open card goes with it. Only pinned cards are still open at that moment.
+    - A card keeps the same place on the new screen, even when the user has moved it. If it would leave this screen, it moves just enough to be whole inside.
+    - A card takes the width of the cards of the new screen. This width is smaller on a narrow screen.
+    - A card that is too high for the new screen becomes shorter. It gets its height back on a higher screen.
+  - **Move**: the user drags a card by its head, outside the buttons. The dragged card goes above the others. It stays inside its screen. It can cover the panel, the band and the button of the band. At the next opening or fold, the band goes back above the card. The card keeps its place until it closes, even on another screen. It only goes up when its content no longer fits below (see **Height**). The overlay does not remember this place afterwards.
+  - **Closing**: the ✕ closes its card. Escape folds the whole overlay. The cards that are not pinned close with it. While the list of the copies is open, Escape closes this list only, even in a card. The next Escape folds the overlay. When a card closes, its row in the search is no longer chosen. However, the row stays chosen while another card shows a copy of the same item.
+
+- <a id="ef-ovl-05"></a>**EF-OVL-05** Start and stop of the overlay.
+
+  | Event | What happens |
+  |---|---|
+  | the game starts | the overlay starts, if the setting "Start the overlay with the game" asks for it ([EF-OVL-01](#ef-ovl-01)) |
+  | the game closes | the application asks the overlay to stop, whatever the setting and however the overlay was started |
+  | the user quits the application from its icon | the application asks the overlay to stop, then stops itself |
+  | the user stops the overlay with the command `/quit` ([EF-OVL-07](#ef-ovl-07)), or closes the open panel with Alt + F4 | the overlay stops. It starts again with the next start of the game, if the setting asks for it |
+  | another program or Windows closes a window of the overlay | the overlay stops |
+  | the installer updates the application, or the uninstaller removes it | the application stops, then the overlay ([`EF-INS-06`](#ef-ins-06)) |
+  | the application is killed, for example from the Task Manager, or crashes | the overlay that the application started ends at once |
+  | the application stops in another way than from its icon, for example with Ctrl+C | the overlay that the application started ends at once |
+  | the application ends, and the overlay was started without it | the overlay stops by itself, about 20 s later |
+  | the application is frozen | the overlay stops by itself, about 30 s after the last answer |
+  | the application has never answered the overlay | the overlay stops by itself, about 20 s after its start. It has shown nothing ([EF-OVL-02](#ef-ovl-02)) |
+  | the band cannot be created | the overlay stops at once. The log gives the reason |
+
+  - If the application is frozen and has never answered, the overlay stops about 35 s after its start.
+  - After a stop because of the band, the overlay starts again with the next start of the game, if the setting asks for it. The user can also start it from the menu of the icon.
+  - A short silence of the application does not stop the overlay.
+  - Another program can close the open panel. The overlay takes this for Alt + F4. The log then says that the user stopped the overlay.
+  - **Overlay that does not stop.** What happens depends on how the overlay was started:
+
+    | Case | Started by the application | Started without it |
+    |---|---|---|
+    | it does not take the order to stop within 2 s | the application ends it by force | it goes on |
+    | it still runs 5 s after its stop was asked | the application ends it by force | it goes on |
+
+    An overlay that the application has just started may not be able to take an order yet. The application then ends it by force at once.
+  - When the user quits from the icon, the application waits for the overlay before it stops:
+
+    | Overlay | The application waits until | At most |
+    |---|---|---|
+    | started by the application | the overlay ends | 5 s |
+    | started without it | the overlay takes the order | 2 s |
+
+    An overlay started without the application may not take the order in time. The application stops all the same. The overlay then stops by itself, about 20 s later.
+  - Two overlays can outlive the application for a moment: an overlay started without the application, and an overlay that Windows does not tie to the application. If the application starts again within about 15 s, the overlay goes on. This does not happen with the installer. The installer stops the overlay itself ([`EF-INS-06`](#ef-ins-06)).
+  - **Program of the overlay that is missing.** The application looks for this program at its own start. Without this program, the menu shows nothing about the overlay. The overlay does not start with the game. An overlay started without the application does not stop with the game either.
+  - **Program that cannot start.** The application goes on without the overlay. The log gives the reason. The user can try again from the menu.
+  - **Overlay that Windows does not tie to the application.** The overlay starts all the same. The log gives a warning. If the application is killed, this overlay stops by itself, about 20 s later.
+  - The menu of the notification-area icon has three commands for the overlay:
+
+    | Command | Can be chosen |
+    |---|---|
+    | "Start the overlay" / "Lancer l'overlay" | while the overlay does not run |
+    | "Stop the overlay" / "Arrêter l'overlay" | while the overlay runs |
+    | "Overlay settings" / "Réglages de l'overlay" | while the overlay runs |
+
+  - A command that cannot be chosen is greyed.
+  - A line of the menu says "Overlay running" / "Overlay lancé" or "Overlay not running" / "Overlay non lancé".
+  - A game that already runs when the application starts counts as a start of the game.
+  - When the overlay stops during the game, the application does not start it again. The user can start it from the menu.
+  - The notification-area icon can be turned off at the start of the application. The application then neither starts nor stops the overlay.
+  - These events are written to the log ([EF-JRN-01](#ef-jrn-01)).
+
+- <a id="ef-ovl-08"></a>**EF-OVL-08** "Do I own it?" in the search of the overlay. The typed text also searches the names of everything the Collection tracks: the uniques, the set items, the runes and the runewords. An item that the user does not have gets an answer too.
+  - **Place of the answer**: it depends on the number of results that show the entry. Without a result, it also depends on the copies.
+
+    | Results that show the entry | Example | Place of the answer |
+    |---|---|---|
+    | one | a unique, with all its copies | on this result |
+    | several | a runeword made on two kinds of base, or a rune kept in two places | on a line just above these results |
+    | none, but the user has a copy | an item that is only in a socket, or an item with every copy left out by the text | on a line above all the results |
+    | none, and the user has no copy | an item that the user does not have | on a line below all the results |
+
+    An entry with its answer on a result has no line. When an entry has several results, these results stay as they are.
+
+  - **Order**: what the user owns comes first. The entries without a copy in the saves come last.
+  - **Answer on a result**: the result keeps its name, its base, its quality and its owners. The answer is at its end, in place of the number of copies. So this number shows only once. For the same reason, a rune has no quantity after its name.
+    - The result names only the owners of the copies that the search finds. An exclusion in the text can leave out some copies.
+    - The number of copies depends on what the search finds:
+
+      | What the search finds | Number of copies |
+      |---|---|
+      | every copy that is not in a socket | every copy in the saves, those in a socket included |
+      | at least two copies, but not all | only the copies found, like the [list of the copies](#ef-ovl-04) |
+      | one copy, but not all | every copy in the saves, those in a socket included |
+  - **Line of an entry**: it shows the picture of the entry, its name, its base, then the answer. A runeword shows its runes.
+  - **The answer** gives two facts: the copies in the saves, then the state of the entry in the Collection.
+
+    | Case | Text |
+    |---|---|
+    | the number of copies in the saves | "3 copies" / "3 exemplaires", "0 copies" / "0 exemplaire" |
+    | some of these copies are in a socket | "3 copies, 1 of them socketed" / "3 exemplaires, dont 1 serti" |
+    | the Collection found the entry at least once | "Collection: already found" / "Collection : déjà trouvé" |
+    | the Collection never found it | "Collection: never found" / "Collection : jamais trouvé" |
+
+    A copy set in a socket counts as a copy. The answer says how many are socketed.
+
+    The state comes from the global Collection of the game mode. The answer gives no state when this Collection is not started or cannot be read.
+  - **Number of lines**: 5 at most in the whole list. The entries that the user owns take these lines first. When more entries need a line, the list ends with "and 7 more" / "et 7 autres".
+  - **More than 100 results**: the place of the answer depends on the results shown only ([EF-OVL-03](#ef-ovl-03)). An entry can then seem to have fewer results.
+    - The text can name an item that the user owns, but the first 100 results do not hold this item. This happens with a text of one letter. The search then adds the result of this item above the others. It is a result like the others.
+    - The search does this for 5 entries at most. The other entries are not shown. The text can also leave out every copy of an item outside a socket. With 100 results or fewer, this item has its line above the results. Beyond 100 results, it is not shown. The number of rows at the foot says that more results exist.
+  - **Entry without any result**: its line is its only answer. The results hold the items of the saves only.
+  - **Click on a result with the answer**: this click does the same as a click on any other result. When the search finds at least two copies of the item, the [list of the copies](#ef-ovl-04) opens, with the card of the first one. This list has no line for a copy set in a socket.
+  - **One copy found**: the answer still counts every copy in the saves. Its number can be higher than one, such as "2 copies, 1 of them socketed" / "2 exemplaires, dont 1 serti". The number is plain text. A click on the result opens the card of the copy found. It never opens the card of another copy.
+  - **Number of copies of a line**: it is plain text. A click on it does the same as a click on the rest of the line.
+  - **Click on a line**: it depends on the entry.
+
+    | Line | What a click opens |
+    |---|---|
+    | an entry with several results | what a click on the first result opens: the card of its copy, or the [list of its copies](#ef-ovl-04) with the card of the first one |
+    | a unique or a set item without any result | its [reference card](#card-of-an-item-without-a-copy) |
+    | a rune or a runeword without any result | nothing |
+
+    A second click on a line that opened a card closes this card, unless it is pinned ([Single copy](#ef-ovl-04)).
+
+    A click that opens a card or a list also chooses a result or a line. The text joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
+
+    | What opens | What the click chooses |
+    |---|---|
+    | the card or the list of the first result | this result, not the line of the entry |
+    | a reference card | the line of the entry |
+
+  - **Keyboard**: the arrows go through the results and the lines that open a reference card, from top to bottom. They skip the other lines. Enter opens the card of the chosen line. When the chosen result has several copies, Enter opens their list too.
+  - **Quick filter**: "Unique", "Set" and "Runeword" keep the entries of their kind. "Magic and rare" and "Bases" show no line.
+  - **Exclusion**: a text that only excludes words shows no line. Such a text would match nearly every entry.
+
+    | Text | What it holds | Lines |
+    |---|---|---|
+    | `-magic` | an exclusion alone | none |
+    | `jah\|-zod` | alternatives, one of them an exclusion | none |
+    | `ring -magic` | a word beside the exclusion | the entries that match |
+
+  - **Failure**: when these entries cannot be read, the reason shows in red. The results stay. When the search of the items fails too, only the reason of the search of the items shows. The search starts again by itself, like a failed search ([EF-OVL-03](#ef-ovl-03)).
+
+- <a id="ef-ovl-06"></a>**EF-OVL-06** Recent searches of the overlay. While the field is blank, the search shows the last searches under the title "Recent searches" / "Recherches récentes".
+  - **What enters the list**: a search joins the list when the user opens a card, opens the [list of the copies](#ef-ovl-04) or presses Enter in the field. Typing alone keeps nothing.
+  - **Order**: the newest search is the first one. A search made again goes back to the top. Upper and lower case count as the same search.
+  - **Number**: 8 at most. Beyond that, the oldest one leaves.
+  - **What is kept**: the text only, without the quick filter.
+  - **Choice**: a click, or ↑ / ↓ then Enter. The text goes into the field and the search starts, with the filter "All" / "Tous".
+  - The list is still there when the overlay starts again. It is not part of the export of the data ([EF-DON-01](#ef-don-01)).
+  - The list is lost when the setup moves the data to another folder ([RG-INS-02](#rg-ins-02)).
+  - A list that cannot be read is empty. The overlay shows no error.
+
+- <a id="ef-ovl-07"></a>**EF-OVL-07** Commands of the overlay. A text that starts with "/" is a command. It opens the tab "Search", whatever tab is open. The panel then lists the commands under the title "Commands" / "Commandes". The quick filters are hidden.
+
+  | Command | Text | Available |
+  |---|---|---|
+  | `/fold` | "Fold the overlay" / "Replier l'overlay" | yes |
+  | `/backup` | "Back up the saves now" / "Faire un backup maintenant" | yes |
+  | `/room` | "Find a mule with room for an item: /room 2x3" / "Trouver une mule qui a de la place pour un objet : /room 2x3" | yes |
+  | `/spare` | "List the copies that are not as good or the same" / "Lister les exemplaires moins bons ou pareils" | yes |
+  | `/scan` | "Read the saves again now" / "Relire les sauvegardes maintenant" | yes |
+  | `/settings` | "Open the settings of the overlay" / "Ouvrir les réglages de l'overlay" | yes |
+  | `/close` | "Close the cards that are not pinned" / "Fermer les cartes qui ne sont pas épinglées" | yes |
+  | `/quit` | "Stop the overlay" / "Arrêter l'overlay" | yes |
+  | `/buffer` | "List the items put in the buffer" / "Lister les objets mis dans le tampon" | yes |
+  | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | yes |
+  | `/run` | "Count one more run" / "Compter une partie de plus" | no |
+  | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
+  | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
+  | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
+  | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
+  | `/grail` | "Show what the Collection still misses" / "Voir ce qui manque encore à la Collection" | no |
+  | `/sets` | "Show the owned and missing pieces of a set" / "Voir les pièces possédées et manquantes d'un ensemble" | no |
+  | `/last` | "Show the last finds seen by the scans" / "Voir les dernières trouvailles vues par les scans" | no |
+
+  - **Order**: the available commands come first, and `/fold` is the first of them. So "/" then Enter only folds the overlay. A backup never starts by accident.
+  - **`/close`**: the panel stays open. The pinned cards stay too. When a card closes, its row in the search is no longer chosen.
+  - **`/quit`**: the overlay stops at once. The pinned cards close too. [EF-OVL-05](#ef-ovl-05) says when it starts again.
+    - The user types it in full, then presses Enter.
+    - The user can also choose its row with ↑ / ↓ then Enter, or click it.
+    - The start of its name, such as `/q`, is not enough. Enter then does nothing.
+  - **Names listed**: the ones that start with the first word typed. Upper and lower case count as the same.
+  - **Long list**: the list scrolls inside the panel. It always starts from its top.
+  - **Choice**: the panel chooses the command typed in full at once. Otherwise, it chooses the first available one. It never chooses `/quit` by itself before the user types it in full. ↑ / ↓ move the choice. Enter or a click runs a command. The field then becomes empty. No row stays chosen, neither a command nor a result of the last search.
+  - **Command not available**: it is greyed, with the mention "soon" / "bientôt". The arrows skip it. A click does nothing. When such a command is typed in full, Enter runs nothing. Enter also runs nothing when no command of the list is available. In both cases, the panel says "This command is not available yet." / "Cette commande n'est pas encore disponible.".
+  - **Unknown command**: the panel says "No command with this name. Type / alone to see them all." / "Aucune commande de ce nom. Tapez / seul pour les voir toutes.".
+  - A command never joins the recent searches ([EF-OVL-06](#ef-ovl-06)).
+  - **`/settings`** opens the settings of the overlay ([EF-OVL-01](#ef-ovl-01)), like the button of the search. `/set` then Enter opens them too.
+  - **`/buffer`** opens the tab "Lists" on the move buffer ([EF-OVL-09](#ef-ovl-09)).
+  - **`/fav`** opens the tab "Lists" on the favourite lists ([EF-OVL-09](#ef-ovl-09)).
+  - **`/room`** opens the tab "Mules" on the free room ([EF-OVL-10](#ef-ovl-10)):
+
+    | Text | What happens |
+    |---|---|
+    | `/room 2x3` | the tab opens with this size |
+    | `/room` | the tab opens with the last size used. It is 2×3 the first time |
+    | `/room 5x5`, or any other text that is not one of the seven sizes | nothing opens. The text stays in the field. The panel says "Unknown size: 5x5. Choose among 1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4." / "Taille inconnue : 5x5. Choisissez parmi 1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4." |
+
+    The size can hold an upper-case X, the sign × or spaces. The message leaves when the text changes.
+  - **`/spare`** opens the tab "Mules" on the spare copies ([EF-OVL-11](#ef-ovl-11)).
+  - **`/scan`** makes the same scan as "Scan now" ([EF-SCAN-04](#ef-scan-04)). The panel tells what happens, above the list:
+
+    | Case | What the panel says |
+    |---|---|
+    | the scan runs | "Scan in progress…" / "Scan en cours…". The command does not start a second one |
+    | it is done | "Scan done at 09:14 PM." / "Scan terminé à 21:14.". If the user has typed a search during the scan, this search starts again |
+    | it is refused, it fails, or the backend does not answer | the reason, in red |
+
+  - **`/backup`** makes the same backup as "Back up now" ([EF-COP-03](#ef-cop-03)). The panel tells what happens, above the list:
+
+    | Case | What the panel says |
+    |---|---|
+    | the backup runs | "Backup in progress…" / "Backup en cours…". The command does not start a second one |
+    | it copied files | "Backed up at 09:14 PM: 3 files copied." / "Backup fait à 21:14 : 3 fichiers copiés." |
+    | no file had changed | "Backed up at 09:14 PM: no change." / "Backup fait à 21:14 : aucun changement." |
+    | it is refused, it fails, or the backend does not answer | the reason, in red |
+    | the files are copied, but git fails ([RG-GIT-01](#rg-git-01)) | the result of the copy, then the reason of git, in red |
+
+  - The result of `/scan` or of `/backup` leaves when the user types a text or runs one of the two again. Until then, it stays, even when the overlay closes and opens again.
+
+- <a id="ef-ovl-09"></a>**EF-OVL-09** Tabs of the overlay, and view Lists.
+  - **Tabs**: they are under the field of the search.
+
+    | Tab | View |
+    |---|---|
+    | "Search" / "Recherche" | the search ([EF-OVL-03](#ef-ovl-03)). It is open first |
+    | "Mules" / "Mules" | the free room of the mules ([EF-OVL-10](#ef-ovl-10)), the spare copies or the copies better than a worn one ([EF-OVL-11](#ef-ovl-11)) |
+    | "Lists" / "Listes" | the favourite lists or the move buffer |
+
+    - A click opens a tab. The field keeps the keyboard and its text.
+    - The Tab key also reaches the open tab. ← / →, Home and End then open another tab.
+    - ↑, ↓ and Enter in the field act in the search only. They do nothing while another tab is open.
+    - A change of the text stays on the open tab. So does the ✕ of the field, which empties it.
+    - A text that starts with "/" opens the tab "Search", which lists the commands ([EF-OVL-07](#ef-ovl-07)).
+    - When the user leaves the tab "Search", the [list of the copies](#ef-ovl-04) closes. The cards stay.
+    - The open tab is still there when the overlay opens again.
+    - The search button of the settings always opens the tab "Search".
+  - <a id="filter-of-the-list-shown"></a>**Filter of the list shown**: in the tabs "Mules" and "Lists", the text of the field filters the part shown.
+
+    | Part | What the text searches | Text of the empty field |
+    |---|---|---|
+    | "Free room" | the name of the mule | "Filter the mules by name…" / "Filtrer les mules par nom…" |
+    | "Not as good or the same" | the spare copy, as in the Items tab | "Filter these copies…" / "Filtrer les moins bons ou pareils…" |
+    | "Upgrades" | the stored copy, as in the Items tab | "Filter the upgrades…" / "Filtrer les améliorations…" |
+    | "Favourites" | every copy of the item, as in the Items tab. For an item that is no longer in the saves, its name and its base | "Filter the favourites…" / "Filtrer les favoris…" |
+    | "Move buffer" | the item, as in the Items tab | "Filter the move buffer…" / "Filtrer le tampon…" |
+
+    - The text stays when the tab or the part changes. It then filters the new list.
+    - The mules are filtered at each key. The other lists wait for a short pause in the typing. The rows already shown stay until the answer.
+    - The rows of a new text start from the top.
+    - A command filters nothing.
+    - The messages about the items of the buffer always stay.
+  - **Two parts of the view Lists**: "Favourites" / "Favoris" and "Move buffer" / "Tampon de déplacement". One part shows at a time. The commands `/fav` and `/buffer` open them too ([EF-OVL-07](#ef-ovl-07)).
+  - **Items**: a row shows the image of the item, its name, its base, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
+
+    | Action | What happens |
+    |---|---|
+    | a click on a row | the [card](#ef-ovl-04) of the item opens |
+    | a second click on this row | the card closes, unless it is pinned |
+    | a click on the ✕ | the item leaves the list or the buffer. It stays in its save |
+
+    The row is marked while its card is open. The text of the field does not join the recent searches.
+  - **Favourites**: one button per list, then the items of the open list ([EF-FAV-02](#ef-fav-02)). The first list is open at the start. The chosen list stays open when the overlay opens again.
+    - A duplicated item has one line per copy. A click on a line opens the card of this copy.
+    - An item that is no longer in the saves has a dimmed image. It opens no card. Its row says "Not found — last seen: …" / "Introuvable — vu en dernier : …", with its last place.
+    - The ✕ of such an item asks first, because the item could not be put back: "It is not found in the saves: this cannot be undone." / "Il est introuvable dans les sauvegardes : ce retrait ne peut pas être annulé.". The ✕ of any other item asks nothing. The user can put this item back from its card.
+  - **Move buffer**: a sentence comes first: "Nothing moves while the game runs. Quit the game, then drop these items from the Transfer tab of the application." / "Rien ne bouge pendant que le jeu tourne. Quittez le jeu, puis déposez ces objets depuis l'onglet Transfert de l'application.".
+    - An item gone from the saves leaves the buffer ([RG-DEP-15](#rg-dep-15)). A message names it until the user closes it. The application does not show this message again.
+    - An item whose save cannot be read stays in the buffer. A message names it and its file. The ✕ of this message removes the item.
+  - **What stays in the application**:
+    - create, rename or delete a list;
+    - put the ticked items of a list in the buffer;
+    - empty the buffer;
+    - move an item.
+
+    The spare copies can be put in the buffer from the overlay ([EF-OVL-11](#ef-ovl-11)).
+  - **Changes made elsewhere**: a card or the application can change the lists and the buffer. The view follows within a few seconds, and as soon as the overlay opens again.
+  - **Messages**:
+
+    | Case | Message |
+    |---|---|
+    | there is no list | "No favourite list yet. Create one in the application." / "Aucune liste de favoris. Créez-en une dans l'application." |
+    | the open list has no item | "This list is empty." / "Cette liste est vide." |
+    | the text finds no item of the list or of the buffer | "No item matches the search." / "Aucun objet ne correspond à la recherche." |
+    | the buffer has no item | "The buffer is empty. Open the card of an item to put it here." / "Le tampon est vide. Ouvrez la carte d'un objet pour l'y mettre." |
+    | the reading or the filter fails, or the backend does not answer | the reason, in red. The items already read stay |
+    | an item cannot be removed | the reason, in red. It leaves at the next action, or when the saves change |
+
+- <a id="ef-ovl-10"></a>**EF-OVL-10** Free room of the mules in the overlay. It answers "Which mule can take an item of this size?" / "Quelle mule peut prendre un objet de cette taille ?".
+  - **Three parts of the tab "Mules"**: "Free room" / "Place libre", "Not as good or the same" / "Moins bons ou pareils" and "Upgrades" / "Améliorations" ([EF-OVL-11](#ef-ovl-11)). One part shows at a time. "Free room" is open first. The chosen part is still there when the overlay opens again.
+  - **Size**: seven buttons give the sizes 1×1, 1×2, 1×3, 2×1, 2×2, 2×3 and 2×4, each with its shape. The size is 2×3 at first. The chosen size stays when the overlay closes and opens again. The command `/room` chooses it too ([EF-OVL-07](#ef-ovl-07)).
+  - **Mules shown**: the mules ([EF-MULE-01](#ef-mule-01)) of every folder of the game mode shown, archives included. The text of the field keeps those whose name holds it ([filter](#filter-of-the-list-shown)).
+  - **Computation**: it is the one of [RG-MULE-01](#rg-mule-01).
+  - **Content of a row**:
+
+    | Part | Content |
+    |---|---|
+    | name | the name of the mule. An archived mule also shows the name of its folder |
+    | room for the size | "Takes 4 more of 2×3" / "Peut prendre encore 4 objets 2×3", or "No room for this size" / "Pas de place pour cette taille" |
+    | free cells | "42 free cells out of 140" / "42 cases libres sur 140" |
+    | two small grids | the inventory and the personal stash, with their taken cells. The spots of the size are in green |
+
+  - **Order**:
+    1. the mules with room for the size, the most room first;
+    2. the mules without room;
+    3. the mules that cannot be read.
+
+    Mules with the same room are sorted by name, then by folder.
+  - A click on a mule does nothing.
+  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
+  - **Messages**:
+
+    | Case | Message |
+    |---|---|
+    | the mules are being read for the first time | "Loading…" / "Chargement…". Each mule shows as soon as it is read |
+    | at least one mule has room, or a mule cannot be read | "Most room first. Green: where it fits" / "Le plus de place d'abord. En vert : où il tient", above the rows |
+    | no mule has room for the size, and all of them are read | "No mule has room for a 2×3 item." / "Aucune mule n’a de place pour un objet 2×3.", above the rows |
+    | the text is in the name of no mule | "No character matches." / "Aucun personnage ne correspond." |
+    | no character is a mule | "No character is a mule. The setting “Mule pattern” of the application chooses them by their name." / "Aucun personnage n'est une mule. Le réglage « Motif des mules » de l'application les choisit par leur nom." |
+    | the game mode has no save | "No save in {mode}." / "Aucune sauvegarde en {mode}." ([RG-MOD-03](#rg-mod-03)) |
+    | a mule cannot be read | the reason, in red, in its row. The other mules stay |
+    | the characters cannot be read, or the backend does not answer | the reason, in red. The rows already read stay |
+
+    The overlay reads again by itself what has failed.
+
+- <a id="ef-ovl-11"></a>**EF-OVL-11** Spare copies in the overlay, and copies better than a worn one. Each of the two lists is a part of the tab "Mules". The command `/spare` opens the spare copies too ([EF-OVL-07](#ef-ovl-07)).
+  - **Rule**: [RG-OBJ-08](#rg-obj-08) says which copies are listed, and in which order.
+  - **Two parts**:
+
+    | Part | Rows |
+    |---|---|
+    | "Not as good or the same" / "Moins bons ou pareils" | the spare copies. Their title gives the room to gain: "Not as good or the same: 102 cells to free" / "Moins bons ou pareils : 102 cases à libérer". When there is no cell to free, the title is only "Not as good or the same" / "Moins bons ou pareils" |
+    | "Upgrades" / "Améliorations" | the stored copies better than a worn one |
+
+  - **Filter**: the text of the field filters the rows of both parts ([filter](#filter-of-the-list-shown)). The title counts the cells of the rows shown.
+  - **Sentence**: each part has its own. It always shows, above the rows.
+
+    | Part | Sentence |
+    |---|---|
+    | "Not as good or the same" | "These copies take up room: you keep one that is as good or better. The application moves and deletes nothing by itself." / "Ces exemplaires prennent de la place : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même." |
+    | "Upgrades" | "Stored copies that are better than the one worn by a character or a mercenary." / "Des exemplaires rangés qui sont meilleurs que celui porté par un personnage ou un mercenaire." |
+
+  - **Content of a row**: the image, the name and the base of the copy, its owner and its place. A mule has its badge. An archived character shows the name of its folder.
+  - <a id="comparison-of-two-copies"></a>**Comparison**: under the name, one line per copy gives the values that differ. The label and the values of the worse copy are amber. Those of the better copy are green. The better copy comes last. The cards have the same colours. The line "Kept" or "Worn" also gives the owner and the place of its copy.
+
+    | Copy | First line | Second line |
+    |---|---|---|
+    | a spare copy | "This one" / "Celui-ci" | "Kept" / "Gardé" |
+    | a copy better than a worn one | "Worn" / "Porté" | "This one" / "Celui-ci" |
+
+    - Two copies with the same values have one line: "Kept: same values" / "Gardé : mêmes valeurs".
+    - A line of the item can also count what its socketed items add. The comparison leaves this addition out. The value alone then follows: "(141 without its socketed items)" / "(141 sans ses objets sertis)".
+  - **Cells**: a spare copy also gives the cells it takes in a grid, such as "4 cells" / "4 cases". A copy worn by a mule or by its mercenary takes none, so its row gives no number.
+  - **Buffer button**: a spare copy has the [buffer button](#ef-dep-05). A copy better than a worn one has none: its card has one.
+  - **"Put all in the buffer"** / "Tout mettre dans le tampon": it is beside the title of the spare copies. Both stay in view while the rows scroll. It acts as in the application ([EF-DEP-08](#ef-dep-08)). With a filter, it takes the rows shown only, and its text gives their number. Its result shows above the rows until its ✕ or the next use of the button.
+  - **Click on a row**: it opens the cards of its two copies, side by side. A second click closes them, unless they are pinned.
+  - <a id="two-cards-in-the-overlay"></a>**Two cards**: they have the bands, the highlighted lines and the alignment of the [Sort out sub-tab](#ef-dep-08). Each card gives the owner and the place of its copy, then its rolls.
+    - Both cards are one [card of the overlay](#ef-ovl-04) for the user. The user moves, pins and closes them together. They have one pin and one ✕. Either band moves them.
+    - "Put in the buffer" and "☆ Favourite" are on the card of the copy of the row only.
+    - The two cards do not show the pieces of a set. The card opened from the search shows them.
+    - Two cards higher than the screen under the band scroll together. Their bands stay in view.
+    - On a narrow screen, the second card is under the first one. Its band stays at the bottom of the window until the user reaches it.
+    - The cards follow the saves. The values, the highlighted lines and the bands change with them.
+    - Only the card of the copy of the row stays in these cases:
+      - the other copy is gone from the saves;
+      - in "Not as good or the same", the other copy is no longer as good as this one;
+      - in "Upgrades", the other copy is no longer worn;
+      - in "Upgrades", this copy is no longer better;
+      - a value of one of the two copies is unknown, or outside its range.
+
+      The two cards come back when the comparison is true again.
+    - When the copy of the row is gone, the card says it, like any card.
+  - **Changes of the saves**: the rows follow each scan. The former rows stay until the new ones are read.
+  - **Messages**:
+
+    | Case | Message |
+    |---|---|
+    | the lists are being read for the first time | "Loading…" / "Chargement…" |
+    | no stored copy is better than a worn one | "No upgrade: no stored copy is better than the one worn." / "Aucune amélioration : aucun exemplaire rangé n'est meilleur que celui qui est porté." |
+    | there is no spare copy | "Nothing to sort out: every copy is worth keeping." / "Rien à trier : tous vos exemplaires sont à garder.". The button "Put all in the buffer" does not show |
+    | the text finds no row | "No item matches the search." / "Aucun objet ne correspond à la recherche." The button does not show |
+    | the game mode has no save | "No save in {mode}." / "Aucune sauvegarde en {mode}." ([RG-MOD-03](#rg-mod-03)) |
+    | the reading or the filter fails, or the backend does not answer | the reason, in red. The rows already read stay. The overlay reads again by itself |
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -4032,10 +5014,10 @@ The data of the application live in its data folder ([storage.md](../technical/s
 | Characters | folder menu, cards or rows of the characters, character sheet or stash sheet, floating item cards | 4.2, 4.3, 4.4, 4.8 |
 | Items | two windows. The first holds the search, its filters and the full export. The second holds the active filters, the grouped results and the card of the chosen item | 4.5, 4.6, 4.13 |
 | Collection | three windows. The first holds the list of the collections, their actions and the summary. The second holds the wall, its filter, its search and its legend. The third holds the statistics. The cards of the entries float over the wall | 4.20 |
-| Transfer *(item move)* | two sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards | 4.14, 4.16 |
+| Transfer *(item move)* | three sub-tabs. Move holds two owners with their free room and their grids, the move buffer between them, the Favourites panel under them, drag and drop, the pick bar and "Move to…", and the floating item cards. Favourites holds the favourite lists, the items of the open list, the search to add items, and the floating item cards. Sort out holds the copies better than what is worn, the spare copies, and the floating item cards | 4.5, 4.14, 4.16 |
 | Backups | four windows on one screen: the state of the backups with "Back up now", the dated backups to restore (their characters, read-only sheet, restore), the backup history, the backup and git settings | 4.9, 4.15 |
 | Scans | two windows on one screen. The first holds the state of the scans, "Scan now" and the scan history. The second holds the scan settings | 4.1 |
-| ⚙ Settings (dialogue) | General tab: the settings in titled groups. Log tab: the last events of the log. Data tab: export, import, place of the files | 4.10, 4.11, 4.17, 4.21 |
+| ⚙ Settings (dialogue) | General tab: the settings in titled groups. Log tab: the last events of the log of the application or of the overlay. Data tab: export, import, place of the files | 4.10, 4.11, 4.17, 4.21 |
 | ⓘ About (dialogue) | name, version, state of the version, links to the user guide, the issues, the licences, the repository and its releases | 4.10 |
 
 The histories of the Backups and Scans tabs:
@@ -4066,6 +5048,7 @@ API errors are rendered in the interface language.
   - **Reinstallation**: it keeps the settings made in the interface.
   - **Data folder**: the installer lets the user choose it, updates included, and offers to move the data when it changes ([`EF-INS-01`](#ef-ins-01), [`EF-INS-02`](#ef-ins-02)).
   - **Game mode**: the installer asks the mode shown at the first start, and never changes a mode the settings already hold ([`EF-INS-05`](#ef-ins-05)).
+  - **Overlay**: the installer installs it, and offers to install WebView2 when it is missing ([`EF-INS-06`](#ef-ins-06)).
   - **Uninstaller**: it asks whether to delete the data, and keeps them by default ([`EF-INS-04`](#ef-ins-04)).
   - **Installation folder**: the installer lets the user choose it, updates included.
   - **A version already installed**, in that folder or another one:
@@ -4101,7 +5084,12 @@ API errors are rendered in the interface language.
   | the page is pressed outside the window | the window closes |
   | it closes | the focus returns to the control that opened it. Without that control, it goes to the window underneath |
 
-- <a id="enf-07"></a>**ENF-07 Quality**: 100% line and branch coverage, and mutation tests on the backend: parsers, code that writes to disk, domain and use cases (see [testing.md](../development/testing.md)).
+- <a id="enf-07"></a>**ENF-07 Quality** (see [testing.md](../development/testing.md)):
+  - 100% line and branch coverage. The only exception is the code of the overlay that acts on the desktop of the user.
+  - Mutation tests on every crate of the backend. They leave out three things:
+    - that same code of the overlay;
+    - the fakes that replace the outside world in the tests;
+    - the entry point of the development tool.
 
 - <a id="enf-08"></a>**ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 

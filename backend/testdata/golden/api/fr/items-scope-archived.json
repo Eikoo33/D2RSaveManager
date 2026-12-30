@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "item:Archive/Lydia#4b4de48d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#4b4de48d",
@@ -84,6 +85,7 @@
         },
         {
           "key": "item:Archive/Lydia#aaa74645",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#aaa74645",
@@ -150,6 +152,7 @@
         },
         {
           "key": "item:Archive/Lydia#08888392",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#08888392",
@@ -216,6 +219,7 @@
         },
         {
           "key": "item:Archive/Lydia#a84e3407",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#a84e3407",
@@ -288,6 +292,7 @@
         },
         {
           "key": "item:Archive/Lydia#de502584",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#de502584",
@@ -353,6 +358,7 @@
         },
         {
           "key": "item:Archive/Lydia#e4569de5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#e4569de5",
@@ -418,6 +424,7 @@
         },
         {
           "key": "item:Archive/Lydia#0d561596",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#0d561596",
@@ -488,6 +495,7 @@
         },
         {
           "key": "item:Archive/Lydia#9b404464",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#9b404464",
@@ -552,6 +560,7 @@
         },
         {
           "key": "item:Archive/Lydia#49ebd334",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#49ebd334",
@@ -617,6 +626,7 @@
         },
         {
           "key": "item:Archive/Lydia#7cd3c2af",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#7cd3c2af",
@@ -687,6 +697,7 @@
         },
         {
           "key": "item:Archive/Lydia#173a5bd2",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#173a5bd2",
@@ -752,6 +763,7 @@
         },
         {
           "key": "unique:275",
+          "catalogueKey": "unique:275",
           "items": [
             {
               "id": "Archive/Lydia#3be56f6e",
@@ -792,6 +804,24 @@
                     "value": 40
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 19,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 240,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -824,6 +854,7 @@
         },
         {
           "key": "unique:276",
+          "catalogueKey": "unique:276",
           "items": [
             {
               "id": "Archive/Lydia#5004bf43",
@@ -900,6 +931,7 @@
         },
         {
           "key": "item:Archive/Lydia#04b925f5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#04b925f5",
@@ -955,6 +987,7 @@
         },
         {
           "key": "unique:262",
+          "catalogueKey": "unique:262",
           "items": [
             {
               "id": "Archive/Lydia#1f01c66e",
@@ -1022,6 +1055,7 @@
         },
         {
           "key": "unique:282",
+          "catalogueKey": "unique:282",
           "items": [
             {
               "id": "Archive/Lydia#c8213acf",
@@ -1061,6 +1095,24 @@
                   "+20 à la Dextérité",
                   "+20 à l’Énergie"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 162,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 7,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1095,6 +1147,7 @@
         },
         {
           "key": "set:93",
+          "catalogueKey": "set:93",
           "items": [
             {
               "id": "Archive/Lydia#d4c59f8a",
@@ -1159,6 +1212,7 @@
         },
         {
           "key": "set:91",
+          "catalogueKey": "set:91",
           "items": [
             {
               "id": "Archive/Lydia#9407214c",
@@ -1192,6 +1246,16 @@
                   "Dégâts magiques réduits de 6",
                   "24% de chances suppl. d’obtenir des objets magiques",
                   "Conditions requises : -30%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 6,
+                    "min": 5,
+                    "max": 12,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "Récupération très rapide après un coup : +30%"
@@ -1260,6 +1324,7 @@
         },
         {
           "key": "set:92",
+          "catalogueKey": "set:92",
           "items": [
             {
               "id": "Archive/Lydia#cafdf7dc",
@@ -1292,6 +1357,16 @@
                   "+15 à la Dextérité",
                   "Diminue de moitié la durée d’Immobilisation",
                   "56% d’or suppl. sur les monstres"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 47,
+                    "min": 45,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "Ajoute 131 à 252 pts de dégâts de Froid",
@@ -1327,6 +1402,7 @@
         },
         {
           "key": "unique:232",
+          "catalogueKey": "unique:232",
           "items": [
             {
               "id": "Archive/Lydia#9eb45d0e",
@@ -1361,6 +1437,24 @@
                   "+5% au max. de résistance au Poison",
                   "Résistance au Poison : +30%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 19,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 154,
+                    "min": 130,
+                    "max": 160,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1392,6 +1486,7 @@
         },
         {
           "key": "unique:359",
+          "catalogueKey": "unique:359",
           "items": [
             {
               "id": "Archive/Lydia#418b1273",
@@ -1434,6 +1529,32 @@
                     "value": 36
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 36,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 92,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1463,6 +1584,7 @@
         },
         {
           "key": "item:Archive/Lydia#69edc693",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#69edc693",
@@ -1523,6 +1645,7 @@
         },
         {
           "key": "runeword:glace:weap",
+          "catalogueKey": "runeword:ice",
           "items": [
             {
               "id": "Archive/Lydia#86b96c3e",
@@ -1564,6 +1687,24 @@
                   "7% de vie volée à chaque coup",
                   "+20% de chances de coup mortel",
                   "293% d’or suppl. sur les monstres (Selon niv. du perso.)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 192,
+                    "min": 140,
+                    "max": 210,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 28,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1732,6 +1873,7 @@
         },
         {
           "key": "set:96",
+          "catalogueKey": "set:96",
           "items": [
             {
               "id": "Archive/Lydia#ab08eddd",
@@ -1795,6 +1937,7 @@
         },
         {
           "key": "set:94",
+          "catalogueKey": "set:94",
           "items": [
             {
               "id": "Archive/Lydia#43d50eb3",
@@ -1901,6 +2044,7 @@
         },
         {
           "key": "unique:118",
+          "catalogueKey": "unique:118",
           "items": [
             {
               "id": "Archive/Lydia#f23cf81e",
@@ -1940,6 +2084,48 @@
                     "value": 6
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 20,
+                    "min": 10,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 3,
+                    "min": 1,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 6,
+                    "min": 3,
+                    "max": 7,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 1,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 5,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1971,6 +2157,7 @@
         },
         {
           "key": "unique:401",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#caf0e5f6",
@@ -1999,6 +2186,16 @@
                 "properties": [
                   "L’immunité au froid des monstres est brisée.",
                   "Résistance au Froid : -70%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2029,6 +2226,7 @@
         },
         {
           "key": "unique:230",
+          "catalogueKey": "unique:230",
           "items": [
             {
               "id": "Archive/Lydia#6405a9a2",
@@ -2062,6 +2260,24 @@
                   "Augmente les points de mana max. de 10%",
                   "+5 de mana après chaque victime",
                   "+1 à la portée lumineuse"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 5,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 89,
+                    "min": 80,
+                    "max": 130,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2097,6 +2313,7 @@
         },
         {
           "key": "item:Archive/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#2f020e91",
@@ -2178,6 +2395,7 @@
         },
         {
           "key": "unique:110",
+          "catalogueKey": "unique:110",
           "items": [
             {
               "id": "Archive/Lydia#55a15f36",
@@ -2211,6 +2429,16 @@
                   "Dégâts magiques réduits de 1",
                   "-1 à la portée lumineuse"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2242,6 +2470,7 @@
         },
         {
           "key": "item:Archive/Lydia#5cd39989",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#5cd39989",
@@ -2305,6 +2534,7 @@
         },
         {
           "key": "item:Archive/Lydia#d4ff5090",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#d4ff5090",
@@ -2386,6 +2616,7 @@
         },
         {
           "key": "item:Archive/Lydia#853458b4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#853458b4",
@@ -2450,6 +2681,7 @@
         },
         {
           "key": "item:Archive/Lydia#7c9ab144",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#7c9ab144",
@@ -2525,6 +2757,7 @@
         },
         {
           "key": "unique:243",
+          "catalogueKey": "unique:243",
           "items": [
             {
               "id": "Archive/Lydia#7bc0ee5e",
@@ -2558,6 +2791,16 @@
                   "+15 à la Dextérité",
                   "L’adversaire subit des dégâts de 94 (Selon niv. du perso.)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 139,
+                    "min": 120,
+                    "max": 150,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2589,6 +2832,7 @@
         },
         {
           "key": "set:90",
+          "catalogueKey": "set:90",
           "items": [
             {
               "id": "Archive/Lydia#2964c10c",

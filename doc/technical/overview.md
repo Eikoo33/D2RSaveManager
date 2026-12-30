@@ -16,7 +16,7 @@ The [functional specification](../functional/functional-specification.md) detail
 | Element | Value |
 |---|---|
 | Backend | Rust, Cargo workspace `backend/`, hexagonal architecture (see [architecture.md](architecture.md)) |
-| Rust toolchain | stable toolchain pinned in `backend/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden |
+| Rust toolchain | stable toolchain pinned in `backend/rust-toolchain.toml`, edition 2024, `unsafe_code` forbidden except in one module of `d2r-overlay` |
 | HTTP | axum and tokio |
 | Platform | Windows only (target `x86_64-pc-windows-msvc`) |
 | Front | Vue 3.5 (Composition API, `<script setup>`), TypeScript, Vite 8. A single runtime dependency: `vue` |
@@ -28,7 +28,7 @@ The [functional specification](../functional/functional-specification.md) detail
 | Language of the documentation | English |
 | Interface languages | English and French (en / fr) |
 | Application languages | two independent settings: [`language`](configuration.md#language) (interface, `en` by default) and `itemLanguage` (item text, `en` by default) |
-| Executables | `d2r-server.exe` (console) and `d2r-save-manager.exe` (no console, launch at logon); see [windows-installer.md](../installation/windows-installer.md) |
+| Executables | `d2r-server.exe` (console), `d2r-save-manager.exe` (no console, launch at logon) and `d2r-overlay.exe` (the overlay above the game, started by the application); see [windows-installer.md](../installation/windows-installer.md) |
 
 Flow:
 
@@ -40,7 +40,7 @@ Browser ──/api──▶ d2r-server (axum) ──▶ d2r-http router ──�
 timers ─▶ ScanScheduler ─▶ RecordedScans ─▶ SaveLibrary.refresh ─▶ d2r-save (read_d2s / read_d2i) ─▶ d2r-core (describe) ─▶ snapshot + index
                                          └─▶ ScanHistory ─▶ history/scans.json (before the call returns)
 timers ─▶ BackupScheduler ─▶ RecordedBackups ─▶ BackupService ─▶ <backup folder>/YYYYMMDD-<mode> (new or modified files) ─▶ GitSync ─▶ history/backups.json
-notification-area icon ─▶ the same facade (open, back up, rescan, status, quit)
+notification-area icon ─▶ the same facade (open, back up, rescan, status, quit), and the overlay (start, stop, settings)
 ```
 
 | Component of the flow | What it does |

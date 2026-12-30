@@ -317,6 +317,16 @@
               "+10 Defense",
               "Regenerate Mana 25%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 24,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1038,6 +1048,16 @@
               "Increase Maximum Mana 5%",
               "Level 3 Venom (11/11 Charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 101,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1099,6 +1119,16 @@
               "Fire Resist +20%",
               "Poison Resist +20%",
               "Cannot Be Frozen"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 171,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

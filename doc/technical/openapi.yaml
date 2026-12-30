@@ -2,7 +2,7 @@ openapi: 3.1.0
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: D2R Save Manager
-  version: 1.11.0-beta
+  version: 2.0.0-beta
   description: |
     Contract of the backend's REST API (routes of the axum router of `d2r-http`), written by hand and not generated: it describes
     what the front end expects and what the backend serves. Detail of the routes: api.md; of the objects: data-model.md.
@@ -672,6 +672,24 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestQuery' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /spare:
+    get:
+      operationId: getSpareItems
+      tags: [items]
+      summary: The copies that you do not need, and the stored copies better than those that are worn
+      description: |
+        Built from the last scan, for the game mode shown, in every folder. The copies of a same unique item, set item
+        or runeword are compared by their rolls and their defense. An item in a socket of another one is not a copy.
+        What a mule or its mercenary wears is stored, not worn.
+        Both lists follow the names in the language of the items, then the order of the scan. Records nothing; served
+        while the game runs.
+      responses:
+        '200':
+          description: The two lists, each empty when it has nothing to show
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SpareItems' }
+
   /items:
     get:
       operationId: searchItems
@@ -684,21 +702,28 @@ paths:
           description: |
             searched text, without accents or capitals, over the name, base, properties, sockets, socketed
             items and owner: words (AND), `a|b` (OR), `-word` (exclusion), `"exact phrase"`, `2 sockets`
-            (exactly that number of sockets). The ligatures `œ` and `æ` are read as `oe` and `ae`
+            (exactly that number of sockets). The ligatures `œ` and `æ` are read as `oe` and `ae`. The curly
+            apostrophe `’` is read as the straight one `'`
           schema: { type: string }
         - name: category
           in: query
           required: false
-          schema: { $ref: '#/components/schemas/Category' }
+          description: |
+            item categories (keys of the schema `Category`) separated by commas (e.g. `helm,tors`): the items of any
+            of them; an unknown key keeps nothing; blank or absent = all
+          schema: { type: string, pattern: '^[a-z]+(,[a-z]+)*$' }
         - name: code
           in: query
           required: false
-          description: base codes separated by commas (e.g. `cm3,cs2`), inside `category`
+          description: base codes separated by commas (e.g. `cm3,cs2`), inside the categories of `category`
           schema: { type: string, pattern: '^[a-z0-9]+(,[a-z0-9]+)*$' }
         - name: quality
           in: query
           required: false
-          schema: { $ref: '#/components/schemas/QualityFacetKey' }
+          description: |
+            qualities (keys of the schema `QualityFacetKey`) separated by commas (e.g. `rare,magic`): the items of any
+            of them; an unknown key keeps nothing; blank or absent = all
+          schema: { type: string, pattern: '^[a-z]+(,[a-z]+)*$' }
         - name: scope
           in: query
           required: false
@@ -727,6 +752,14 @@ paths:
           required: false
           description: minimum number of sockets (0 or a negative value filters nothing)
           schema: { type: integer, format: int32 }
+        - name: key
+          in: query
+          required: false
+          description: |
+            grouping key of a result (`ItemGroup.key`), compared exactly: only the copies of that group, so at most
+            one entry; the other filters and the facets apply to them; an unknown key gives an empty page; blank or
+            absent = all
+          schema: { type: string }
         - name: sort
           in: query
           required: false
@@ -749,6 +782,30 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ItemPage' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
+
+  /items/ids:
+    get:
+      operationId: findItemIds
+      tags: [items]
+      summary: The identifiers of the items found by a text
+      description: |
+        The identifiers of all the items that `GET /items?q=` finds for the same text. Every copy has its own
+        identifier. The order is the one of the scan. There is no page and no other filter. Records nothing; served
+        while the game runs.
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: 'searched text, in the syntax of `q` of `GET /items`; blank or absent = every item'
+          schema: { type: string }
+      responses:
+        '200':
+          description: The identifiers (`ItemRecord.id`), an empty array when nothing is found
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
 
   /items/export:
     get:
@@ -1444,18 +1501,68 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { const: IO_ERROR } }
+  /catalogue:
+    get:
+      operationId: searchCatalogue
+      tags: [collection]
+      summary: The entries of the catalogue whose name matches a text, owned or not, for the game mode shown
+      description: |
+        Built from the catalogue of the kind of game of the mode shown, the items of the last scan and the global
+        collection of the mode. The name is read in the language of the items. Every match is given, without a page: the
+        entries whose whole name is `q` first (accents, capitals and punctuation ignored), then the order of the catalogue. Records nothing; served while the game runs.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: |
+            name searched, without accents or capitals, by the syntax of `GET /items`: each word at the start of a word
+            of the name (AND), `a|b` (OR), `-word` (exclusion), `"exact phrase"`; an exclusion alone keeps every other
+            entry; blank or without a word = no entry
+          schema: { type: string }
+      responses:
+        '200':
+          description: The entries that match, `[]` when none does
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogueMatch' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+  /reference:
+    get:
+      operationId: getReferenceItem
+      tags: [collection]
+      summary: A unique or set item described from the game tables, whether the saves hold it or not
+      description: |
+        Built from the tables of the kind of game of the mode shown, in the language of the items. The values that vary
+        are given with their range. Records nothing; served while the game runs.
+      parameters:
+        - name: key
+          in: query
+          required: true
+          description: key of the item, as `key` of `CatalogueMatch` (`unique:<id>` or `set:<id>`)
+          schema: { type: string }
+      responses:
+        '200':
+          description: The item
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReferenceItem' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------------------------------------------------------------- data
   /data/export:
     get:
       operationId: exportData
       tags: [data]
-      summary: Export of the data of the data folder (settings, collections, dated collections, trophies, favourite lists, histories) as a zip to download
+      summary: Export of the data of the data folder (settings, collections, dated collections, trophies, favourite lists, histories, log of the overlay) as a zip to download
       description: |
         The zip holds a `manifest.json` at its root (`format` `d2r-save-manager-data`, `version` 1, `applicationVersion`,
         `exportedAt` in milliseconds since 1970), then, at their path of the data folder and as they are on the disk,
         `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`,
-        `favourites/<mode>/<list>.json`, `history/scans.json` and `history/backups.json`, each only when it exists. The move buffers, the versions set aside, the logs, the lock,
+        `favourites/<mode>/<list>.json`, `history/scans.json`, `history/backups.json`, `logs/d2r-overlay.log` and its rolled files `logs/d2r-overlay.<number>.log`,
+        each only when it exists. A log of the overlay that cannot be read is left out too. The move buffers, the versions set aside, the logs of the application, the locks, the files of WebView2,
         `known_hosts` and the temporary files are left out. Nothing is written.
       responses:
         '200':
@@ -1469,7 +1576,7 @@ paths:
             application/zip:
               schema: { type: string, description: 'bytes of the zip, its entries deflated' }
         '500':
-          description: A file of the data folder could not be read (`DATA_EXPORT_FAILED`, the message naming its path); nothing is sent
+          description: A file of the data folder other than a log of the overlay could not be read (`DATA_EXPORT_FAILED`, the message naming its path); nothing is sent
           content:
             application/json:
               schema:
@@ -1483,7 +1590,7 @@ paths:
       summary: What the zip of an export holds, compared with the data folder, before an import; nothing is written
       description: |
         The zip is checked whole, as by the import: its manifest, the path of each entry, each file by the reader of its
-        kind. Each collection is compared with the one of its mode in the data folder; each favourite list and history
+        kind. The logs of the overlay are left out: their content is not read. Each collection is compared with the one of its mode in the data folder; each favourite list and history
         says whether the data folder holds that file already.
       requestBody:
         required: true
@@ -1538,7 +1645,8 @@ paths:
       summary: Imports the zip of an export, each of its files replacing the one of the data folder, the trophies added
       description: |
         The zip is checked whole first (as by `POST /data/import/inspect`); then each file is written over the one of the
-        data folder, through a temporary file renamed over it, in the order of the zip. The trophies of a mode are not
+        data folder, through a temporary file renamed over it, in the order of the zip. The logs of the overlay are not
+        written. The trophies of a mode are not
         replaced: those of the zip are added to those of the mode, one per start date, and trophies of the data folder
         that cannot be read stop the import before its first write. A dated collection of the zip follows the rules of
         `POST /collection/restore`: put back, not put back when a trophy has its start date, or replaced. When another
@@ -1632,9 +1740,9 @@ paths:
     get:
       operationId: getLogs
       tags: [logs]
-      summary: The last entries of the log files, oldest first, and every category of the logs
+      summary: The last entries of the log files of the application or of the overlay, oldest first, and every category of the logs
       description: |
-        An entry is a dated line of a log file and its further lines. The entries are read from the current log file,
+        The overlay is another process, which writes its own files. `source` chooses whose log files are read. An entry is a dated line of a log file and its further lines. The entries are read from the current log file,
         then from the rolled ones from the most recent, until `lines` entries pass the filters. A line that does not
         follow the format is a further line of the entry before it (left out at the start of a file); a missing or
         unreadable file has no entry. An empty parameter is absent.
@@ -1654,6 +1762,11 @@ paths:
           required: false
           description: 'the only category kept, exactly (`LogEntry.category`); an unknown one keeps no entry; absent: every category'
           schema: { type: string }
+        - name: source
+          in: query
+          required: false
+          description: 'whose logs are read: those of the application (`d2r-save-manager.log`) or those of the overlay (`d2r-overlay.log`, no entry when it never ran); any other value is refused (400 `BAD_REQUEST`)'
+          schema: { type: string, enum: [application, overlay], default: application }
       responses:
         '200':
           description: The last entries and the categories
@@ -1804,7 +1917,7 @@ components:
               - $ref: '#/components/schemas/ApiError'
               - properties: { code: { enum: [BAD_REQUEST, MALFORMED_BODY] } }
     BadRequestQuery:
-      description: 'Required parameter missing or empty (`MISSING_PARAMETER`, the message naming it: `Missing parameter: id`) or wrongly typed (`BAD_REQUEST`)'
+      description: 'Required parameter absent, or required number empty (`MISSING_PARAMETER`, the message naming it: `Missing parameter: id`), or value refused (`BAD_REQUEST`)'
       content:
         application/json:
           schema:
@@ -1945,7 +2058,7 @@ components:
         - BACKUP_DELETION_RUNNING # 409: a deletion of a backup is running, so another deletion, a restore of the collection and an import are refused
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
-        - DATA_EXPORT_FAILED # 500: a file of the data folder could not be read, the data are not exported
+        - DATA_EXPORT_FAILED # 500: a file of the data folder other than a log of the overlay could not be read, the data are not exported
         - DATA_IMPORT_NOT_AN_EXPORT # 400: the file to import is not an export of the data
         - DATA_IMPORT_UNREADABLE_FILE # 400: a file of the export to import is refused by the reader of its kind
         - DATA_IMPORT_WRITE_FAILED # 500: a file of the import could not be written, the import stops there
@@ -2080,7 +2193,8 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, savesDirImposed, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                 showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards, settingsVersion]
+                 showMiscItems, datedCollections, logLevel, gameKind, hardcore, gameModeLocked, maxFloatingCards,
+                 overlayOpacity, overlayStartWithGame, overlayPlace, overlayShortcut, settingsVersion]
       properties:
         savesDir: { type: string }
         savesDirImposed: { type: boolean, description: 'the saves folder was given when the application started (`--d2r.saves-dir` or `D2R_SAVES_DIR`); never written to settings.json, never changed by this API' }
@@ -2096,6 +2210,10 @@ components:
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
         maxFloatingCards: { type: integer, format: int32, minimum: 1, description: 'highest number of item cards shown at once (10 by default); set only in the file settings.json, never by this API' }
+        overlayOpacity: { type: integer, format: int32, minimum: 10, maximum: 100, description: 'opacity of the surfaces of the overlay, in percent (50 by default)' }
+        overlayStartWithGame: { type: boolean, description: 'whether the overlay starts when the game starts (true by default); at the end of the game, the application asks it to stop, whatever the value' }
+        overlayPlace: { type: string, enum: [left, centre, right], description: 'where the band and the panel of the overlay sit at the top of the screen (centre by default)' }
+        overlayShortcut: { type: string, pattern: '^(Ctrl\+(Shift\+)?(Space|Tab|[A-Z0-9]|F[1-9]|F1[0-2])|(Ctrl\+)?Alt\+(Shift\+)?(Space|[A-Z0-9]|F[1-35-9]|F1[0-2]))$', description: 'keyboard shortcut that opens and folds the overlay (Ctrl+Space by default): Ctrl, Alt or both, then Shift or not, in this order, then one key; Alt with Tab or F4 is refused' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
@@ -2147,6 +2265,10 @@ components:
         hardcore: { type: [boolean, 'null'] }
         gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
         maxFloatingCards: { type: [integer, 'null'], format: int32, description: 'accepted and ignored, so that the settings read can be sent back whole: the value is set only in the file settings.json' }
+        overlayOpacity: { type: [integer, 'null'], format: int32, minimum: 10, maximum: 100, description: 'in percent; a value outside the range is refused (400)' }
+        overlayStartWithGame: { type: [boolean, 'null'] }
+        overlayPlace: { type: [string, 'null'], enum: [left, centre, right, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        overlayShortcut: { type: [string, 'null'], pattern: '^(Ctrl\+(Shift\+)?(Space|Tab|[A-Z0-9]|F[1-9]|F1[0-2])|(Ctrl\+)?Alt\+(Shift\+)?(Space|[A-Z0-9]|F[1-35-9]|F1[0-2]))$', description: 'a blank string is accepted and changes nothing; any other text outside the pattern is refused (400), another case or another order of the modifiers included' }
         settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
     ScanRun:
       type: object
@@ -3596,6 +3718,10 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Badge' }
           description: "status badges shown as icons in the item lists, each tied to its line of properties: the stats of charms, jewels, rings and amulets (cm1 cm2 cm3 jew cjw rin amu) and the skill tab of grand charms (cm3); first line of each stat, lines with a negative number left out; skill tab first, then the stats in the order of BadgeStat, then the resistances in the order of the properties; absent when empty"
+        rolls:
+          type: array
+          items: { $ref: '#/components/schemas/RolledValue' }
+          description: "values the game picked in a range when it made the item, in the order of its row of uniqueitems.txt, setitems.txt or runes.txt, the bonuses of the set last; unique items, set items and runewords only; a value whose statistic has no text in the game (maxdurability, item_extrablood, coldlength) is left out; absent when empty"
         setBonuses: { type: array, items: { type: string } }
         socketed:
           type: array
@@ -3627,6 +3753,18 @@ components:
       enum: [skillTab, minDamage, maxDamage, enhancedDamage, attackSpeed, castRate, life, mana, manaPerKill, lifeLeech,
              manaLeech, runSpeed, poisonDamage, hitRecovery, goldFind, magicFind, fireResist, coldResist, lightningResist,
              poisonResist, allResist]
+    RolledValue:
+      type: object
+      additionalProperties: false
+      required: [place, value, min, max, inRange]
+      properties:
+        place: { type: string, enum: [properties, setBonuses, sockets], description: "where the card shows the value: a line of properties, a line of setBonuses, or the number of sockets" }
+        line: { type: integer, format: int32, minimum: 0, description: "index of its line in the list named by place; absent when the card has no line for it (sockets, value null, damage hidden by a socketed item)" }
+        value: { type: [integer, 'null'], format: int32, description: "value of the item, as the save holds it, without what its sockets add nor, for a runeword, its superior base (deduced from the save format, to check); null when the item does not hold this property" }
+        min: { type: integer, format: int32, description: "lowest value of the table" }
+        max: { type: integer, format: int32, description: "highest value of the table, the best one; for sockets, never more than the base takes" }
+        inRange: { type: boolean, description: "value between min and max; false when value is null" }
+        text: { type: string, description: "text of the value alone when line is absent, sockets left out: with value, or with min when value is null; in the item language" }
     RequiredClass:
       type: object
       additionalProperties: false
@@ -3675,15 +3813,19 @@ components:
         codes:
           type: array
           items: { $ref: '#/components/schemas/Facet' }
-          description: base types of the chosen category (key = codes joined by ","); empty without a category
+          description: base types of the chosen categories (key = codes joined by ","); empty without a category
     ItemGroup:
       type: object
       additionalProperties: false
-      required: [key, items]
+      required: [key, catalogueKey, items]
       properties:
         key:
           type: string
           pattern: '^(unique:[0-9]+|set:[0-9]+|runeword:.+:[a-z]+|item:.+)$'
+        catalogueKey:
+          type: [string, 'null']
+          pattern: '^(unique|set|rune|runeword):.+$'
+          description: '`key` of its entry in the catalogue of the collection (`CatalogueMatch.key`), the same in every language of the items; null when the catalogue of the kind of game shown does not hold the item'
         items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemRecord' } }
     ExportSheet:
       description: A sheet of the JSON export of the inventory, the items of one type
@@ -3705,6 +3847,31 @@ components:
         key: { type: string }
         label: { type: string }
         count: { type: integer, format: int32, minimum: 1 }
+    SpareItems:
+      type: object
+      additionalProperties: false
+      required: [better, spare, cells]
+      properties:
+        better: { type: array, items: { $ref: '#/components/schemas/BetterCopy' }, description: 'the stored copies better than a worn one; a worn copy has several rows when none of them is the best on every value' }
+        spare: { type: array, items: { $ref: '#/components/schemas/SpareItem' }, description: 'the copies that you do not need; none of them is the stored copy of a row of `better`' }
+        cells: { type: integer, format: int32, minimum: 0, description: 'number of cells that all the spare copies take in the grids: the sum of their `cells`' }
+    BetterCopy:
+      description: A stored copy better than a worn one on at least one value, and worse on none
+      type: object
+      additionalProperties: false
+      required: [worn, stored]
+      properties:
+        worn: { $ref: '#/components/schemas/ItemRecord' }
+        stored: { $ref: '#/components/schemas/ItemRecord' }
+    SpareItem:
+      description: A copy that you do not need. You lose nothing without it
+      type: object
+      additionalProperties: false
+      required: [copy, kept, cells]
+      properties:
+        copy: { $ref: '#/components/schemas/ItemRecord' }
+        kept: { $ref: '#/components/schemas/ItemRecord', description: 'the copy that makes it spare: alike, at least as good, and kept' }
+        cells: { type: integer, format: int32, minimum: 0, description: 'cells that `copy` takes in a grid, width × height; 0 when a mule or its mercenary wears it' }
     SetInfo:
       type: object
       additionalProperties: false
@@ -4330,6 +4497,117 @@ components:
             - $ref: '#/components/schemas/EntryFind'
             - type: 'null'
         copies: { type: array, items: { $ref: '#/components/schemas/CollectionCopy' }, description: 'the copies of the last scan, active owners first, then by owner name; empty unless owned' }
+    CatalogueMatch:
+      description: an entry of the catalogue whose name matches a search, owned or not
+      type: object
+      additionalProperties: false
+      required: [key, kind, name, baseName, code, category, uniqueId, setItemId, runes, state, copyCount, socketedCount]
+      properties:
+        key: { type: string, pattern: '^(unique|set|rune|runeword):.+$' }
+        kind: { type: string, enum: [unique, setItem, rune, runeword] }
+        name: { type: string, description: 'in the language of the items' }
+        baseName: { type: [string, 'null'], description: 'name of the base, in the language of the items; null for a runeword' }
+        code: { type: [string, 'null'], description: 'code of the base; null for a runeword' }
+        category:
+          description: 'category of the base; null for a runeword'
+          oneOf:
+            - $ref: '#/components/schemas/Category'
+            - type: 'null'
+        uniqueId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        setItemId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        runes: { type: array, items: { type: string }, description: 'codes of the runes of a runeword, in their order; empty for the other entries' }
+        state:
+          description: 'state in the global collection of the game mode shown, as `state` of `CollectionEntry`; null when that collection is not started or unreadable'
+          type: [string, 'null']
+          enum: [missing, owned, notOwned, null]
+        copyCount: { type: integer, format: int64, minimum: 0, description: 'copies the last scan holds, those in a socket included; a stack of runes counts its quantity' }
+        socketedCount: { type: integer, format: int64, minimum: 0, description: 'number of these copies in a socket of another item, part of copyCount' }
+    ReferenceItem:
+      description: a unique or set item described from the game tables, in the language of the items; a field of the name of one of `DescribedItem` has its meaning
+      type: object
+      additionalProperties: false
+      required: [key, name, baseName, code, category, categoryLabel, quality, qualityLabel, tier, uniqueId, setItemId,
+                 setKey, invWidth, invHeight, requiredClass, levelReq, strengthReq, dexterityReq, defense, oneHandDamage,
+                 twoHandDamage, throwDamage, maxDurability, sockets, ethereal, properties, setBonuses, undescribed]
+      properties:
+        key: { type: string, pattern: '^(unique|set):(0|[1-9][0-9]*)$' }
+        name: { type: string }
+        baseName: { type: string }
+        code: { type: string, pattern: '^[a-z0-9]+$', description: 'code of the base' }
+        category: { $ref: '#/components/schemas/Category' }
+        categoryLabel: { type: string }
+        quality: { type: string, enum: [unique, set] }
+        qualityLabel: { type: string }
+        tier: { $ref: '#/components/schemas/Tier' }
+        uniqueId: { type: [integer, 'null'], format: int32, minimum: 0, description: 'null for a set item' }
+        setItemId: { type: [integer, 'null'], format: int32, minimum: 0, description: 'null for a unique' }
+        setKey: { type: [string, 'null'], description: 'set of the item (sets.txt); null for a unique' }
+        invWidth: { type: integer, format: int32, minimum: 1 }
+        invHeight: { type: integer, format: int32, minimum: 1 }
+        requiredClass:
+          description: class the type of the base is restricted to, null for every class
+          oneOf:
+            - $ref: '#/components/schemas/RequiredClass'
+            - type: 'null'
+        levelReq: { type: [integer, 'null'], format: int32, minimum: 1, description: 'null without requirement' }
+        strengthReq: { type: [integer, 'null'], format: int32, minimum: 1, description: 'that of an ethereal item when ethereal is true; null without requirement' }
+        dexterityReq: { type: [integer, 'null'], format: int32, minimum: 1, description: 'same rule as strengthReq' }
+        defense:
+          description: 'defense of the base, without the properties of the item; null for a base without defense'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        oneHandDamage:
+          description: 'damage of a weapon held in one hand, without the properties of the item; null when it has none'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        twoHandDamage:
+          description: 'damage of a weapon held in both hands, same rule'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        throwDamage:
+          description: 'damage of a thrown weapon, same rule'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        maxDurability: { type: [integer, 'null'], format: int32, minimum: 1, description: 'maximum durability of the base, that of an ethereal item when ethereal is true; null for an indestructible item and for a base without durability' }
+        sockets:
+          description: 'number of sockets that its properties give; null when they give none'
+          oneOf:
+            - $ref: '#/components/schemas/ValueRange'
+            - type: 'null'
+        ethereal: { type: boolean, description: 'the item is always ethereal' }
+        properties: { type: array, items: { $ref: '#/components/schemas/ReferenceProperty' }, description: 'its lines, in the order of the game' }
+        setBonuses: { type: array, items: { $ref: '#/components/schemas/ReferenceSetBonus' }, description: 'bonuses that come with other pieces of its set: its own ones, the partial ones of the set, then those of the full set; empty for a unique' }
+        undescribed: { type: integer, format: int32, minimum: 0, description: 'number of properties and of set bonuses that the tables do not let describe' }
+    ValueRange:
+      description: the two ends of a value; equal when the value is fixed
+      type: object
+      additionalProperties: false
+      required: [min, max]
+      properties:
+        min: { type: integer, format: int32, minimum: 0 }
+        max: { type: integer, format: int32, minimum: 0 }
+    ReferenceProperty:
+      type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text: { type: string, description: 'line as displayed in the game, with its ranges, such as (60-70)' }
+        min: { type: integer, format: int64, description: 'lowest number of the only range of the line; absent for a line without range or with two' }
+        max: { type: integer, format: int64, description: 'highest number of this range; absent like min' }
+    ReferenceSetBonus:
+      description: set bonuses that come together
+      type: object
+      additionalProperties: false
+      required: [full, own, lines]
+      properties:
+        pieces: { type: integer, format: int32, minimum: 2, maximum: 6, description: 'number of pieces of the set worn that gives them; absent for the full set, and when each line names the piece it needs' }
+        full: { type: boolean, description: 'they need the full set' }
+        own: { type: boolean, description: 'they are bonuses of the item; false for those of the set' }
+        lines: { type: array, items: { type: string }, description: 'their lines, in the order of the game, with their ranges' }
     EntryFind:
       type: object
       additionalProperties: false

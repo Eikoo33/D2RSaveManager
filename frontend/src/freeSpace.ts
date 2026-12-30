@@ -21,6 +21,8 @@ interface CellCount {
 
 export interface GridSpace extends Grid, CellCount {
   key: 'inventory' | 'stash'
+  /** cells of the grid, row by row: true = taken */
+  taken: boolean[][]
 }
 
 /** free spot for an item: grid, column, row, size in cells */
@@ -55,6 +57,9 @@ export const ITEM_SIZES: [number, number][] = [
   [2, 3],
   [2, 4],
 ]
+
+/** a size as the interface writes it: width × height, in cells */
+export const sizeText = (w: number, h: number) => `${w}×${h}`
 
 /** occupancy grid: true = cell taken */
 function occupancy(rects: { x: number; y: number; w: number; h: number }[], cols: number, rows: number): boolean[][] {
@@ -119,7 +124,7 @@ export function stashSpace(normalTabs: number, items: ItemRecord[], hidden: Occu
 /** `hidden`: cells taken by hidden items (miscellaneous items, not listed), counted as taken */
 export function freeSpace(items: ItemRecord[], hidden: OccupiedCells[] = []): FreeSpace {
   const occs = GRIDS.map((d) => ({ d, occ: gridCells(d, items, hidden) }))
-  const grids = occs.map(({ d, occ }) => ({ ...d, total: d.cols * d.rows, free: countFree(occ) }))
+  const grids = occs.map(({ d, occ }) => ({ ...d, total: d.cols * d.rows, free: countFree(occ), taken: occ }))
   return {
     grids,
     ...together(grids),

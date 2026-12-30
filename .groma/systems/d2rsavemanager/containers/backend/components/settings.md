@@ -15,6 +15,10 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/settings/settings_error_reports.rs
       symbol: to_error_report
+    - scanner: rust
+      file: backend/crates/d2r-app/src/settings/overlay_place.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/settings/overlay_shortcut.rs
   technology: Rust, crate d2r-app
 description: Application settings and their validation
 ---

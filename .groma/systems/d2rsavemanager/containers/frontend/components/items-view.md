@@ -30,6 +30,10 @@ groma:
       file: frontend/src/components/items/itemRow.css
     - scanner: vue
       file: frontend/src/components/items/ExportMenu.vue
+    - scanner: typescript
+      file: frontend/src/itemGroups.ts
+    - scanner: vue
+      file: frontend/src/itemGroups.ts
   technology: Vue
 description: Search across every save, with filters, groups of copies and the export
 ---

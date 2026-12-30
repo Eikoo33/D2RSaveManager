@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "item:d7be3459",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d7be3459",
@@ -101,6 +102,7 @@
         },
         {
           "key": "item:5ade3386",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5ade3386",
@@ -188,6 +190,7 @@
         },
         {
           "key": "item:e65eeacd",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e65eeacd",
@@ -280,6 +283,7 @@
         },
         {
           "key": "item:c02b88cb",
+          "catalogueKey": null,
           "items": [
             {
               "id": "c02b88cb",
@@ -367,6 +371,7 @@
         },
         {
           "key": "item:2a7ce81c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2a7ce81c",
@@ -449,6 +454,7 @@
         },
         {
           "key": "item:aa7b2753",
+          "catalogueKey": null,
           "items": [
             {
               "id": "aa7b2753",
@@ -548,6 +554,7 @@
         },
         {
           "key": "item:7c268f94",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7c268f94",
@@ -635,6 +642,7 @@
         },
         {
           "key": "unique:301",
+          "catalogueKey": "unique:301",
           "items": [
             {
               "id": "5f60a9ad",
@@ -670,6 +678,32 @@
                   "+7 to all Attributes",
                   "+3 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 256,
+                    "min": 230,
+                    "max": 270,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 11,
+                    "min": 10,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 7,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -704,6 +738,7 @@
         },
         {
           "key": "unique:345",
+          "catalogueKey": "unique:345",
           "items": [
             {
               "id": "66bc4e0f",
@@ -740,6 +775,32 @@
                   "Fire Resist -30%",
                   "Poison Resist +70%",
                   "Level 3 Venom (6/20 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 132,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 26,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -804,6 +865,32 @@
                   "Poison Resist +70%",
                   "Level 3 Venom (5/20 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 140,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 27,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -835,6 +922,7 @@
         },
         {
           "key": "item:913a7dea",
+          "catalogueKey": null,
           "items": [
             {
               "id": "913a7dea",

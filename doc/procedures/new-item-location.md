@@ -165,6 +165,8 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `scan/numbered_items.rs` | `Origin` | the list an item numbered by the scan comes from |
 | `scan/numbered_items.rs` | `character_items`, `stash_items` | number the items with the **same numbering as the scan**. Item ids rest on this numbering |
 | `item_move/save_items.rs` | `movable` | where an item may leave from |
+| `spare/spare_items.rs` | `place` | whether a copy is worn, a charm that acts, stored, or left out of the [spare copies](../technical/rules-implementation.md#spare-copies) |
+| `spare/spare_items.rs` | `cells` | the cells a spare copy takes in a grid: none in the locations where an item is worn |
 | `scan/numbered_items.rs` | `NumberedItem::listed` | where the scan lists the item, and its cell or slot |
 | `item_move/move_request.rs` | `place_kind` | the API keys a move can target: `inventory`, `stash`, `cube`, `equipped`, `mercenary`, `stash-tab-<n>` |
 | `item_move/move_service.rs` | `Target`, `check_target` | where the item goes, and whether the receiver takes it there |
@@ -213,7 +215,8 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/common/item-move/ItemMoveDialog.vue` | `places` | the destinations offered |
 | `components/common/item-layout/ItemGrid.vue` | `cols`, `rows` | draws a grid |
 | `components/common/item-layout/EquipmentDoll.vue` | `slots` | draws a doll |
-| `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab): `inventory` 10 × 4, `stash` 10 × 10 |
+| `freeSpace.ts` | `GRIDS` | free room of a character (sheet of a mule, Transfer tab, tab Mules of the overlay): `inventory` 10 × 4, `stash` 10 × 10 |
+| `components/overlay/OverlayRooms.vue`, `OverlayRoomRow.vue`, `OverlayRoomGrid.vue` | their columns and the names of the grids | the two grids of a mule in the overlay: one column each, `inventory` then `stash` |
 | `freeSpace.ts` | `STASH_COLS` / `STASH_ROWS` | the size of a normal tab of a stash, 10 × 10 |
 | `freeSpace.ts` | `stashSpace` | the normal tabs of a stash, with their free cells. `StashTabs.vue` and `StashGrids.vue` read their tabs from it |
 | `selection.ts` | `PICKABLE` | the locations an item can be picked from |
@@ -656,6 +659,7 @@ First ask the user:
    |---|---|---|
    | `scan/character_scan.rs` | `is_grid` | add the location, so that the hidden cells and hidden items of that grid are served for the layout |
    | `item_move/save_items.rs` | `movable` | add it to `(Mode::Stored, Location::Inventory \| Location::Cube \| Location::Stash)`, otherwise it stays [`SOURCE_NOT_ALLOWED`](../technical/api.md#source-not-allowed) |
+   | `spare/spare_items.rs` | `place` | add it to the arm of the places that only store (`Location::Inventory \| Location::Cube \| …`), otherwise the items there are left out of the [spare copies](../functional/business-rules.md#spare-copies) |
    | `item_move/move_request.rs` | `place_kind` | its key → `Place::Grid(StoragePage::<New>)` |
    | `item_move/move_service.rs` | `grid_location`, `Save::place` | the page number (third copy) |
    | `item_move/move_service.rs` | `place_in_grid` | its conditions |
@@ -680,9 +684,10 @@ First ask the user:
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
    | `freeSpace.ts` | `GRIDS`, if it counts in the free room of a character ([`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01); ask the user) |
+   | `OverlayRooms.vue`, `OverlayRoomRow.vue`, `OverlayRoomGrid.vue` | with a new grid in `GRIDS`: its column, its title and its name. They are written for two grids |
    | i18n | `group.<key>` (used by `locationLabel` and `groupLabel`) and `layout.<key>` |
 
-   Tests in `CharacterLayout.test.ts`, `SheetItems.test.ts`, `itemPlace.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
+   Tests in `CharacterLayout.test.ts`, `SheetItems.test.ts`, `itemPlace.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`, `OverlayMules.test.ts`.
 6. **Documents**:
    - `business-rules.md` "Where an item lies" (pages), "Grids", the item move destinations;
    - `functional-specification.md` ([`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03), [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04), `EF-PERS-*`);

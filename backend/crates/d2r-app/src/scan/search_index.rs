@@ -59,11 +59,12 @@ pub enum Sort {
 pub struct ItemQuery {
     /// Searched text, in the syntax of `parse_query`; none or blank for all.
     pub q: Option<String>,
-    /// Key of the only category, none or blank for all.
+    /// Keys of the only categories, separated by commas (`helm,tors`), none or blank for all.
     pub category: Option<String>,
     /// Codes of the only bases, separated by commas (`cm3,cs2`), none or blank for all.
     pub code: Option<String>,
-    /// Key of the only quality (`runeword` for the runewords), none or blank for all.
+    /// Keys of the only qualities, separated by commas (`rare,magic`; `runeword` for the
+    /// runewords), none or blank for all.
     pub quality: Option<String>,
     /// Active or archived owners only.
     pub scope: Scope,
@@ -76,6 +77,8 @@ pub struct ItemQuery {
     /// `Some(ids)`: only the items whose identifier (`ItemRecord.id`) is in `ids`;
     /// otherwise, every item.
     pub ids: Option<BTreeSet<String>>,
+    /// Key of the only group (`ItemGroup.key`), compared as given; none or blank for all.
+    pub key: Option<String>,
     /// Order of the results.
     pub sort: Sort,
     /// Number of the page, from 0.
@@ -427,6 +430,32 @@ mod tests {
                 vec!["Mules/Lydia#0", "/Eikar#0"]
             ]
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_number_of_sockets_is_searched_in_the_singular_for_one() {
+        let items = [
+            held_item("Azula", "", false, 0),
+            held_item("Lydia", "", false, 1),
+            held_item("Eikar", "", false, 2),
+        ];
+        for (q, found) in [
+            ("socket", &["/Lydia#0", "/Eikar#0"][..]),
+            ("socketed", &["/Lydia#0", "/Eikar#0"]),
+            ("serti", &["/Lydia#0", "/Eikar#0"]),
+            ("1 socket", &["/Lydia#0"]),
+            ("\"1 socket\"", &["/Lydia#0"]),
+            ("2 sockets", &["/Eikar#0"]),
+            ("\"2 sockets\"", &["/Eikar#0"]),
+            ("\"1 sockets\"", &["/Lydia#0"]),
+        ] {
+            let query = ItemQuery {
+                q: Some(q.to_owned()),
+                ..ItemQuery::default()
+            };
+            assert_eq!(kept(&items, &query), found, "{q}");
+        }
     }
 
     #[tag(unit)]

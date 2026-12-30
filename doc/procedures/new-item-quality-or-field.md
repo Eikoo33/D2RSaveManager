@@ -288,9 +288,9 @@ Where: `scan/search_index.rs`, `scan/item_search.rs`.
 
 ### Grouping
 
-Where: `scan/item_search.rs` `group_key`.
+Where: `scan/item_search.rs` `group_key`, which calls `copies_key`.
 
-The group key is `item:<id>`: the item has no unique / set row and is not a runeword.
+The group key is `item:<id>`: the item has no unique / set row and is not a runeword. Its `catalogue_key` is `None`: the collection has no entry for it.
 
 ### Export
 
@@ -450,11 +450,15 @@ File `backend/crates/d2r-save/src/item.rs`.
    - `item_required_level` takes the level of a unique / set row (`_ => None` otherwise).
    - `required_level` takes the level of the affixes (`_ => 0` otherwise).
 
+   `complete_level` then gives the level from these levels. `describe/reference_base.rs` calls it too, for an item described from the tables. Both callers get the level of the skills from `skill_level`.
+
    If the game adds a level for the new quality, add its arm. Test it in the module's tests, against the game's card.
 5. **Other `match item.quality` with a `_` arm** (no compiler help, check each one):
 
    | Place | What it does | When to change it |
    |---|---|---|
+   | `ItemDescriber::rolls` of `describe/rolls.rs` | the values the game picked in a range, from the properties of the row | the new quality has a row with ranges of values |
+   | `row` of `tests/table_rows_reference_saves.rs` (`d2r-core`) | the row of a saved item. The test compares the lines of this row, given by `ItemDescriber::describe_rows`, with those of the item. `describe_rows` itself does not read the quality | the new quality has a row to describe without a copy |
    | `describe_item` of `described_item.rs` (`unique_id`, `set_item_id`) | the identifier of the unique / set row | the front must show the new row's own image or a details panel (then also a new `DescribedItem` field, see procedure B) |
    | `Catalogue::key_of_saved` of `d2r-core` `collection_catalogue.rs` | the key of the collection of a saved item, for the modes the scan does not show: `unique:<row>`, `set:<row>` | the new quality has entries in the collection (see below) |
    | `placement/attributes.rs` `set_row` | set bonuses of worn items | the new quality takes part in a set |
@@ -476,7 +480,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    - an arm `(_, "mythic") => Sheet::Mythic`;
    - tests in `sheet.rs`'s `mod tests`: the `(QualityData, Sheet)` table of `the_other_items_are_in_the_sheet_of_their_quality`, and the keys and labels tests.
 3. **Counts**: `scan/stash_scan.rs`, `readable`, counts the uniques and sets of a shared stash by key. Nothing to do, unless the new quality must be counted there.
-4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies by `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`.
+4. **Grouping**: `group_key` (in `item_search.rs`) groups the copies. Its function `copies_key` gives the key of an item that can have copies. The [spare copies](../technical/rules-implementation.md#spare-copies) use it too. The key is `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice: ask the user. `groupKey` of `frontend/src/itemGroups.ts` holds the same rule for the lists of the overlay: change it too, with its tests in `itemGroups.test.ts`. The new key also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`. `Catalogue::key_of` (`d2r-core` `collection_catalogue.rs`) gives `ItemGroup.catalogue_key`. Change `key_of` when the new quality has entries in the collection.
 5. **Search**: nothing to do. The label is already in the searched text (`search_index.rs` `append_item`).
 
 ### A5. Contract
@@ -510,7 +514,7 @@ The front end has no list of qualities. It receives `quality` (key) and `quality
      - the `ItemGrid` and `EquipmentDoll` tiles and their border, via `currentColor`. `ItemGrid` passes an empty category, so a rune tile keeps the border of its quality;
      - the `ItemTooltip` name, picture and base line;
      - the `ItemTypeIcon` tint;
-     - `ItemSearchPicker`, `StashStacks`, `SheetItems`, `FavouriteEntries`.
+     - `ItemSearchPicker`, `StashStacks`, `SheetItems`, `FavouriteEntries`, `SpareRow`.
    - It also colours the facet chip of the Items tab (`ItemFilters.vue`, `'q-' + f.key`). The chip has this colour only while the search finds an item of this quality.
 2. In `ItemTooltip.vue`, the base line is grey (`q-inferior`) for a runeword or a normal item. Otherwise it takes the quality's colour. Decide whether the new quality follows this rule.
 3. Tests and texts:
@@ -613,7 +617,9 @@ For **B2 and beyond**, keep the value:
 
 **Filter**:
 
-1. a field of `ItemQuery` (`search_index.rs`, kept by `matching`);
+1. a field of `ItemQuery` (`search_index.rs`). One of two functions applies the filter:
+   - `search`, called by `search_items` (`item_search.rs`), when the filter reads the group key or a facet;
+   - `matching` (`search_index.rs`), in the other cases;
 2. a parameter of `ItemParams` and `items()` in `backend/crates/d2r-http/src/router.rs`. Typed parameters use `deserialize_with = "boolean"` / `"number"`, giving the existing 400 errors;
 3. tests in `router/tests.rs` (query parsing) and `item_search.rs` / `search_index.rs`;
 4. the parameter in `openapi.yaml` and `api.md`;
@@ -651,7 +657,8 @@ For **B2 and beyond**, keep the value:
 1. `frontend/src/api.ts`: the field in `interface DescribedItem` (`number | null` for an `Option`), and in `FavouriteItem` if persisted.
 2. Test fixtures that build a whole `DescribedItem` without a helper fail `vue-tsc` (`npm run build` also checks test files). Add the field there:
    - `BufferPanel.test.ts`, `ItemCardColumn.test.ts`, `ItemResultRow.test.ts`, `ItemTooltip.test.ts`, `ItemsView.test.ts` and `favourites.fixture.ts` hold `qualityLabel:` literals;
-   - the helpers `item(over: Partial<DescribedItem>)` in `itemBadges.test.ts`, `ItemTooltip.test.ts`, `ItemTypeIcon.test.ts`, `ItemBadges.test.ts` need one default each.
+   - the helpers `item(over: Partial<DescribedItem>)` in `itemBadges.test.ts`, `ItemTooltip.test.ts`, `ItemTypeIcon.test.ts`, `ItemBadges.test.ts` need one default each;
+   - `referenceItem.fixture.ts` builds a `ReferenceItem`, not a `DescribedItem`. This type takes only chosen fields of `DescribedItem`. The fixture needs the new field only when you also add it to `ReferenceItem` in `api.ts`. In that case, add it too to `ReferenceBase` or `ReferenceItem` (`d2r-core`), to the schema `ReferenceItem` of both `openapi.yaml` and to the golden files `reference-*`.
 3. Show it, tests first (`src/**/<module>.test.ts`, API mocked with `vi.spyOn(api, …)`):
 
    | Shown as | Where | Test |
@@ -707,7 +714,7 @@ For **B2 and beyond**, keep the value:
 | `doc/functional/business-rules.md` | the rules of the new quality or field, each with its source (table and column, or "deduced from the game"): name, required level, colour, how it is saved (widths, version) |
 | `doc/functional/functional-specification.md` | [`EF-OBJ-01`](../functional/functional-specification.md#ef-obj-01) (list of qualities, "name according to quality"), [`RG-EXP-02`](../functional/functional-specification.md#rg-exp-02) (sheet of the quality), any new requirement for a shown field or filter (`EF-` / `RG-`, without renumbering the others) |
 | `doc/technical/data-model.md` | the `quality` list of `DescribedItem`, the sheet list, a new field of `DescribedItem` / `FavouriteItem` |
-| `doc/technical/api.md` | a new filter parameter of `GET /items`, a new grouping key |
+| `doc/technical/api.md` | a new filter parameter of `GET /items`, a new grouping key. A new quality: its key in "Lists of values", its place in "Order of the rows" |
 | `doc/technical/openapi.yaml` (×2) | see [Contract](#contract-and-golden-files) |
 | `doc/technical/storage.md` | a field added to the favourites snapshot |
 | `doc/technical/architecture.md` | a new module or table of `d2r-core` (for a quality with its own table), the item reading if its structure changes |

@@ -89,7 +89,7 @@ The game's string files have one column per game locale. The application reads `
 | Layer | What changes | Where |
 |---|---|---|
 | `d2r-save` | nothing: a save holds no text in a language; a character's name is kept as is | — |
-| `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` |
+| `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` |
 | `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs`, `src/scan/scan_error_reports.rs`, `src/settings/settings_error_reports.rs`, `src/backup/backup_error_reports.rs`, `src/archive/archive_error_reports.rs` (tests) |
 | `d2r-infra` | nothing: `settings.json` and `history/scans.json` write `Language::key()` / serde | — |
 | `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
@@ -108,7 +108,7 @@ What the files of `d2r-core` do:
 | `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up: `text`, `text_with` for a text with parameters, `text_counted` for a text that agrees with a count |
 | `donnees/strings/*.json` | the game string tables |
 | `src/string_table.rs` | reads the string tables. `Entry` is one string with its text in each language |
-| `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` | compare the descriptions of the reference items and statistics with the golden files |
+| `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` | compare the descriptions of the reference items and statistics with the golden files |
 
 ## What happens today with an unknown language code
 
@@ -226,7 +226,7 @@ flowchart LR
    ```
    - **Add the variant at the end.** The scan fingerprint uses the discriminant: `languages.ui as i64` in `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_languages_misc_items_and_mode`. Inserting a variant before `Fr` changes the fingerprint and the revision of the existing languages. It also breaks that test.
    - The serde name comes from `rename_all = "lowercase"` (`De` → `"de"`). `key()` must return the same string: the JSON round-trip test checks it.
-   - The compiler then points at every place to complete: `key`, `is_singular` and `translations::file` (step B2), `string_table::Entry::text` (step B3).
+   - The compiler then points at every place to complete: `key`, `is_singular` and `translations::file` (step B2), `string_table::Entry::text` and `text_format::decimal_separator` (step B3).
 3. **What `Language::ALL` drives**, with no other change:
    - the codes accepted by the settings and by the API, and named by their error;
    - the loading of the translation files and their tests;
@@ -345,6 +345,9 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - The describer (`backend/crates/d2r-core/src/describe/text_format.rs`) handles the gender tags of the game generically. A gender tag is a `[` followed by two lower-case ASCII letters and `]`: `[ms]`, `[fs]`… The describer also removes the colour codes.
    - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
    - The golden describe files of step C2 make it visible.
+   - Add the arm of the new language to `decimal_separator` (same file). This function gives the decimal separator, the sign between the units and the decimals of a number. Add the new language to the test `format_writes_a_fraction_with_the_decimal_separator_of_the_language`.
+   - Look at the string `ModStre10c` ("Per Level"). It ends the rule of a value per level (`per_level_rule` of `describe/stat.rs`). Add the lines of the new language to `tests/table_rows_of_the_game.rs`.
+   - Add the endings of a value per level to `without_level` of `tests/table_rows_reference_saves.rs`. A language has two: the one of a card ("(Based on Character Level)") and the one of a rule ("Per Level"). The test of this file runs in every language of `Language::ALL`. It fails without them.
 6. **Binary size**: each column adds the size of its texts to the embedded tables. Today the twelve files weigh about 840 KB with two columns. Mention the growth to the user.
 7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_log.rs`, `scan/numbered_items.rs`): leave it.
 
@@ -374,7 +377,7 @@ The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates
 
 ### C2. Golden files of the new language (if the user approved them)
 
-The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
+The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_reference`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
 
 Extend the `golden!` macro and the `assert_golden` function by hand. They belong to the tests of `d2r-app`. Each of these files has its own copy of both:
 
@@ -390,8 +393,9 @@ Then:
 
 1. **Create the folders.**
    - `backend/testdata/golden/describe/de/`, empty.
-   - `backend/testdata/golden/api/de/`, holding one file for each of the 240 names of `API_REQUESTS` (`d2r-replay`).
+   - `backend/testdata/golden/api/de/`, holding one file for each of the 261 names of `API_REQUESTS` (`d2r-replay`).
    - Each of these files holds only its `request`: copy the `request` part of the `en/` file. The update mode writes the `response` (see `backend/testdata/golden/README.md`).
+   - The `catalogue-*` requests search a name in the item language. Their text matches in English and in French. Check that each text finds the same entries in the new language. If it does not, change the text.
 2. **Regenerate**: [Golden files](game-data-update.md#golden-files).
 3. **Review.**
    - `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`).
@@ -518,7 +522,7 @@ The rest of the search is the same for every language.
    | `wants the words of one part one after the other` (`nameFilter`) | `frontend/src/searchText.test.ts` |
    | `finds a part in the middle of a word, unlike the item search` (`nameFilter`) | `frontend/src/searchText.test.ts` |
 
-4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`.
+4. **Front end, code**: the same replacement in `normalizeSearchText`, one more `.replaceAll(…)`. Do not change `plainText`, in the same file: it also gives the keys of the runewords.
 5. **Documents**, four sections:
    - [Ligatures in the searched text](../functional/business-rules.md#ligatures-in-the-searched-text) of the business rules;
    - [its implementation](../technical/rules-implementation.md#ligatures-in-the-searched-text);
@@ -596,7 +600,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
   - Class, mercenary, quest and waypoint names are game texts in the **interface** language.
   - Do not mix them.
 - **What fails by itself.**
-  - The compiler points at the exhaustive matches (`Language::key`, `Language::is_singular`, `translations::file`, `Entry::text`).
+  - The compiler points at the exhaustive matches (`Language::key`, `Language::is_singular`, `translations::file`, `Entry::text`, `text_format::decimal_separator`).
   - `vue-tsc` points at an incomplete dictionary.
   - The tests point at a missing translation or golden file.
 - **What stays silent**: an empty cell of the game column, shown in English. The golden files make it visible.
@@ -614,7 +618,7 @@ A long name on the wall of the Collection tab is written smaller when a word wou
 - [ ] Decisions asked: code, interface and / or items, golden files, installer wizard, translator.
 - [ ] B1 `Language`: variant at the end, `ALL`, `key`; tests.
 - [ ] B2 `translations/<code>.json` complete (order, sorted, parameters) and registered in `translations::file`. `Language::is_singular` and its two tests. Both keys of each counted text translated.
-- [ ] B3 string tables rebuilt with the new column from the same game version; `Entry` and `Entry::text`; tests.
+- [ ] B3 string tables rebuilt with the new column from the same game version; `Entry` and `Entry::text`; `decimal_separator`; tests.
 - [ ] B4 test of the default git message.
 - [ ] C1 `openapi.yaml` (×2, `cmp`): `Language` and `SettingsUpdate` enums.
 - [ ] C2 golden error macro extended, files generated, `git diff` only adds the new folder, files read.

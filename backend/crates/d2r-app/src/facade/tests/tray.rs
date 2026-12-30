@@ -6,9 +6,10 @@ use d2r_core::language::Language;
 use d2r_test_tag::tag;
 
 use crate::backup::{BackupError, BackupTrigger};
-use crate::inbound::{Application, LastCopy, TrayFacade};
+use crate::inbound::{Application, LastCopy, SettingsCommands, TrayFacade};
 use crate::scan::Languages;
 use crate::scan::library::ScanTrigger;
+use crate::settings::SettingsUpdate;
 use crate::testing::disk::FakeDisk;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
@@ -53,6 +54,20 @@ fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
     assert_eq!(fixture.facade().interface_language(), Language::Fr);
     fixture.configured.language = "en".to_owned();
     assert_eq!(fixture.facade().interface_language(), Language::En);
+}
+
+#[tag(unit)]
+#[test]
+fn the_icon_reads_whether_the_overlay_starts_with_the_game() {
+    let facade = Fixture::new().facade();
+    assert!(facade.overlay_starts_with_game());
+    facade
+        .update_settings(&SettingsUpdate {
+            overlay_start_with_game: Some(false),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    assert!(!facade.overlay_starts_with_game());
 }
 
 #[tag(unit)]

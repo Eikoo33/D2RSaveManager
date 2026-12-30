@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <title>Overlay above the game: clickable mockup</title>
 <style>
-@font-face{font-family:Cinzel;src:url(../characters-tab-mockup/fonts/cinzel-var.ttf);font-weight:400 900}
-@font-face{font-family:'Source Sans 3';src:url(../characters-tab-mockup/fonts/sourcesans3-var.ttf);font-weight:200 900}
+@font-face{font-family:Cinzel;src:url(../common/fonts/cinzel-var.ttf);font-weight:400 900}
+@font-face{font-family:'Source Sans 3';src:url(../common/fonts/sourcesans3-var.ttf);font-weight:200 900}
 body{margin:0}
 input::placeholder{color:#bcb09a;opacity:1}
 .ov-a10{--a:0.1}
@@ -34,20 +34,20 @@ input::placeholder{color:#bcb09a;opacity:1}
 .ov *{scrollbar-width:thin;scrollbar-color:#6e5630 #0a0908}
 .ov-bg{position:absolute;inset:0;opacity:var(--a);z-index:-1;pointer-events:none}
 .ov-window{isolation:isolate;padding:4px;box-shadow:0 14px 30px rgba(0,0,0,.8)}
-.ov-window>.ov-bg{top:103px;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.34)) 0 0/1310px 890px,#141210 url(../textured-mockup/img/stone-window.webp) 0 0/768px 768px;box-shadow:inset 0 0 46px rgba(0,0,0,.55)}
+.ov-window>.ov-bg{top:103px;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(0,0,0,.34)) 0 0/1310px 890px,#141210 url(../common/img/stone-window.webp) 0 0/768px 768px;box-shadow:inset 0 0 46px rgba(0,0,0,.55)}
 .ov-window::after{content:'';position:absolute;inset:0;z-index:2;border:24px solid transparent;border-image:url(img/frame.svg) 24;pointer-events:none}
 .ov-metal{position:relative;isolation:isolate;padding-bottom:3px;}
-.ov-metal::before{content:'';position:absolute;inset:-4px -4px 0;z-index:-1;pointer-events:none;opacity:var(--a);background:url(../textured-mockup/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.45)),#1d1a17 url(../textured-mockup/img/metal-worn.webp) 0 0/512px 512px}
+.ov-metal::before{content:'';position:absolute;inset:-4px -4px 0;z-index:-1;pointer-events:none;opacity:var(--a);background:url(../common/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.45)),#1d1a17 url(../common/img/metal-worn.webp) 0 0/512px 512px}
 .ov-rest{isolation:isolate;box-shadow:0 0 0 1px #000,0 6px 14px rgba(0,0,0,.7)}
-.ov-rest::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--a);background:url(../textured-mockup/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.4)),#1d1a17 url(../textured-mockup/img/metal-worn.webp) 0 0/512px 512px}
+.ov-rest::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--a);background:url(../common/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.4)),#1d1a17 url(../common/img/metal-worn.webp) 0 0/512px 512px}
 .ov-tab{position:relative;border:0;background:none;color:#c9b48c;font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.03em;cursor:pointer;white-space:nowrap}
 .ov-tab:hover{color:#e3c98a}
 .ov-tab[aria-pressed="true"]{color:#f0d48a}
 .ov-tab[aria-pressed="true"]::before{content:'';position:absolute;left:8px;right:8px;bottom:0;height:2px;background:#c9a45c}
 .ov-tab[aria-pressed="true"]::after{content:'';position:absolute;bottom:-3px;left:50%;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);background:radial-gradient(circle at 30% 30%,#eaf3ff 0 12%,#7fb4ff 28%,#2f6fd6 58%,#123a86);box-shadow:0 0 0 1px #0a0908,0 0 0 2px #d8b35a,0 0 0 3px #3a2a0e,0 0 6px 1px rgba(70,130,255,.4)}
-.ov-sec{padding-bottom:7px;letter-spacing:.1em;background:url(../textured-mockup/img/gold-trim.webp) left bottom 1px/128px 2px repeat-x,linear-gradient(#000,#000) left bottom/100% 4px no-repeat}
+.ov-sec{padding-bottom:7px;letter-spacing:.1em;background:url(../common/img/gold-trim.webp) left bottom 1px/128px 2px repeat-x,linear-gradient(#000,#000) left bottom/100% 4px no-repeat}
 .ov-btn{position:relative;isolation:isolate;border:1px solid #6e5630;box-shadow:inset 0 0 0 1px #000,inset 0 2px 0 rgba(255,255,255,.22),inset 2px 0 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.7);text-shadow:0 1px 1px #000;cursor:pointer}
-.ov-btn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.75);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.3)),#26221d url(../textured-mockup/img/stone-button.webp) 0 0/256px 256px}
+.ov-btn::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.75);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.3)),#26221d url(../common/img/stone-button.webp) 0 0/256px 256px}
 .ov-btn:hover{border-color:#c9a45c}
 .ov-btn:active{box-shadow:inset 0 2px 5px 1px #000,inset 0 0 0 2px rgba(0,0,0,.6)}
 .ov-main{position:relative;border:3px solid transparent;border-image:linear-gradient(135deg,#f4dc93,#a9772b 28%,#ecca72 50%,#7d5519 74%,#dcb75d) 3;background:linear-gradient(rgba(75,71,65,calc(var(--a)*.75)),rgba(38,35,32,calc(var(--a)*.75))) padding-box;box-shadow:inset 0 0 0 1px #0a0908,inset 0 0 0 2px rgba(233,198,109,.38);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);color:#f6ecd4;text-shadow:0 1px 0 #000;letter-spacing:.05em;cursor:pointer}
@@ -57,12 +57,12 @@ input::placeholder{color:#bcb09a;opacity:1}
 .ov-main::before{left:9px}
 .ov-main::after{right:9px}
 .ov-cell{position:relative;isolation:isolate;}
-.ov-cell::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.8);background:#080706 url(../textured-mockup/img/cell-slot.png) 0 0/100% 100%}
+.ov-cell::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.8);background:#080706 url(../common/img/cell-slot.png) 0 0/100% 100%}
 .ov-grid{background:linear-gradient(to right,rgba(0,0,0,.8) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(rgba(0,0,0,.8) 1px,transparent 1px) 0 0/10px 10px,rgba(8,7,6,calc(var(--a)*.6))}
 .ov-float{position:relative;isolation:isolate;overflow:hidden;border:1px solid #8a6d3b;border-radius:12px;box-shadow:0 0 0 1px #000,0 14px 30px rgba(0,0,0,.8)}
-.ov-float>.ov-bg{background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),#080706 url(../textured-mockup/img/stone-page.webp) -120px -40px/512px 512px}
+.ov-float>.ov-bg{background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),#080706 url(../common/img/stone-page.webp) -120px -40px/512px 512px}
 .ov-band{position:relative;isolation:isolate;border-bottom:1px solid #6e5630;box-shadow:inset 0 1px 0 #000,inset 0 -1px 0 #000;text-shadow:0 1px 2px #000,0 0 6px #000}
-.ov-band::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.7);background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.55)),#0b0a09 url(../textured-mockup/img/band-ornament.webp) center/auto 100% repeat-x}
+.ov-band::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:calc(var(--a)*.7);background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.55)),#0b0a09 url(../common/img/band-ornament.webp) center/auto 100% repeat-x}
 .ov-grip{position:relative}
 .ov-grip::before{content:'';position:absolute;top:10px;left:6px;width:6px;height:11px;background:radial-gradient(circle,#8a6d3b 1px,transparent 1.4px) 0 0/3px 4px}
 </style>

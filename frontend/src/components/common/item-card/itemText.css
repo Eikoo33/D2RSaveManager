@@ -1,0 +1,39 @@
+/* text of an item, centred, one line under the other. ItemTooltip (an item read in a save) and ReferenceItemText (an
+   item described from the game tables) load this file in their scope */
+/* the frame is the one of its block (ItemCardColumn) */
+.tooltip {
+  padding: 10px 14px 12px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.42;
+}
+.name {
+  font-size: 17px;
+  font-weight: 600;
+}
+.base {
+  font-size: 14.5px;
+}
+.meta {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 1px 0 6px;
+}
+.line {
+  color: var(--text);
+}
+.props {
+  color: var(--q-magic);
+  margin-top: 6px;
+}
+.set {
+  color: var(--q-set);
+  margin-top: 8px;
+}
+.set-title {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}

@@ -1,0 +1,63 @@
+/* part of the card of the overlay that a tab shows (the rolls, the pieces of the set), or list of the copies: its
+   title, then a list that scrolls. OverlayCard, OverlayCardSet, OverlayCopiesList and OverlayReferenceCard load this
+   file in their scope */
+/* gold line between two parts: under the head, then above the part of a tab */
+.text,
+.overlay-content > .note,
+.card-part {
+  border-top: 1px solid var(--gold-deep);
+}
+/* the parts of a card in a window too low: each one gives its height once the one before has no more to give. Their
+   `flex-shrink` are far apart, so that the next one does not lose a pixel before its turn:
+   1. the list of a tab (.card-part);
+   2. the description of the item (.text);
+   3. the open menu of the favourite lists (OverlayCardActions).
+   The head, the buttons and the tabs stay in view */
+.text {
+  flex: 0 100000 auto;
+  min-height: 0;
+  overflow: hidden auto;
+}
+/* the width of the card, with or without a scroll bar: the bar is over the padding, and never cuts the lines elsewhere */
+.text > .tooltip {
+  width: 100cqw;
+}
+/* message in place of the item, or of a part */
+.note {
+  margin: 0;
+  padding: 14px 16px;
+  text-align: center;
+}
+/* it gives nearly the whole missing height, down to its title and a line and a half */
+.card-part {
+  display: flex;
+  flex-direction: column;
+  flex: 0 10000000000 auto;
+  min-height: 104px;
+  padding: 8px 0 6px;
+}
+/* under the tabs, whose strip is the line already */
+.subtabs + .card-part {
+  border-top: 0;
+}
+.card-part h3 {
+  flex: none;
+  padding: 0 14px 4px;
+  font-size: 13px;
+  color: var(--gold);
+}
+.card-part ul {
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+.card-part li {
+  padding: 4px 8px;
+}
+.card-part li + li {
+  border-top: 1px solid var(--border);
+}
+/* the piece of the copy described: the gold bar of a selection, no background over the game */
+.card-part li[aria-current] {
+  box-shadow: inset var(--selection-bar) 0 0 var(--gold);
+}

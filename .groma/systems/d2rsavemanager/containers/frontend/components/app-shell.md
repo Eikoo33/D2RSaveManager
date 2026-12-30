@@ -39,6 +39,11 @@ groma:
       file: frontend/src/components/common/ViewLoading.vue
     - scanner: vue
       file: frontend/src/components/shell/AboutDialog.vue
+    - scanner: typescript
+      file: frontend/src/statusPolling.ts
+      symbol: useStatusPolling
+    - scanner: vue
+      file: frontend/src/statusPolling.ts
   technology: Vue, TypeScript
 description: Header, tabs, status polling and the dialog host
 ---

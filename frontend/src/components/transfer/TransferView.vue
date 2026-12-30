@@ -3,18 +3,19 @@ import { ref, watch } from 'vue'
 import FavouritesView from './favourites/FavouritesView.vue'
 import MoveSelectionBar, { type OwnerChoice } from '../common/item-move/MoveSelectionBar.vue'
 import MoveView from './move/MoveView.vue'
+import SpareView from './spare/SpareView.vue'
 import { t } from '../../i18n'
 import { store } from '../../store'
 
 /**
- * Transfer tab: two sub-tabs, Move (by default) and Favourites; the last one chosen is remembered. A request to
- * open the favourites from another view (`openFavourites`), even made before the tab was opened, switches to
+ * Transfer tab: three sub-tabs, Move (by default), Favourites and Sort out; the last one chosen is remembered. A
+ * request to open the favourites from another view (`openFavourites`), even made before the tab was opened, switches to
  * Favourites. A strip under the header holds the sub-tabs, the help of the one shown, then, for Move, the bar of the
  * selection, always in place.
  */
 
-type SubTab = 'move' | 'favourites'
-const SUB_TABS: SubTab[] = ['move', 'favourites']
+type SubTab = 'move' | 'favourites' | 'spare'
+const SUB_TABS: SubTab[] = ['move', 'favourites', 'spare']
 const TAB_KEY = 'transferTab'
 const saved = localStorage.getItem(TAB_KEY) as SubTab | null
 const tab = ref<SubTab>(saved && SUB_TABS.includes(saved) ? saved : 'move')
@@ -56,12 +57,13 @@ watch(
         <p class="help muted">{{ t('moveView.help') }}</p>
         <MoveSelectionBar always :owners="owners" />
       </template>
-      <p v-else class="help muted">{{ t('favourites.help') }}</p>
+      <p v-else class="help muted">{{ t(tab === 'spare' ? 'spare.help' : 'favourites.help') }}</p>
     </div>
     <div class="tab-panel" role="tabpanel">
-      <!-- KeepAlive: the owners chosen and the open cards survive a visit to Favourites -->
+      <!-- KeepAlive: the owners chosen and the open cards survive a visit to another sub-tab -->
       <KeepAlive>
         <MoveView v-if="tab === 'move'" @owners="owners = $event" />
+        <SpareView v-else-if="tab === 'spare'" />
         <FavouritesView v-else @open-move="choose('move')" />
       </KeepAlive>
     </div>

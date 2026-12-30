@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "item:caeb46e1",
+          "catalogueKey": null,
           "items": [
             {
               "id": "caeb46e1",
@@ -84,6 +85,7 @@
         },
         {
           "key": "item:1893eeaa",
+          "catalogueKey": null,
           "items": [
             {
               "id": "1893eeaa",
@@ -149,6 +151,7 @@
         },
         {
           "key": "item:cc4312a9",
+          "catalogueKey": null,
           "items": [
             {
               "id": "cc4312a9",
@@ -219,6 +222,7 @@
         },
         {
           "key": "item:2b7c43c3",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2b7c43c3",
@@ -289,6 +293,7 @@
         },
         {
           "key": "item:89475e5d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "89475e5d",
@@ -354,6 +359,7 @@
         },
         {
           "key": "unique:373",
+          "catalogueKey": "unique:373",
           "items": [
             {
               "id": "3de589c4",
@@ -386,6 +392,16 @@
                   "+103% Enhanced Defense",
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (5/11 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 103,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -446,6 +462,16 @@
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (11/11 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 101,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -505,6 +531,16 @@
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (5/11 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 100,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -536,6 +572,7 @@
         },
         {
           "key": "unique:286",
+          "catalogueKey": "unique:286",
           "items": [
             {
               "id": "486a92d9",
@@ -574,6 +611,24 @@
                   "9% Life stolen per hit",
                   "+20 to Strength",
                   "+20 to Dexterity"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 192,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 9,
+                    "min": 5,
+                    "max": 9,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -643,6 +698,24 @@
                   "+20 to Strength",
                   "+20 to Dexterity"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 198,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 9,
+                    "min": 5,
+                    "max": 9,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -677,6 +750,7 @@
         },
         {
           "key": "item:7f52f621",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7f52f621",
@@ -740,6 +814,7 @@
         },
         {
           "key": "item:93595461",
+          "catalogueKey": null,
           "items": [
             {
               "id": "93595461",
@@ -805,6 +880,7 @@
         },
         {
           "key": "item:fcf642e9",
+          "catalogueKey": null,
           "items": [
             {
               "id": "fcf642e9",

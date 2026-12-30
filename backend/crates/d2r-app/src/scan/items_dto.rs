@@ -80,22 +80,26 @@ pub struct ItemPage {
     pub size: u32,
     /// Entries of the page.
     pub entries: Vec<ItemGroup>,
-    /// Categories of the items found, whatever the category asked.
+    /// Categories of the items found, whatever the categories asked.
     pub categories: Vec<Facet>,
-    /// Qualities of the items found, whatever the quality asked.
+    /// Qualities of the items found, whatever the qualities asked.
     pub qualities: Vec<Facet>,
     /// Owners of the items found.
     pub owners: Vec<Facet>,
-    /// Base types of the category asked, whatever the codes asked; empty without a category.
+    /// Base types of the categories asked, whatever the codes asked; empty without a category.
     pub codes: Vec<Facet>,
 }
 
 /// A row of results: an item, or all the copies of a same unique, set item or runeword.
 #[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ItemGroup {
     /// `unique:<id>`, `set:<id>`, `runeword:<normalized name>:<category key of the base>` or
     /// `item:<item id>`.
     pub key: String,
+    /// Key of its entry in the catalogue of the collection (`CatalogueEntry::key`), the same in
+    /// every language of the items; none for an item the catalogue does not hold.
+    pub catalogue_key: Option<&'static str>,
     /// The copies.
     pub items: Vec<ItemRecord>,
 }
@@ -204,11 +208,12 @@ pub(crate) mod tests {
         let item = serde_json::to_string(&record).expect("serializable");
         let group = ItemGroup {
             key: "item:Mules/Azula#0".to_owned(),
+            catalogue_key: Some("rune:r08"),
             items: vec![record],
         };
         assert_eq!(
             serde_json::to_string(&group).expect("serializable"),
-            format!(r#"{{"key":"item:Mules/Azula#0","items":[{item}]}}"#)
+            format!(r#"{{"key":"item:Mules/Azula#0","catalogueKey":"rune:r08","items":[{item}]}}"#)
         );
     }
 
@@ -229,7 +234,8 @@ pub(crate) mod tests {
             page: 0,
             size: 100,
             entries: vec![ItemGroup {
-                key: "unique:248".to_owned(),
+                key: "unique:401".to_owned(),
+                catalogue_key: None,
                 items: Vec::new(),
             }],
             categories: vec![facet("helm", 3)],
@@ -239,7 +245,7 @@ pub(crate) mod tests {
         };
         assert_eq!(
             serde_json::to_string(&page).expect("serializable"),
-            r#"{"total":3,"entryTotal":1,"page":0,"size":100,"entries":[{"key":"unique:248","items":[]}],"categories":[{"key":"helm","label":"HELM","count":3}],"qualities":[{"key":"unique","label":"UNIQUE","count":3}],"owners":[{"key":"/Eikar","label":"/EIKAR","count":1}],"codes":[{"key":"uap","label":"UAP","count":2}]}"#
+            r#"{"total":3,"entryTotal":1,"page":0,"size":100,"entries":[{"key":"unique:401","catalogueKey":null,"items":[]}],"categories":[{"key":"helm","label":"HELM","count":3}],"qualities":[{"key":"unique","label":"UNIQUE","count":3}],"owners":[{"key":"/Eikar","label":"/EIKAR","count":1}],"codes":[{"key":"uap","label":"UAP","count":2}]}"#
         );
     }
 }

@@ -57,7 +57,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | <a id="collection-copy-unreadable"></a>`COLLECTION_COPY_UNREADABLE` | 409 | the collection kept in the backup named cannot be read: see [Collection](#collection) | [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) |
 | <a id="dated-collection-choice-required"></a>`DATED_COLLECTION_CHOICE_REQUIRED` | 409 | the backup to restore, or the zip to import, holds another dated collection than the one in progress, and no choice was sent: see [Collection](#collection) and [Import of the data](#import-of-the-data) | [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 | codes of the dated collections | 404, 409 | [`DATED_COLLECTIONS_TURNED_OFF`](#dated-collections-turned-off), [`DATED_COLLECTION_IN_PROGRESS`](#dated-collection-in-progress), [`DATED_COLLECTION_NOT_TROPHY_YET`](#dated-collection-not-trophy-yet), [`DATED_COLLECTION_UNREADABLE_SAVE`](#dated-collection-unreadable-save), [`DATED_COLLECTION_NO_SAVES`](#dated-collection-no-saves), [`DATED_COLLECTION_NOT_FOUND`](#dated-collection-not-found), [`TROPHY_NOT_FOUND`](#trophy-not-found), [`TROPHIES_UNREADABLE`](#trophies-unreadable): see [Collection](#collection) | [`EF-COL-12`](../functional/functional-specification.md#ef-col-12) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
-| <a id="data-export-failed"></a>`DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, the data are not exported: see [Export of the data](#export-of-the-data) | [`EF-DON-01`](../functional/functional-specification.md#ef-don-01) |
+| <a id="data-export-failed"></a>`DATA_EXPORT_FAILED` | 500 | a file of the data folder could not be read, a log of the overlay excepted. The data are not exported: see [Export of the data](#export-of-the-data) | [`EF-DON-01`](../functional/functional-specification.md#ef-don-01) |
 | <a id="data-import-not-an-export"></a>`DATA_IMPORT_NOT_AN_EXPORT` | 400 | the file to import is not an export of the data: see [Import of the data](#import-of-the-data) | [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 | <a id="data-import-unreadable-file"></a>`DATA_IMPORT_UNREADABLE_FILE` | 400 | a file of the export to import is refused by the reader of its kind | [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
 | <a id="data-import-running"></a>`DATA_IMPORT_RUNNING` | 409 | a backup to delete, a collection to restore, or another import, while an import of the data writes | [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11), [`EF-DON-02`](../functional/functional-specification.md#ef-don-02) |
@@ -80,9 +80,19 @@ The HTTP layer answers in the same format. The message names the method and the 
 | a body that cannot be read (connection cut while it is sent) | 400 | [`MALFORMED_BODY`](#malformed-body) | `Invalid JSON body: Failed to buffer the request body: …` | |
 | a body sent without Content-Type, or with a type other than JSON | 415 | <a id="unsupported-media-type"></a>`UNSUPPORTED_MEDIA_TYPE` | `Unsupported content type: the body must be JSON (application/json)` / `Type de contenu non pris en charge : le corps doit être en JSON (application/json)` | `Accept: application/json, application/*+json` |
 | a body larger than 2 MB | 413 | <a id="payload-too-large"></a>`PAYLOAD_TOO_LARGE` | `Request body too large (limit: 2 MB)` / `Corps de requête trop volumineux (limite : 2 Mo)` | |
-| a required query parameter absent or empty (`/api/unique?id=`) | 400 | <a id="missing-parameter"></a>`MISSING_PARAMETER` | `Missing parameter: id` / `Paramètre manquant : id` | |
+| a required query parameter absent, or a required number empty (`/api/unique?id=`) | 400 | <a id="missing-parameter"></a>`MISSING_PARAMETER` | `Missing parameter: id` / `Paramètre manquant : id` | |
 
 Details of these cases:
+
+- **Required query parameter present but empty.** The answer depends on the parameter:
+
+  | Parameter | Answer to an empty value |
+  |---|---|
+  | a number: `id` of `/unique`, `started` of `/collection?which=trophy` | 400 [`MISSING_PARAMETER`](#missing-parameter) |
+  | `name` of `/character` and of `/backup/copies/{day}/character`, `name` or `category` of `/runeword`, `key` of `/set` and of `/reference` | 404 [`NOT_FOUND`](#not-found): nothing has an empty name or key |
+  | `id` of `/stash` | 200, empty lists, as for an unknown stash |
+  | `q` of `/catalogue` | 200, `[]` |
+  | `format` of `/items/export` | 400 [`BAD_REQUEST`](#bad-request): not a known format |
 
 - **`Allow` header.** It is `GET,HEAD` for a reading route, and `PATCH,DELETE` for `/folders/{name}`.
 - **Detail of a malformed body.** `{detail}` is the English text of serde_json, in both languages: `Invalid JSON body: EOF while parsing an object at line 1 column 1`, `Corps JSON invalide : invalid type: string "15", expected i32 at line 1 column 27`.
@@ -159,7 +169,9 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/set?key=` | `SetInfo` |
 | GET | `/unique?id=` | `UniqueInfo` |
 | GET | `/runeword?name=&category=` | `RunewordInfo`: the copies of a runeword made in a base of one category, see [Copies of a runeword](#copies-of-a-runeword) |
+| GET | `/spare` | `SpareItems`: the copies that you do not need, and the stored copies better than a worn one, see [Spare copies](#spare-copies) |
 | GET | `/items?…` | `ItemPage`: the item search, see [Item search](#item-search) |
+| GET | `/items/ids?q=` | `string[]`: the identifiers of the items that a text finds, see [Identifiers found by a text](#identifiers-found-by-a-text) |
 | POST | `/items/move/preview` | `{ itemId, destination }` → `MovePreview`: checks a move of one item without writing anything (see below) |
 | POST | `/items/move/preview-series` | `{ destination, items: [{ itemId, cell?, slot? }] }` → `{ items: [{ itemId, preview, error }] }`: previews a series of moves to one place, each item after the previous ones, without writing anything (see below) |
 | POST | `/items/move` | `{ itemId, contentHash, destination }` → `MovePreview`: moves one item, then the next scan sees it at its new place (see below) |
@@ -176,10 +188,12 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
 | GET | `/collection/copies` | `CollectionBackup[]`: the backups of the collection of the mode shown, newest first |
 | POST | `/collection/restore` | `{ day, dated? }` → `CollectionRestored`: replaces the collection of the mode shown by the one kept in a dated backup, and brings back its dated collection and its trophies |
+| GET | `/catalogue?q=` | `CatalogueMatch[]`: the entries of the catalogue whose name matches `q`, owned or not (see [Search of the catalogue](#search-of-the-catalogue)) |
+| GET | `/reference?key=` | `ReferenceItem`: a unique or set item described from the game tables, owned or not (see [Item described from the tables](#item-described-from-the-tables)) |
 | GET | `/data/export` | the zip of the data of the data folder, as a file to download, see [Export of the data](#export-of-the-data) |
 | POST | `/data/import/inspect` | the zip of an export (`application/zip`) → `DataImportInspection`: what it holds, compared with the data folder; nothing is written, see [Import of the data](#import-of-the-data) |
-| POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again. `dated` (`keep` or `replace`) chooses between two dated collections |
-| GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
+| POST | `/data/import?dated=` | the zip of an export (`application/zip`) → `DataImportResult`: its files written over those of the data folder, then read again. The logs of the overlay are not written. `dated` (`keep` or `replace`) chooses between two dated collections |
+| GET | `/logs?lines=&level=&category=&source=` | `RecentLogs`: the last events of the logs of the application or of the overlay, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download, see below. `format` is required: `csv`, `json` or `xlsx` |
 
@@ -192,13 +206,13 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Function | Routes | Requirements |
 |---|---|---|
 | Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` | [`EF-SCAN-04`](../functional/functional-specification.md#ef-scan-04) to [`EF-SCAN-08`](../functional/functional-specification.md#ef-scan-08), [`EF-REG-01`](../functional/functional-specification.md#ef-reg-01), [`EF-REG-02`](../functional/functional-specification.md#ef-reg-02), [`EF-ETAT-01`](../functional/functional-specification.md#ef-etat-01), [`EF-ETAT-03`](../functional/functional-specification.md#ef-etat-03) |
-| Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | [`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-11`](../functional/functional-specification.md#ef-pers-11), [`EF-MULE-01`](../functional/functional-specification.md#ef-mule-01) to [`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04), [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02) |
+| Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | [`EF-PERS-01`](../functional/functional-specification.md#ef-pers-01) to [`EF-PERS-11`](../functional/functional-specification.md#ef-pers-11), [`EF-MULE-01`](../functional/functional-specification.md#ef-mule-01) to [`EF-MULE-04`](../functional/functional-specification.md#ef-mule-04), [`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10), [`EF-ARC-01`](../functional/functional-specification.md#ef-arc-01), [`EF-ARC-02`](../functional/functional-specification.md#ef-arc-02) |
 | Stashes | `GET /api/stashes`, `GET /api/stash` | [`EF-COF-01`](../functional/functional-specification.md#ef-cof-01) to [`EF-COF-03`](../functional/functional-specification.md#ef-cof-03) |
 | Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | [`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01) to [`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01) to [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10) |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
+| Items | `GET /api/items`, `GET /api/items/ids`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/spare`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08), [`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08), [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-07`](../functional/functional-specification.md#ef-dep-07) |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-09`](../functional/functional-specification.md#ef-fav-09) |
-| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
+| Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`, `GET /api/catalogue`, `GET /api/reference`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
 | Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | [`EF-COP-01`](../functional/functional-specification.md#ef-cop-01) to [`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), [`EF-GIT-01`](../functional/functional-specification.md#ef-git-01) to [`EF-GIT-03`](../functional/functional-specification.md#ef-git-03) |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08) |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | [`EF-JRN-02`](../functional/functional-specification.md#ef-jrn-02) to [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04) |
@@ -224,6 +238,10 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | [`hardcore`](configuration.md#hardcore) | boolean, `false` by default | whether the game mode chosen is hardcore |
 | [`gameModeLocked`](configuration.md#gamemodelocked) | boolean, `false` by default | whether the game mode is locked ([`EF-MOD-03`](../functional/functional-specification.md#ef-mod-03)) |
 | [`maxFloatingCards`](configuration.md#maxfloatingcards) | integer from 1, `10` by default | the highest number of floating cards open at the same time on one screen ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)). Served only: a change request ignores it |
+| [`overlayOpacity`](configuration.md#overlayopacity) | 10–100, `50` by default | the opacity of the surfaces of the overlay, in percent |
+| [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | boolean, `true` by default | whether the overlay starts with the game. At the end of the game, the application asks the overlay to stop, whatever the value |
+| [`overlayPlace`](configuration.md#overlayplace) | `left` / `centre` / `right`, `centre` by default | where the overlay sits at the top of the screen |
+| [`overlayShortcut`](configuration.md#overlayshortcut) | a shortcut, `Ctrl+Space` by default | the shortcut that opens and folds the overlay. Its text follows a [fixed form](configuration.md#shortcut-of-the-overlay) |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 The setting [`datedCollections`](configuration.md#datedcollections):
@@ -250,6 +268,19 @@ Rules of `PUT /settings`:
   - unlocking and changing the mode in one request is accepted;
   - locking and changing it in one request is refused;
   - sending the values already set is accepted;
+- an [`overlayOpacity`](configuration.md#overlayopacity) outside its range is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Overlay opacity must be between 10 and 100%`;
+- [`overlayPlace`](configuration.md#overlayplace):
+  - it accepts exactly one of its three values;
+  - a blank value is unchanged;
+  - any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown overlay place: top (accepted values: left, centre, right)`;
+  - the check is `d2r-app` `settings::overlay_place_update`;
+- [`overlayShortcut`](configuration.md#overlayshortcut):
+  - it accepts only a text in the [fixed form](configuration.md#shortcut-of-the-overlay);
+  - a blank value is unchanged;
+  - any other text is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Invalid overlay shortcut: Space. Write Ctrl, Alt or both, then Shift if needed, in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. Windows keeps Alt+Tab and Alt+F4. Examples: Ctrl+Space, Ctrl+Alt+F5`;
+  - a shortcut that another program already uses is accepted. The overlay then keeps [its former shortcut](configuration.md#shortcut-of-the-overlay), if it has one;
+  - the check is `d2r-app` `settings::overlay_shortcut_update`;
+- a change of [`overlayOpacity`](configuration.md#overlayopacity), [`overlayStartWithGame`](configuration.md#overlaystartwithgame), [`overlayPlace`](configuration.md#overlayplace) or [`overlayShortcut`](configuration.md#overlayshortcut) does not scan the saves;
 - a change of [`gameKind`](configuration.md#gamekind) or [`hardcore`](configuration.md#hardcore) scans the saves again before the answer;
 - [`logLevel`](configuration.md#loglevel) accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 [`BAD_REQUEST`](#bad-request), `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
 
@@ -285,25 +316,36 @@ The code: `d2r-app` `settings::check_version`, which compares the number sent wi
 | `lines` | integer from 1 to 1000: the number of events answered | 200 |
 | `level` | `error`, `warn`, `info` or `debug`, in lower case: the lowest level answered | every level |
 | `category` | a category of the logs (`scan`, `git`…), compared exactly | every category |
+| `source` | `application` or `overlay`, in lower case: whose logs are read | `application` |
 
 - **Events.** An event is a dated line of the log and its continuation lines (`details`, without their indentation). The events that pass the filters are answered from the oldest to the newest.
-- **Files read.** The current file first, then the rolled ones from the newest while events are missing. The reading stops at the first file that does not exist. A file that cannot be read gives no line.
+- **Source.** The overlay is another process. It writes its own files, in the same format.
+
+  | `source` | Files read |
+  |---|---|
+  | `application` | `d2r-save-manager.log`, then its rolled files |
+  | `overlay` | `d2r-overlay.log`, then its rolled files |
+
+  The other parameters apply to both sources in the same way.
+- **Files read.** The API reads the current file first. While events are missing, it reads the rolled files, from the newest. The current file can be missing. The rolled files start at `.1.log`. The reading stops at the first missing number. A file that cannot be read gives no line.
 - **Line out of format.** A line that is neither dated nor indented (a file of an earlier version, a cut line) is kept whole as a continuation line of the event before it. Before the first event of a file, it is ignored.
-- **Categories.** `categories` is the sorted list of every category the application writes, `app` included, whatever the events answered. An unknown `category` answers no event.
-- **No log file.** The answer has no event. It is not an error.
-- **Refusals**, 400 [`BAD_REQUEST`](#bad-request), `lines` checked before `level`:
+- **Categories.** `categories` is the sorted list of every category of the logs, `app` included. It is the same whatever the source and the events answered. An unknown `category` answers no event.
+- **No log file.** The answer has no event. It is not an error. The source `overlay` has no log file when the overlay never ran.
+- **File in use.** The application or the overlay may write or rename its files during the read. The read takes no lock. So neither of them waits. While the current file is renamed, the answer holds the events of the rolled files.
+- **Refusals**, 400 [`BAD_REQUEST`](#bad-request). The parameters are checked in this order: `lines`, `level`, `source`.
 
   | Request | Message (en) |
   |---|---|
   | `lines=0`, `lines=1001` | `Invalid value of lines: '0' (integer from 1 to 1000 expected)` |
   | `lines=ten` | `Invalid value of lines: 'ten' (integer expected)` |
   | `level=verbose`, `level=WARN` | `Invalid value of level: 'verbose' (error, warn, info or debug expected)` |
+  | `source=game`, `source=Overlay` | `Invalid value of source: 'game' (application or overlay expected)` |
 
 - An empty parameter (`level=`) counts as absent.
 
 `POST /logs/open-folder` ([`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04)) opens the folder `logs` of the data folder in the Explorer of Windows and answers **204** without a body. The folder is created first when it does not exist. When it cannot be created, a warning is logged, nothing opens and the answer is still 204.
 
-The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the reading and the filters) and `logs::log_line` (a line read back), ports `LogFiles` and `FolderOpener`.
+The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the reading and the filters), its type `LogSource` (the source asked for) and `logs::log_line` (a line read back), ports `LogFiles` and `FolderOpener`.
 
 ### Histories
 
@@ -1227,20 +1269,39 @@ Refusals:
 
 ### Item search
 
-`GET /items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&sort=&page=&size=` answers an `ItemPage`.
+`GET /items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&key=&sort=&page=&size=` answers an `ItemPage`.
 
 | Parameter | Values | Meaning |
 |---|---|---|
 | `q` | text | the searched text, see the syntax below |
-| `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside `category` |
+| `category` | category keys (`DescribedItem.category`) separated by commas, e.g. `helm,tors` | the categories, see [Lists of values](#lists-of-values) |
+| `code` | base codes separated by commas, e.g. `cm3,cs2` | the bases, inside the categories of `category`, see [Lists of values](#lists-of-values) |
+| `quality` | quality keys separated by commas, e.g. `rare,magic` | the qualities, see [Lists of values](#lists-of-values) |
+| `scope` | `all` (default), `active` or `archived`; any other value: all | the owners searched: `active` those of the saves folder itself, `archived` those of the archive folders, `all` both |
+| `owner` | the `ownerId` of an item, e.g. `Mules/Lydia`, compared exactly; blank or absent: all | the items of that character or shared stash |
+| `ethereal` | `true`: only the ethereal items; `false` or absent: all | |
 | `buffered` | `true`: only the items of the move buffer (see [Move buffer](#move-buffer)); `false` or absent: all | |
 | `minSockets` | integer; 0 or below filters nothing | the least number of sockets |
+| `key` | the `key` of a row, e.g. `unique:248`; blank or absent: all | only the copies of that row, see [One row by its key](#one-row-by-its-key) |
+| `sort` | `name` (default), `owner`, `quality` or `level` | the order of the rows, see [Order of the rows](#order-of-the-rows) |
 | `page` | integer from 0, 0 by default | refused out of range, see [Page and size out of range](#page-and-size-out-of-range) |
 | `size` | integer from 1 to 1000, 100 by default | refused out of range |
 
-In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
+In the example of `category`, `helm` stands for the helms and `tors` for the body armours. In the example of `code`, `cm3` is the Grand Charm and `cs2` the Crafted Sunder Charm (column `code` of `misc.txt`).
 
-**Syntax of `q`.** The search normalises `q`, without accents or capitals. It reads the ligatures `œ` and `æ` as `oe` and `ae`. It looks in the name, the base, the properties, the sockets, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
+**Syntax of `q`.** The search ignores accents and capitals. It reads the ligatures `œ` and `æ` as `oe` and `ae`. It reads the curly apostrophe `’` as the straight one `'`. Any Unicode whitespace separates the terms, no-break spaces included. The terms are trimmed of it.
+
+The search looks into these texts:
+
+| Part | Texts searched |
+|---|---|
+| the item | the name, the base, the code of the base, the category, the quality |
+| its lines | the properties, the set bonuses |
+| an ethereal item | the words "ethereal" and "éthéré", whatever the item language |
+| an item with sockets | the number of sockets before each [word of the sockets](../functional/business-rules.md#sockets-in-the-searched-text), whatever the item language |
+| each socketed item | the same texts as in the rows above |
+| the owner | its name, the location of the item, the class of the character |
+| an archived owner | its archive folder |
 
 | Example | Meaning |
 |---|---|
@@ -1264,6 +1325,97 @@ A number followed by a word of the sockets is one phrase. The words and the rule
 
 A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows ([`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)).
 
+The field `catalogueKey` links the row to the [search of the catalogue](#search-of-the-catalogue). It holds the `key` that `GET /catalogue` gives to the entry of the row:
+
+| Item | `key` | `catalogueKey` |
+|---|---|---|
+| a unique | `unique:248` | `unique:248` |
+| a set item | `set:92` | `set:92` |
+| the runeword Spirit in a sword, with the items in French | `runeword:esprit:weap` | `runeword:spirit` |
+| a rune | `item:<id>` | `rune:r31` |
+| a magic item, a rare item, a plain base, a gem | `item:<id>` | `null` |
+
+- The item language does not change `catalogueKey`.
+- All the rows of one runeword have the same `catalogueKey`.
+- `catalogueKey` is `null` for a unique or a set item that the catalogue of the kind of game shown does not hold. Example: `unique:401`, a sunder charm of the Expansion, in Reign of the Warlock.
+
+#### Lists of values
+
+`category`, `code` and `quality` each take one value or several, separated by commas.
+
+- An item matches a list when it has one of the values of the list.
+- An item must match the three lists. `quality=rare,magic&category=helm,tors` keeps the rare and magic helms and body armours.
+- The category keys are in the table of the field `category` of [data-model.md](data-model.md).
+- The quality keys are `unique`, `set`, `runeword`, `rare`, `crafted`, `magic`, `tempered`, `superior`, `normal`, `inferior` and `unknown`.
+- A runeword has the quality `runeword`, whatever the quality of its base.
+
+| List | Example | Effect |
+|---|---|---|
+| absent or blank | `quality=` | every value |
+| empty values | `rare,,magic` or `rare,` | the empty values are ignored |
+| only empty values | `,` | every value |
+| a value given twice | `rare,rare` | the same as once |
+| an unknown value | `rare,nope` | the unknown value keeps no item, without error |
+| a space around a value | `rare, magic` | the space is part of the value, which is then unknown |
+
+The lists change the facets as follows:
+
+| Facet | Items counted |
+|---|---|
+| `categories` | those that match `quality`, whatever `category` and `code` |
+| `qualities` | those that match `category`, whatever `quality` and `code` |
+| `codes` | those that match `category` and `quality`, whatever `code` |
+| `owners` | those that match the three lists |
+
+Without a category, `codes` is empty. The other filters apply to every facet.
+
+#### Order of the rows
+
+| `sort` | Order |
+|---|---|
+| `name` | by name |
+| `owner` | by name of the owner, then by name |
+| `quality` | by quality, then by name |
+| `level` | by required level, the highest first, then by name |
+
+- Any other value of `sort` sorts by name.
+- The names are compared without accents nor capitals.
+- The order of the qualities is: unique, set, runeword, rare, crafted, magic, tempered, superior, normal, inferior, then unknown.
+- An item without a required level counts as level 0.
+- A row with several copies takes the place of its first copy in the order of `sort`.
+
+**Order of the copies in a row.** `sort` does not change this order. The copies are sorted:
+
+1. active owners first, then archived owners;
+2. by name of the owner, compared without accents nor capitals;
+3. by the text of the place (`locationLabel`).
+
+#### One row by its key
+
+`GET /items?key=<key>` answers the row whose `ItemGroup.key` is `<key>`. The row holds all its copies, in the [order of the copies](#order-of-the-rows).
+
+- The server compares the key exactly. Capitals, accents and spaces count.
+- The answer stays an `ItemPage`, with one row at most.
+- An unknown key gives an empty page, not an error.
+- The other filters still apply. With `q`, only the copies that match the text stay.
+- The facets count the copies of the row only.
+- While the setting [`showMiscItems`](configuration.md#showmiscitems) is false, the key of a hidden item finds nothing ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
+- The key of a runeword holds its name in the item language. A key kept from another item language may find nothing.
+- The client percent-encodes the key in the address, like any parameter. It sends the `#` of `item:/Lydia#3be56f6e` as `%23`.
+
+#### Identifiers found by a text
+
+`GET /items/ids?q=` answers an array of strings. Each string is the `ItemRecord.id` of an item that `GET /items?q=` finds for the same text. The interface uses it to filter a list it already shows.
+
+- `q` follows the syntax of the [item search](#item-search). The texts searched are the same.
+- The answer holds every copy, not one identifier per row.
+- The identifiers are in the order of the scan.
+- There is no page. `q` is the only parameter: any other one is ignored.
+- An absent, empty or blank `q` gives the identifiers of all the items.
+- A text that finds nothing gives `[]`.
+- While the setting [`showMiscItems`](configuration.md#showmiscitems) is false, the hidden items are not in the answer ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)).
+- The route only reads. It answers while the game runs.
+
 ### Copies of a runeword
 
 `GET /runeword?name=&category=` answers a `RunewordInfo`: the copies of the runeword `name` made in a base of the category `category` ([`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06)).
@@ -1279,6 +1431,34 @@ A runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a
 | no copy of that name in a base of that category | 404 | [`NOT_FOUND`](#not-found) | `Runeword not found: Spirit (weap)` / `Mot runique introuvable : Spirit (weap)` |
 
 The copies are sorted like those of `/unique`: active owners first, then by owner name. The sort ignores accents and capitals. It reads a ligature as its two letters. `name` and `categoryLabel` are those of the first copy found.
+
+### Spare copies
+
+`GET /spare` compares the copies of each unique item, set item and runeword of the last scan ([`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08)). It takes no parameter. Type: [`SpareItems`](data-model.md#spare-copies-of-an-item). Rule: [Spare copies](../functional/business-rules.md#spare-copies).
+
+```
+{
+  "better": [ { "worn": ItemRecord, "stored": ItemRecord } ],
+  "spare": [ { "copy": ItemRecord, "kept": ItemRecord, "cells": 4 } ],
+  "cells": 4
+}
+```
+
+The copies compared:
+
+- The copies are those of the game mode shown, in every folder. The fields `folder` and `archived` of an `ItemRecord` tell where the copy lies.
+- Two records with the same game identifier and the same `contentHash` are one item. Only one of them is compared: the active one first, then the one in use, then the first one of the scan. So an item is never spare because of its own archived copy.
+- The setting [`muleRegex`](configuration.md#muleregex) tells which characters are mules. What a mule or its mercenary wears is stored, like the charms of its inventory. So it is never a `worn` of `better`.
+
+The answer:
+
+- Both lists follow the names in the item language ([`itemLanguage`](configuration.md#itemlanguage)), then the order of the scan.
+- A `stored` of `better` is never a `copy` of `spare`. It can be the `kept` of a spare copy.
+- The `cells` of a spare copy are those it takes in a grid. They are 0 when a mule or its mercenary wears it: its `location` is then `equipped` or `mercenary`.
+- No text explains a comparison. The client compares `item.rolls` and `item.defense` of the two records. It leaves out the rolls whose `place` is `sockets`, which come from the content of the sockets.
+- With no save, the answer is `{ "better": [], "spare": [], "cells": 0 }`.
+
+The route writes nothing. The application serves it while the game runs.
 
 ### Restore from a backup
 
@@ -1397,9 +1577,10 @@ Tests:
 
 ### Export of the data
 
-`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists and the histories ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
+`GET /api/data/export` sends the zip of the data of the data folder: the settings, the collections, the favourite lists, the histories and the log of the overlay ([`EF-DON-01`](../functional/functional-specification.md#ef-don-01)). Content of the zip and its manifest: [storage.md](storage.md#export-of-the-data). Rules: [business-rules.md](../functional/business-rules.md#export-and-import-of-the-data).
 
 - Nothing is written: the files are read as they are on the disk.
+- A log of the overlay that cannot be read is left out of the zip. The answer is still 200. Only the log of the application says it.
 - The answer (200) is a download: `Content-Type: application/zip`, `Content-Disposition: attachment; filename="d2r-save-manager-data-YYYYMMDD-HHMMSS.zip"`.
 - The file name is dated by the local time of the export. It is the same in every language.
 
@@ -1407,7 +1588,7 @@ Errors, in the single format:
 
 | Case | Status | Code | Message (en / fr) |
 |---|---|---|---|
-| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read (held by another program, refused) | 500 | [`DATA_EXPORT_FAILED`](#data-export-failed) | `The data could not be exported: the file {path} could not be read.` / `Les données n'ont pas pu être exportées : le fichier {path} n'a pas pu être lu.`, `{path}` being its path in the data folder (`history/scans.json`) |
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read (held by another program, refused). A log of the overlay is excepted | 500 | [`DATA_EXPORT_FAILED`](#data-export-failed) | `The data could not be exported: the file {path} could not be read.` / `Les données n'ont pas pu être exportées : le fichier {path} n'a pas pu être lu.`, `{path}` being its path in the data folder (`history/scans.json`) |
 | another method than GET | 405 | [`METHOD_NOT_ALLOWED`](#method-not-allowed) | header `Allow: GET,HEAD` |
 
 The reason of the failed read is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)), not in the message.
@@ -1454,10 +1635,11 @@ The two routes check the zip whole first, the same way, before anything is writt
    - `settings.json`;
    - `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`;
    - `favourites/<mode>/<list>.json`, with a list name Windows accepts;
-   - `history/scans.json`, `history/backups.json`.
+   - `history/scans.json`, `history/backups.json`;
+   - `logs/d2r-overlay.log`, `logs/d2r-overlay.<number>.log`.
 
    A folder entry, an absolute path, `..`, a backslash or an entry twice is refused;
-4. each file is read by the reader of its kind, the one the application reads it with. A newer version of its format is refused.
+4. each file is read by the reader of its kind, the one the application reads it with. A newer version of its format is refused. The logs of the overlay are an exception: they have no reader. This step skips them, and `import` never writes them.
 
 `inspect` then answers `DataImportInspection` (fields: [data-model.md](data-model.md#import-of-the-data)) and writes nothing. Its `datedCollections` has one entry per mode, in this order:
 
@@ -1476,6 +1658,7 @@ A mode whose trophies end no dated collection has an entry in `trophies` and non
 
 1. The import is refused at once while another import runs. It is then refused while one of these runs: a backup of the saves, the deletion of a backup, or a restore of the collection.
 2. Each file is written over the one of the data folder, in the order of the zip, through a temporary file renamed over it. The first failure stops the import.
+   - The logs of the overlay are never written.
    - The trophies of a mode are not replaced: those of the zip are added to those of the mode, one per start date.
    - The trophies of the mode are read before anything is written. When they cannot be read, the import stops before its first write.
    - Each dated collection of the zip follows the rules of the restore of a backup of the collection (see [Collection](#collection)). When another dated collection is in progress and no choice is sent, the import is refused before any write (409 [`DATED_COLLECTION_CHOICE_REQUIRED`](#dated-collection-choice-required)). A dated collection put back is written. A dated collection kept or already a trophy is not written.
@@ -2029,9 +2212,88 @@ The golden files record 11 exchanges of the dated collections, between `favourit
 
 No golden file holds a trophy. The reference saves cannot complete a dated collection. The tests of the router check a trophy against the contract.
 
-The golden files record 5 exchanges of the global collection, between `collection-dated-delete` and `logs`:
+The golden files record 5 exchanges of the global collection, just after `collection-dated-delete`:
 
 - the collection taken over by the first scan of the reference saves (560 found of 676);
 - its novelties cleared;
 - the list of its backups (`[]`: the backup of the replay holds none);
 - the restores refused for a missing `day` and for a backup without the collection.
+
+The 9 exchanges of the [search of the catalogue](#search-of-the-catalogue) come next. The 6 exchanges of the [item described from the tables](#item-described-from-the-tables) follow them (see `backend/testdata/golden/README.md`).
+
+### Search of the catalogue
+
+`GET /catalogue?q=` answers "do I already own this item?" from its name. The item search (`GET /items`) finds only the items the saves hold. This route searches the whole catalogue of the collection. The catalogue holds the uniques, the set items, the runes and the runewords. Type: [`CatalogueMatch`](data-model.md#collection). Code: [rules-implementation.md](rules-implementation.md#search-of-the-catalogue).
+
+```json
+[
+  {
+    "key": "unique:359", "kind": "unique", "name": "Gheed's Fortune", "baseName": "Grand Charm",
+    "code": "cm3", "category": "char", "uniqueId": 359, "setItemId": null, "runes": [],
+    "state": "owned", "copyCount": 5, "socketedCount": 0
+  }
+]
+```
+
+The parameter `q`:
+
+| `q` | Answer |
+|---|---|
+| a name, or the start of its words | the entries that match |
+| an exclusion alone (`-word`) | every other entry of the catalogue |
+| empty, blank or without a word | `[]` |
+| absent | 400 [`MISSING_PARAMETER`](#missing-parameter) |
+
+- The syntax of `q` is that of the [item search](#item-search).
+- Each row of the [item search](#item-search) gives the `key` of its entry in the field `catalogueKey`. This field is `null` when the row has no entry.
+- The route searches the name of the entry. It does not search the name of its base.
+- The route searches the catalogue of the kind of game shown. It never finds an item outside this catalogue, even when a save holds it.
+- The route searches and gives the name in the item language ([`itemLanguage`](configuration.md#itemlanguage)).
+- The entries whose whole name is `q` come first. This comparison ignores accents, capitals and punctuation: it only reads the letters and the numbers. The others follow in the order of the catalogue.
+- The answer holds every match, without page nor limit. The whole catalogue holds 676 entries at most.
+- `copyCount` counts the copies of the last scan. It includes the copies in a socket.
+- `socketedCount` tells how many of these copies are in a socket.
+- `state` depends on the last scan and on the collection. An entry the collection never recorded can still have copies (see [data-model.md](data-model.md#collection)).
+- The route records nothing. It is served while D2R runs.
+
+### Item described from the tables
+
+`GET /reference?key=` describes a unique or a set item from the game tables. The saves do not have to hold the item. Type: [`ReferenceItem`](data-model.md#referenceitem). Rule: [business-rules.md](../functional/business-rules.md#whole-description-of-an-item-from-the-tables). Code: [rules-implementation.md](rules-implementation.md#whole-description-of-an-item-from-the-tables).
+
+Answer to `GET /reference?key=unique:359`:
+
+```json
+{
+  "key": "unique:359", "name": "Gheed's Fortune", "baseName": "Grand Charm", "code": "cm3",
+  "category": "char", "categoryLabel": "Charms", "quality": "unique", "qualityLabel": "Unique",
+  "tier": null, "uniqueId": 359, "setItemId": null, "setKey": null, "invWidth": 1, "invHeight": 3,
+  "requiredClass": null, "levelReq": 62, "strengthReq": null, "dexterityReq": null,
+  "defense": null, "oneHandDamage": null, "twoHandDamage": null, "throwDamage": null,
+  "maxDurability": null, "sockets": null, "ethereal": false,
+  "properties": [
+    { "text": "(80-160)% Extra Gold from Monsters", "min": 80, "max": 160 },
+    { "text": "(20-40)% Better Chance of Getting Magic Items", "min": 20, "max": 40 },
+    { "text": "Reduces all Vendor Prices (10-15)%", "min": 10, "max": 15 }
+  ],
+  "setBonuses": [], "undescribed": 0
+}
+```
+
+The [search of the catalogue](#search-of-the-catalogue) gives the `key` of a unique or of a set item. The parameter `key` takes this value:
+
+| `key` | Answer |
+|---|---|
+| `unique:<id>` or `set:<id>` of an item of the tables | the item |
+| an unknown identifier | 404 [`NOT_FOUND`](#not-found) |
+| an identifier that the catalogue writes otherwise (`unique:0359`) | 404 [`NOT_FOUND`](#not-found) |
+| an item without a base in the kind of game shown | 404 [`NOT_FOUND`](#not-found) |
+| the key of a rune or of a runeword | 404 [`NOT_FOUND`](#not-found) |
+| empty, or any other text | 404 [`NOT_FOUND`](#not-found) |
+| absent | 400 [`MISSING_PARAMETER`](#missing-parameter) |
+
+- The 404 always has the same message: `Unique or set item not found: {key}` / `Objet unique ou de set introuvable : {key}`.
+- The route reads the tables of the kind of game shown. Example: Dreadfang (`unique:412`) has no base in the Expansion.
+- The route does not read the catalogue. So it also describes an item that the catalogue leaves out.
+- The texts are in the item language ([`itemLanguage`](configuration.md#itemlanguage)). The message of an error is in the interface language.
+- The route records nothing. It is served while D2R runs.
+

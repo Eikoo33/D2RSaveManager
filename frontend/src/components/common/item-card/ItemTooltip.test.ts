@@ -2,6 +2,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { DescribedItem, Status } from '../../../api'
+import type { ComparedLines } from '../../../cardPair'
 import { itemTypeIcon } from '../../../itemTypeIcons'
 import { store } from '../../../store'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
@@ -257,6 +258,138 @@ describe('card of an item', () => {
     expect(parts()).toEqual([
       ...['picture', 'name', 'runes', 'base', 'meta'],
       ...['line', 'line', 'line', 'line', 'props', 'props', 'set', 'sockets'],
+    ])
+  })
+})
+
+describe('card of an item without comparison', () => {
+  // written before the comparison of two copies came: nothing of it may show here
+  it('keeps the page it has always had', () => {
+    const jewel = item({ name: 'Rainbow Facet', quality: 'unique', category: 'jewl', properties: ['+1 to Life'] })
+    const w = tip(
+      item({
+        defense: 42,
+        durability: 16,
+        maxDurability: 18,
+        quantity: 3,
+        dexterityReq: 20,
+        strengthReq: 95,
+        levelReq: 45,
+        requiredClass: { id: 1, name: 'Sorceress' },
+        identified: false,
+        properties: ['Indestructible', '+50 to Life'],
+        ethereal: true,
+        sockets: 2,
+        setBonuses: ['+15 to Dexterity'],
+        socketed: [jewel, rune('r01', 'El Rune')],
+      }),
+      { level: 1, strength: 100, dexterity: 100, classId: 1 },
+    )
+    expect(w.html().replace(/ data-v-\w+(="")?/g, '')).toMatchInlineSnapshot(`
+      "<div class="tooltip">
+        <div class="picture q-unique" style="width: 28px; height: 84px;" aria-hidden="true"><img src="/src/assets/bases/handaxe.png" alt=""></div>
+        <div class="name q-unique">Bloodletter</div>
+        <!--v-if-->
+        <div class="base q-unique">Gladius</div>
+        <div class="meta">Unique · Sword</div>
+        <div class="line">Defense: 42</div>
+        <div class="line">Durability: 16 of 18</div>
+        <div class="line">Quantity: 3</div>
+        <div class="line">(Sorceress Only)</div>
+        <div class="line">Required Dexterity: 20</div>
+        <div class="line">Required Strength: 95</div>
+        <div class="line unmet">Required Level: 45</div>
+        <div class="line warn">Unidentified</div>
+        <div class="props">
+          <div>Indestructible</div>
+          <div>+50 to Life</div>
+        </div>
+        <div class="props">
+          <div>Ethereal (Cannot be Repaired), Socketed (2)</div>
+        </div>
+        <div class="set">
+          <div class="set-title">Set bonuses</div>
+          <div>+15 to Dexterity</div>
+        </div>
+        <div class="sockets">
+          <div class="set-title">Socketed</div>
+          <div class="socket"><span class="q-unique">Rainbow Facet</span><span class="faint"> — +1 to Life</span></div>
+          <div class="socket"><span class="q-rune">El Rune</span>
+            <!--v-if-->
+          </div>
+        </div>
+      </div>"
+    `)
+  })
+})
+
+describe('card of an item compared with another copy', () => {
+  const compared = (over: Partial<DescribedItem>, lines: ComparedLines) =>
+    mount(ItemTooltip, { props: { item: item(over), compared: lines } })
+  /** row and text of each line that has a row of its own, top to bottom */
+  const rows = (w: ReturnType<typeof compared>) =>
+    w
+      .findAll<HTMLElement>('.tooltip *')
+      .filter(({ element }) => element.style.gridRow)
+      .map((part) => [part.element.style.gridRow, part.text()])
+
+  it('gives each part its row, the lines of its lists the ones they share with the other copy', () => {
+    const w = compared(
+      {
+        ...{ runeword: true, defense: 42, durability: 16, maxDurability: 18, quantity: 3 },
+        ...{ dexterityReq: 20, strengthReq: 95, levelReq: 45, requiredClass: { id: 1, name: 'Sorceress' } },
+        ...{ identified: false, properties: ['Indestructible', '+50 to Life'], sockets: 1 },
+        ...{ setBonuses: ['+15 to Dexterity'], socketed: [rune('r01', 'El Rune')] },
+      },
+      {
+        gaps: {},
+        rows: {
+          ...{ 'properties-0': 'properties-0', 'properties-1': 'properties-2' },
+          ...{ 'setBonuses-0': 'setBonuses-1', 'socketed-0': 'socketed-3' },
+        },
+      },
+    )
+    expect(w.classes()).toContain('aligned')
+    expect(rows(w)).toEqual([
+      ['picture', ''],
+      ['name', 'Bloodletter'],
+      ['runes', ''],
+      ['base', 'Gladius'],
+      ['meta', 'Unique · Sword'],
+      ['defense', 'Defense: 42'],
+      ['durability', 'Durability: 16 of 18'],
+      ['quantity', 'Quantity: 3'],
+      ['class', '(Sorceress Only)'],
+      ['dexterity', 'Required Dexterity: 20'],
+      ['strength', 'Required Strength: 95'],
+      ['level', 'Required Level: 45'],
+      ['unidentified', 'Unidentified'],
+      ['properties-0', 'Indestructible'],
+      ['properties-2', '+50 to Life'],
+      ['sockets', 'Socketed (1)'],
+      ['set', 'Set bonuses'],
+      ['setBonuses-1', '+15 to Dexterity'],
+      ['socketed', 'Socketed'],
+      ['socketed-3', 'El Rune'],
+    ])
+  })
+
+  it('highlights the lines that differ, each with its distance', () => {
+    const w = compared(
+      { defense: 42, properties: ['Indestructible', 'Fire Resist +44%'], setBonuses: ['+15 to Dexterity'] },
+      {
+        gaps: {
+          defense: { tone: 'worse', gaps: [5] },
+          'properties-1': { tone: 'worse', gaps: [3] },
+          'setBonuses-0': { tone: 'worse', gaps: [1] },
+        },
+        rows: {},
+      },
+    )
+    expect(w.findAll('.compared').map((line) => line.text())).toEqual([
+      expect.stringMatching(/^Defense: 42 ?▼ 5/),
+      expect.stringMatching(/^Fire Resist \+44% ?▼ 3/),
+      expect.stringMatching(/^\+15 to Dexterity ?▼ 1/),
     ])
   })
 })

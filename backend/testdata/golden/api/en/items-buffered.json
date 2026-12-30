@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "item:f4a3bc82",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f4a3bc82",
@@ -82,6 +83,7 @@
         },
         {
           "key": "unique:232",
+          "catalogueKey": "unique:232",
           "items": [
             {
               "id": "Archive/Lydia#9eb45d0e",
@@ -115,6 +117,24 @@
                   "+19 Defense",
                   "+5% to Maximum Poison Resist",
                   "Poison Resist +30%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 19,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 154,
+                    "min": 130,
+                    "max": 160,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

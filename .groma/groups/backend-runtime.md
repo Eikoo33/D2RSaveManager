@@ -16,3 +16,4 @@ Assembly of the application and life of the process (crate d2r-server): configur
 - [Job timers](../systems/d2rsavemanager/containers/backend/components/job-timers.md "job-timers")
 - [Notification-area icon](../systems/d2rsavemanager/containers/backend/components/notification-icon.md "notification-icon")
 - [Logging](../systems/d2rsavemanager/containers/backend/components/logging.md "logging")
+- [Overlay launch](../systems/d2rsavemanager/containers/backend/components/overlay-launch.md "overlay-launch")

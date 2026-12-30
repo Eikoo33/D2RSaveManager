@@ -16,6 +16,7 @@
       "entries": [
         {
           "key": "unique:82",
+          "catalogueKey": "unique:82",
           "items": [
             {
               "id": "35f5907b",
@@ -80,6 +81,7 @@
         },
         {
           "key": "item:73cc39c4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "73cc39c4",
@@ -173,6 +175,7 @@
         },
         {
           "key": "item:39b77677",
+          "catalogueKey": null,
           "items": [
             {
               "id": "39b77677",
@@ -255,6 +258,7 @@
         },
         {
           "key": "item:234a10b6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "234a10b6",
@@ -341,6 +345,7 @@
         },
         {
           "key": "set:65",
+          "catalogueKey": "set:65",
           "items": [
             {
               "id": "64efc75c",
@@ -373,6 +378,32 @@
                   "Résistance au Froid : +20%",
                   "Résistance à la Foudre : +24%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 115,
+                    "min": 75,
+                    "max": 125,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 20,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 24,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": "Natalya's Odium",
@@ -404,6 +435,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#171",
@@ -459,6 +491,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#167",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#167",
@@ -514,6 +547,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#161",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#161",
@@ -569,6 +603,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#126",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#126",
@@ -624,6 +659,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#107",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#107",
@@ -679,6 +715,7 @@
         },
         {
           "key": "item:e730ad0e",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e730ad0e",
@@ -738,6 +775,7 @@
         },
         {
           "key": "item:007a0dd6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "007a0dd6",
@@ -798,6 +836,7 @@
         },
         {
           "key": "item:f1fb7324",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f1fb7324",
@@ -857,6 +896,7 @@
         },
         {
           "key": "item:7b00cb13",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7b00cb13",
@@ -916,6 +956,7 @@
         },
         {
           "key": "item:d9532403",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d9532403",
@@ -975,6 +1016,7 @@
         },
         {
           "key": "item:392b279b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "392b279b",
@@ -1041,6 +1083,7 @@
         },
         {
           "key": "item:88fbcd62",
+          "catalogueKey": null,
           "items": [
             {
               "id": "88fbcd62",
@@ -1108,6 +1151,7 @@
         },
         {
           "key": "item:85adab8c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "85adab8c",
@@ -1163,6 +1207,7 @@
         },
         {
           "key": "unique:291",
+          "catalogueKey": "unique:291",
           "items": [
             {
               "id": "42237906",
@@ -1195,6 +1240,40 @@
                   "8% de vie volée à chaque coup",
                   "+40% de chances de coup mortel",
                   "Auto-approvisionnement"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 150,
+                    "min": 130,
+                    "max": 180,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 312,
+                    "min": 200,
+                    "max": 450,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 8,
+                    "min": 7,
+                    "max": 9,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 4,
+                    "min": 4,
+                    "max": 6,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1230,6 +1309,7 @@
         },
         {
           "key": "unique:120",
+          "catalogueKey": "unique:120",
           "items": [
             {
               "id": "272c64b5",
@@ -1266,6 +1346,24 @@
                     "stat": "magicFind",
                     "property": 3,
                     "value": 29
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 71,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 29,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1333,6 +1431,24 @@
                     "value": 28
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 55,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 28,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1396,6 +1512,24 @@
                     "stat": "magicFind",
                     "property": 3,
                     "value": 30
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 59,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -1463,6 +1597,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 58,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1528,6 +1680,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 75,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1560,6 +1730,7 @@
         },
         {
           "key": "unique:62",
+          "catalogueKey": "unique:62",
           "items": [
             {
               "id": "8094509f",
@@ -1592,6 +1763,16 @@
                   "Dégâts contre les Morts-vivants : +100%",
                   "+30% de chances de coup mortel",
                   "+10 à toutes les résistances"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 51,
+                    "min": 40,
+                    "max": 60,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1655,6 +1836,16 @@
                   "+30% de chances de coup mortel",
                   "+10 à toutes les résistances"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 45,
+                    "min": 40,
+                    "max": 60,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1689,6 +1880,7 @@
         },
         {
           "key": "runeword:arete:weap",
+          "catalogueKey": "runeword:edge",
           "items": [
             {
               "id": "94900d8b",
@@ -1725,6 +1917,24 @@
                   "+9 à toutes les caractéristiques",
                   "+2 de mana après chaque victime",
                   "Réduit les prix des marchands de 15%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 357,
+                    "min": 320,
+                    "max": 380,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 9,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1860,6 +2070,7 @@
         },
         {
           "key": "item:b08bb3a6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "b08bb3a6",
@@ -1941,6 +2152,7 @@
         },
         {
           "key": "set:17",
+          "catalogueKey": "set:17",
           "items": [
             {
               "id": "fcc4f496",
@@ -2005,6 +2217,7 @@
         },
         {
           "key": "unique:48",
+          "catalogueKey": "unique:48",
           "items": [
             {
               "id": "691820fe",
@@ -2035,6 +2248,16 @@
                   "+100% de dégâts supplémentaires",
                   "-8 à la défense",
                   "+15 à la Dextérité"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 100,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2070,6 +2293,7 @@
         },
         {
           "key": "set:22",
+          "catalogueKey": "set:22",
           "items": [
             {
               "id": "b7d46df8",
@@ -2193,6 +2417,7 @@
         },
         {
           "key": "item:3d3fd2b5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "3d3fd2b5",
@@ -2255,6 +2480,7 @@
         },
         {
           "key": "item:5d67b158",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5d67b158",
@@ -2320,6 +2546,7 @@
         },
         {
           "key": "set:30",
+          "catalogueKey": "set:30",
           "items": [
             {
               "id": "5d959056",
@@ -2386,6 +2613,7 @@
         },
         {
           "key": "unique:116",
+          "catalogueKey": "unique:116",
           "items": [
             {
               "id": "f1b5b219",
@@ -2420,6 +2648,16 @@
                   "Dégâts réduits de 3",
                   "L’adversaire subit des dégâts de 8"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 96,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2451,6 +2689,7 @@
         },
         {
           "key": "unique:253",
+          "catalogueKey": "unique:253",
           "items": [
             {
               "id": "fc8b940f",
@@ -2521,6 +2760,7 @@
         },
         {
           "key": "set:18",
+          "catalogueKey": "set:18",
           "items": [
             {
               "id": "9646a822",
@@ -2583,6 +2823,7 @@
         },
         {
           "key": "unique:139",
+          "catalogueKey": "unique:139",
           "items": [
             {
               "id": "7b017275",
@@ -2836,6 +3077,7 @@
         },
         {
           "key": "unique:436",
+          "catalogueKey": "unique:436",
           "items": [
             {
               "id": "1a402153",
@@ -2899,6 +3141,7 @@
         },
         {
           "key": "item:7844ca08",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7844ca08",
@@ -2962,6 +3205,7 @@
         },
         {
           "key": "unique:114",
+          "catalogueKey": "unique:114",
           "items": [
             {
               "id": "9a6e777e",
@@ -2994,6 +3238,16 @@
                   "+10 à toutes les résistances",
                   "Dégâts réduits de 2",
                   "+50% des dégâts subis sont soustraits au mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 47,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -3054,6 +3308,16 @@
                   "Dégâts réduits de 2",
                   "+50% des dégâts subis sont soustraits au mana"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 47,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3085,6 +3349,7 @@
         },
         {
           "key": "unique:147",
+          "catalogueKey": "unique:147",
           "items": [
             {
               "id": "0c37ef24",
@@ -3120,6 +3385,16 @@
                   "+25% de chances de blessures ouvertes",
                   "Empêche les monstres de guérir"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 162,
+                    "min": 130,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3154,6 +3429,7 @@
         },
         {
           "key": "unique:198",
+          "catalogueKey": "unique:198",
           "items": [
             {
               "id": "0c65f4ff",
@@ -3189,6 +3465,24 @@
                   "+110 à la défense",
                   "+35 à la Dextérité"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 110,
+                    "min": 75,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 173,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3223,6 +3517,7 @@
         },
         {
           "key": "runeword:cabale:helm",
+          "catalogueKey": "runeword:coven",
           "items": [
             {
               "id": "7ee3b2bd",
@@ -3257,6 +3552,32 @@
                   "Résistance au Feu : +30%",
                   "+4 pts de vie après chaque victime",
                   "37% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 46,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 12,
+                    "min": 1,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 4,
+                    "min": 1,
+                    "max": 5,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -3389,6 +3710,7 @@
         },
         {
           "key": "set:68",
+          "catalogueKey": "set:68",
           "items": [
             {
               "id": "de66c779",
@@ -3421,6 +3743,15 @@
                   "Ajoute 50 à 75 pts de dégâts de Foudre",
                   "5% de mana volé à chaque coup",
                   "10% de vie volée à chaque coup"
+                ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 3,
+                    "min": 2,
+                    "max": 3,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 à la Force",
@@ -3488,6 +3819,15 @@
                   "5% de mana volé à chaque coup",
                   "10% de vie volée à chaque coup"
                 ],
+                "rolls": [
+                  {
+                    "place": "sockets",
+                    "value": 2,
+                    "min": 2,
+                    "max": 3,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 à la Force",
                   "+15 à la Force",
@@ -3526,6 +3866,7 @@
         },
         {
           "key": "unique:216",
+          "catalogueKey": "unique:216",
           "items": [
             {
               "id": "40d4f68d",
@@ -3561,6 +3902,16 @@
                   "Résistance au Feu : +20%",
                   "Résistance au Poison : +20%",
                   "Ne peut pas être gelé"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 171,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -3624,6 +3975,16 @@
                   "Résistance au Poison : +20%",
                   "Ne peut pas être gelé"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 164,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3655,6 +4016,7 @@
         },
         {
           "key": "set:36",
+          "catalogueKey": "set:36",
           "items": [
             {
               "id": "34e4e780",
@@ -3717,6 +4079,7 @@
         },
         {
           "key": "item:9704f016",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9704f016",
@@ -3774,6 +4137,7 @@
         },
         {
           "key": "item:c5558ba8",
+          "catalogueKey": null,
           "items": [
             {
               "id": "c5558ba8",
@@ -3829,6 +4193,7 @@
         },
         {
           "key": "item:f35a3773",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f35a3773",
@@ -3921,6 +4286,7 @@
         },
         {
           "key": "item:584dcc74",
+          "catalogueKey": null,
           "items": [
             {
               "id": "584dcc74",
@@ -4003,6 +4369,7 @@
         },
         {
           "key": "unique:242",
+          "catalogueKey": "unique:242",
           "items": [
             {
               "id": "2fc120a3",
@@ -4035,6 +4402,40 @@
                   "Dégâts physiques subis réduits de 13 %",
                   "Dégâts magiques réduits de 11"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 13,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 8,
+                    "min": 6,
+                    "max": 8,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 171,
+                    "min": 150,
+                    "max": 180,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -4066,6 +4467,7 @@
         },
         {
           "key": "set:39",
+          "catalogueKey": "set:39",
           "items": [
             {
               "id": "17628765",
@@ -4128,6 +4530,7 @@
         },
         {
           "key": "item:6399746f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "6399746f",
@@ -4199,6 +4602,7 @@
         },
         {
           "key": "item:475e6f7f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "475e6f7f",
@@ -4265,6 +4669,7 @@
         },
         {
           "key": "item:a16a4e92",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a16a4e92",
@@ -4330,6 +4735,7 @@
         },
         {
           "key": "item:37a6e21c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "37a6e21c",
@@ -4401,6 +4807,7 @@
         },
         {
           "key": "item:4444f456",
+          "catalogueKey": null,
           "items": [
             {
               "id": "4444f456",
@@ -4472,6 +4879,7 @@
         },
         {
           "key": "item:37555085",
+          "catalogueKey": null,
           "items": [
             {
               "id": "37555085",
@@ -4538,6 +4946,7 @@
         },
         {
           "key": "item:be3b9466",
+          "catalogueKey": null,
           "items": [
             {
               "id": "be3b9466",
@@ -4602,6 +5011,7 @@
         },
         {
           "key": "item:45735954",
+          "catalogueKey": null,
           "items": [
             {
               "id": "45735954",
@@ -4666,6 +5076,7 @@
         },
         {
           "key": "item:20f26152",
+          "catalogueKey": null,
           "items": [
             {
               "id": "20f26152",
@@ -4730,6 +5141,7 @@
         },
         {
           "key": "item:/Lydia#4b4de48d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#4b4de48d",
@@ -4796,6 +5208,7 @@
         },
         {
           "key": "item:/Lydia#aaa74645",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#aaa74645",
@@ -4862,6 +5275,7 @@
         },
         {
           "key": "item:/Lydia#08888392",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#08888392",
@@ -4928,6 +5342,7 @@
         },
         {
           "key": "item:Archive/Lydia#4b4de48d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#4b4de48d",
@@ -4994,6 +5409,7 @@
         },
         {
           "key": "item:Archive/Lydia#aaa74645",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#aaa74645",
@@ -5060,6 +5476,7 @@
         },
         {
           "key": "item:Archive/Lydia#08888392",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#08888392",
@@ -5126,6 +5543,7 @@
         },
         {
           "key": "item:/Lydia#a84e3407",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#a84e3407",
@@ -5198,6 +5616,7 @@
         },
         {
           "key": "item:Archive/Lydia#a84e3407",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#a84e3407",
@@ -5270,6 +5689,7 @@
         },
         {
           "key": "item:73acc8b5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "73acc8b5",
@@ -5336,6 +5756,7 @@
         },
         {
           "key": "item:2861e61d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2861e61d",
@@ -5402,6 +5823,7 @@
         },
         {
           "key": "item:bc051227",
+          "catalogueKey": null,
           "items": [
             {
               "id": "bc051227",
@@ -5468,6 +5890,7 @@
         },
         {
           "key": "item:f91d9d79",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f91d9d79",
@@ -5540,6 +5963,7 @@
         },
         {
           "key": "item:3a7ef23e",
+          "catalogueKey": null,
           "items": [
             {
               "id": "3a7ef23e",
@@ -5607,6 +6031,7 @@
         },
         {
           "key": "item:e578ae1a",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e578ae1a",
@@ -5679,6 +6104,7 @@
         },
         {
           "key": "item:d0d84d5c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d0d84d5c",
@@ -5745,6 +6171,7 @@
         },
         {
           "key": "item:250479da",
+          "catalogueKey": null,
           "items": [
             {
               "id": "250479da",
@@ -5811,6 +6238,7 @@
         },
         {
           "key": "item:910aea33",
+          "catalogueKey": null,
           "items": [
             {
               "id": "910aea33",
@@ -5877,6 +6305,7 @@
         },
         {
           "key": "item:b52216b6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "b52216b6",
@@ -5949,6 +6378,7 @@
         },
         {
           "key": "item:2e4d048a",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2e4d048a",
@@ -6015,6 +6445,7 @@
         },
         {
           "key": "item:8ba7115e",
+          "catalogueKey": null,
           "items": [
             {
               "id": "8ba7115e",
@@ -6087,6 +6518,7 @@
         },
         {
           "key": "item:9efbff85",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9efbff85",
@@ -6159,6 +6591,7 @@
         },
         {
           "key": "item:4cb82810",
+          "catalogueKey": null,
           "items": [
             {
               "id": "4cb82810",
@@ -6225,6 +6658,7 @@
         },
         {
           "key": "item:2853cf08",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2853cf08",
@@ -6291,6 +6725,7 @@
         },
         {
           "key": "item:a922e1b0",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a922e1b0",
@@ -6363,6 +6798,7 @@
         },
         {
           "key": "item:86c8a40b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "86c8a40b",
@@ -6429,6 +6865,7 @@
         },
         {
           "key": "item:66eac6b1",
+          "catalogueKey": null,
           "items": [
             {
               "id": "66eac6b1",
@@ -6495,6 +6932,7 @@
         },
         {
           "key": "item:25812e5a",
+          "catalogueKey": null,
           "items": [
             {
               "id": "25812e5a",
@@ -6561,6 +6999,7 @@
         },
         {
           "key": "item:b06022c5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "b06022c5",
@@ -6627,6 +7066,7 @@
         },
         {
           "key": "item:3fd8cbb7",
+          "catalogueKey": null,
           "items": [
             {
               "id": "3fd8cbb7",
@@ -6699,6 +7139,7 @@
         },
         {
           "key": "item:094108d4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "094108d4",
@@ -6763,6 +7204,7 @@
         },
         {
           "key": "item:5cee298d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5cee298d",
@@ -6828,6 +7270,7 @@
         },
         {
           "key": "item:f5786910",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f5786910",
@@ -6894,6 +7337,7 @@
         },
         {
           "key": "item:39b03f77",
+          "catalogueKey": null,
           "items": [
             {
               "id": "39b03f77",
@@ -6966,6 +7410,7 @@
         },
         {
           "key": "item:d832fbb4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d832fbb4",
@@ -7038,6 +7483,7 @@
         },
         {
           "key": "item:5529c2c8",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5529c2c8",
@@ -7105,6 +7551,7 @@
         },
         {
           "key": "item:76e91a69",
+          "catalogueKey": null,
           "items": [
             {
               "id": "76e91a69",
@@ -7177,6 +7624,7 @@
         },
         {
           "key": "item:952fb0f4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "952fb0f4",
@@ -7249,6 +7697,7 @@
         },
         {
           "key": "item:913a7dea",
+          "catalogueKey": null,
           "items": [
             {
               "id": "913a7dea",
@@ -7321,6 +7770,7 @@
         },
         {
           "key": "item:5bf765e7",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5bf765e7",
@@ -7392,6 +7842,7 @@
         },
         {
           "key": "item:58e0abf3",
+          "catalogueKey": null,
           "items": [
             {
               "id": "58e0abf3",
@@ -7463,6 +7914,7 @@
         },
         {
           "key": "item:e3d0a34f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e3d0a34f",
@@ -7534,6 +7986,7 @@
         },
         {
           "key": "item:1d1a0897",
+          "catalogueKey": null,
           "items": [
             {
               "id": "1d1a0897",
@@ -7599,6 +8052,7 @@
         },
         {
           "key": "item:27d47224",
+          "catalogueKey": null,
           "items": [
             {
               "id": "27d47224",

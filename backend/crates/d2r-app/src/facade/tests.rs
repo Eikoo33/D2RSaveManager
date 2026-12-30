@@ -159,6 +159,7 @@ struct Fixture {
     git: FakeGit,
     log_levels: FakeLogLevels,
     log_files: FakeLogFiles,
+    overlay_log_files: FakeLogFiles,
     folders: Arc<FakeFolderOpener>,
     trash: Arc<FakeTrash>,
 }
@@ -187,6 +188,7 @@ impl Fixture {
             git: FakeGit::default(),
             log_levels: FakeLogLevels::default(),
             log_files: FakeLogFiles::default(),
+            overlay_log_files: FakeLogFiles::default(),
             folders: Arc::default(),
             trash: Arc::default(),
         }
@@ -219,6 +221,7 @@ impl Fixture {
                 data: self.data.clone(),
                 log_levels: self.log_levels.clone(),
                 log_files: self.log_files.clone(),
+                overlay_log_files: self.overlay_log_files.clone(),
                 folders: self.folders.clone(),
                 trash: self.trash.clone(),
             },

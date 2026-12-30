@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/logs",
+    "params": {
+      "source": "game"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Valeur invalide pour source : « game » (application ou overlay attendu)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

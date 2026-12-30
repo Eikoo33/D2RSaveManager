@@ -1673,6 +1673,26 @@ describe('Transfer tab: several floating cards', () => {
       expect(resize.isObserved(windows)).toBe(false)
     })
 
+    it('keeps the card in the window when the window gets lower', async () => {
+      const w = await page()
+      await hoverTile(w, 'Amulet')
+      expect(places(w)).toEqual([['690px', '600px']])
+      vi.stubGlobal('innerHeight', 800)
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '500px']])
+    })
+
+    it('keeps in the window the card of an item whose stash tab is closed when the window gets lower', async () => {
+      const w = await page()
+      await hoverTile(w, 'Amulet')
+      await panels(w)[1].findAll('[role="tab"]')[2]!.trigger('click')
+      vi.stubGlobal('innerHeight', 800)
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '500px']])
+    })
+
     it('leaves where it is a card moved by the user', async () => {
       const w = await page()
       await hoverTile(w, 'Shako')
@@ -1902,6 +1922,29 @@ describe('Transfer tab: several floating cards', () => {
       expect(names(w)).toEqual([])
       expect(row().classes()).not.toContain('shown')
       expect(row().attributes('aria-current')).toBeUndefined()
+    })
+
+    it('closes a tall card kept inside a lower window, after 0.5 second or with Escape', async () => {
+      cardHeight = 700
+      const w = await page()
+      const amulet = () => w.get('.tile[title="Amulet"]')
+      await pointAt(amulet())
+      expect(places(w)).toEqual([['690px', '100px']])
+      vi.stubGlobal('innerHeight', 800)
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['690px', '0px']])
+      await pointAt(w.get('.transfer'))
+      await wait(499)
+      expect(names(w)).toEqual(['Amulet'])
+      await wait(1)
+      expect(names(w)).toEqual([])
+      expect(marked(w)).toEqual([])
+      await pointAt(amulet())
+      expect(places(w)).toEqual([['690px', '0px']])
+      await press('Escape')
+      expect(names(w)).toEqual([])
+      expect(marked(w)).toEqual([])
     })
 
     it('keeps a pinned card and the mark of its item, which it gets back when the card in front closes', async () => {

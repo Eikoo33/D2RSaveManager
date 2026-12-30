@@ -25,6 +25,7 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
 <data folder>/
   settings.json              settings (one key per line, non-ASCII escaped; see configuration.md); the version number of the settings is kept in memory, never written here
   d2r-save-manager.lock      lock of the running instance (single instance; harmless when left on disk)
+  d2r-overlay.lock           lock of the running overlay (harmless when left on disk)
   known_hosts                fingerprint of the git servers, only with an SSH key (backupGitSshKey)
   move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)
   collection/
@@ -44,6 +45,8 @@ The Windows setup sets the user variable `D2R_SETTINGS_FILE`. It can also move t
       dated-collection-<suffix>-HHMMSS.json   the dated collection of a game mode deleted by the user, or replaced or ended by a restore or an import, or -HHMMSS-2.json, -3… when the name is taken
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
+    d2r-overlay.log          log of the overlay, rolled the same way
+  webview2/                  files of WebView2 for the overlay: its cache and the local storage of the pages
 ```
 
 ## History files
@@ -593,13 +596,34 @@ Deleting a list deletes its file. The items stay in their saves.
 - beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, and the older ones shift up;
 - `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default).
 
+The overlay is another process. It writes `logs/d2r-overlay.log` with the same rules, except for the level. It always writes from the level `info`. Each process renames its file when it is full. So two processes never write in the same file.
+
+The application also reads the files of the overlay, without a lock. The overlay can write or rename them during the read. The current file is missing for an instant while its process renames it. The read then goes on with the rolled files, from `.1.log` up to the first missing number. The same rule applies to the files of the application.
+
 | Crate | Module | What it does |
 |---|---|---|
 | `d2r-app` | `logs::log_line` | the format of a line, written and read back by the same module, and the table of the categories |
-| `d2r-app` | `logs::recent_logs` | the last events of the logs, filtered by level and category |
+| `d2r-app` | `logs` | the folder of the logs, the name of the files of the overlay (`OVERLAY_LOG`), the name of a rolled file (`log_file_name`) |
+| `d2r-app` | `logs::recent_logs` | the last events of the logs of the application or of the overlay, filtered by level and category |
 | `d2r-infra` | `rolling_file` | the log file rolled by size |
 | `d2r-infra` | `log_folder` | reads the lines of the current file, then of the rolled ones |
 | `d2r-server` | `logging` | sets up the logs: console and file, level, masking of the folder of the user |
+
+## Files of WebView2
+
+WebView2 is the engine that shows the pages of the overlay. It keeps its cache and the local storage of the pages in the folder `webview2` of the data folder.
+
+- The overlay gives this folder to WebView2. By default, WebView2 would write beside the executable.
+- WebView2 creates the folder and manages its content. The application never reads it.
+- The page of the overlay keeps two values in the local storage:
+
+  | Key | Value |
+  |---|---|
+  | `d2r.overlay.recentSearches` | the last 8 searches (see [frontend.md](frontend.md#recent-searches-of-the-overlay)) |
+  | `lang` | the last interface language read. The page uses it until the backend answers |
+
+- The folder can be deleted while the overlay is stopped. WebView2 creates it again. The recent searches are then lost.
+- The installer does not copy this folder when it moves the data (see [Data move](../installation/windows-installer.md#data-move)). The recent searches are then lost too.
 
 ## Export of the data
 
@@ -617,16 +641,20 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 | `favourites/<mode>/<list name>.json` | each favourite list of each game mode: the `.json` files of the folder of the mode, extension regardless of case |
 | `history/scans.json` | the history of the scans |
 | `history/backups.json` | the history of the backups |
+| `logs/d2r-overlay.log` | the current log of the overlay |
+| `logs/d2r-overlay.<number>.log` | each rolled file of that log, from `.1.log` up to the first missing number |
 
 - Each file is in the zip at its path of the data folder, with its bytes as they are on the disk, and only when it exists.
 - The entries are deflated.
-- The stores write each file to a temporary file, then rename it. So a file read by the export is always whole.
+- The stores write each of their files to a temporary file, then rename it. So the export always reads a whole file of a store.
+- The logs of the overlay are not written that way. The overlay can write its log during the export. The zip then holds what the log held when the export read it.
+- The overlay can also rename its logs during the export. The section [Export while the overlay renames its logs](#export-while-the-overlay-renames-its-logs) gives the effect on the zip.
 
 **What is left out:**
 
 - the move buffers (`move-buffer-<mode>.json`);
 - the versions set aside by a restore (`set-aside/`);
-- the logs (`logs/`), the lock and `known_hosts`;
+- the logs of the application (`logs/d2r-save-manager.log` and its rolled files), the files of WebView2 (`webview2/`), the two locks (`d2r-save-manager.lock` and `d2r-overlay.lock`) and `known_hosts`;
 - the temporary files of the writes (`.tmp`, `.renamed`), the lists of an older version left at the root of `favourites/` or in `favourites/warlock-hardcore/`, and any other file.
 
 **The manifest**, `manifest.json`, a compact JSON object:
@@ -640,7 +668,30 @@ The data of the data folder can be exported as a zip ([`EF-DON-01`](../functiona
 
 Example: `{"format":"d2r-save-manager-data","version":1,"applicationVersion":"1.7.0","exportedAt":1797757507000}`.
 
-**A file that cannot be read** fails the whole export. Nothing is sent. The log gives the path and the reason.
+**A file that cannot be read:**
+
+| File | The export | Line in the log of the application |
+|---|---|---|
+| a log of the overlay, the current one or a rolled one | succeeds without this file | a warning |
+| any other file, or the folder of the favourite lists of a mode | fails as a whole, nothing is sent | an error |
+
+- The line gives the path and the reason.
+- When a log of the overlay is left out, the other logs of the overlay are in the zip.
+- Exception: a folder has the name of a rolled log. The export logs the warning, then stops reading the rolled logs there. The logs after that number are not in the zip.
+
+### Export while the overlay renames its logs
+
+When its log is full, the overlay renames its files one after the other. It starts with the oldest one. The full log becomes `.1.log`. The overlay then creates a new log. The export takes no lock, so it can read the files in the middle of these steps.
+
+| What the export finds | What the zip holds |
+|---|---|
+| the current log is missing, because the overlay has just renamed it | the rolled files, from `.1.log` |
+| a rolled file is missing, because the overlay has just renamed it | the current log and the files before the missing number. The older files are not in this zip |
+| the overlay renames its files between two reads | the same events twice. The export reads a file, then reads it again under its next number |
+
+- The export reads the files from the most recent to the oldest. So a file renamed between two reads is read twice. It is not left out.
+- These cases are rare and last an instant. A new export holds every file, unless the overlay renames its files again at that moment.
+- The import accepts such a zip. It leaves out the logs of the overlay.
 
 ## Import of the data
 
@@ -655,11 +706,15 @@ The zip of an export can be imported into the data folder ([`EF-DON-02`](../func
 
 The inflated size is counted twice. It is first counted from the sizes the entries declare. It is counted again while each entry is read, through a reader bounded by what is left: a declared size may lie or be missing.
 
+The import leaves out the logs of the overlay. Their size still counts in the inflated size. By default, they take 60 MiB at most: six files of 10 MiB. With a larger [`d2r.log.max-size-mb` or `d2r.log.max-files`](configuration.md#rolling), an export can exceed 256 MiB. The import then refuses it.
+
 The parsers check each file as follows:
 
 - the settings are read as `settings.json` is read;
 - the collections, the dated collections, the trophies, the favourite lists and the histories are read with their `version` 1 and their fields;
 - a newer version is refused.
+
+No parser reads the logs of the overlay. The import does not check their content. It still checks their path. It also refuses an entry present twice. These two checks are the same for every file.
 
 **What the import writes:**
 
@@ -668,6 +723,7 @@ The parsers check each file as follows:
 | a file | the file at the same path is replaced by the bytes of the zip, as they are |
 | the trophies of a mode | the trophies of the zip are added to those of the mode (below) |
 | the dated collection of a mode | written as it is, only when it is put back (below) |
+| a log of the overlay | nothing is written: the log of this computer is kept |
 | no file at a path | the file at that path, if any, is kept |
 
 - A zip without a dated collection keeps the dated collection of the mode, unless a trophy of the zip has its start date.

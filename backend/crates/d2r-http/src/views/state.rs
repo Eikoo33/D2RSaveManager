@@ -88,6 +88,14 @@ pub(crate) struct SettingsView {
     pub game_mode_locked: bool,
     /// Highest number of item cards shown at once: set only in the file of the settings.
     pub max_floating_cards: u32,
+    /// Opacity of the overlay, in percent.
+    pub overlay_opacity: i32,
+    /// Whether the overlay starts and stops with the game.
+    pub overlay_start_with_game: bool,
+    /// Place of the overlay at the top of the screen: `left`, `centre` or `right`.
+    pub overlay_place: &'static str,
+    /// Shortcut that opens and folds the overlay: `Ctrl+Space`.
+    pub overlay_shortcut: String,
     /// Version of the settings (1 at start-up, 1 more at each change): a change sent with
     /// another version is refused.
     pub settings_version: u64,
@@ -200,11 +208,15 @@ mod tests {
             hardcore: true,
             game_mode_locked: true,
             max_floating_cards: 6,
+            overlay_opacity: 80,
+            overlay_start_with_game: false,
+            overlay_place: "right",
+            overlay_shortcut: "Ctrl+Alt+F5".to_owned(),
             settings_version: 3,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":6,"settingsVersion":3}"#
+            r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"maxFloatingCards":6,"overlayOpacity":80,"overlayStartWithGame":false,"overlayPlace":"right","overlayShortcut":"Ctrl+Alt+F5","settingsVersion":3}"#
         );
     }
 

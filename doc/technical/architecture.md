@@ -17,13 +17,15 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 The adapters are assembled in `d2r-server` by constructor injection.
 
+The crate `d2r-overlay` is outside these zones. It is another process, the overlay above the game. Its pages talk to the backend over HTTP. The overlay itself asks the backend for the settings. The answer holds its shortcut. It also shows that the backend still answers. `d2r-server` starts the overlay. This overlay ends with `d2r-server`. `d2r-server` also sends orders to the overlay, through the pipe of the overlay. The crate reuses the configuration, the logs and the module `overlay_link` of `d2r-server`. No crate depends on it.
+
 **Inbound ports.** There is one trait per inbound adapter:
 
 | Inbound adapter | Inbound port it calls |
 |---|---|
 | HTTP | `Application` and its command traits |
 | timers | `Jobs` |
-| notification-area icon | `TrayFacade` |
+| notification-area icon, and the overlay that follows the game | `TrayFacade` |
 
 - These ports are defined by the application, in `d2r_app::inbound`.
 - They are implemented by its facade, `d2r_app::facade::AppFacade`, which composes the use cases.
@@ -36,8 +38,8 @@ The domain knows neither HTTP, nor the files, nor the system.
         ┌───────────────────────┬──────────────────────┬───────────────────────┐
         │ d2r-http (axum)       │ d2r-server: timers   │ d2r-server: icon of   │
         │ /api routes, JSON,    │ scan, live scan,     │ the notification area │
-        │ { code, message, … }  │ backups              │ (open, rescan, back   │
-        │ errors                │                      │ up, quit)             │
+        │ { code, message, … }  │ backups, overlay     │ (open, rescan, back   │
+        │ errors                │ with the game        │ up, overlay, quit)    │
         └───────────┬───────────┴──────────┬───────────┴───────────┬───────────┘
                     ▼                      ▼                       ▼
         ┌──────────────────────────────────────────────────────────────────────┐
@@ -60,7 +62,8 @@ The domain knows neither HTTP, nor the files, nor the system.
         │ .d2s / .d2i saves        │     single instance, clean stop, --quit / --open,
         │ (reading; writing        │     two executables (d2r-server.exe, d2r-save-manager.exe)
         │ designed, not written)   │
-        └──────────────────────────┘     tooling: d2r-replay (golden files), xtask (gates, measure, compare)
+        └──────────────────────────┘     d2r-overlay: a separate process (d2r-overlay.exe), above the game
+                                         tooling: d2r-replay (golden files), xtask (gates, measure, compare)
 ```
 
 Dependencies between the crates of the workspace (the "Depends on" column of the table below):
@@ -80,6 +83,9 @@ graph TD
   core --> save
   replay["d2r-replay"] --> http
   xtask["xtask"] --> replay
+  overlay["d2r-overlay"] --> server
+  overlay --> infra
+  overlay --> app
 ```
 
 The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests only.
@@ -89,18 +95,19 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
 | `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
-| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
-| `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
+| `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit`, `process-wrap` |
+| `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon, the watch of the backend. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra`, `d2r-app` (the type of the shortcut) | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `tracing-subscriber` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `d2r-test-tag` | tooling | attribute `#[tag(<type>)]`: gives a test its type. Every other crate, `xtask` included, has it as a dev-dependency | — | — |
 | `xtask` | tooling | development tasks: `verify` (gates), `test-types`, `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
 
 #### Content of d2r-app
 
-- **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists, export of the data of the data folder (`data`).
+- **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists, spare copies (`spare`), export of the data of the data folder (`data`).
 - **Domain of its own**: the collection of a game mode (`collection`).
 - **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
 - **API DTOs**: in the folder of their domain, in files named `<topic>_dto`. The DTOs of the item move and the buffer are in `move_answer` and `buffer_view` of `item_move`. Those of the favourite lists are in `favourites_view` of `favourites`.
@@ -112,6 +119,7 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 - **No logic in the inbound adapters.**
   - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
   - Any other inbound adapter would call the same use cases.
+  - There is one exception, the overlay. `d2r-server` itself decides when to start it and stop it (modules `overlay_control` and `game_follower`). The overlay is another process. No use case knows it. Only its setting and the state of the game come from `d2r-app`.
   - The assembly holds no logic either. The facade of `d2r-app` sequences the use cases (a scan, then its history). Its tests use the fakes of the ports.
 - **The API DTOs live in `d2r-app`**, each in the folder of its domain.
   - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.
@@ -138,7 +146,9 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 - **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
 - **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes). The domain and the use cases stay synchronous, and the server runs them on blocking threads.
 - **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes. Reading or moving files stays in `d2r-infra`.
-- **No `unsafe`** (`unsafe_code = forbid` for the whole workspace). System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
+- **No `unsafe`, except in one module.** System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
+  - The workspace sets `unsafe_code = forbid`. Every crate inherits it, except `d2r-overlay`.
+  - `d2r-overlay` sets `unsafe_code = deny`. Only its module `win32` allows `unsafe`, for the Win32 calls of the windows. A test checks that no other file of the crate holds `unsafe` code.
 
 #### Texts of the backend
 
@@ -180,7 +190,8 @@ The tree gives the layout of the folders. The modules of each crate, and what ea
 
 ```
 backend/
-  Cargo.toml                workspace: version, edition 2024, licence, unsafe_code = forbid, profile `mutants`
+  Cargo.toml                workspace: version, edition 2024, licence, unsafe_code = forbid (d2r-overlay apart),
+                            profile `mutants`
   rust-toolchain.toml       stable toolchain; rust-toolchain-coverage.toml: pinned nightly for the coverage only
   deny.toml, about.toml, about.hbs   allowed licences (cargo deny), licence notice of the installer (cargo about)
   quality/                  ledgers of the gates (coverage-ledger.txt, mutants-survivors.txt, app-layers-ledger.txt) and
@@ -213,6 +224,7 @@ backend/
       src/history/            what the histories share: their port, their page
       src/item_move/          item move and move buffer, and their API DTOs
       src/export/             inventory export and its API DTO
+      src/spare/              copies that you do not need, copies better than the worn ones, and their API DTOs
       src/favourites/         favourite lists and their API DTOs
       src/collection/         collection of the items found, per game mode, the port of its backups and their restore, the dated collection, its trophies and their port, and their API DTOs
       src/data/               export and import of the data of the data folder, and the API DTOs of the import
@@ -223,6 +235,7 @@ backend/
     d2r-http/     inbound HTTP adapter (axum Router)                               → d2r-http modules
     d2r-server/   assembly and life cycle                                          → d2r-server modules
       icons/                  d2r-save-manager.ico, tray-32.rgba (written by installer/windows/make_icon.py)
+    d2r-overlay/  overlay above the game: logic, windows, executable               → d2r-overlay modules
     d2r-replay/   test bench of the API golden files                               → d2r-replay and xtask
     d2r-test-tag/ attribute that gives a test its type                             → d2r-replay and xtask
   xtask/          development tasks                                                → d2r-replay and xtask
@@ -231,12 +244,53 @@ frontend/src/
   main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css.
                     It also starts followLastInput()
                     (global styles, see ui-design.md)
+  overlay.ts        entry point of the page of the overlay (overlay.html). It mounts OverlayApp and imports the same two
+                    style sheets (see frontend.md, Page of the overlay)
+  overlayViews.ts   viewOf(): reads the view of a window of the overlay in the hash of its address. CardId: names a card
+                    by the key of a row, and by a copy when there is one. The CardId of d2r-overlay is a number.
+                    referenceId(), isReference(), catalogueKeyOf(): the key of the card of an item without a
+                    copy to show.
+                    copiesId(), copiesOf(): the name of a list of copies, which holds the key of the row and the text
+                    of the search
+  overlayShell.ts   bridge between a page of the overlay and its window. sendToShell() posts a message.
+                    followShell() opens window.overlayShell.receive(), the entry point of the shell
+  overlayOrders.ts  receiveOrder(): does what an order of the shell asks. The order opacity calls
+                    applyOverlayOpacity(). panelOpen: whether the panel is open.
+                    openCopiesList: the open list of copies. copyKey: the last key of the panel for this list. Used by
+                    overlayShell.ts, overlayFakeShell.ts, OverlayBand, OverlayCard, OverlayReferenceCard,
+                    OverlayCardActions, OverlayCopyCount, OverlayCopiesList, OverlaySearch and overlayCards.ts
+  overlayCards.ts   openCard(), closeOpenedCard(): send the messages that open and close a card. closeCopiesList(): sends
+                    the one that closes the list of the copies. isOpened(): whether a row has opened this card. Used by
+                    OverlaySearch and OverlayListRow
+  overlayPanelView.ts  what the panel of the overlay shows: the open tab, the part of the view Mules, the size looked for on
+                    the mules, the part of the view Lists, the chosen favourite list. showRoom() opens the free room.
+                    showSpare() opens the spare copies. showLists() opens a part of the view Lists
+  overlayList.ts    useOverlayList(): reads a list of the overlay again when another window may have changed it. It
+                    also keeps the refusal of an action. Used by OverlayFavourites, OverlayBuffer and OverlaySpare
+  overlayFakeShell.ts  stand-in for the windows of the overlay in an ordinary browser. It holds what is open and does
+                    what each message asks. Used by overlayShell.ts and OverlayStage
+  overlayItemCopies.ts  useItemCopies(): reads the copies of a row, and finds the one that a card describes. A text of
+                    the search can limit these copies. It also finds the copy that a pair compares. Used by OverlayCard, OverlayCopiesList and OverlayReferenceCard
+  overlaySearch.ts  search of the overlay: text, filter, chosen line, results, entries of the catalogue, why a search
+                    failed. The page keeps them until it closes. searchOverlay() searches. QUICK_FILTERS: what each
+                    filter asks. listFilter(): the text that filters the views Mules and Lists
+  overlayRecent.ts  recent searches of the overlay, kept in localStorage. rememberSearch() adds one
+  overlayCommands.ts  commands of the overlay typed after "/": their list, and what /backup and /scan asked. It also
+                    reads the size typed after /room
+  overlayOpacity.ts applyOverlayOpacity(): turns a percentage into --overlay-opacity, the opacity of the
+                    surfaces of the overlay
+  overlayShortcut.ts  shortcutOf(): writes the shortcut of the overlay from the keys pressed. shortcutState: the
+                    shortcut that works and the one refused. The overlay tells both. Used by OverlayShortcut
+  overlayHeight.ts  usePostedHeight(): tells the window of the overlay the height of its surface. Used by
+                    OverlayPanel, OverlaySettings, OverlayCard, OverlayCopiesList and OverlayReferenceCard
+  overlayMove.ts    moveWindow(): tells the window of a card how far the pointer drags its head. Used by OverlayCard
+                    and OverlayReferenceCard
   style.css         global styles: the two fonts (@font-face), the variables, the zoom of the page and the shared classes.
                     The shared classes style the windows, the panels, the blocks of an item card, what floats, the tabs and
                     the marks of the items (see frontend.md, Global styles)
   textures.css      texture layer, read right after style.css: stone, worn metal, ornament band and gold strip on
                     the page, the header, the windows, the title strips, the buttons, the grids of items, the
-                    floating cards and the dividers (see frontend.md, Texture layer)
+                    floating cards, the dividers and the surfaces of the overlay (see frontend.md, Texture layer)
   assets/fonts/     the fonts shipped with the application, each with its licence.
                     Titles and tabs: cinzel-var.ttf and cinzel-OFL.txt.
                     Text and numbers: sourcesans3-var.ttf and sourcesans3-OFL.txt
@@ -253,9 +307,11 @@ frontend/src/
                     character sheet
   onDemand.ts       onDemand(): component of a view loaded on demand. It shows "Loading…" after 200 ms, and an error when
                     the load fails. Used by App and CharactersView (see frontend.md, Views loaded on demand)
+  gameMode.ts       modeName(): the name of a game mode. sameMode(): whether two modes are the same.
+                    noSaveInMode: the text of the empty lists when the mode shown has no save
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tCount(), tItem(), tItemCount(),
-                    formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf and
-                    formatTime (local day and time of an instant)…
+                    formatNumber, formatDate, formatDay (a calendar day YYYY-MM-DD), formatDayOf,
+                    formatTime and formatHour (local day and time of an instant)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
                     examples, size units
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
@@ -270,6 +326,9 @@ frontend/src/
                     0 included. Shared by ItemsView and ItemFilters
   copyDifferences.ts  copyDifferences(): compares the lines (defense, properties) of the copies of a group. It gives,
                     for each copy, the lines that are not the same on every copy. Used by ItemsView
+  itemGroups.ts     groupBase(): base shared by the copies of a group. groupOwners(): its first three owners and the
+                    number of the other ones. Shared by ItemsView and OverlayResult. groupKey(): key of the row of the
+                    search that holds an item. It follows the rule of the backend. Used by OverlayListRow
   classIcons.ts     images and tints of the classes, by class identifier
   characterName.ts  nameSize(): step of the size of a character name, by its length. Used by CharacterCard and
                     CharacterRow
@@ -278,9 +337,21 @@ frontend/src/
                     (Attack and the throws). Used by SkillPicture
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
-  freeSpace.ts      freeSpace(): free cells and number of storable items per size of a character (inventory + personal
-                    stash). gridSpace(): free cells of one grid. stashSpace(): free cells of each normal tab of a shared
-                    stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells
+  freeSpace.ts      freeSpace(): free and taken cells of a character (inventory + personal stash), and number of items
+                    of each size that still fit. gridSpace(): free cells of one grid. stashSpace(): free cells of each
+                    normal tab of a shared stash, and their total (Transfer tab). freeCellsText(): sentence that gives a number of free cells.
+                    sizeText(): a size as the interface writes it
+  muleRooms.ts      free room of every mule of the game mode shown, archives included. It reads a few sheets at a time. It keeps
+                    what it has read until the saves change. followMuleRooms(): reads while a view shows the rooms. Used by
+                    OverlayRooms
+  spareCopies.ts    spare copies, and copies better than a worn one. followSpareCopies(): reads them while a view shows them.
+                    comparedValues(): the values that tell the copies of an item apart. differentValues(): those that differ
+                    between two copies. spareToBuffer(): puts the spare copies shown in the buffer. shownSpare, shownBetter: the rows that a text finds. outcomeLines(): the lines that tell the result of spareToBuffer(). Used by
+                    SpareView, OverlaySpareList, OverlaySpare, SpareValues, SpareOutcome and cardPair.ts
+  cardPair.ts       two copies of an item compared line by line. ROW_SIDES: the words and the colours of both copies, in a
+                    row and on the cards. cardPair(): both cards, their gaps, and the rows of the grid they share.
+                    isPair(): whether the bands of both cards are still true. Used by SpareView, SpareValues,
+                    ComparedCards, OverlayCard and overlayViews.ts
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
@@ -307,14 +378,26 @@ frontend/src/
   storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game
                     mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
-  listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems and ItemsView
+  listKeys.ts       up / down arrows on a list of items or of other lines (useListKeys): previous or next one selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems, ItemsView and OverlayPanel. useListSteps: the same moves without a key event, for OverlayCopiesList
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
+  statusPolling.ts  regular reading of the status (useStatusPolling). It reads the settings again when their version
+                    changed. It raises store.revision when the saves changed. Shared by App and OverlayApp
   backups.ts        state of the backups shared by the windows of the Backups tab: the last BackupOverview read, the paged history of the runs, the count of the runs seen to end. readBackups() (state and history, called by BackupView), runBackup(), keepOverview(), copyDay() (the day of a dated backup in full, in the interface locale), nothingCopied(), causes(), triggerLabel(). readBackups() drops the late answer or failure of an outdated read
   scans.ts          state of the scans shared by the parts of the Scans tab: the paged history, its filter kept in localStorage, the last scan, the owners that the Characters tab can open. readScans(), refreshScans(), setHideUnchanged() (filter that hides the unchanged scans, called by ScanHistory), readOwners() (called by ScansView), scanNow() (immediate scan, called by ScanState and App), triggerLabel(), contentRead(). readOwners() drops the late answer of an older read
   copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
                     revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
-  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, CollectionProgressChart and SelectedSkillCard
+  setInfo.ts        pieces of a set and their owners (useSetInfo). It keeps one answer per set until the next
+                    revision. It drops the answer of a request that a newer one or a new revision replaced. It
+                    gives a failure to the caller. ownedPieces() counts the pieces owned. Shared by SetPanel,
+                    OverlayCard and OverlayCardSet
+  cardTabs.ts       useCardTabs(): open tab of the card of an item. CardTab: what a tab shows, the copies, the rolls
+                    or the set. Used by ItemCardColumn and OverlayCard. lastCardTab: tab chosen last on a card of the
+                    application, for the next card
+  rolls.ts          rollLines(): the rolls of an item, the values that the game picked in a range. For
+                    each one: its text, its value, its range and its place in this range. Used by RollsList.
+                    textOf(): the line of the item that holds a roll. spareCopies.ts uses it too
+  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions, CollectionProgressChart and SelectedSkillCard
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted).
                     inFilledSearch(): true when the target is a search field that holds a text. This field goes first.
@@ -331,7 +414,8 @@ frontend/src/
                     last, until Tab. The checkboxes shown on hover read this mark in style.css. Called by main.ts
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
                     and inside the part of the page that scrolls. A card that grows stays inside too (ResizeObserver).
-                    The move takes the zoom of the page into account. Shared by ItemCardColumn and CollectionEntryDetail.
+                    The move takes the zoom of the page into account. Shared by ItemCardColumn, CollectionEntryDetail and
+                    CollectionReferenceCard.
                     visibleRoom(): the part of the page where a card can be seen. cssZoom(): the zoom of the page.
                     Both are shared with floatingPlace.ts
   floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor or above a window, off
@@ -341,7 +425,7 @@ frontend/src/
   floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit
                     (setting maxFloatingCards), the front card and the focus. The cross, Escape or a click outside
                     closes a card. The cards stay after a new read. A card that grows goes up. A card follows an item
-                    that its page moves.
+                    that its page moves. On a page that never scrolls as a whole, the card stays in the window.
                     Used by sheetCards.ts, by CollectionWall and by hoverCards.ts
   sheetCards.ts     useSheetCards(): the item cards of a sheet and its chosen item. The tabs of the sheet share them.
                     The cards float over the tabs that draw the items. They are docked on the Items tab.
@@ -353,7 +437,7 @@ frontend/src/
                     justMoved(): names the items just moved. Hovering one opens no card until the pointer
                     has been on it and has left it, or has been on another item. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
-                    useHoverCards() is used by MoveView and FavouritesView
+                    useHoverCards() is used by MoveView, FavouritesView and SpareView
   cardAutoClose.ts  useCardAutoClose(): closes a card 0.5 second after the pointer and the keyboard focus have left
                     its item and the card. A pinned card stays. Used by hoverCards.ts
   keptScroll.ts     keepScroll(), putBackScroll(), forgetScroll(): keep, put back and forget the scroll positions of
@@ -388,18 +472,25 @@ frontend/src/
     transfer/          Transfer tab: the tab itself
       move/            Move sub-tab
       favourites/      Favourites sub-tab
+      spare/           Sort out sub-tab
     backups/           Backups tab
     scans/             Scans tab
     settings/          Settings window
+    overlay/           overlay above the game, page overlay.html. Style sheets shared by several components:
+                       overlayCardPart.css: the content of a tab of a card of the overlay, shared by OverlayCard,
+                       OverlayCardSet, OverlayCopiesList and OverlayReferenceCard.
+                       overlayChip.css: the small buttons of a choice.
+                       overlayListPart.css: the parts of the views Lists and Mules
     common/            what several screens share, and the general parts
       owner/           characters and shared stashes: rows, names, folders, badges
-      item-card/       card of an item and its blocks
+      item-card/       card of an item and its blocks. itemText.css: the text of an item, shared by ItemTooltip and
+                       ReferenceItemText
       item-layout/     grids, dolls and layouts of items
       item-list/       list of items; marks, icons and buttons of an item
       item-move/       move of the picked items
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
-  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case, straight apostrophes, no-break spaces as spaces, ligatures as two letters), used by nameFilter() and itemMatch.ts. plainText(): the same, but it leaves the ligatures as they are. It follows normalize() of the backend. nameFilter(): tells whether a name holds the text typed, shared by CharactersView and collectionWall.ts
   itemMatch.ts      itemFilter(): tells whether an item matches the text of a filter (name, base, properties), shared by SheetItems and StashStacks. leftOut(): ids of the items that this filter leaves out. CharacterLayout and StashOverview dim them
   itemPlace.ts      itemPlace(): place of an item in its group (slot of a worn item, column and row in a grid), on the rows of SheetItems
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPicker, OwnerTitle, MoveView and BufferPanel
@@ -412,18 +503,23 @@ frontend/src/
                     and ItemCardColumn
   moveUndo.ts       offerUndo(): message of the last drop, with its button "Undo", for ten seconds. withdrawUndo() takes it
                     away, as does any newer message. Used by MoveView; ItemMoveDialog withdraws the offer
+  answerOrder.ts    createAnswerOrder(): tells whether the answer of a reading is older than what is shown. Used by
+                    moveBuffer.ts, favourites.ts, spareCopies.ts and foundItems.ts
+  foundItems.ts     items that the text of a field finds, to filter a list. followFoundItems(): asks the backend while the
+                    view shows. isFound(), emptyText(). Used by spareCopies.ts, SpareView, OverlaySpareList, OverlaySpare,
+                    OverlayBetter, OverlayFavourites and OverlayBuffer
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or favourites put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
                     itemCount() (text of the number of items of a list),
-                    actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
-                    thrown), favouritesToBuffer() (puts the chosen items of a list in the buffer, shows the new buffer,
-                    and gives what became of each item), outcomeParts() (the outcomes to write)
+                    actions of the rows and of the pick bar (error toasts), of the favourites views and of the card of
+                    the overlay (refusals thrown), favouritesToBuffer() (puts the chosen items of a list in the buffer,
+                    shows the new buffer, and gives what became of each item), outcomeParts() (the outcomes to write)
   favouriteTicks.ts useFavouriteTicks(): items ticked in the favourite list that a place shows, their sending to the
                     buffer, and the texts of the button that sends them. Shared by FavouriteEntries and FavouritesPanel
   refusal.ts        keepRefusal(): runs an action and keeps the message of its refusal, which its window shows.
-                    Shared by FavouriteLists and FavouriteEntries
+                    Shared by FavouriteLists, FavouriteEntries, OverlayCardActions and OverlaySettings
   collection.ts     collection of the game mode shown, for the Collection tab (TASK-25, TASK-86).
                     followCollection(): reads at each showing of the tab, then at each store.revision or change of
                     the mode shown while the tab is shown. It reads the dated collection and the trophies, then
@@ -441,9 +537,11 @@ frontend/src/
   collectionWall.ts the wall of the Collection tab (TASK-25): filterGroups() (the tree reduced to the entries a filter
                     keeps), filterByName() (the tree reduced to the entries whose name holds a text), groupCount() (the
                     number of the heading of a group under a filter), findFound() (a found entry by its key, at any
-                    depth), parentPaths() (the groups that hold an entry), entryTone() (quality class of the name of an entry), groupCopies()
-                    (the copies socketed in the same item on one line of the card), shared by CollectionWall,
-                    CollectionTile, CollectionEntryDetail and CollectionStats
+                    depth), findMissing() (the same for a missing one), hasReference() (the game tables describe the
+                    entry), parentPaths() (the groups that hold an entry), entryTone() (quality class of the name of
+                    an entry), groupCopies() (the copies socketed in the same item on one line of the card), shared by
+                    CollectionWall, CollectionTile, CollectionEntryDetail, CollectionReferenceCard, CollectionStats and
+                    OverlayEntry
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, StashGrids and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
@@ -452,7 +550,7 @@ frontend/src/
                     guard tests of the graphic base (see testing.md). They read style.css, textures.css and the
                     components as text.
                     style.test.ts: palette, fonts, frames, buttons, tabs and marks.
-                    localStyles.test.ts: local colours, corners and fonts of each component.
+                    localStyles.test.ts: local colours, corners and fonts of each component. No size in a hover.
                     windows.test.ts: windows and side windows of each tab.
                     screen.test.ts: zoom of the page.
                     textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate
@@ -460,11 +558,17 @@ frontend/src/
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
   intersectionObserver.fixture.ts  stubIntersectionObserver(): the IntersectionObserver of the tests, which happy-dom never calls. Not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
+  intersectionObserver.fixture.ts  stubIntersectionObserver(): the IntersectionObserver of the tests, which happy-dom does not have. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
   selectedSkills.fixture.ts  test data shared by the tests of the Skills block (usable skills, buttons, values), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
+  spare.fixture.ts       test data shared by the tests of the spare copies (copies of an item, an answer of api.spare), not part of the application
+  referenceItem.fixture.ts  test data shared by the tests of the reference items (items described from the game tables), not part of the application
   monotonicClock.fixture.ts  monotonic(): a clock that never goes back. Not part of the application
   vitest.setup.ts        run before each test file: puts monotonic() on Date.now (see testing.md). Not part of the application
+frontend/index.html, overlay.html  the two pages: the application, and the overlay above the game
+frontend/vite.config.ts          build of the application, and development server
+frontend/vite.overlay.config.ts  build of the page of the overlay. npm run build runs it after the build of the application
 frontend/vitest.config.ts        Vitest (happy-dom, V8 coverage of all of src/). css.include keeps the text of style.css, textures.css and the style sheets of components/, at any depth, for the guard tests.
                                  server.fs.allow lets api.test.ts read the contract doc/technical/openapi.yaml, outside frontend/ (see testing.md)
 frontend/scripts/coverage-gate.mjs  coverage gate, ledger frontend/coverage-ledger.txt (see testing.md)
@@ -474,7 +578,7 @@ frontend/public/favicon.svg      the detailed drawing of the application icon (s
 frontend/public/favicon-16.svg, favicon-24.svg, favicon-32.svg  the simplified drawing, one tracing per size
 frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, written by installer/windows/make_icon.py
 
-installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
+installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py, LICENSE-WebView2Loader.txt; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
                     doc_links.py: links from the identifiers of the documentation (requirements, API error codes, keys of settings.json) to their definitions, and its tests (see development.md)
                     game-data/: extract.sh takes the tables and texts out of the installed game (casc_extract.cpp, built with CascLib), compare.sh lists what changed against the embedded ones (compare.py); tests in test_game_data.py (see game-data-extraction.md)
@@ -602,13 +706,14 @@ The pure domain.
 | Module | What it does |
 |---|---|
 | `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties`, `mercenaries` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
-| `codec_tables` | the codec tables on the description side, one set per kind of game; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
+| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-save`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
-| `runewords` | the runewords of the game (`runes.txt`), in the order of the table, with whether the game makes them (`complete`) and their runes in order (`Rune1` to `Rune6`) |
-| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`) |
+| `runewords` | the runewords of the game (`runes.txt`), in the order of the table. Each one says whether the game makes it (`complete`) and gives its runes in order (`Rune1` to `Rune6`). Their properties are described under the table |
+| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`). Their properties are described under the table |
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
+| `collection_catalogue/search` | the search of the catalogue by name, `search_names`. Its rules are under the table |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
 | `skill_description` | the lines of the description of a skill (`skilldesc.txt`), their text and their formula: [below](#skill_effects-and-skill_formulas) |
 | `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
@@ -627,7 +732,7 @@ The pure domain.
 | `move_buffer` | references of the items to move: [below](#move_buffer) |
 | `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
-| `properties` | `properties.txt`: the stats of a property: [below](#properties) |
+| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
 | `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
 | `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
@@ -636,12 +741,29 @@ The pure domain.
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+| `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that you do not need. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
 | `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
 | `donnees/strings/` | embedded texts of the game (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
+
+The properties that `uniques_and_sets` and `runewords` read:
+
+| Field | What it holds |
+|---|---|
+| `UniqueDef.properties`, `SetItemDef.properties` | the properties of a unique and of a set item, each with its minimum and its maximum |
+| `SetItemDef.own_bonuses` | the own set bonuses of a set item, each with the number of its list, from 1 to 5 |
+| `RunewordDef.properties` | the properties of a runeword, each with its minimum and its maximum. The properties of its runes are left out |
+
+How `search_names` searches the catalogue by name:
+
+- It takes a kind of game, a typed text and a language.
+- It follows the rule of the item search (`search`), on the names only.
+- It finds an entry whether the saves hold it or not.
+- A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base. A runeword has no name of a base.
+- The entries whose name has exactly the typed words come first. Accents and case do not count. The others follow in the order of the catalogue.
 
 Embedded tables of `donnees/`:
 
@@ -724,15 +846,21 @@ A formula can use the level of another skill. The caller gives `evaluate` a func
 
 | Submodule | What it does |
 |---|---|
-| `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules) |
+| `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules). Its arguments are numbers, ranges, fractions or texts. See [Values in the game texts](rules-implementation.md#values-in-the-game-texts) |
 | `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
 | `stat` | the text of a stat: of one item (`stat_text`) or summed over several items (`summed_stat_text`) |
-| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. It also gives the lengths of the poisons (`poison_lengths`) and their mean (`mean_length`) to `placement::attributes` and to `statistics::damage` |
+| `stats` | the properties of an item: each stat described, the stats of a group paired into one line. Each line keeps the stats it describes. The saved items and the rows of the tables share this code. It also gives the lengths of the poisons (`poison_lengths`) and their mean (`mean_length`) to `placement::attributes` and to `statistics::damage` |
+| `span` | `Span`: the values a stat can take, from the lowest to the highest. A stat of a saved item has a single value |
+| `table_rows` | `describe_rows`: the lines of a unique item or of a set item from its row in the tables, with the ranges. See [Lines of an item described from its row](rules-implementation.md#lines-of-an-item-described-from-its-row) |
+| `random_skills` | the texts of a skill or of a class that the game picks at random. The row of the item names neither of them |
+| `rolls` | `RolledValue`, `RollPlace`: the values that the game picked in a range, for a unique item, a set item or a runeword. Each value has its range and its line. `UnrolledStat`: a statistic of the item that no roll explains. `spare_copies` reads it. The module `rolls` reads `properties::ranges` |
 | `described_item` | `DescribedItem` (with `RequiredClass`) |
 | `item_describer` | the describer of the items: `ItemDescriber::game(kind)` gathers the tables of a kind of game |
 | `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
+| `reference` | `ReferenceItem`: the whole description of a unique or set item from the game tables (`ItemDescriber::describe_reference`). It joins `reference_base`, `table_rows`, `properties::effects` and the bonuses of the set. See [Whole description of an item from the tables](rules-implementation.md#whole-description-of-an-item-from-the-tables) |
+| `reference_base` | `ReferenceBase`: the base part of a unique or set item described from the game tables, without an item of a save (`ItemDescriber::reference_base`). See [Base of an item described from the tables](rules-implementation.md#base-of-an-item-described-from-the-tables) |
 | `required_level` | the complete required level of the game, [`RG-OBJ-02`](../functional/functional-specification.md#rg-obj-02) |
-| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer and by `placement::equipment` |
+| `required_attributes` | the required strength and dexterity of the game, [`RG-OBJ-03`](../functional/functional-specification.md#rg-obj-03), read by the describer, by `reference_base`, by `placement::equipment` and by `placement::attributes` (`is_strong_enough`) |
 
 #### save_files
 
@@ -826,6 +954,8 @@ Two values decide which own set bonus lists the active pieces unlock:
 
 - `Item.set_bonus_mask`: one bit per bonus list of the set item.
 
+`UniquesAndSets::own_bonus_condition` reads `add_func`. It gives what a list needs: a number of pieces, or a given piece.
+
 `properties` turns the properties into stats.
 
 | Function | Visibility | What it does |
@@ -902,12 +1032,21 @@ The function of the property row decides the value and the layer of the stat (`I
 | Function | What it gives |
 |---|---|
 | 16 | the value is the maximum |
-| 17 | the value is the parameter |
+| 17 | the value is the parameter, even when it is empty |
 | 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
-| 10, 22 | the layer is the parameter: the skill tab, the skill |
+| 10 | the layer is the skill tab: class × 8 + tab |
 | 11 | the layer is the skill × 64 + its level, for a chance to cast. The skill is the parameter. The level is the maximum |
+| 22 | the layer is the parameter: the skill |
 | other | the layer is 0 |
 | 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
+
+For the function 10, the parameter of the table is class × 3 + tab. An item saves class × 8 + tab.
+
+For the function 17, an empty parameter gives 0. Example: the full set bonus `fade` of Natalya's Odium. Nothing reads this statistic.
+
+The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. `PropertyStat::layer` gives the layer to `Properties::stats` and to `Properties::roll`. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
+
+The module `properties::effects` adds `Properties::effect(tables, skills, base, property)`. It gives an `Effect`: what a saved item would hold for this property. It also handles the functions that `Properties::stats` does not: 12, 14, 19, 20, 23, 24 and 36. It gives `None` when the tables cannot describe the property. See [Properties of an item read from its row alone](rules-implementation.md#properties-of-an-item-read-from-its-row-alone).
 
 #### mercenaries
 
@@ -1290,7 +1429,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | 2 | `error_messages`, `save_files` |
 | 3 | `settings` |
 | 5 | `scan`, `logs` |
-| 6 | `archive`, `collection`, `export`, `item_move` |
+| 6 | `archive`, `collection`, `export`, `item_move`, `spare` |
 | 7 | `backup`, `data` |
 | 8 | `favourites` |
 | 9 | `inbound` |
@@ -1325,7 +1464,7 @@ A top-level module of `d2r-app` is a file or a folder directly under `crates/d2r
 | `CollectionCopyStore` | `collection::copy_store` | the backups of the collections, in the dated folders: the global collection, the dated collection and the trophies of a mode, and `set_aside` (below) | `JsonCollectionStore` |
 | `DataFolder` | `data::data_folder` | the data folder as a whole, for the export and the import of the data (below) | `FsDataFolder` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
-| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
+| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist. The facade holds two `LogFiles`: one for the backend, one for the overlay | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
 
 **`SaveStore::list_with_kinds`** lists a folder with the kind of each entry (`ListedEntry`, `EntryKind`: file, folder, other), in one call. Every store writes its own `list_with_kinds`.
@@ -1500,15 +1639,15 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 |---|---|---|
 | `Application` | HTTP | the whole application; the command traits below marked "part of Application" are part of it |
 | `ArchiveCommands`, `BackupCommands`, `SettingsCommands` | HTTP | archiving, backup and settings commands |
-| `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs) and `open_logs_folder`. Part of Application |
+| `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs of the backend or of the overlay) and `open_logs_folder`. Part of Application |
 | `BufferCommands` | HTTP, buffer routes | add, list, remove and clear the move buffer, on the saves folder and in the item language of the settings. Part of Application |
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
-| `CollectionCommands` | HTTP, routes `/api/collection…` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown (below). Part of Application |
+| `CollectionCommands` | HTTP, routes `/api/collection…`, `/api/catalogue` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown, and the search of its catalogue (below). Part of Application |
 | `DataCommands` | HTTP, routes `/api/data/export`, `/api/data/import/inspect`, `/api/data/import` | the export and the import of the data (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
-| `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
+| `TrayFacade` and its `LastCopy` | icon, overlay | what the menu of the icon reads and runs, `open_logs_folder` included. `overlay_starts_with_game` reads the setting for the overlay |
 
 `RestoreCommands`:
 
@@ -1536,7 +1675,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 
 `CollectionCommands` (`inbound/collection_commands.rs`):
 
-- `collection` and `mark_collection_seen`: `CollectionService::view` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
+- `collection`, `search_catalogue` and `mark_collection_seen`: `CollectionService::view`, `search_catalogue` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
 - `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status;
 - `collection_copies`: the backups of the collection of the mode shown, in the dated folders (`backup::copies::dated_folders`, then `SharedCollections::list_copies` of `collection::backup_copies`);
 - `restore_collection(day)`: the restore of one of these backups (`SharedCollections::restore_copy`, under `RecordedBackups::unless_running`). The replaced file is set aside in the data folder;
@@ -1581,8 +1720,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `scan_history` | the history of the scans. `ScanFilter`: which scans a page shows, all of them, or only those with a change or with unreadable files |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
 | `scan_error_reports` | the code and the en / fr text of each `NotFound` |
-| `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
-| `item_search` | the item search: facets, groups, sort, pages |
+| `search_index` | the search index of the items. `ItemQuery`: its filters, its page (from 0) and its size (`ItemPageSize`). The filter `ids` keeps only the items named. The filter `key` keeps only the copies of one group |
+| `item_search` | the item search: facets, groups, sort, pages. `found_ids`: the identifiers of the items that a text finds, in the order of the scan. It uses the same `matching` of `search_index` as the item search. `copies_key`: the key shared by the copies of an item |
 | `saves_dto` | the API DTOs of the characters, the shared stashes and the folders: `CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `MercenaryInfo`, `MercenaryAura`, `CarryConflict`, `OccupiedCells`, `FolderInfo` |
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
@@ -1869,19 +2008,20 @@ Types of `data_folder`:
 
 | Type | What it is |
 |---|---|
-| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`), with its `path` in the data folder and in the zip |
+| `DataFile` | a file an export holds, named by its kind (`Settings`, `Collection(mode)`, `DatedCollection(mode)`, `Trophies(mode)`, `FavouriteList { mode, file }`, `ScanHistory`, `BackupHistory`, `OverlayLog(number)`), with its `path` in the data folder and in the zip |
 | `DataFileBytes` | a file of the data folder and its bytes |
+| `ExportedFiles` | what an export reads: the files with their bytes, and the logs of the overlay that cannot be read |
 | `UnreadableDataFile` | the path and the reason of a file that cannot be read |
 | `Manifest` | the version of the application and the date of an export |
 
-`export_data` gives a `DataExportFile` named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip`, in local time. It is logged (category `data`).
+`export_data` gives a `DataExportFile` named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip`, in local time. It leaves out each log of the overlay that cannot be read, and logs a warning for it. It fails on any other file that cannot be read. The export is logged (category `data`).
 
 `DataImport`:
 
 - `check` reads the whole zip before any write, into a `CheckedImport`:
   1. the manifest first;
   2. each path, through `DataFile::parse`;
-  3. each file, by `DataFolder::check`.
+  3. each file, by `DataFolder::check`. `check` leaves out an `OverlayLog` before this step. The import neither checks nor writes it.
 - `inspect` compares it with the data folder (`DataImportInspection`, `data_dto`). For the dated collections, it uses the same modes and the same `decide` as `write`, without a choice. For the trophies of each mode, it gives their number and the number the import adds (`ImportedTrophies`).
 - `write` writes its files in the order of the zip. It counts the finds of each collection before and after.
 - The trophies of a mode are merged, not replaced. `write` first reads the trophies in place. It adds the trophies of the zip whose start date is new (`merged_trophies`). It writes the list through `DataFolder::write_trophies`. Trophies in place that cannot be read stop the import before its first write. `merged_counting` gives the merged list and the number added, for `inspect` and `write` alike. The result gives that number per mode (`TrophiesImported`).
@@ -1951,6 +2091,9 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `backup_copies` | the backups of the collection of a mode, in the dated folders, and the restore of one of them (below) |
 | `collection_service` | `CollectionService`, `SharedCollections` (below) |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view` (below) |
+| `catalogue_search` | `search_catalogue`, the search behind `CollectionService::search_catalogue` (below) |
+| `catalogue_dto` | the API DTOs of this search: `CatalogueMatch`, `CatalogueKind` |
+| `reference_item` | describes a unique or set item through `ItemDescriber::describe_reference`. It uses the tables of the kind of game and the item language of the snapshot. The route `GET /api/reference` calls it directly |
 | `collection_dto` | the API DTOs of the Collection tab. `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s. `CollectionBackup`: the backup of the collection in a dated folder. `CollectionRestored`: the answer of its restore ([data-model.md](data-model.md#collection)) |
 | `start_snapshot` | `StartSnapshot`, what the saves of a mode held when a dated collection started (below) |
 | `dated_collection` | `DatedCollection`, the collection of a mode that counts only what is found after its start (Backlog task TASK-86, below) |
@@ -1987,6 +2130,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 | `mark_seen` | clears those of the global collection, then those of the dated collection while the setting is on |
 | `current` | gives the collection of a mode as it is held, to back it up with the saves |
 | `view` | gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything |
+| `search_catalogue` | gives the entries of the catalogue whose name matches a text, with their copies in the snapshot and their state in the global collection. Records nothing |
 | `CollectionError` | why a collection could not be changed |
 
 - `record_scan` runs after each scan.
@@ -2003,6 +2147,15 @@ The collection of the items found, one per game mode (Backlog task TASK-25). It 
 - the state and the copies of each entry;
 - the last finds;
 - the progress day by day.
+
+`search_catalogue` builds the `CatalogueMatch`es (`catalogue_dto`) of a typed name:
+
+- `d2r_core::collection_catalogue::search_names` finds the entries.
+- The copies come from the items of the snapshot. The items in a socket count too.
+- The state comes from the global collection of the mode and from these copies. The collection tells whether the entry was found. The copies tell `owned` from `notOwned`.
+- `EntryPicture` (`collection_dto`) holds the fields that show the picture of an entry. `CollectionEntry` and `CatalogueMatch` share it.
+
+The rules are in [Search of the catalogue](rules-implementation.md#search-of-the-catalogue).
 
 `Collection`:
 
@@ -2119,6 +2272,17 @@ What the restore and the import then do:
 
 The rules: [Dated collections](rules-implementation.md#dated-collections).
 
+#### spare/
+
+This folder finds the copies that you do not need. It also finds the stored copies better than the worn ones.
+
+The rules: [Spare copies](rules-implementation.md#spare-copies).
+
+| Module | What it does |
+|---|---|
+| `spare_items` | `spare_items(snapshot, mules)`: groups the copies of each unique item, set item and runeword of a snapshot. It then calls `d2r_core::spare_copies`, which compares them. The route `GET /api/spare` calls it directly |
+| `spare_dto` | the API DTOs. `SpareItems`: the whole answer. `BetterCopy`: a stored copy better than a worn one. `SpareItem`: a copy that you do not need |
+
 #### favourites/
 
 The favourite lists (Backlog task TASK-26).
@@ -2172,9 +2336,9 @@ The format of the log lines and the reading of the logs ([`EF-JRN-01`](../functi
 
 | Module | What it does |
 |---|---|
-| `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder |
+| `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder. `OVERLAY_LOG`: the name of the log files of the overlay. `log_file_name(name, number)`: the name of the current file (0) or of a rolled one |
 | `log_line` | the single source of the format of a line (below) |
-| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
+| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. The current file can be missing. The rolled files stop at the first missing number. `LogLineCount` is `PageSize<1000, 200>`. The `source` of the query (`LogSource`: `Application` or `Overlay`) tells the facade which files to give |
 | `log_files` | the port `LogFiles` |
 | `logs_dto` | the API DTOs of the logs: `RecentLogs` and its `LogEntry` |
 
@@ -2213,6 +2377,9 @@ A test of `d2r-server` `logging` reads back with `read_line` a line written by t
 |---|---|
 | `settings` | `AppSettings`, `detect_saves_dir`, the typed updates and `applying_log_level` (below) |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
+| `settings::mule_pattern` | `MulePattern`: tells whether a character is a mule. It compares its name with the pattern of the settings |
+| `settings::overlay_place` | `OverlayPlace` (`Left`, `Centre` by default, `Right`): the place of the overlay. `key` gives its key in the settings. `from_key` finds the place of a key |
+| `settings::overlay_shortcut` | `OverlayShortcut`: the shortcut of the overlay. `parse` reads its text and accepts only the exact form. `Display` writes this text |
 | `settings_store` | the port `SettingsStore` |
 | `settings::settings_error_reports` | the code and the en / fr text of each `SettingsError` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
@@ -2227,8 +2394,10 @@ The typed updates of `settings`:
 | `language_update` | a typed language. A blank one changes nothing |
 | `game_kind_update` | the same for the kind of game of the mode chosen |
 | `log_level_update` | the same for a log level |
+| `overlay_place_update` | the same for the place of the overlay |
+| `overlay_shortcut_update` | the same for the shortcut of the overlay |
 
-- All three go through the private `keyed_update`. It finds a typed value by its key, and builds the refusal of an unknown one.
+- They all go through the private `keyed_update`. It finds a typed value by its key or its text. It builds the refusal of an unknown value.
 - `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings.
 
 Instants and durations are `Timestamp` / `Duration` inside. They are milliseconds only at the edges: `d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`.
@@ -2251,7 +2420,7 @@ The outbound adapters.
 | `json_file` | — | the read and the write of a JSON file of the data folder, whatever its format (below) |
 | `versioned_json` | — | the files that start with `"version": 1` (below) |
 | `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
-| `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
+| `game_probe` | `ProcessProbe` | the game process, through `sysinfo`. The overlay gives some processes to `among`. It answers with those that are the game |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
 | `rolling_file` | — | the log file, rolled by size; `numbered` names the current file and the rolled ones |
 | `log_folder` | `LogFolder` | the adapter of `LogFiles`: reads the lines of a log file of the folder `logs` |
@@ -2274,7 +2443,11 @@ The outbound adapters.
   - Before a restore, it copies the file of a mode as it is to `set-aside/`.
   - Its submodule `dated` serves the port `DatedCollectionStore`: the dated collection and the trophies of each mode. The finds are written as in the file of the global collection. Being a submodule, it logs in the category `collection`.
 - **`FsDataFolder`**, for the export of the data ([storage.md](storage.md#export-of-the-data)):
-  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories. A missing one is skipped;
+  - it reads the files an export holds as they are on the disk: `settings.json`, `collection/<mode>.json`, `collection/<mode>-dated.json`, `collection/<mode>-trophies.json`, the `.json` files of `favourites/<mode>/`, the two histories, then the logs of the overlay:
+    - a missing file is skipped. The current log of the overlay can be missing like any other file;
+    - the rolled logs of the overlay are read from 1. The reading stops at the first missing number;
+    - a log of the overlay that cannot be read goes to `ExportedFiles::unreadable_logs`;
+    - any other file that cannot be read is the error;
   - it writes the zip in memory, deflated, its `manifest.json` first.
 - **`FsDataFolder`**, for the import of the data ([storage.md](storage.md#import-of-the-data)):
   - it reads the entries of a zip within `IMPORT_BOUNDS`: 10,000 entries, 256 MiB inflated, each entry through a reader bounded by what is left;
@@ -2304,7 +2477,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
-| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection` (the global collection, the dated collection or a trophy, chosen by `which` and `started`), `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore` and `GET/POST/DELETE /api/collection/dated`, through `CollectionCommands`; the answer `CollectionSeen` ([api.md](api.md#collection)) |
+| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection` (the global collection, the dated collection or a trophy, chosen by `which` and `started`), `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated` and `GET /api/catalogue`, through `CollectionCommands`. `GET /api/reference` reads the snapshot through `collection::reference_item`. `CollectionSeen` is the answer of `POST /api/collection/seen` ([api.md](api.md#collection)) |
 | `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body and the query parameters (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); `import` reads the choice `dated` with `one_of` of `params`; all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`. The second is a command answered 204 without a body (`without_answer`, below) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
@@ -2396,20 +2569,23 @@ Assembly and life cycle.
 | `services` | `ServerPorts<C>`, `services`, `services_at`: the construction of the application facade, no logic (below) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
-| `startup` | launch, `--open` |
+| `startup` | launch, `--open`. `Session` groups what the backend opens in the session of the user: the browser, the icon, the program of the overlay. `serve` leaves the overlay out when its program is not installed, or when `d2r.tray` is `false` |
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
+| `overlay_link` | what the icon and the overlay share: the lock of the overlay, the name of its pipe, its orders (below) |
+| `overlay_control` | starts the overlay, stops it, opens its settings and watches its end (below) |
+| `game_follower` | makes the overlay follow the game (below) |
 | `logging` | the logs: `dispatch`, `masked` (below) |
 | `browser` | opens the interface in the default browser; `InExplorer`, the adapter of `FolderOpener`, creates a folder then opens it with the same program (`explorer.exe`) |
-| `tray` | the menu of the icon |
+| `tray` | the menu of the icon. When the program of the overlay is not installed, `TrayTexts::overlay` is `None`. The menu then has nothing on the overlay |
 | `tray_loop` | the winit event loop: `TrayLoop`, `ApplicationHandler` run by `run_app` |
 | `notification_area` | the real icon, through tray-icon |
 | `http_client` | a minimal HTTP client, tests only |
 | `src/main.rs` | `d2r-server.exe` |
 | `src/bin/d2r-save-manager.rs` | `d2r-save-manager.exe`, no console |
-| `build.rs` + `resources.rc` | the icon embedded in both executables, through embed-resource |
-| `icons/d2r-save-manager.ico` | the icon of both executables, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
+| `build.rs` + `resources.rc` | the icon embedded in both executables, through the crate `embed-resource` |
+| `icons/d2r-save-manager.ico` | the icon of both executables and of `d2r-overlay.exe`, at 16, 24, 32, 48, 64 and 256 px. `installer/windows/make_icon.py` writes it |
 | `icons/tray-32.rgba` | the icon of the notification area: the simplified drawing at 32 × 32, raw RGBA, rows top to bottom. `make_icon.py` writes it |
 
 **`services`.**
@@ -2428,8 +2604,756 @@ Assembly and life cycle.
 **`logging`.**
 
 - `dispatch` builds the subscriber. It writes each event to the console and to the rolled file, in the format of `d2r_app::logs::log_line`.
+- `LogFile` names the file. The backend writes `d2r-save-manager.log` (`NAME`). The overlay writes `d2r-overlay.log`.
 - `dispatch` also gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`).
 - `masked` writes the folder of the user as `%USERPROFILE%` (`USER_PROFILE`) in every line. It does so only when the folder name ends there (`continues_a_name`).
+
+**`overlay_link`.** This module is in `d2r-server` because `d2r-overlay` depends on `d2r-server`, never the reverse. It logs nothing. Each side logs what it does with the answers.
+
+| Item | What it does |
+|---|---|
+| `TrayOrder` | the closed list of the orders. `TrayOrder::message` gives the text of an order. `TrayOrder::of_message` finds the order of a text. It accepts no other text |
+| `pipe_name` | the name of the pipe of the overlay for a data folder. `quit::hash_of` gives the hash that both pipes share |
+| `send` | writes an order in the pipe. It answers a `Delivery`: `Received` or `NotRunning`. When the overlay runs but does not take the order, `send` waits 2 s at most, then fails |
+| `lock` | the lock of the overlay, on the file `d2r-overlay.lock`. The module `single_instance` has the code of this lock and of the lock of the backend |
+| `STOPPED_FROM_PANEL` | the exit code of an overlay that the user stops from its panel |
+| `running` | whether an overlay runs on a data folder. It looks at the lock without taking it (`single_instance::held_file`). It starts nothing and creates nothing |
+
+**`overlay_control`.** `OverlayControl` holds the overlay of the data folder. The menu of the icon (`Tray`) and `GameFollower` share it. `OverlayControl` logs what it does, in the category `server`.
+
+| Item | What it does |
+|---|---|
+| `OverlayProgram`, `StartedOverlay` | the port to the program. It says whether the program is installed. It starts the program, reads how it ended and ends it by force |
+| `Time` | the port to the time. `now` gives the time. `pause` waits. `MachineTime` is the real time. The tests give a time that passes without waiting |
+| `Executable` | the real program. `Executable::beside` gives `d2r-overlay.exe` in the folder of the executable of the application. `start` puts the program in a job (below) |
+| `spawn_in_job` | starts a command in a Windows Job Object of its own, through the crate `process-wrap` |
+| `OverlayControl::running` | whether the overlay runs: the process it started, or the lock of the overlay |
+| `OverlayControl::start` | starts the program with `--d2r.address`, `--d2r.port` and `--d2r.settings-file`, unless an overlay already runs. The port is the one the server listens on |
+| `OverlayControl::stop` | sends the order `stop`. When an overlay started by the application does not take the order, `stop` ends it by force |
+| `OverlayControl::stop_and_wait` | the stop of Quit. It calls `stop`, then waits for the end of an overlay started by the application (limits below) |
+| `OverlayControl::open_settings` | sends the order `open-settings` |
+| `OverlayControl::watch` | looks at the process it started. It logs an end that the application did not ask for. The line is an information when the exit code is `STOPPED_FROM_PANEL`. Otherwise, it is a warning. It ends by force an overlay that takes too long to stop (below) |
+| `StartedBy`, `StoppedBy` | who starts or stops the overlay, for the log |
+
+- `serve` of `startup` asks `OverlayProgram::installed` once, at the start of the application. It only asks when [`d2r.tray`](configuration.md#notification-area-icon) is `true`. Without the program, `serve` creates no `OverlayControl` and no `GameFollower`. It writes one line in the log.
+- `stop` and `open_settings` can wait 2 s.
+- After its call to `stop`, `stop_and_wait` waits 5 s at most (`LONGEST_END`). It stops waiting then, even if an overlay still closes.
+- `watch` and `stop_and_wait` end by force an overlay started by the application that still runs 5 s after its stop was asked.
+- `TrayLoop` runs the actions of the menu on a blocking thread, never on its loop.
+- `TrayLoop` calls `running` when the pointer is on the icon. This read is short. It only waits while `start` launches the program. This wait lasts the time Windows takes to create the process.
+- When the overlay started by the application was already asked to stop, `stop` only writes a line in the log. For an overlay started without the application, `stop` sends the order again.
+- An overlay started without the application is never ended by force. `OverlayControl` does not hold its process.
+
+A Windows Job Object ends the overlay with the application, even when the application is killed:
+
+1. `spawn_in_job` creates the overlay suspended, puts it in a new job, then resumes it. The processes that it starts belong to the job too.
+2. `KillOnDrop` gives the job the limit `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. Windows ends the processes of the job when its last handle closes.
+3. The application holds the only handle. It keeps it until its own end. The overlay does not inherit this handle.
+4. When the application ends, Windows closes the handle. The overlay and its WebView2 processes end at once.
+
+- Each start of the overlay has its own job. The handles of the former jobs stay open until the end of the application. A handle closed sooner would end WebView2 processes that are still closing.
+- `StartedOverlay` only looks at the process of the overlay, not at its whole job. It also ends only this process by force.
+- The application can itself be in a job, for example the one of `cargo`. Windows then nests the two jobs.
+- When the job fails, `process-wrap` ends the suspended process before it runs. `Executable` then starts the program again without a job and logs a warning.
+
+**`game_follower`.** `GameFollower::look` first calls `OverlayControl::watch`. It then compares the state of the game with that of the previous look. `follow` runs `look` every second on a blocking thread. The study gives [the rules](../design/overlay-study.md#when-the-overlay-runs).
+
+`serve` of `startup` starts this task only when both conditions hold:
+
+- [`d2r.tray`](configuration.md#notification-area-icon) is `true`;
+- the program of the overlay is installed.
+
+The task starts even if Windows refuses the icon.
+
+### d2r-overlay modules
+
+This crate builds `d2r-overlay.exe`, the overlay above the game. It reads nothing inside the game. It only asks Windows about the windows and the screens:
+
+- which window is in the foreground;
+- which window is the one of the game, and where it is;
+- which screens exist.
+
+The [study of the overlay](../design/overlay-study.md) gives the reasons for its choices.
+
+```mermaid
+flowchart LR
+  main["main, desktop"] --> startup
+  startup -->|"Launch"| native
+  native -->|"what the event loop says"| session
+  icon["overlay_link::send of d2r-server"] -->|"pipe of the overlay"| channel
+  channel -->|"order of the icon"| native
+  server["HTTP server of the backend"] -->|"answers, or not"| backend
+  backend -->|"text of the answer"| answer["settings_answer"]
+  backend -->|"shortcut and place of the settings, limit of the cards, loss of the backend"| native
+  session -->|"click, closing"| event
+  win32 -->|"window in the foreground"| native
+  win32 -->|"windows of every program"| gamewindow["game_window"]
+  probe["ProcessProbe of d2r-infra"] -->|"process of the game"| gamewindow
+  gamewindow -->|"window of the game"| native
+  gamewindow -->|"screen of the game"| session
+  session -->|"Event"| shell
+  shell --> overlay
+  overlay -->|"Command"| shell
+  shell -->|"trait OverlayWindows"| session
+  shell -->|"closed card, closed list of copies, key for this list, state of the panel"| pageorder["page_order"]
+  session -->|"WindowLook, PageLook"| look
+  session -->|"shortcut of the settings"| shortcut
+  session -->|"trait System"| native
+  native -->|"message, address"| look
+  look -->|"message"| event
+  look -->|"address"| guard["page_guard"]
+  native -->|"settings to read now"| backend
+  native -->|"trait Desktop"| desktop["desktop: UserDesktop"]
+  desktop -->|"shortcut"| event
+  native -->|"new window"| guard
+  native --> win32
+  desktop --> win32
+```
+
+The logic, without any window:
+
+| Module | Main types | What it does |
+|---|---|---|
+| `overlay` | `Overlay`, `Event`, `Window`, `CardId`, `Foreground`, `TrayOrder`, `Command`, `StopCause` | the state of the overlay, its cards and its list of the copies. The overlay has four states: place not known yet, folded, open, stopped. `CardId` is the number of a card. No number serves twice. The front end has another type `CardId`. It names a card by its row, and by its copy when there is one. `Overlay::handle` receives an event and returns the ordered commands to apply to the windows. Its open list of the copies decides [what Escape closes](#message-of-escape). It also decides whether a key of the panel goes to the list |
+| `page_message` | `PageMessage`, `CopyKey`, `RefusedMessage` | the messages of the page. `PageMessage::parse` reads their JSON text and refuses any message outside the closed list. `CopyKey` is a key for the list of the copies: previous, next or choose. The messages `previousCopy`, `nextCopy` and `chooseCopy` give it |
+| `page_order` | functions `card_closed`, `pair_closed`, `copies_closed`, `copy_key`, `panel`, `opacity` | writes the text of five orders for the pages (table below) |
+| `placement` | `Screen`, `Place`, `Places` | the place of the windows. `Places::on` computes it in logical pixels. It takes the size and the scale factor of the screen of the overlay. It also takes the `OverlayPlace` of `d2r-app`: left, centre or right. The button is over the band. Otherwise, the band, the panel and the first card do not cover one another at their opening. Other functions give the place of a card and of the list of the copies (list below) |
+| `game_window` | `Monitor`, `Chosen`, `Area`, trait `AllWindows`, `UserWindows`, functions `chosen`, `is_of_game`, `area_of_game` | recognises the window of the game and chooses the screen of the overlay (below) |
+| `view` | `View`, `CardItem` | the views of the page. `View::address` gives the address of a view. The address of a card holds the encoded key of the row of the search results. The card of a copy adds `/copy/` and the encoded identifier of this copy. The address of a pair then adds `/with/` and the encoded `with` of `openCard`. The address of a pinned card ends with `/pinned`. The address of the list of the copies holds the encoded `itemId` of `openCopies`. `CardItem` says what a card shows: the key of the row, the copy if there is one, and the other copy of a pair |
+| `event` | `About`, functions `on_shortcut`, `of_page`, `of_window` | turns what happens into an `Event` (list below). It logs a refused message |
+| `shortcut` | `Shortcut`, function `hot_key` | holds the shortcut that the overlay listens to and the one refused. `hot_key` turns an `OverlayShortcut` of `d2r-app` into a `HotKey` of `global-hotkey`. `Shortcut::follow` takes the shortcut of the settings and logs the result. `Shortcut::order` writes the [order of the shortcut](#order-of-the-shortcut) |
+| `settings_answer` | `Settings`, function `read` | reads the shortcut, the place and the limit of the cards in the answer of the backend. One reading gives the three. A setting that is missing or invalid gives no value. An error, or an answer that is not whole, gives no value either |
+| `channel` | `Channel`, function `listen` | listens on the pipe of the overlay. It turns each order of the icon into an `Event`. It logs the orders received, the refusals and a pipe that cannot be created or that stops working |
+| `backend` | `Pace`, `ReadNow`, functions `watch`, `until_lost`, `answer` | watches the backend on a thread of its own. `ReadNow::ask` asks this thread to read the settings at once. The thread gives `Event::ShortcutChosen` at each answer that holds a valid shortcut. It gives `Event::PlaceChosen` at each answer that holds a valid place. It gives `Event::CardLimit` when the limit of the cards changes. When the backend no longer answers, it logs the loss and gives `Event::BackendLost` (rule below) |
+| `page_guard` | functions `may_load`, `refuse_new_window` | lets a window load only the addresses of the backend. It logs each refusal, without the path nor the query of the address |
+| `shell` | `Shell`, trait `OverlayWindows` | gives each event to `Overlay`, then applies its commands to the windows through the trait. It logs a failure and goes on. Only a band that cannot be created stops the overlay |
+| `look` | `WindowLook`, `PageLook`, `Gate` | describes each window and its page before their creation: place in physical pixels, size, properties, address. `Gate` says which messages a page may send and which addresses it may load |
+| `session` | `Session`, `Happened`, trait `System` | creates the hidden panel, then does what each event of the loop asks. It looks at the foreground while the panel is open (below). It implements `OverlayWindows`. It acts on the windows through the trait `System` |
+| `startup` | `run`, `Launch`, functions `arguments`, `variable` | starts the overlay (steps below) |
+
+The functions of `page_order` write these orders:
+
+| Function | Order |
+|---|---|
+| `card_closed` | the [order of a closed card](#order-of-a-closed-card), for a row |
+| `pair_closed` | the [order of a closed card](#order-of-a-closed-card), for a pair |
+| `copies_closed` | the [order of a closed list of the copies](#order-of-a-closed-list-of-the-copies) |
+| `copy_key` | the [order of a key for the list of the copies](#order-of-a-key-for-the-list-of-the-copies) |
+| `panel` | the [order of the panel](#order-of-the-panel) |
+| `opacity` | the [order of the opacity](#order-of-the-opacity) |
+
+These functions of `Places` give the place of the panel and of the windows beside it. The caller gives the width of the window: `card.width` for a card, `pair_width` for a [pair](../design/overlay-study.md#place-of-a-pair).
+
+- `with_room`: the same places, with the panel moved when the list of the copies needs room. It gives the place of this list too;
+- `Places::copies`: the list of the copies, when even a move of the panel gives no room. `with_room` calls it;
+- `with_pairs`: the same places without a list, with the panel moved when a pair needs room;
+- `next_place`: a new card or a new pair, or an open one that `Overlay::place_again` places again. It calls `next_card` for a window as wide as a card;
+- `moved`: a card that the player moves;
+- `resized`: a card whose height changes. `highest_card` gives its largest height. It is the height of the screen under the band.
+
+`with_room` chooses among the places of `further_from`:
+
+1. It takes the side that has room for the list and a card: the right first, then the left. When neither side has room, it tries both.
+2. `further_from` gives the present place of the panel, then the places further and further from this side.
+3. `list_with_room` says whether the side has room there for the list and every card.
+4. `with_room` keeps the shortest move with this room. When no place gives this room, it asks again for the list and one card only.
+
+`with_pairs` works in the same way, on both sides of the panel. It changes nothing without a pair two cards wide. It first looks for room for every window. It then looks for room for the pairs only, then without the pairs that the player has moved, then for one pair.
+
+`with_room`, `copies`, `with_pairs` and `next_place` give the side of the panel too. The study gives [the rules](../design/overlay-study.md#side-of-the-list).
+
+`Overlay` keeps two `Places`:
+
+| Field | What it holds |
+|---|---|
+| `home` | the places given by the setting and the screen. `Overlay::fit` sets it |
+| `places` | the same places, with the panel where it is now. It differs from `home` only while the list of the copies or a pair is open |
+
+`Overlay::arrange` puts the windows where they go. Without an open list, it moves the panel to the place that `with_pairs` gives. It then calls `place_again` for the cards that are not pinned. While the list is open, it goes through these steps:
+
+1. `make_room` calls `with_room` on `home`. It gives the place of the list. When the panel moves, it also gives the command `MovePanel`.
+2. `arrange` gives the command `MoveCopies` when the list moves.
+3. `place_beside` calls `place_again` for the cards.
+
+The opening of the list goes through `make_room` and `place_beside` too. Its command is `ShowCopies` instead of `MoveCopies`. `close_copies_alone` and the fold bring the panel back to `home`, or to the place that `with_pairs` gives. `leave_room_of_closed` does the same when a card closes. A pinned pair that the panel still covers goes beside it, by `place_again`.
+
+A pair is a card whose `CardItem` has a `with`. Its window takes its height by the command `ResizePair` instead of `ResizeCard`. `Session` then gives it the width of a pair.
+
+`Overlay::place_again` moves open cards to the place where a new card would open now. It counts the other open cards and the list of the copies. The caller chooses the cards that move.
+
+A card can be too high for its new place. `Places::moved` then puts it higher, so that it stays whole inside the screen. The field `top_beside_panel` of `Card` keeps the top of the new place until the next `contentHeight`. At this message, the card [comes down towards this top](../design/overlay-study.md#height-of-a-card), as far as its new height lets it. A card that is pinned, or that the player has moved, does not come down.
+
+`place_again` never moves a card that the player has moved. The field `moved` of `Card` marks such a card. `Overlay` calls `place_again` in these cases:
+
+| Case | Cards that move |
+|---|---|
+| `openCard` arrives | the card asked for, unless it is pinned. While the list of the copies is open, also a pinned card that the list would cover |
+| the list of the copies opens | the pinned cards that stand on the place of the list, then the cards that are not pinned |
+| the setting moves the overlay while the list of the copies is open | the same cards as at the opening of the list |
+| the setting moves the overlay without an open list | the cards that are not pinned |
+| the list of the copies closes, and the panel stays open | the cards that are not pinned |
+| a card closes without an open list, and the panel moves because a pair no longer needs its room | the cards that are not pinned |
+| the panel cannot avoid a pinned pair | this pair |
+
+`event` makes an `Event` from each of these:
+
+- a press of the shortcut;
+- a message of a page;
+- a click on the button of the band;
+- a request to close a window. `About` says which window it is about.
+
+Each function of the trait `System` makes a single gesture or asks a single question:
+
+- the gestures on a window: create it, show it, hide it, resize it, move it, put it above the other ones, put it in the foreground, let the mouse go through it, give it the mouse back, make it refuse the activation by a click;
+- the gestures on a page: create it, load an address, run a script, give it the keyboard, disable it, enable it again;
+- the gesture on the backend: ask for a reading of the settings at once;
+- the gesture on the keyboard: take a shortcut. This gesture returns a value. Dropping this value gives the shortcut back;
+- the questions: the main screen, every screen, the place of the window of the game, the time, the identifier of a window, its handle, the handle of the window in the foreground, whether a window is one of the game.
+
+**Look at the foreground.** `Session::follow` tells the event loop when to wake up.
+
+1. The opening of the panel plans the first look 100 ms later (`LOOK_PAUSE`).
+2. At each look, `Session` asks for the handle of the window in the foreground. It compares this handle with those of the band, of its button, of the panel, of the cards and of the list of the copies.
+3. If the window is not one of these, `Session` asks whether it is one of the game. The field `last_asked` keeps this window and the answer. `Session` asks again only for another window. A window of the overlay does not count as another one. The next opening of the panel forgets the answer.
+4. `Session` gives `Overlay` the event `Event::Foreground`, with `Overlay`, `Game`, `Other` or `None`.
+5. While the panel is open, `Session` plans the next look. Once the panel is folded, it plans none. The loop then waits for the next event.
+
+`Overlay` decides whether the panel folds. The study gives [the rules](../design/overlay-study.md#automatic-folding).
+
+**Window and screen of the game.** `game_window` asks its questions through the trait `AllWindows`. `UserWindows` implements it with `win32` and with `ProcessProbe` of `d2r-infra`. `ProcessProbe` holds the only definition of the name of the game, `D2R.exe`.
+
+1. `area_of_game` lists the windows of every program. It keeps those that are visible and not minimised.
+2. It asks which of their processes are the game, in one question (`ProcessProbe::among`).
+3. It gives the place of the first window of these processes. The list goes from the front to the back.
+4. `chosen` compares this place with the screens. It gives the screen that holds the largest part of the window. Without such a screen, it gives the main one.
+
+`Session` chooses the screen before it creates the panel. It chooses it again before the band shows for the first time, and at each opening of a folded panel:
+
+1. `Shell` receives the command `ShowBand` or `ShowPanel`. It first calls `follow_game` of `OverlayWindows`.
+2. When the screen changed, `follow_game` moves the panel. It also moves the band and its button when they exist. It gives these windows their size on the new screen. It then returns their new places.
+3. `Overlay::fit` takes the places of the new screen. It gives the height of the panel there.
+4. `Shell` resizes the panel.
+5. `Overlay::bring_cards` gives the place of each open card on the new screen. It keeps the distances from the left side and from the top. It limits them with `Places::moved`, like a move of the player. It then chooses the place of the panel, away from a pinned pair.
+6. `Shell` moves each card, then resizes it.
+7. `Overlay::panel_away` gives the place of the panel when a pinned pair keeps it away. `Shell` then moves the panel.
+8. `Shell` shows the band or the panel.
+
+All the windows are on one screen. `Session` keeps one `Monitor` for all of them. `Overlay` keeps the places on this screen. `Overlay` also keeps the height of the content of each card. A card shortened on a low screen therefore takes its full height again on a higher one.
+
+`Monitor` holds the place of a screen on the desktop. `Monitor::places` gives the places of the windows on this screen, for one `OverlayPlace`. `look::corner` adds this place to the place of a window. The study gives [the rules](../design/overlay-study.md#screen-of-the-overlay).
+
+**Place on the top edge.** The setting [`overlayPlace`](configuration.md#overlayplace) goes through these steps:
+
+1. `settings_answer::read` reads it with `OverlayPlace::from_key`. The field `place` of `Settings` holds it.
+2. `until_lost` gives `Event::PlaceChosen` at each answer that holds a valid place.
+3. `Overlay` answers with the command `TakePlace`. For the first place, it adds the command `ShowBand` (below).
+4. `Shell` calls `take_place` of `OverlayWindows`.
+5. `Session` compares the place with the present one. If they are the same, it does nothing. Otherwise, it logs the new place. It moves the panel. It also moves the band and its button when they exist. It then returns their new places.
+6. `Overlay::fit` takes these places for the next cards.
+7. `Overlay::arrange` gives the commands that put the open cards at their places. A card that is pinned or moved by the player stays where it is. When the list of the copies is open, `arrange` also puts the panel and the list at their places. It then moves a pinned card that the list would cover. `Shell` applies these commands after those that still wait.
+
+`Session` holds the present place. It starts at `OverlayPlace::default()`, the centre. Only the hidden panel exists then. `follow_game` uses the present place on the new screen. `follow_game` and `take_place` both move the windows with `Windows::go_to`. This function resizes the windows only when the screen changes. The study gives [the rules](../design/overlay-study.md#place-on-the-top-edge).
+
+**First show of the band.** The overlay stays unseen until it knows its place:
+
+```mermaid
+sequenceDiagram
+  participant native
+  participant backend
+  participant Shell
+  participant Overlay
+  participant Session
+  native->>Session: Session::start
+  Session->>Session: create the hidden panel
+  native->>backend: watch
+  loop until an answer holds a valid place
+    backend->>backend: GET /api/settings
+  end
+  backend->>Shell: PlaceChosen, through the event loop
+  Shell->>Overlay: handle
+  Overlay-->>Shell: TakePlace, ShowBand
+  Shell->>Session: take_place
+  Shell->>Session: follow_game
+  Shell->>Session: show_band
+  Session->>Session: create the band and its button, visible
+```
+
+- `Overlay` remembers that it knows its place. It therefore gives `ShowBand` only once.
+- `show_band` creates the windows inside the event loop, like `show_card`. They are visible from their creation. No call shows them later.
+- When `show_band` fails, `Shell` logs the failure and calls `Overlay::band_failed`. The event loop then ends.
+
+`startup` starts the overlay in this order:
+
+1. It reads the arguments and the environment variables.
+2. It reads the configuration with `Config` of `d2r-server`.
+3. It opens the log file.
+4. It takes the lock of the data folder. It holds the lock until the windows stop. Two cases stop it here, without any window:
+   - another overlay holds this lock: it ends with success;
+   - the lock cannot be taken: it logs an `ERROR` line and ends with a failure.
+5. It checks that WebView2 is there.
+6. It calls `native::run`, which runs the windows until they stop.
+
+`native::run` then does this:
+
+1. It listens on the pipe of the overlay (`channel::listen`). The overlay goes on without the pipe if it cannot be opened. It also goes on if the pipe stops working later.
+2. It creates the hidden panel (`Session::start`).
+3. It watches the backend (`backend::watch`).
+4. It runs the event loop.
+
+**Loss of the backend.** `watch` starts a thread. This thread does not block the event loop. `until_lost` sends a first request with `answer`. It then waits and sends another request, again and again.
+
+- The request is `GET /api/settings`. This route does not wait for a scan.
+- The first byte of any answer is enough to know that the backend answers.
+- `answer` reads the rest of the answer too, up to 65 536 bytes (`LONGEST_ANSWER`). `settings_answer::read` finds the shortcut, the place and the limit of the cards in it.
+- The first request goes without a pause. Its failure does not count.
+- `PACE` holds two times of 5 s: the pause before each of the next requests and the longest wait for an answer. The wait for an answer starts once the connection is made. The connection has no longest wait of its own.
+- `LIMIT` is 3. The overlay stops after this number of failures in a row. An answer sets the count back to zero.
+
+**Reading asked by the page.** The page sends `settingsSaved` when the settings of the overlay are saved. The overlay then reads them without waiting for the pause.
+
+```mermaid
+sequenceDiagram
+  participant Page as Page of the panel
+  participant Overlay
+  participant ReadNow
+  participant until_lost
+  participant Backend
+  Page->>Overlay: settingsSaved
+  Overlay->>ReadNow: command ReadSettings, through Shell and Session
+  ReadNow->>until_lost: ends its pause
+  until_lost->>Backend: GET /api/settings
+  Backend-->>until_lost: the new settings
+  until_lost->>Overlay: ShortcutChosen, PlaceChosen, CardLimit
+```
+
+- `ReadNow` and `until_lost` share a channel that holds one request at most. Several saves before the next reading give one reading.
+- The same thread makes every reading. Two readings therefore never run together.
+- This reading does not move the next periodic one.
+- Its failure does not count. The overlay therefore never stops sooner because of the saves.
+- Its answer sets the count back to zero, like any answer.
+
+The study gives [the reasons for these values](../design/overlay-study.md#when-the-overlay-runs).
+
+**Limit of the cards.** The same answer gives the limit of the cards. `settings_answer::read` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in it.
+
+- `until_lost` gives `Event::CardLimit` for the first value and for each new one.
+- An answer without a readable value changes nothing.
+- `Overlay` uses 10 (`CARD_LIMIT`) before the first value.
+
+The windows:
+
+| Module | Main types | What it does |
+|---|---|---|
+| `native` | `run`, trait `Desktop` | runs the event loop of `tao` and gives its events to `Session`. It implements `System`, with `tao` for the windows and `wry` for their pages. It decides nothing |
+| `desktop` | `UserDesktop`, `launch` | implements `Desktop` on the Windows session of the user. It shows the panel, gives it the keyboard and takes the shortcuts with `global-hotkey` |
+| `win32` | functions `take_foreground`, `foreground`, `top_level_windows`, `owner`, `is_shown`, `area`, `enable`, `pass_clicks`, `raise`, `never_activate` | the Win32 calls that `tao` and `wry` do not offer. It is the only module with `unsafe` code |
+| `src/main.rs` | | `d2r-overlay.exe`, no console |
+| `build.rs` + `resources.rc` | | the icon embedded in `d2r-overlay.exe`, through the crate `embed-resource`. It is the file `icons/d2r-save-manager.ico` of `d2r-server`, not a copy |
+
+**What the tests run.**
+
+| Code | Tests |
+|---|---|
+| every module of the first table | tests without any window. Those of `shell` and `session` use fakes written by hand. Those of `channel` use real named pipes, named after a temporary folder. Those of `backend` use a fake backend on a free port |
+| `win32`, except `take_foreground` | tests on message-only windows. Windows never shows these windows. The test of `pass_clicks` uses a hidden window of the desktop, because Windows refuses the style `WS_EX_LAYERED` to a message-only one. The tests of `foreground`, `top_level_windows`, `is_shown` and `area` only read the windows of the desktop |
+| `native` | one test, ignored by default. It keeps its windows hidden |
+| `desktop`, `take_foreground`, `main` | no automatic test. Running this code would take the keyboard of the user |
+
+The mutations leave out `native`, `desktop`, `main` and `take_foreground`. The [coverage ledger](../development/testing.md#the-ledgers) lists the files of this code.
+
+**Windows created by `session`.**
+
+- The panel is created hidden at the start, on the search.
+- The band and its button are created visible, at the first `Event::PlaceChosen`. The mouse goes through the band. Its page is disabled.
+- `show_panel` and `hide_panel` put the band, then its button, above the other windows (`Windows::raise_band`). The study gives [the reason](../design/overlay-study.md#window-properties).
+- The button of the band is a transparent window without a page. A left click on it gives the same event as the message `toggle`.
+- The window of a card is created with the card and destroyed with it. It refuses to be activated by a click.
+- The window of the list of the copies follows the same rules as that of a card. `show_beside` creates both.
+
+While the panel is shown, `session` looks at the foreground before each of these gestures:
+
+- close a card;
+- close the list of the copies;
+- hide the panel.
+
+When a card or the list of the copies is in the foreground, `session` first puts the panel there. The study gives [the reason](../design/overlay-study.md#the-keyboard-and-the-cards).
+
+`session` takes no shortcut while it creates the panel. It takes the shortcut at the first `Event::ShortcutChosen`.
+
+A request to close any window stops the overlay. This request comes from Alt + F4, from another program or from Windows. `of_window` gives `Event::PanelClosed` for the panel and the order "stop" for the other windows.
+
+The panel, the cards and the list of the copies start at their height in `Places`. The panel and the list never exceed this height. A card can exceed it. `Places::highest_card` gives the limit of a card. The list has the width of a card. It also starts at the height of a card.
+
+**Events and commands of `overlay`.** The table lists the events that give commands in each state. Any other event gives no command.
+
+| State | Event | Commands, in their order |
+|---|---|---|
+| place not known yet | the first place of the settings (`PlaceChosen`) | take this place, then show the band. The overlay is then folded |
+| place not known yet | the shortcut, or "open the settings" from the notification-area icon | none. `Overlay` logs that it ignores the opening |
+| folded | the shortcut or `toggle` | unfreeze the pinned cards, then show the panel, on the last view it showed. Tell the pages that the panel is open |
+| open | the shortcut, `toggle` or `fold` | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel, and bring it back to its place. Tell the pages that the panel is folded |
+| open | `escape` of the panel or of a card, when no list of the copies is open | freeze each pinned card, then close each other card. Then hide the panel. Tell the pages that the panel is folded |
+| open | two looks in a row find the game in the foreground, after the overlay had it | close the list of the copies. Freeze each pinned card, then close each other card. Then hide the panel, and bring it back to its place. Tell the pages that the panel is folded |
+| open | `openCard`, when this row or this copy already has its card | put this card above the others, and place it again. Then close each other card that is not pinned. Tell the panel which rows have no card any more |
+| open | `openCard`, when at least one card is not pinned. The row or the copy has no card yet | keep the card not pinned that was opened last. Close the other cards that are not pinned, then the oldest cards beyond the limit. Put the card kept above the others, load the new address in it, then place it again. Tell the panel which rows have no card any more |
+| open | `openCard`, when every card is pinned or no card is open | close the oldest cards beyond the limit. When the list of the copies is open and has no room for one more card, move the panel and the list. Then show a new card. Tell the panel which rows have no card any more |
+| open | `openCopies`, when no list of the copies is open | move the panel if the list needs it. Then show this list. Then place again the pinned cards in its way and the cards that are not pinned |
+| open | `openCopies`, when another list is open. Its `itemId` is different | put the window of the list above the other windows, then load the new address in it. Tell the panel that the former list has closed |
+| open | `openCopies`, when this list is already open. Its `itemId` is the same | close the list and bring the panel back to its place. Then place again the cards that are not pinned |
+| open | `closeCopies` or `escape`, when the list is open | close the list and bring the panel back to its place. Then place again the cards that are not pinned. The panel stays open |
+| open | `previousCopy`, `nextCopy` or `chooseCopy`, when the list is open | give this key to the page of the list, as an [order](#order-of-a-key-for-the-list-of-the-copies) |
+| folded | `openCopies` | tell the panel that this list has closed. No list opens |
+| open | `pinCard`, `unpinCard` | load the new address of the card, unless nothing changes |
+| open | `grabCard` | put the card above the others |
+| open | `moveCard`, after `grabCard` | move the card, unless it is there already |
+| folded or open | `closeCard` | close the card |
+| open | `closeCards` | close each card that is not pinned, the oldest one first |
+| folded | `unpinCard` | close the card |
+| folded or open | `settingsSaved` | read the settings at once |
+| folded or open | `opacity` | tell this opacity to the page of the band, then to the page of each open card. When the list of the copies is open, tell it to its page last |
+| folded or open | `askPanel` | tell the page that sent it whether the panel is open |
+| open | `openSettings`, `openSearch` | load this view in the panel, unless the panel already shows it |
+| folded or open | `contentHeight` | give this height to the window that sent the message. For the panel and the list, the limit is their height in `Places`. For a card, it is `Places::highest_card`. A card that would pass the bottom of the screen first goes up. A card placed again can come down (see `place_again`). The list of the copies exists only while the panel is open |
+| folded | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Unfreeze the pinned cards, then show the panel. Tell the pages that the panel is open |
+| open | "open the settings" from the notification-area icon | load the settings in the panel, unless the panel already shows them. Then show the panel |
+| folded or open | the shortcut of the settings (`ShortcutChosen`) | take this shortcut |
+| folded or open | the place of the settings (`PlaceChosen`) | take this place. When it is a new place, `Shell` then asks `Overlay::arrange` for the commands that place the list of the copies and the cards again. When the list is open, these commands can move the panel too |
+| folded or open | `askShortcut` | tell the shortcut to the page of the panel |
+| folded or open | `quit` | stop, asked in the panel |
+| open | the panel is asked to close (`PanelClosed`) | stop, asked in the panel |
+| folded | the panel is asked to close (`PanelClosed`) | stop, for another cause |
+| folded or open | "stop" from the icon, or the backend no longer answers | stop, for another cause |
+
+A row of the search results can have several cards, one for each of its copies. A [reference card](frontend.md#reference-card-of-the-overlay) is the only card of its key. Each time the last card of a row closes, the overlay also tells the panel. This holds for every row of the table.
+
+Two cards or more can be without a pin at once. This happens when the user opens a card beside a pinned one, then unpins the first. The next `openCard` leaves at most one card without a pin. This card is the one it asks for.
+
+Each time the list of the copies closes, the overlay also tells the panel.
+
+Before the place is known, the overlay treats these events as when it is folded:
+
+- the shortcut of the settings;
+- `contentHeight`, `askShortcut`, `settingsSaved` and `opacity` of the panel. The page of the panel is loaded before the band shows. No page receives this opacity, because the band does not exist yet;
+- every stop.
+
+The looks at the foreground come from the module `session`.
+
+The orders of the icon come from the module `channel`. The menu of the icon, the end of the game and Quit send them.
+
+The shortcut and the place of the settings, the limit of the cards and the loss of the backend come from the module `backend`. A new limit gives no command. It counts at the next `openCard`.
+
+A stopped overlay gives no more commands. A message of a card already closed gives none either.
+
+A message of the list of the copies can arrive after the list has closed. The table supposes that no other list is open:
+
+| Message | Commands |
+|---|---|
+| `closeCopies`, `escape`, `contentHeight` | none. This `escape` never folds the overlay |
+| `openCard`, while the panel is open | those of any `openCard`. The overlay does not check that the list is still open |
+| `openCard`, once the overlay is folded | none |
+
+`previousCopy`, `nextCopy` and `chooseCopy` of the panel can also arrive after the list has closed. They give no command.
+
+A frozen card receives neither the mouse nor the keyboard. The clicks on it go to the window under it. This window is the game. `freeze_card` of `OverlayWindows` makes two gestures:
+
+| Gesture | On | To freeze | To unfreeze |
+|---|---|---|---|
+| `System::enable` | the page | disable it | enable it |
+| `System::pass_clicks` | the window | let the mouse go through it | give it the mouse back |
+
+When the window of a card cannot be created or cannot load its page, `Shell` closes this card. It then calls `Overlay::forget`. The same row can open the card again. The list of the copies has the same rule. `Shell` then applies the commands of `Overlay::close_copies_alone`. The panel therefore also comes back to its place.
+
+**Messages of the page.** `Event::Page` carries the window that sent the message. The table gives the closed list of `PageMessage`. It also gives the windows that may send each message. A message from another window gives no command.
+
+| Message | Field | Windows that may send it |
+|---|---|---|
+| `toggle` | none | band |
+| `fold` | none | panel |
+| `escape` | none | panel, card, list of the copies |
+| `openCard` | `itemId`, the key of a row of the search results or of the card of an item without a copy to show. An optional `copy`, the identifier of one of its copies | panel, list of the copies |
+| `openCopies` | `itemId`, the key of a row of the search results, then `?q=` and the text of the search. The overlay reads nothing in it. So two different texts are two different lists for it, even for the same row | panel |
+| `closeCopies` | none | panel, list of the copies |
+| `previousCopy`, `nextCopy`, `chooseCopy` | none | panel |
+| `closeCard` | none | card |
+| `closeCards` | none | panel |
+| `pinCard` | none | card |
+| `unpinCard` | none | card |
+| `grabCard` | none | card |
+| `moveCard` | `x` and `y`, the distances of the mouse from the point of `grabCard`, to the right and down, in logical pixels | card |
+| `openSettings` | none | panel |
+| `openSearch` | none | panel |
+| `contentHeight` | `height`, the height of the content in logical pixels | panel, card, list of the copies |
+| `opacity` | `percent`, the opacity in percent, from 10 to 100 | panel |
+| `askShortcut` | none | panel |
+| `askPanel` | none | band, card |
+| `settingsSaved` | none | panel |
+| `quit` | none | panel |
+
+The search and the settings of the panel send `contentHeight`. The card and the list of the copies send it too. A card only acts for itself. The study gives [the rules for the page](../design/overlay-study.md#the-page).
+
+<a id="message-of-escape"></a>**Message of Escape.** Every page sends `escape` when it receives the key Escape. A repeated Escape, from a key held down, sends nothing. A page does not know which other windows are open. So the overlay chooses what the key closes. It looks at four things:
+
+- whether the panel is open;
+- whether the list of the copies is open;
+- which window sent the message;
+- for a card, whether this card is still open.
+
+The page of the band listens to Escape too. The overlay ignores its `escape`. The diagram shows the other windows.
+
+```mermaid
+flowchart TD
+  key["escape"] --> open{"is the panel open?"}
+  open -->|no| none["no command"]
+  open -->|yes| list{"is the list of the copies open?"}
+  list -->|yes| close["close the list, bring the panel back to its place, place the cards that are not pinned again"]
+  list -->|no| from{"which window sent it?"}
+  from -->|"the list, which has just closed"| none
+  from -->|"the panel or an open card"| fold["fold the overlay"]
+```
+
+An `escape` of a card already closed gives no command, even when the list is open.
+
+`PageMessage::parse` refuses these texts:
+
+| Text refused | Refusal (`RefusedMessage`) |
+|---|---|
+| a text that is not JSON, or a `type` outside the list | `Unknown` |
+| a field that no message has, or a field written twice | `Unknown` |
+| an `itemId` or a `copy` that is not a text | `Unknown` |
+| a `height` that is not an integer from 1 to 4294967295 | `Unknown` |
+| an `x`, a `y` or a `percent` that is not an integer from -2147483648 to 2147483647 | `Unknown` |
+| `openCard` or `openCopies` when its `itemId` is missing, empty or `null` | `Field` |
+| `openCard` when its `copy` is empty | `Field` |
+| `contentHeight` when its `height` is missing or `null` | `Field` |
+| `moveCard` when its `x` or its `y` is missing or `null` | `Field` |
+| `opacity` when its `percent` is missing or `null` | `Field` |
+| `opacity` when its `percent` is outside `MIN_OVERLAY_OPACITY` to `MAX_OVERLAY_OPACITY` of `d2r_app::settings`, 10 to 100 | `Field` |
+| an `itemId` outside `openCard` and `openCopies` | `Field` |
+| a `copy` outside `openCard` | `Field` |
+| a `height` outside `contentHeight` | `Field` |
+| an `x` or a `y` outside `moveCard` | `Field` |
+| a `percent` outside `opacity` | `Field` |
+
+A reference card is the card of an item without a copy to show. Its key looks like `reference:unique:7`. The overlay reads nothing in an `itemId`. So its tables hold this card as the card of a row. Only the page [tells it apart](frontend.md#reference-card-of-the-overlay).
+
+An `openCard` whose `copy` is `null` opens a card without a copy, like an `openCard` without a `copy`. The page opens a card without a copy for a reference card only. For the key of a row, it would show no card.
+
+`quit` stops the overlay. `Shell` logs who asked for it.
+
+<a id="exit-code-of-a-stop"></a>**Exit code of a stop.** The command `Stop` carries a `StopCause`. `StopCause::exit_code` gives the exit code of the process:
+
+| `StopCause` | Exit code |
+|---|---|
+| `AskedInPanel` | 10, the constant `STOPPED_FROM_PANEL` of `overlay_link` |
+| `BandFailed` | 1 |
+| `Other` | 0 |
+
+1. `Session::follow` ends the event loop with this code.
+2. `native::run` returns it.
+3. `startup::run` ends the process with it.
+4. `OverlayControl` reads it and chooses the line of its log.
+
+<a id="order-of-the-shortcut"></a>**Order of the shortcut.** The overlay tells the page of the panel which shortcut works. It runs this script in the page:
+
+```js
+window.overlayShell?.receive({"listened":"Ctrl+Space","refused":"Ctrl+Alt+F5","type":"shortcut"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `shortcut` |
+| `listened` | text or `null` | the shortcut that opens the overlay now. `null` when none works |
+| `refused` | text or `null` | the shortcut of the settings, when Windows refused it. `null` when nothing is refused |
+
+`listened` and `refused` are always there. Their text has the [form of the setting](configuration.md#shortcut-of-the-overlay).
+
+| `listened` | `refused` | Meaning |
+|---|---|---|
+| `null` | `null` | the overlay has not read its settings yet |
+| X | `null` | the overlay listens to X |
+| Y | X | X was refused. The overlay still listens to Y |
+| `null` | X | X was refused. The overlay has no shortcut. Windows has granted it none since its start |
+
+The order goes to the page of the panel only. It goes in two cases:
+
+- one of the two fields has changed;
+- the page has sent `askShortcut`.
+
+An order sent before the page is loaded is lost. A view that shows the shortcut therefore sends `askShortcut` when it appears.
+
+After a change of the setting, the order comes at the next reading of the settings. `settingsSaved` asks for this reading at once. Without this message, the reading comes within about 5 s. Until then, the change is waiting. The shortcut of the setting is neither `listened` nor `refused`. No order comes when nothing changed for the overlay. This happens when the user saves the same value again.
+
+<a id="order-of-a-closed-card"></a>**Order of a closed card.** The overlay tells the page of the panel which key has no card any more. It is the key of a row or of a reference card. The panel can then unselect its row or its line.
+
+```js
+window.overlayShell?.receive({"itemId":"item:/Eikar#0","type":"cardClosed"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `cardClosed` |
+| `itemId` | text | the key of the row or of the reference card, as `openCard` gave it |
+| `copy` | text | only for a pair: the `copy` that `openCard` gave |
+| `with` | text | only for a pair: the `with` that `openCard` gave |
+
+The order of a closed pair holds these four fields:
+
+```js
+window.overlayShell?.receive({"copy":"/Eikar#0","itemId":"unique:7","type":"cardClosed","with":"spare:/Toto#3"})
+```
+
+- The order goes to the page of the panel only.
+- It goes each time a [pair](../design/overlay-study.md#place-of-a-pair) closes, or leaves its window to another card. The other cards of its row do not matter.
+- A pair does not count among the cards of its row. An order without `with` therefore says nothing about the pairs.
+- For a row, it goes when the last card of this row closes. The card of each of its copies counts.
+- It also goes when a [reference card](frontend.md#reference-card-of-the-overlay) closes. This card has no row. `itemId` is then its own key, such as `reference:unique:7`. The panel unselects the line that opened it.
+- A card closes in these cases:
+  - the user closes it with the ✕;
+  - the page sends `closeCards`;
+  - `openCard` arrives for another card, and this one is not pinned;
+  - the overlay folds and the card is not pinned;
+  - `unpinCard` arrives after a fold;
+  - the limit of the cards is passed;
+  - the card cannot be shown, or cannot load its new address.
+- The order also goes when an open card takes an item that has another key. `itemId` is then the former key. It is the key of a row or of a reference card.
+- It does not go while another card shows the same row or one of its copies. A card can thus go from a row to one of its copies without this order.
+- It goes to the hidden panel too, after a fold.
+- It does not go when the overlay stops.
+
+<a id="order-of-a-closed-list-of-the-copies"></a>**Order of a closed list of the copies.** The overlay tells the page of the panel that a list of copies is no longer open. The panel can then unmark the number that opened it.
+
+```js
+window.overlayShell?.receive({"itemId":"unique:7?q=shako","type":"copiesClosed"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `copiesClosed` |
+| `itemId` | text | the `itemId` that `openCopies` gave |
+
+- The order goes to the page of the panel only.
+- It goes each time the list closes:
+  - the panel sends `openCopies` for the open list;
+  - the panel or the list sends `closeCopies`;
+  - the panel, a card or the list sends `escape`;
+  - the overlay folds;
+  - the list cannot be shown, or cannot load its new address.
+- It also goes when the window takes another list. This list can be the one of the same row with another text. `itemId` is then the one that `openCopies` gave for the former list.
+- It also goes when `openCopies` arrives once the overlay is folded. No list opens then. The panel sent this message just before the fold. It had already marked the list as open. Without this order, it would give its next arrows to a list that is not there.
+- At a fold, it goes before the panel is hidden.
+- It does not go when the overlay stops.
+
+<a id="order-of-a-key-for-the-list-of-the-copies"></a>**Order of a key for the list of the copies.** The panel keeps the keyboard while the list is open. A click on the list does not take it. So the panel sends the key to the overlay. The overlay gives it to the page of the list. The order has the same text as the message.
+
+The list can still get the foreground, if its page takes it. Its page then receives the keys itself. Escape makes it send [`escape`](#message-of-escape). The arrows no longer move the highlight.
+
+```js
+window.overlayShell?.receive({"type":"nextCopy"})
+```
+
+| Key typed in the panel | Message of the panel, then order to the list | What the page of the list does |
+|---|---|---|
+| ↑ | `{"type":"previousCopy"}` | highlights the previous copy. On the first copy, nothing changes |
+| ↓ | `{"type":"nextCopy"}` | highlights the next copy. On the last copy, nothing changes |
+| Enter | `{"type":"chooseCopy"}` | sends `openCard` with the highlighted copy, like a click on it |
+
+```mermaid
+sequenceDiagram
+  participant Panel as Page of the panel
+  participant Overlay
+  participant List as Page of the list
+  Panel->>Overlay: nextCopy
+  Overlay->>List: nextCopy
+  Panel->>Overlay: chooseCopy
+  Overlay->>List: chooseCopy
+  List->>Overlay: openCard, with itemId and copy
+```
+
+- `type` is the only field of the order.
+- The order goes to the page of the list only. It goes once per message.
+- It goes only while the list is open.
+- The overlay keeps nothing for it. The page of the list knows which copy is highlighted.
+- An order sent before the page of the list is loaded is lost. The key then does nothing.
+- The key does nothing either while the page shows no copy. The page has not read the copies yet, its reading failed, or it found none.
+- Enter held down sends `chooseCopy` once at most. The panel ignores the repeats of Enter while the list is open. The Enter that opens the list therefore does not choose its first copy. An arrow held down sends its message at each repeat.
+
+<a id="order-of-the-panel"></a>**Order of the panel.** The overlay tells the pages of the band and of the cards whether the panel is open.
+
+```js
+window.overlayShell?.receive({"open":true,"type":"panel"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `panel` |
+| `open` | boolean | `true` when the panel is open, `false` when it is folded |
+
+| When | Pages that receive it |
+|---|---|
+| the panel opens | the band, then each open card |
+| the panel folds | the band, then each pinned card |
+| the page of the band or of a card has sent `askPanel` | this page only |
+
+An order sent before the page is loaded is lost. A page therefore sends `askPanel` once, when it is ready. The page of the panel never receives this order. The list of the copies never receives it either. This list closes when the panel folds.
+
+<a id="order-of-the-opacity"></a>**Order of the opacity.** The player moves the slider of the opacity in the settings. The overlay tells the new opacity to the other pages. They show it at once.
+
+```js
+window.overlayShell?.receive({"percent":35,"type":"opacity"})
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `type` | text | always `opacity` |
+| `percent` | integer | the opacity in percent, from 10 to 100 |
+
+```mermaid
+sequenceDiagram
+  participant Panel as Page of the panel
+  participant Overlay
+  participant Others as Pages of the band, of the cards and of the list
+  participant Backend
+  loop while the slider moves
+    Panel->>Overlay: opacity, with percent
+    Overlay->>Others: opacity, with the same percent
+  end
+  alt the slider is released
+    Panel->>Backend: saves the setting overlayOpacity
+  else the save is refused, or the settings close before
+    Panel->>Overlay: opacity, with the saved percent
+    Overlay->>Others: opacity, with the saved percent
+  end
+```
+
+- The order goes to the band, then to each open card or pair. When the list of the copies is open, the order goes to it last.
+- The order goes once per message.
+- The save can be refused, or the settings can close before the slider is released. The panel then sends the saved opacity, and the other pages take it again.
+- The page of the panel never receives it. The button of the band has no page.
+- The overlay keeps nothing for it and saves nothing. The page of the panel saves [`overlayOpacity`](configuration.md#overlayopacity) itself.
+- An order sent before a page is loaded is lost. This page shows the saved opacity.
+- The message and the order are not logged, because many come each second. Only a refused message or an order that cannot be given [is logged](configuration.md#what-the-logs-record).
+
+**Rules on the keyboard.** The tests of `overlay` check these rules over every sequence of three events. The looks at the foreground are among these events. The sequences start from seven states:
+
+- the start of the overlay, whose place is not known yet;
+- the folded overlay, without any card;
+- one card;
+- one card, with the list of the copies;
+- two cards, one of them pinned;
+- the same, folded;
+- two cards, none of them pinned.
+
+The rules:
+
+- `Command::ShowPanel` is the only command that gives the keyboard to a window. That window is the panel.
+- Only the shortcut, a click on the band and the order "open the settings" of the icon produce this command.
+- Neither the panel, nor the list of the copies, nor a card opens before the band shows.
+- The list of the copies is never open while the panel is hidden.
+- A key goes to the list of the copies only while this list is open. It goes as an [order](#order-of-a-key-for-the-list-of-the-copies). The panel keeps the keyboard.
+- Folding always hides the panel. Hiding it gives the keyboard back to the game.
+- The folded overlay shows no card but the pinned ones. All of them are frozen.
+
+These rules cover the commands. They do not prove what Windows does with them.
 
 ### d2r-replay and xtask
 
@@ -2479,13 +3403,23 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemFilters` | `items/` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | `items/` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | `items/` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of three blocks: description, favourite lists, set or copies. A band above the description gives the portrait of the owner, the item, the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
-| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn and CollectionEntryDetail. The card of CollectionEntryDetail has no fold button |
+| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the portrait of the owner, the item, the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `CardTabs` | `common/item-card/` | the tab bar of the card: Copies, Rolls, Set. The card of the overlay has no tab Copies. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
+| Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, ItemPairCard, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn and ItemPairCard have the fold button |
+| Items | `CardPlace` | `common/item-card/` | the band above the description of an item: the portrait of its owner, its name, its owner, its place, its size and its archive folder. Shared by ItemCardColumn and ItemPairCard |
+| Items | `ItemPairCard` | `common/item-card/` | floating card of two copies of an item: one dialog, moved by either band, with one set of buttons. Used by SpareView |
+| Items | `ComparedCards` | `common/item-card/` | the two cards side by side, aligned line by line. The page gives the buttons, the place and the favourite lists. ItemPairCard and OverlayPair use it |
+| Items | `CardBand` | `common/item-card/` | the coloured band above one of the two cards |
+| Items | `ComparedLine` | `common/item-card/` | a line of the description. When it differs from the other card, it has a colour and a gap |
 | Items | `ItemTooltip` | `common/item-card/` | description of an item, first block of its card |
+| Items | `ItemPicture` | `common/item-card/` | picture above the name of an item. Shared by ItemTooltip and ReferenceItemText |
+| Items | `ReferenceItemText` | `common/item-card/` | text of a unique or of a set item described from the game tables, with the range of each value that varies. Used by CollectionReferenceCard and OverlayReferenceCard |
+| Items | `RollsPanel` | `common/item-card/` | block of the rolls of an item, on its card |
+| Items | `RollsList` | `common/item-card/` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | `common/item-card/` | a set, a unique, a runeword and their owners |
 | Items | `BandCount` | `common/item-card/` | the count on the right of the header of a block of an item card: the number alone, the whole text for a screen reader |
-| Items | `CopiesPanel` | `common/item-card/` | block of the copies of a unique or a runeword |
-| Items | `CopyList` | `common/item-card/` | the copies of an item, one line each: owner, place, folder of an archived owner. Shared by CopiesPanel and SetPanel |
+| Items | `CopiesPanel` | `common/item-card/` | block of the copies of a unique, of a runeword or of a piece of a set |
+| Items | `CopyList` | `common/item-card/` | the copies of an item, one line each: owner, place, badge of a mule, folder of an archived owner. Shared by CopiesPanel, SetPanel and OverlayCardSet |
 | Items | `OwnerPortrait` | `common/owner/` | portrait of the owner of an item, in the band of its card: image of the class, its two letters, or a chest for a shared stash |
 | Items | `OwnerLink` | `common/owner/` | name of an owner, link to its sheet |
 | Items | `ItemBadges` | `common/item-list/` | status icons of an item |
@@ -2497,9 +3431,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Collection tab | `CollectionStats` | `collection/` | window "Statistics" of a started collection: progress chart, then the last finds in whole rows |
 | Collection tab | `CollectionBar` | `collection/` | bar of a percentage found, green when complete |
 | Collection tab | `CollectionProgressChart` | `collection/` | SVG step chart of the cumulative finds over time, with its numbers as text. Under it, the pace of the finds over a period chosen by the user |
-| Collection tab | `CollectionWall` | `collection/` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the found entries |
+| Collection tab | `CollectionWall` | `collection/` | wall of a started collection: filter, search by name, legend, groups at any depth, floating cards of the entries |
 | Collection tab | `CollectionTile` | `collection/` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
 | Collection tab | `CollectionEntryDetail` | `collection/` | card of a found entry: its picture, its find and where its copies are, each opening its owner on the item |
+| Collection tab | `CollectionReferenceCard` | `collection/` | card of a missing unique or set item: the item described from the game tables, read when the card opens |
 | Collection tab | `CollectionPicture` | `common/item-list/` | picture of an entry, on its tile and in its card; the runes of a runeword side by side |
 | Collection tab | `NotOwnedMark` | `collection/` | crossed circle of an entry no longer owned, on its tile and in the legend |
 | Collection tab | `CollectionRestoreDialog` | `collection/` | window "Restore a backup…", on PopWindow. It lists the backups of the collection, newest first. It restores one of them after a confirmation |
@@ -2544,7 +3479,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `BufferToggle` | `common/item-list/` | buffer button of a row |
 | Item move | `BufferMark` | `common/item-list/` | mark of an item in the buffer |
 | Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
-| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView) or Favourites (FavouritesView) |
+| Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Sort out (SpareView) |
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete. Filtered on an item, it names this item and offers to show every list |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
@@ -2558,6 +3493,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
+| Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that you do not need, "Put all in the buffer", the two cards of the hovered row |
+| Spare copies | `SpareRow` | `transfer/spare/` | row of the Sort out sub-tab: a copy, its comparison, its cells, its buffer button |
+| Spare copies | `SpareValues` | `common/item-list/` | comparison of two copies: the values that differ, one line per copy, the better one last |
+| Spare copies | `GrowingRows` | `common/item-list/` | rows of a long list: the first ones, then more as the user goes down. The three sub-tabs of Transfer and the views Mules and Lists of the overlay use it |
+| Spare copies | `SpareOutcome` | `common/item-list/` | result of "Put all in the buffer", with its ✕ |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
 | Backups and Scans tabs | `BackupState` | `backups/` | State window: last and next backups, "Back up now" with its result, "Open the backup folder" |
 | Backups and Scans tabs | `BackupRestore` | `backups/` | Restore window: the dated backups, then the characters of a backup as rows (CharacterRow) |
@@ -2571,7 +3511,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `HistoryPager` | `common/` | pagination of a history, in the foot of its window |
 | Windows and banners | `PopWindow` | `common/` | the window that opens over the page: veil, frame, title strip, content that scrolls, foot with the buttons. It keeps the focus and gives it back when it closes. Every dialog is built on it |
 | Windows and banners | `SettingsDialog` | `settings/` | ⚙ settings, in three tabs: General, Log and Data. It keeps the changes not saved. Its foot names them |
-| Windows and banners | `LogPanel` | `settings/` | the Log tab of SettingsDialog: the last events of the logs, by day, with their filters and their counts |
+| Windows and banners | `LogPanel` | `settings/` | the Log tab of SettingsDialog: a sub-tab for the log of the application, and one for the log of the overlay |
+| Windows and banners | `LogList` | `settings/` | the last events of one log, by day, with their filters and their counts. LogPanel shows one per sub-tab |
 | Windows and banners | `DataPanel` | `settings/` | the Data tab of SettingsDialog: the export of the data of the application, the choice of a zip to import, and the place of the files. The backend inspects the zip before anything is written |
 | Windows and banners | `ImportRule` | `settings/` | the framed rule of an import: what it replaces and what it keeps. DataPanel and DataImportDialog show it |
 | Windows and banners | `DataImportDialog` | `settings/` | window "Import data", on PopWindow, inside the Settings window. It shows what the chosen zip holds and what it replaces. It imports the zip after an explicit confirmation |
@@ -2579,12 +3520,48 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Windows and banners | `DialogHost` | `common/` | window of a question, on PopWindow. It shows the confirm / alert / prompt dialogs of dialogs.ts |
 | Shared controls | `ViewLoading` | `common/` | "Loading…", in place of a view whose file loads |
 | Shared controls | `ViewFailed` | `common/` | error in place of a view whose file could not be loaded. Its button reloads the page |
+| Overlay | `OverlayApp` | `overlay/` | root of the page of the overlay: the view of its window, Escape, the language, the opacity |
+| Overlay | `OverlayStage` | `overlay/` | the overlay in an ordinary browser, in one page: the band, then only what is open |
+| Overlay | `OverlayBand` | `overlay/` | the band: the dot of the game, the arrow that opens or folds, the place of a count |
+| Overlay | `OverlayPanel` | `overlay/` | the panel of the overlay: the field of the search, the tabs, the view of the open tab, the time of the data |
+| Overlay | `OverlayTabs` | `overlay/` | the tab bar of the panel, and the keys that change the tab |
+| Overlay | `OverlayMules` | `overlay/` | the view Mules. The user chooses its part: the free room, the spare copies or the copies better than a worn one |
+| Overlay | `OverlayParts` | `overlay/` | the buttons of the parts of a view, then the part chosen. Used by OverlayMules and OverlayLists |
+| Overlay | `OverlaySpare` | `overlay/` | the spare copies in the overlay, with "Put all in the buffer" |
+| Overlay | `OverlayBetter` | `overlay/` | the stored copies better than a worn one, in the overlay |
+| Overlay | `OverlaySpareList` | `overlay/` | frame of OverlaySpare and OverlayBetter: the sentence that says what the list is, the messages, then the list once it is read |
+| Overlay | `OverlayRooms` | `overlay/` | the free room of the mules: the choice of a size, then the mules. The mule with the most room comes first |
+| Overlay | `OverlayRoomRow` | `overlay/` | row of a mule: how many items of the size it takes, its free cells, its two grids |
+| Overlay | `OverlayRoomGrid` | `overlay/` | small drawing of a grid: the taken cells, and the spots of the size in green |
+| Overlay | `OverlayLists` | `overlay/` | the view Lists. The user chooses its part: the favourites or the buffer |
+| Overlay | `OverlayFavourites` | `overlay/` | the favourite lists in the overlay. The user can remove an item from its list |
+| Overlay | `OverlayBuffer` | `overlay/` | the move buffer in the overlay. The user can remove an item |
+| Overlay | `OverlayListRow` | `overlay/` | row of an item of the view Lists, of a spare copy or of a copy better than a worn one, with the place of each copy. It has a ✕ in the view Lists. A click opens its card |
+| Overlay | `OverlayNotice` | `overlay/` | message about an item of the buffer, with a ✕ |
+| Overlay | `OverlaySearch` | `overlay/` | the search of the overlay: quick filters, rows, lines "do I own it?", recent searches, commands, messages. What the player owns comes first |
+| Overlay | `OverlayResult` | `overlay/` | row of a result of the overlay. When it is the only row of an entry of the catalogue, it also says "do I own it?" |
+| Overlay | `OverlayAnswer` | `overlay/` | line "do I own it?" of an entry of the catalogue with no row in the results, or with several rows |
+| Overlay | `OverlayCopies` | `overlay/` | the answer to "do I own it?": the number of copies of an entry, then "already found" or "never found" for the Collection. An entry without a state shows nothing about the Collection. OverlayAnswer and OverlayResult both use it |
+| Overlay | `OverlayCopyCount` | `overlay/` | the number of copies at the end of a line. On a row with several copies, it is a button. A click on it does the same as a click on the row. It opens or closes the list of these copies |
+| Overlay | `OverlayCopiesList` | `overlay/` | the list of the copies of a row, in its own window. It opens the card of its first copy once it has read the copies. A click on a copy opens its card. The arrows and Enter of the panel act on its highlighted copy |
+| Overlay | `OverlayEntry` | `overlay/` | picture, name and base of an entry of the catalogue, in the line of OverlayAnswer |
+| Overlay | `OverlaySettings` | `overlay/` | the settings of the overlay: its opacity, its place, its shortcut, its start with the game |
+| Overlay | `OverlayShortcut` | `overlay/` | the shortcut in the settings of the overlay, captured from the keys pressed |
+| Overlay | `OverlayCard` | `overlay/` | the card of an item in the overlay: its description (`ItemTooltip`), its buttons, its tabs, then its rolls or the pieces of its set. `CardTools` draws its pin and its ✕. It shows OverlayPair in place of all this while two copies are compared |
+| Overlay | `OverlayPair` | `overlay/` | the two cards of a row of the spare copies, side by side in one window (`ComparedCards`), with one pin and one ✕ |
+| Overlay | `OverlayReferenceCard` | `overlay/` | the card of a unique or of a set item without a copy to show, described from the game tables (`ReferenceItemText`). `CardTools` draws its pin and its ✕ |
+| Overlay | `OverlayCardActions` | `overlay/` | the buttons of the card: the buffer and the menu of the favourite lists, with their refusals |
+| Overlay | `OverlayCardSet` | `overlay/` | the tab "Set" of the card: the pieces of the set of the item and their owners |
+| Overlay | `OverlayPlace` | `overlay/` | owner and place of a copy, in the head of the card, in the list of the copies and in the views Lists and Mules |
+| Overlay | `OverlaySurface` | `overlay/` | frame, head and content of the panel, of the settings, of the card and of the list of the copies |
+| Overlay | `OverlayTexture` | `overlay/` | texture of a surface, on the layer that takes the opacity |
+| Overlay | `OverlayButton` | `overlay/` | icon button of the head of a surface |
 | Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `BackButton` | `common/` | button that goes back to what was shown before: an arrow, then its text. Used by FavouriteLists, BackupRestore, QuestDetails and SkillDetails |
-| Shared controls | `ButtonIcon` | `common/` | icon of an action, before the text of a button: one drawing per name. Used by BackButton, MoveSelectionBar, CollectionWall, CollectionSelector, CollectionRestoreDialog, FavouritesPanel, FavouriteEntries, FavouriteLists, FavouriteListMenu, ItemSearchPicker, BufferPanel, FolderSidebar, CharacterDetail, ExportMenu, ItemsView, BackupState, BackupSettings, BackupSheet, ScanState, LogPanel, DataPanel and ViewFailed |
+| Shared controls | `ButtonIcon` | `common/` | icon of an action, before the text of a button: one drawing per name. Used by BackButton, MoveSelectionBar, CollectionWall, CollectionSelector, CollectionRestoreDialog, FavouritesPanel, FavouriteEntries, FavouriteLists, FavouriteListMenu, SpareView, ItemSearchPicker, BufferPanel, FolderSidebar, CharacterDetail, ExportMenu, ItemsView, BackupState, BackupSettings, BackupSheet, ScanState, LogList, DataPanel and ViewFailed |
 | Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView, FavouriteEntries, FavouritesPanel and MoveSelectionBar |
 | Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
-| Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel, ImportRule and FavouriteLists |
+| Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogList, DataPanel, ImportRule and FavouriteLists |
 | Windows and banners | `HardcoreBanner` | `common/owner/` | banner of a hardcore character. Shared by CharacterCard and CharacterDetail |
 | Windows and banners | `GameModePicker` | `shell/` | choice of the game mode, in the header of App |
 | Windows and banners | `UpdateBanner` | `shell/` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |

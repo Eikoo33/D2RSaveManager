@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "unique:82",
+          "catalogueKey": "unique:82",
           "items": [
             {
               "id": "35f5907b",
@@ -83,6 +84,7 @@
         },
         {
           "key": "unique:291",
+          "catalogueKey": "unique:291",
           "items": [
             {
               "id": "42237906",
@@ -115,6 +117,40 @@
                   "8% de vie volée à chaque coup",
                   "+40% de chances de coup mortel",
                   "Auto-approvisionnement"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 150,
+                    "min": 130,
+                    "max": 180,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 312,
+                    "min": 200,
+                    "max": 450,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 8,
+                    "min": 7,
+                    "max": 9,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 4,
+                    "min": 4,
+                    "max": 6,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -150,6 +186,7 @@
         },
         {
           "key": "unique:120",
+          "catalogueKey": "unique:120",
           "items": [
             {
               "id": "272c64b5",
@@ -186,6 +223,24 @@
                     "stat": "magicFind",
                     "property": 3,
                     "value": 29
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 71,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 29,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -253,6 +308,24 @@
                     "value": 28
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 55,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 28,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -316,6 +389,24 @@
                     "stat": "magicFind",
                     "property": 3,
                     "value": 30
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 59,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -383,6 +474,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 58,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -448,6 +557,24 @@
                     "value": 30
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 75,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 30,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -480,6 +607,7 @@
         },
         {
           "key": "unique:62",
+          "catalogueKey": "unique:62",
           "items": [
             {
               "id": "8094509f",
@@ -512,6 +640,16 @@
                   "Dégâts contre les Morts-vivants : +100%",
                   "+30% de chances de coup mortel",
                   "+10 à toutes les résistances"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 51,
+                    "min": 40,
+                    "max": 60,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -575,6 +713,16 @@
                   "+30% de chances de coup mortel",
                   "+10 à toutes les résistances"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 45,
+                    "min": 40,
+                    "max": 60,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -609,6 +757,7 @@
         },
         {
           "key": "unique:48",
+          "catalogueKey": "unique:48",
           "items": [
             {
               "id": "691820fe",
@@ -639,6 +788,16 @@
                   "+100% de dégâts supplémentaires",
                   "-8 à la défense",
                   "+15 à la Dextérité"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 100,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -674,6 +833,7 @@
         },
         {
           "key": "unique:116",
+          "catalogueKey": "unique:116",
           "items": [
             {
               "id": "f1b5b219",
@@ -708,6 +868,16 @@
                   "Dégâts réduits de 3",
                   "L’adversaire subit des dégâts de 8"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 96,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -739,6 +909,7 @@
         },
         {
           "key": "unique:253",
+          "catalogueKey": "unique:253",
           "items": [
             {
               "id": "fc8b940f",
@@ -809,6 +980,7 @@
         },
         {
           "key": "unique:139",
+          "catalogueKey": "unique:139",
           "items": [
             {
               "id": "7b017275",
@@ -1062,6 +1234,7 @@
         },
         {
           "key": "unique:436",
+          "catalogueKey": "unique:436",
           "items": [
             {
               "id": "1a402153",
@@ -1125,6 +1298,7 @@
         },
         {
           "key": "unique:114",
+          "catalogueKey": "unique:114",
           "items": [
             {
               "id": "9a6e777e",
@@ -1157,6 +1331,16 @@
                   "+10 à toutes les résistances",
                   "Dégâts réduits de 2",
                   "+50% des dégâts subis sont soustraits au mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 47,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1216,6 +1400,16 @@
                   "+10 à toutes les résistances",
                   "Dégâts réduits de 2",
                   "+50% des dégâts subis sont soustraits au mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 47,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

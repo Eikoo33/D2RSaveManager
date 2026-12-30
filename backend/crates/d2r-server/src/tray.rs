@@ -11,6 +11,7 @@ use d2r_app::inbound::TrayFacade;
 use d2r_core::translations::{text, text_with};
 
 use crate::browser::Browser;
+use crate::overlay_control::{OverlayControl, StartedBy, StoppedBy};
 use crate::single_instance::interface_url;
 
 /// What the menu of the icon offers.
@@ -22,13 +23,19 @@ pub enum TrayAction {
     BackupNow,
     /// Scans the saves again.
     Rescan,
+    /// Starts the overlay above the game.
+    StartOverlay,
+    /// Stops the overlay.
+    StopOverlay,
+    /// Opens the settings of the overlay.
+    OverlaySettings,
     /// Opens the folder of the logs in the file explorer.
     OpenLogs,
-    /// Stops the backend, like Ctrl+C.
+    /// Stops the overlay, waits for its end, then stops the backend like Ctrl+C.
     Quit,
 }
 
-/// The texts of the menu, in the language of the interface.
+/// The texts of the menu, in the language of the interface, and the state its commands follow.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TrayTexts {
     /// Opens the interface.
@@ -43,8 +50,25 @@ pub struct TrayTexts {
     pub quit: &'static str,
     /// Whether the game is running.
     pub game: &'static str,
+    /// The overlay, none when its program is not installed.
+    pub overlay: Option<OverlayTexts>,
     /// The last copy.
     pub last_copy: String,
+}
+
+/// The texts of the menu on the overlay, and the state its commands follow.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OverlayTexts {
+    /// The overlay runs: it can be stopped, not started.
+    pub running: bool,
+    /// Starts the overlay.
+    pub start: &'static str,
+    /// Stops the overlay.
+    pub stop: &'static str,
+    /// Opens the settings of the overlay.
+    pub settings: &'static str,
+    /// Whether the overlay is running.
+    pub status: &'static str,
 }
 
 /// Shows the menu given in the notification area, until the value returned is dropped.
@@ -54,29 +78,38 @@ pub type ShowTray = Box<dyn FnOnce(Tray) -> Box<dyn Send> + Send>;
 pub struct Tray {
     app: Arc<dyn TrayFacade>,
     browser: Arc<dyn Browser + Send + Sync>,
+    /// None when the program of the overlay is not installed: nothing shows that it exists.
+    overlay: Option<Arc<OverlayControl>>,
     url: String,
     quit: Box<dyn Fn() + Send + Sync>,
 }
 
 impl Tray {
-    /// The menu of `app` served on `listening`, opened in `browser`; `quit` asks the backend
-    /// to stop.
+    /// The menu of `app` served on `listening`, opened in `browser`, and of `overlay`; `quit`
+    /// asks the backend to stop.
     pub fn new(
         app: Arc<dyn TrayFacade>,
         browser: Arc<dyn Browser + Send + Sync>,
+        overlay: Option<Arc<OverlayControl>>,
         listening: SocketAddr,
         quit: Box<dyn Fn() + Send + Sync>,
     ) -> Tray {
         Tray {
             app,
             browser,
+            overlay,
             url: interface_url(&listening.ip().to_string(), listening.port()),
             quit,
         }
     }
 
+    /// Whether the menu shows the overlay: its program was installed at the start.
+    pub fn has_overlay(&self) -> bool {
+        self.overlay.is_some()
+    }
+
     /// The texts of the menu, in the language of the interface read now: its actions, the
-    /// game, then the last copy.
+    /// game, the overlay, then the last copy.
     pub fn texts(&self) -> TrayTexts {
         let language = self.app.interface_language();
         let label = |key| text(language, key);
@@ -85,6 +118,20 @@ impl Tray {
         } else {
             label("tray.gameNotRunning")
         };
+        let overlay = self.overlay.as_ref().map(|overlay| {
+            let running = overlay.running();
+            OverlayTexts {
+                running,
+                start: label("tray.overlayStart"),
+                stop: label("tray.overlayStop"),
+                settings: label("tray.overlaySettings"),
+                status: if running {
+                    label("tray.overlayRunning")
+                } else {
+                    label("tray.overlayNotRunning")
+                },
+            }
+        });
         let last_copy = self.app.last_copy().map_or_else(
             || label("tray.noBackup").to_owned(),
             |last| {
@@ -108,7 +155,15 @@ impl Tray {
             open_logs: label("tray.openLogs"),
             quit: label("tray.quit"),
             game,
+            overlay,
             last_copy,
+        }
+    }
+
+    /// Does `act` to the overlay, if its program is installed.
+    fn on_overlay(&self, act: &dyn Fn(&OverlayControl)) {
+        if let Some(overlay) = &self.overlay {
+            act(overlay);
         }
     }
 
@@ -123,9 +178,13 @@ impl Tray {
                 }
             },
             TrayAction::Rescan => self.app.rescan_now(),
+            TrayAction::StartOverlay => self.on_overlay(&|overlay| overlay.start(StartedBy::Menu)),
+            TrayAction::StopOverlay => self.on_overlay(&|overlay| overlay.stop(StoppedBy::Menu)),
+            TrayAction::OverlaySettings => self.on_overlay(&OverlayControl::open_settings),
             TrayAction::OpenLogs => self.app.open_logs_folder(),
             TrayAction::Quit => {
                 tracing::info!("Quit asked from the notification area");
+                self.on_overlay(&OverlayControl::stop_and_wait);
                 (self.quit)();
             }
         }
@@ -138,7 +197,9 @@ pub(crate) mod fakes;
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
-    use std::sync::atomic::Ordering;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::thread;
+    use std::time::Duration;
 
     use d2r_app::inbound::LastCopy;
     use d2r_app::testing::log_capture::captured;
@@ -146,15 +207,18 @@ mod tests {
     use d2r_test_tag::tag;
     use tracing::Level;
 
-    use super::fakes::{FakeApp, FakeBrowser, tray};
-    use super::{TrayAction, TrayTexts};
+    use super::fakes::{FakeApp, FakeBrowser, tray, tray_with};
+    use super::{OverlayTexts, TrayAction, TrayTexts};
+    use crate::overlay_control::fakes::{FakeProgram, control};
+    use crate::overlay_link::fakes::{order_sent_by, refusing_orders};
+    use tempfile::TempDir;
 
     #[tag(unit)]
     #[test]
     fn the_status_shows_the_game_and_the_last_copy_in_local_time() {
         let browser = Arc::default();
         let app = FakeApp {
-            game_running: true,
+            game_running: AtomicBool::new(true),
             // 2026-01-01T14:05:00 local time
             last_copy: Some(LastCopy {
                 at: DateTime::of(1_767_276_300_000),
@@ -172,6 +236,13 @@ mod tests {
                 open_logs: "Open the logs folder",
                 quit: "Quit",
                 game: "Game running",
+                overlay: Some(OverlayTexts {
+                    running: false,
+                    start: "Start the overlay",
+                    stop: "Stop the overlay",
+                    settings: "Overlay settings",
+                    status: "Overlay not running",
+                }),
                 last_copy: "Last backup: 2026-01-01 14:05".to_owned(),
             }
         );
@@ -212,7 +283,7 @@ mod tests {
     fn the_texts_follow_the_language_of_the_interface() {
         let browser = Arc::default();
         let app = FakeApp {
-            game_running: true,
+            game_running: AtomicBool::new(true),
             last_copy: Some(LastCopy {
                 at: DateTime::of(1_767_276_300_000),
                 failed: true,
@@ -230,6 +301,13 @@ mod tests {
                 open_logs: "Ouvrir le dossier des journaux",
                 quit: "Quitter",
                 game: "Jeu lancé",
+                overlay: Some(OverlayTexts {
+                    running: false,
+                    start: "Lancer l'overlay",
+                    stop: "Arrêter l'overlay",
+                    settings: "Réglages de l'overlay",
+                    status: "Overlay non lancé",
+                }),
                 last_copy: "Dernier backup : 2026-01-01 14:05 (échec)".to_owned(),
             }
         );
@@ -285,6 +363,107 @@ mod tests {
         assert!(logs.is_empty(), "{logs:?}");
         assert!(browser.opened.lock().unwrap().is_empty());
         assert!(!quit.load(Ordering::SeqCst));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_menu_starts_the_overlay_shows_that_it_runs_and_sends_it_its_orders() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = Arc::new(control(&program, "127.0.0.1:8080", dir.path()));
+        let (tray, app, _) = tray_with(FakeApp::default(), &Arc::default(), overlay, "[::1]:1");
+
+        tray.run(TrayAction::StartOverlay);
+        assert_eq!(program.started(), 1);
+        let shown = || {
+            let texts = tray.texts().overlay.unwrap();
+            (texts.running, texts.status)
+        };
+        assert_eq!(shown(), (true, "Overlay running"));
+        app.french.store(true, Ordering::SeqCst);
+        assert_eq!(shown(), (true, "Overlay lancé"));
+
+        let order = |action| order_sent_by(dir.path(), || tray.run(action));
+        assert_eq!(order(TrayAction::OverlaySettings), "open-settings");
+        assert_eq!(order(TrayAction::StopOverlay), "stop");
+        program.end(0);
+        assert_eq!(shown(), (false, "Overlay non lancé"));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn quit_stops_the_overlay_first_and_quits_even_if_it_takes_no_order() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::default();
+        let overlay = Arc::new(control(&program, "127.0.0.1:8080", dir.path()));
+        let (tray, _, quit) = tray_with(FakeApp::default(), &Arc::default(), overlay, "[::1]:1");
+        let info = |text: &str| (Level::INFO, text.to_owned());
+        let asked = info("Quit asked from the notification area");
+
+        let (order, logs) = captured(|| order_sent_by(dir.path(), || tray.run(TrayAction::Quit)));
+        assert_eq!(order, "stop");
+        assert_eq!(
+            logs,
+            [
+                asked.clone(),
+                info("Stop of the overlay asked: the application quits")
+            ]
+        );
+        assert!(quit.swap(false, Ordering::SeqCst));
+
+        let ((), logs) = captured(|| refusing_orders(dir.path(), || tray.run(TrayAction::Quit)));
+        assert_eq!(logs[0], asked);
+        let refused = "Cannot stop the overlay (the application quits): ";
+        assert!(logs[1].1.starts_with(refused), "{logs:?}");
+        assert!(quit.load(Ordering::SeqCst));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn quit_asks_the_backend_to_stop_once_the_overlay_has_ended() {
+        let dir = TempDir::new().expect("temporary folder");
+        let program = Arc::new(FakeProgram::default());
+        let overlay = Arc::new(control(&program, "127.0.0.1:8080", dir.path()));
+        let (tray, _, quit) = tray_with(FakeApp::default(), &Arc::default(), overlay, "[::1]:1");
+        tray.run(TrayAction::StartOverlay);
+
+        let quit_before_the_end = thread::scope(|scope| {
+            let ending = scope.spawn(|| {
+                thread::sleep(Duration::from_millis(200));
+                let already = quit.load(Ordering::SeqCst);
+                program.end(0);
+                already
+            });
+            order_sent_by(dir.path(), || tray.run(TrayAction::Quit));
+            ending.join().unwrap()
+        });
+
+        assert!(!quit_before_the_end);
+        assert!(quit.load(Ordering::SeqCst));
+        assert_eq!(program.forced(), 0);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn without_the_program_of_the_overlay_the_menu_says_nothing_of_it_and_quit_only_quits() {
+        let (tray, _, quit) = tray_with(FakeApp::default(), &Arc::default(), None, "[::1]:1");
+        assert_eq!(tray.texts().overlay, None);
+
+        let ((), logs) = captured(|| {
+            for action in [
+                TrayAction::StartOverlay,
+                TrayAction::StopOverlay,
+                TrayAction::OverlaySettings,
+            ] {
+                tray.run(action);
+            }
+            assert!(!quit.load(Ordering::SeqCst));
+            tray.run(TrayAction::Quit);
+        });
+
+        assert!(quit.load(Ordering::SeqCst));
+        let asked = "Quit asked from the notification area".to_owned();
+        assert_eq!(logs, [(Level::INFO, asked)]);
     }
 
     #[tag(unit)]

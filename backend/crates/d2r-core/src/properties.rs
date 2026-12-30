@@ -1,6 +1,10 @@
 //! Properties of the game (`properties.txt`): the stats a property code of the other tables
 //! (`gems.txt`, `sets.txt`…) gives to an item.
 
+pub(crate) mod columns;
+pub mod effects;
+pub mod ranges;
+
 use std::collections::HashMap;
 
 use d2r_save::item::ItemStat;
@@ -18,7 +22,7 @@ static GAME_TABLE: PerKind<Properties> = PerKind::new(
 
 /// Function of a property whose stat is a value per character level, valued by the
 /// parameter of the property (`str/lvl`, `dex/lvl`…).
-const PER_LEVEL: i32 = 17;
+pub(crate) const PER_LEVEL: i32 = 17;
 
 /// The stats the function `function` of a property gives without naming them in its row: the
 /// minimum damage of every hand and of a throw (5, `dmg-min`), their maximum damage (6,
@@ -37,9 +41,13 @@ fn implied_stats(function: i32) -> &'static [&'static str] {
 /// property (`dmg-fire`, `dmg-norm`…).
 const MAX_DAMAGE: i32 = 16;
 
-/// Functions of a property whose stat takes the parameter of the property as its layer: a
-/// class skill tab (10, `skilltab`) or a skill (22, `oskill`, `aura`).
-const LAYER_FROM_PARAM: [i32; 2] = [10, 22];
+/// Function of a property that gives levels to a skill tab (`skilltab`): its parameter is the
+/// class × 3 + the tab, the layer the item saves is the class × 8 + the tab.
+const SKILL_TAB: i32 = 10;
+
+/// Function of a property that gives levels to the skill of its parameter, its layer (`skill`,
+/// `oskill`, `aura`).
+const SKILL: i32 = 22;
 
 /// Function of a property whose stat takes the `val` of its row as its layer: the class of
 /// `item_addclassskills` (`sor`, `war`…), the element of `item_elemskill` (`fireskill`).
@@ -47,7 +55,28 @@ const LAYER_FROM_VAL: i32 = 21;
 
 /// Function of a property whose stat is a chance to cast a skill (`gethit-skill`): the skill is
 /// the parameter of the property, the chance its value and the level of the skill its maximum.
-const CHANCE_TO_CAST: i32 = 11;
+pub(crate) const CHANCE_TO_CAST: i32 = 11;
+
+/// The functions whose stats [`Properties::stats`] gives as an item saves them, with a value or a
+/// range: a plain stat (1, 3), a defense percent (2), a damage (5 to 7, 15, 16), a speed (8), a
+/// skill tab (10), a chance to cast a skill (11), a value per level (17), a class (21), a skill
+/// (22). A property can have several of them (15 then 16: the two ends of a damage).
+pub(crate) const STAT_FUNCTIONS: [i32; 14] = [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    SKILL_TAB,
+    CHANCE_TO_CAST,
+    15,
+    MAX_DAMAGE,
+    PER_LEVEL,
+    LAYER_FROM_VAL,
+    SKILL,
+];
 
 /// A property of a row of a table: its code, its parameter and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,8 +86,7 @@ pub struct Property {
     /// Its parameter, 0 if empty or not a number (a skill named in `sets.txt`: its
     /// identifier).
     pub param: i32,
-    /// Its value: the minimum of the row (the tables read give a fixed value, minimum and
-    /// maximum alike, but for a range of damage).
+    /// Its value: the minimum of the row, equal to its maximum for a fixed value.
     pub value: i32,
     /// The maximum of the row, the value of a maximum damage (function 16: the fire damage of
     /// the Ral rune, 5 to 30), the level of the skill of a chance to cast (function 11).
@@ -73,6 +101,22 @@ struct PropertyStat {
     stat: String,
     /// Value of the row (`val<n>`), 0 if empty.
     val: i32,
+}
+
+impl PropertyStat {
+    /// The layer of the stat, as an item saves it, for `property`: the `val` of its row for a
+    /// class or an element, the skill tab or the skill of the parameter, the skill × 64 + its
+    /// level for a chance to cast, 0 otherwise.
+    fn layer(&self, property: &Property) -> i32 {
+        let param = property.param;
+        match self.function {
+            LAYER_FROM_VAL => self.val,
+            SKILL_TAB => param / 3 * 8 + param % 3,
+            SKILL => param,
+            CHANCE_TO_CAST => (param << 6) + property.max,
+            _ => 0,
+        }
+    }
 }
 
 /// The stats of each property code.
@@ -106,13 +150,19 @@ impl Properties {
         Properties { by_code }
     }
 
+    /// The functions of the property code `code` (`func1` to `func7`, the empty ones left out),
+    /// `None` if the code is unknown.
+    pub(crate) fn functions(&self, code: &str) -> Option<Vec<i32>> {
+        let definitions = self.by_code.get(code)?.iter();
+        let functions = definitions.map(|definition| definition.function);
+        Some(functions.filter(|&function| function != 0).collect())
+    }
+
     /// The stats `property` gives, their identifiers from `tables`: each stat of its code and
     /// the stats its functions imply (see [`implied_stats`]), valued `param` by the function 17
     /// (a value per character level), `max` by the function 16 (a maximum damage) and `value`
-    /// otherwise, on the layer `val` of its row by the function 21 (a class, an element),
-    /// `param` by the functions 10 and 22 (a skill tab, a skill), the skill `param` × 64 + its
-    /// level `max` by the function 11 (a chance to cast, as an item saves it) and 0 otherwise;
-    /// none for an unknown code, a stat without name or unknown.
+    /// otherwise, on the layer an item saves (see [`PropertyStat::layer`]); none for an
+    /// unknown code, a stat without name or unknown.
     pub fn stats(&self, tables: &CodecTables, property: &Property) -> Vec<ItemStat> {
         self.by_code
             .get(&property.code)
@@ -132,12 +182,7 @@ impl Properties {
                     MAX_DAMAGE => property.max,
                     _ => property.value,
                 };
-                let layer = match definition.function {
-                    LAYER_FROM_VAL => definition.val,
-                    CHANCE_TO_CAST => (property.param << 6) + property.max,
-                    function if LAYER_FROM_PARAM.contains(&function) => property.param,
-                    _ => 0,
-                };
+                let layer = definition.layer(property);
                 Some(ItemStat { id, layer, value })
             })
             .collect()
@@ -253,7 +298,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_skill_property_gives_its_stat_with_the_class_the_element_the_skill_or_the_tab() {
+    fn a_skill_property_gives_its_stat_with_the_class_the_element_or_the_skill() {
         let stats = |code: &str, param: i32, value: i32| -> Vec<(i32, i32, i32)> {
             let property = Property {
                 code: code.to_owned(),
@@ -273,11 +318,34 @@ mod tests {
         assert_eq!(stats("sor", 0, 3), [(83, 1, 3)]);
         assert_eq!(stats("war", 0, 2), [(83, 7, 2)]);
         assert_eq!(stats("fireskill", 0, 2), [(126, 1, 2)]);
-        // functions 22 and 10: the layer is the parameter, a skill or a class tab
+        // function 22: the layer is the parameter, a skill
         assert_eq!(stats("oskill", 54, 2), [(97, 54, 2)]);
-        assert_eq!(stats("skilltab", 10, 1), [(188, 10, 1)]);
         // the other functions: no layer
         assert_eq!(stats("str", 7, 10), [(0, 0, 10)]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_skill_tab_with_a_range_gives_its_stat_on_the_layer_the_item_saves() {
+        // function 10: the parameter counts three tabs per class, the layer eight: the tab 2 of
+        // the Amazon (0), the tab 1 of the Paladin (3), the tab 2 of the Assassin (6)
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            for (param, layer) in [(2, 2), (10, 25), (20, 50)] {
+                let property = Property {
+                    code: "skilltab".to_owned(),
+                    param,
+                    value: 1,
+                    max: 3,
+                };
+                let stats = Properties::game(kind).stats(CodecTables::game(kind), &property);
+                let expected = ItemStat {
+                    id: 188,
+                    layer,
+                    value: 1,
+                };
+                assert_eq!(stats, [expected], "{kind:?}");
+            }
+        }
     }
 
     #[tag(unit)]

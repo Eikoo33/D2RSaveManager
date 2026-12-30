@@ -147,8 +147,10 @@ pub struct Adapters<P: Ports> {
     pub data: P::Data,
     /// The switch of the level of the logs.
     pub log_levels: P::LogLevels,
-    /// The log files.
+    /// The log files of the backend.
     pub log_files: P::LogFiles,
+    /// The log files of the overlay.
+    pub overlay_log_files: P::LogFiles,
     /// The opener of folders.
     pub folders: P::Folders,
     /// The Recycle Bin.
@@ -435,6 +437,7 @@ pub struct AppFacade<P: Ports> {
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
     log_files: P::LogFiles,
+    overlay_log_files: P::LogFiles,
     folders: P::Folders,
     trash: P::Trash,
     /// The folder of the logs of the data folder.
@@ -503,6 +506,7 @@ impl<P: Ports> AppFacade<P> {
             data: adapters.data,
             importing: AtomicBool::new(false),
             log_files: adapters.log_files,
+            overlay_log_files: adapters.overlay_log_files,
             folders: adapters.folders,
             trash: adapters.trash,
             logs_folder: logs_folder(&setup.data_dir),

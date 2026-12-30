@@ -35,6 +35,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 60,
+          "min": 50,
+          "place": "properties",
+          "value": 59
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -207,6 +217,24 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 75,
+          "min": 50,
+          "place": "properties",
+          "value": 71
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 30,
+          "min": 15,
+          "place": "properties",
+          "value": 29
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -255,6 +283,24 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 75,
+          "min": 50,
+          "place": "properties",
+          "value": 55
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 30,
+          "min": 15,
+          "place": "properties",
+          "value": 28
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -306,6 +352,24 @@
         "id": 6,
         "name": "Assassin"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 192
+        },
+        {
+          "inRange": true,
+          "line": 6,
+          "max": 9,
+          "min": 5,
+          "place": "properties",
+          "value": 9
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -487,6 +551,40 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 170,
+          "min": 140,
+          "place": "properties",
+          "value": 170
+        },
+        {
+          "inRange": true,
+          "line": 7,
+          "max": 70,
+          "min": 40,
+          "place": "properties",
+          "value": 42
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 15,
+          "min": 10,
+          "place": "properties",
+          "value": 11
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 15,
+          "min": 10,
+          "place": "properties",
+          "value": 15
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -612,6 +710,24 @@
         "id": 6,
         "name": "Assassin"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 198
+        },
+        {
+          "inRange": true,
+          "line": 6,
+          "max": 9,
+          "min": 5,
+          "place": "properties",
+          "value": 9
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -761,6 +877,24 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 15,
+          "place": "properties",
+          "value": 15
+        },
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 250,
+          "min": 150,
+          "place": "properties",
+          "value": 185
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -848,6 +982,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 29
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1008,6 +1152,40 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 120,
+          "min": 90,
+          "place": "properties",
+          "value": 120
+        },
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 10,
+          "min": 7,
+          "place": "properties",
+          "value": 9
+        },
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 10,
+          "min": 5,
+          "place": "properties",
+          "value": 6
+        },
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 15,
+          "min": 10,
+          "place": "properties",
+          "value": 10
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1053,6 +1231,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 200,
+          "min": 160,
+          "place": "properties",
+          "value": 183
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1237,6 +1425,24 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 12
+        },
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 20,
+          "min": 10,
+          "place": "properties",
+          "value": 15
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1273,6 +1479,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": -70,
+          "min": -90,
+          "place": "properties",
+          "value": -70
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1309,6 +1525,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": -70,
+          "min": -90,
+          "place": "properties",
+          "value": -70
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -2172,6 +2398,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 120,
+          "min": 90,
+          "place": "properties",
+          "value": 103
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -2618,6 +2854,40 @@
         "id": 6,
         "name": "Assassin"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 250,
+          "min": 200,
+          "place": "properties",
+          "value": 223
+        },
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 15,
+          "min": 8,
+          "place": "properties",
+          "value": 10
+        },
+        {
+          "inRange": true,
+          "line": 7,
+          "max": 15,
+          "min": 8,
+          "place": "properties",
+          "value": 12
+        },
+        {
+          "inRange": true,
+          "line": 6,
+          "max": 15,
+          "min": 8,
+          "place": "properties",
+          "value": 15
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,
@@ -2772,6 +3042,40 @@
         "id": 6,
         "name": "Assassin"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 250,
+          "min": 200,
+          "place": "properties",
+          "value": 230
+        },
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 15,
+          "min": 8,
+          "place": "properties",
+          "value": 14
+        },
+        {
+          "inRange": true,
+          "line": 7,
+          "max": 15,
+          "min": 8,
+          "place": "properties",
+          "value": 8
+        },
+        {
+          "inRange": true,
+          "line": 6,
+          "max": 15,
+          "min": 8,
+          "place": "properties",
+          "value": 14
+        }
+      ],
       "runeword": true,
       "setBonuses": [],
       "setItemId": null,

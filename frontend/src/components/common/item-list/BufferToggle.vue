@@ -2,16 +2,16 @@
 import { computed } from 'vue'
 import type { ItemRecord } from '../../../api'
 import { t } from '../../../i18n'
-import { BUFFER_ICON, bufferEntryOf, toggleBuffer } from '../../../moveBuffer'
-import { isPickable } from '../../../selection'
+import { BUFFER_ICON, bufferEntryOf, isBufferable, toggleBuffer } from '../../../moveBuffer'
 
 /**
  * Buffer button on the row of an item: puts it in the buffer, or removes it if it is there (cyan). Only for an item
  * that the buffer accepts: the same locations as the selection checkbox, and never a compact item (rune, gem, potion…),
  * which does not leave its file. The click does not select the row.
+ * `toggle` replaces the click, on a page without toasts (the overlay).
  * Framed icon button (`small`), an exception to the rule of the `ghost` icon buttons.
  */
-const props = defineProps<{ item: ItemRecord }>()
+const props = defineProps<{ item: ItemRecord; toggle?: (item: ItemRecord) => unknown }>()
 
 /** the item is in the buffer */
 const inBuffer = computed(() => !!bufferEntryOf(props.item.id))
@@ -20,14 +20,14 @@ const label = computed(() => (inBuffer.value ? t('buffer.remove') : t('buffer.pu
 
 <template>
   <button
-    v-if="isPickable(item) && !item.compact"
+    v-if="isBufferable(item)"
     type="button"
     class="small buffer-toggle"
     :class="{ on: inBuffer }"
     :title="label"
     :aria-label="label"
     :aria-pressed="inBuffer"
-    @click.stop="toggleBuffer(item)"
+    @click.stop="(toggle ?? toggleBuffer)(item)"
   >
     <svg viewBox="0 0 24 24" aria-hidden="true"><path v-for="d in BUFFER_ICON" :key="d" :d="d" /></svg>
   </button>

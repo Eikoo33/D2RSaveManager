@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "item:2b7c43c3",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2b7c43c3",
@@ -89,6 +90,7 @@
         },
         {
           "key": "item:a3a95457",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a3a95457",
@@ -154,6 +156,7 @@
         },
         {
           "key": "item:89475e5d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "89475e5d",
@@ -219,6 +222,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#171",
@@ -274,6 +278,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#145",
+          "catalogueKey": "rune:r11",
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#145",
@@ -329,6 +334,7 @@
         },
         {
           "key": "item:e730ad0e",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e730ad0e",
@@ -388,6 +394,7 @@
         },
         {
           "key": "unique:345",
+          "catalogueKey": "unique:345",
           "items": [
             {
               "id": "66bc4e0f",
@@ -424,6 +431,32 @@
                   "Fire Resist -30%",
                   "Poison Resist +70%",
                   "Level 3 Venom (6/20 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 132,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 26,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -488,6 +521,32 @@
                   "Poison Resist +70%",
                   "Level 3 Venom (5/20 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 140,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 27,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -519,6 +578,7 @@
         },
         {
           "key": "set:51",
+          "catalogueKey": "set:51",
           "items": [
             {
               "id": "db749517",
@@ -582,6 +642,7 @@
         },
         {
           "key": "unique:373",
+          "catalogueKey": "unique:373",
           "items": [
             {
               "id": "3de589c4",
@@ -614,6 +675,16 @@
                   "+103% Enhanced Defense",
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (5/11 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 103,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -674,6 +745,16 @@
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (11/11 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 101,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -733,6 +814,16 @@
                   "Increase Maximum Mana 5%",
                   "Level 3 Venom (5/11 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 100,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -764,6 +855,7 @@
         },
         {
           "key": "item:/Lydia#69edc693",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#69edc693",

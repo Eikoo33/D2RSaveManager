@@ -304,6 +304,11 @@ Order of the checks of a move:
 
 The mule pattern is the setting [`muleRegex`](configuration.md#muleregex).
 
+| Side | Function | Used by |
+|---|---|---|
+| front end | `isMule` of `store.ts` | the screens |
+| `d2r-app` | `settings::mule_pattern::MulePattern::is_mule` | the [spare copies](#spare-copies) |
+
 ## Saves backup
 
 | Crate | Module or type | What it does |
@@ -572,7 +577,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 |---|---|---|
 | `d2r-app` | `data::data_export` (`export_data`) | the use case of the export: the files of the data folder, a manifest dated by the clock, the zip named `d2r-save-manager-data-YYYYMMDD-HHMMSS.zip` in local time |
 | `d2r-app` | `data::data_folder` (`DataFolder`, `DataFile`) | the port to the data folder as a whole, and the files an export holds, each with its path |
-| `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the files from the disk as they are, a missing one skipped, and writes the zip, its `manifest.json` first |
+| `d2r-infra` | `data_folder` (`FsDataFolder`) | reads the files from the disk as they are, a missing one skipped. It lists separately the logs of the overlay that cannot be read (`ExportedFiles`). It writes the zip, its `manifest.json` first |
 | `d2r-app` | `data::data_import` (`DataImport`, `CheckedImport`) | the use case of the import: `check`, `inspect` and `write` (below) |
 | `d2r-app` | `data::data_folder` (`DataFolder::unzip`, `read_manifest`, `check`, `exists`, `write`) | the port reads the entries of a zip, its manifest and each file by the reader of its kind. It also writes a file |
 | `d2r-app` | `data::data_folder` (`DataFolder::trophies`, `write_trophies`) | the port reads the trophies of a mode, and replaces them with the list the import merged |
@@ -589,7 +594,7 @@ The information line logged per restore: `<Name> restored from the backup <day> 
 
 **`DataImport`**:
 
-- `check` reads the manifest, the path and the content of each file of the zip, before any write;
+- `check` reads the manifest, the path and the content of each file of the zip, before any write. It checks the path of the logs of the overlay (`DataFile::OverlayLog`), but not their content. It then leaves them out;
 - `inspect` compares them with the data folder;
 - `write` writes them in the order of the zip, and counts the finds of each collection before and after.
 
@@ -664,7 +669,7 @@ Then:
 
 | Refusal | Error | API code |
 |---|---|---|
-| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read | `UnreadableDataFile` | [`DATA_EXPORT_FAILED`](api.md#data-export-failed) (500) |
+| a file of the data folder, or the folder of the favourite lists of a mode, that cannot be read. A log of the overlay is excepted | `UnreadableDataFile` | [`DATA_EXPORT_FAILED`](api.md#data-export-failed) (500) |
 | an import that is not an export (below) | `DataImportError::NotAnExport` | [`DATA_IMPORT_NOT_AN_EXPORT`](api.md#data-import-not-an-export) (400) |
 | an import: a file its reader refuses | `DataImportError::UnreadableFile` | [`DATA_IMPORT_UNREADABLE_FILE`](api.md#data-import-unreadable-file) (400) |
 | an import: a file that cannot be written | `DataImportError::WriteFailed` | [`DATA_IMPORT_WRITE_FAILED`](api.md#data-import-write-failed) (500) |
@@ -690,6 +695,7 @@ The lines logged, category `data`:
 | Level | Line |
 |---|---|
 | `INFO` | `Data exported: <n> files, <n> bytes` |
+| `WARN` | `Log of the overlay left out of the data export: <path>: <reason>` |
 | `ERROR` | `The data cannot be exported: <path>: <reason>` |
 | `INFO` | `Data import inspected: <n> files, exported by version <version>` |
 | `INFO` | `The data import is refused: <reason>` |
@@ -720,11 +726,14 @@ The lines logged, category `data`:
 | Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, it uses the game text `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
 | Name of a magic item | `d2r-core` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| Lines of an item described from its row | `d2r-core` | `describe::table_rows` | gives the lines of a unique item or of a set item from its row, with the ranges. See [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
+| Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
 | Sockets in the searched text | `d2r-app` | `append_item` of `scan::search_index` | writes the searched text of an item. It adds the text of the sockets when `DescribedItem.sockets` is above 0 |
 | Sockets in the searched text | `d2r-core` | `search::parse_query` | reads a query. It joins a number and the word of the sockets that follows it into one phrase (below) |
 | Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
-| Required level | `d2r-core` | `describe::required_level` | computes the required level |
+| Required level | `d2r-core` | `describe::required_level` | computes the required level. The [base of an item described from the tables](#base-of-an-item-described-from-the-tables) uses its functions `complete_level` and `skill_level` too |
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
 | Required strength and dexterity | `d2r-core` | `placement::attributes::given_stats` | lists the statistics an item gives |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
@@ -766,6 +775,124 @@ Three computations read this list:
 - `every_magic_affix_of_the_game_has_a_text_in_english_and_in_french` (`describe/name.rs`) checks every key of `magicprefix.txt` and `magicsuffix.txt`, in both kinds of game.
 - `the_prefix_tainted_of_the_expansion_is_named_by_its_text` (same file) checks the key `Tainted` of the Expansion.
 
+### Values in the game texts
+
+A game text holds conversions, such as `%+d` in `%+d to Life`. The function `format` of `d2r-core` `describe/text_format.rs` replaces each conversion with a value. The type `Arg` holds this value.
+
+| Value | What it is | With `%+d` | With `%d` |
+|---|---|---|---|
+| `Arg::Int` | a number | `+15`, `-5` | `15`, `-5` |
+| `Arg::Range`, lowest value 0 or more | the lowest and the highest value of a range | `+(150-200)` | `(150-200)` |
+| `Arg::Range`, lowest value below 0 | the same | `(-90 – -70)`, `(-10 – 20)` | `(-90 – -70)`, `(-10 – 20)` |
+| `Arg::Range`, two equal ends | the same | `+7`, `-7` | `7`, `-7` |
+| `Arg::Fraction` | the number `numerator / 2^bits` | `+1.25`, `-0.5` | `1.25`, `-0.5` |
+| `Arg::Text` | a text | the text, cleaned by `plain` | the same |
+
+- `%i`, `%u`, `%s` and the positional conversions `%0` to `%9` write a value like `%d`.
+- `%%` writes `%`. It takes no value.
+- `plain` cleans a text in three ways:
+  - it keeps the first gender variant (`[ms]`, `[fs]`…);
+  - it removes the colour codes;
+  - it removes the spaces and the control characters at both ends (up to U+0020). A no-break space stays.
+- When a range starts below 0, its dash has a space on each side. The spaces keep the dash apart from the minus signs. The component `RollsList` of the front end writes the ends of such a range the same way.
+- `format` does not sort the ends of a range. The caller gives the lowest one first.
+- `format` never rounds a fraction. It writes no useless zero at the end. `16 / 2^3` gives `2`, and `1 / 2^3` gives `0.125`.
+- `Arg::Fraction` carries the language of the text. The function `decimal_separator` gives the decimal separator of a language. It is a point in English and a comma in French.
+
+### Lines of an item described from its row
+
+`d2r-core` `describe/table_rows.rs` describes the properties of a row of `uniqueitems.txt` or `setitems.txt`. The route [`GET /reference`](api.md#item-described-from-the-tables) serves these lines through `describe_reference`.
+
+[`describe_reference`](#whole-description-of-an-item-from-the-tables) joins two readings of a row. Two functions give these readings. Neither one calls the other:
+
+| Function | What it reads | What it gives |
+|---|---|---|
+| `ItemDescriber::describe_rows` | all the properties of an item together | the lines, with the ranges |
+| `Properties::effect`, see [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) | one property alone | what a saved item would hold, with the minimum of a range |
+
+| Function or type | What it does |
+|---|---|
+| `ItemDescriber::describe_rows(rows, language)` | the lines of a list of properties. Each property comes with its index in its row |
+| `RowsDescription` | `lines`, in the order of the game. `without_line` gives the index of each property without line, and the reason |
+| `RowLine` | `text`, and `range` when the line has one range |
+| `WithoutLine::NoText` | the game has no text for the property |
+| `WithoutLine::OtherFunction` | a function of `OTHER_FUNCTIONS`: 12, 14, 19, 20, 23, 24 or 36. `Properties::effect` reads it |
+| `WithoutLine::UnknownCode` | the code has no row in `properties.txt` |
+| `WithoutLine::UnknownValue` | the row does not tell the value that the card shows, or neither `STAT_FUNCTIONS` (`properties.rs`) nor `OTHER_FUNCTIONS` holds the function |
+
+`describe_rows` leaves out more properties than `Properties::effect`. These are the properties of the unique and set items without line:
+
+| Property | `describe_rows` | `Properties::effect` | Expansion | Reign of the Warlock |
+|---|---|---|---|---|
+| no text in the game | `NoText` | its statistics | 42 | 42 |
+| a function of `OTHER_FUNCTIONS`, except the next row | `OtherFunction` | its effect | 92 | 93 |
+| a monster without a name (function 24) | `OtherFunction` | `None` | 0 | 1 |
+| a code without row in `properties.txt` | `UnknownCode` | `None` | 4 | 44 |
+| a skill cast at the level 0 | `UnknownValue` | `None` | 7 | 7 |
+
+The last three rows are all the `None` of `Properties::effect`: 11 in the Expansion and 52 in Reign of the Warlock.
+
+The description of a saved item and the one of a row share the same code. A line is built once, from the values that each statistic can take. Nothing describes a row at its minimum, then at its maximum. The two results could have different lines.
+
+```mermaid
+flowchart LR
+  I[saved item] --> P[describe_properties]
+  T[row of a table] --> R[describe_rows]
+  T --> W[describe_reference]
+  P -->|"one value, PerLevel::At(level)"| L[described_lines]
+  R --> S[lines_as_saved]
+  W --> S
+  S -->|"a range, PerLevel::Rule"| L
+  L --> C[lines, with their range and their stats]
+```
+
+| Function or type | File in `describe/` | What it does |
+|---|---|---|
+| `Span` | `span.rs` | the values of a statistic, from `min` to `max`. They are equal for a saved item |
+| `SpanStat` | `stats.rs` | a statistic with its `Span`. `rolls` lists the properties whose rolls give its values. It is empty for a fixed value |
+| `SpanStat::always_equals` | `stats.rs` | whether two statistics have the same value in every copy: equal spans and the same `rolls`. The groups and the pairs read it |
+| `ItemDescriber::described_lines` | `stats.rs` | merges the statistics, joins the pairs and the groups, then sorts the lines |
+| `only_range` | `stats.rs` | the range of a line, when it writes exactly one |
+| `PerLevel` | `stats.rs` | how a value per level is written: at a level of character, or as its rule |
+| `ItemDescriber::per_level_rule` | `stat.rs` | the text of a rule, with an `Arg::Fraction`, followed by the string `ModStre10c` ("Per Level") |
+| `rows_stats` | `table_rows.rs` | the statistics of each property of a list (`RowStats`). For a property without statistics, the reason. `describe_rows` and `described_properties` call it |
+| `lines_as_saved` | `table_rows.rs` | the lines of these statistics, in the order of a save |
+| `row_stats` | `table_rows.rs` | the statistics of a property. It calls `Properties::stats` twice: for the lowest value, then for the highest. The highest value is the maximum when `Properties::roll` says that the property is a roll. Otherwise it is the minimum again |
+| `with_known_value` | `table_rows.rs` | refuses a property whose row does not give the value shown. See the cases below |
+
+`with_known_value` refuses three cases:
+
+- a skill cast at the level 0;
+- a value per level without parameter, when the minimum and the maximum differ. When they are equal, they give the value;
+- a range that starts below 0 and ends at 0 or above.
+
+`RowLine.range` holds the numbers that the text writes:
+
+| Line | `range` |
+|---|---|
+| fixed, or per level | `None` |
+| one roll, even for several statistics | the range of the roll |
+| several rolls added on the same statistics, `All Resistances +(11-25)` | the range of the sum |
+| a damage with one end rolled, `Adds 1-(12-15) lightning damage` | the range of this end |
+| a damage with both ends rolled, `Adds (5-10)-(20-30) damage` | `None`: one range cannot express both |
+| a text that shows another number than the saved one | the range after the conversion of `shown` (`stat.rs`): 10 to 20 for a reduction from -20 to -10 |
+
+Before it builds the lines, `lines_as_saved` sorts the statistics by identifier, then by layer. A save holds them in this order.
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_unique_and_set_item_is_described` | `tests/table_rows_of_the_game.rs` | every row of both kinds of game: the number of lines, of ranges and of properties without line, for each reason. Both ends of a range give the same statistics |
+| `every_own_bonus_of_a_set_item_is_described` | the same file | each own set bonus gives one line |
+| `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `tests/table_rows_reference_saves.rs` | for each unique and set item of the reference saves, the row gives the lines of the item. The values of the item replace the ranges |
+
+The last test has limits:
+
+- It reads the statistics of the item alone, without its set bonuses and its sockets.
+- It compares a value per level by its place only.
+- It names nine items whose fixed values are not those of their row in Reign of the Warlock. Their lines are those of the row of the Expansion.
+- It only counts the items whose row has a property that `describe_rows` leaves out. It does not compare their lines.
+- It names one item that misses a value rolled by its row, The Atlantean. It does not compare its lines.
+
 ### Ligatures in the searched text
 
 `word_list` of `d2r-core` `search` cuts a text into words, in these steps:
@@ -776,19 +903,19 @@ Three computations read this list:
 
 Both sides of the search go through `word_list`:
 
-- `words` calls it for the searched text of an item;
+- `words` calls it for the searched text of an item. It also calls it for the name of an entry of the catalogue. `search_names` of `d2r-core` `collection_catalogue/search.rs` searches these names.
 - `parse_query` calls it for each part of the query, through `alternative`.
 
 `normalize` itself keeps the ligatures, because it also gives the keys of the runewords. The search must not change them:
 
 | Use of `normalize` | Function | File |
 |---|---|---|
-| key of the group of a runeword | `group_key` | `d2r-app` `scan/item_search.rs` |
+| key of the group of a runeword | `copies_key` | `d2r-app` `scan/item_search.rs` |
 | copies of a runeword, found by its name | `runeword_info` | `d2r-app` `scan/read_queries.rs` |
 | key of a runeword in the catalogue of the collection, from its English name | `build` | `d2r-core` `collection_catalogue.rs` |
 | entry of a runeword in the catalogue, found by its name in the language of the items | `of_entries` (the index), `key_of` (the reading) | `d2r-core` `collection_catalogue.rs` |
 
-The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize`, and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
+The filters of the front end go through `normalizeSearchText` of `frontend/src/searchText.ts`. It makes the replacements of `normalize` (`plainText`, same file), and writes the ligatures as two letters. It does not cut the text into words. No sort uses it.
 
 `nameFilter`, in the same file, serves the filter of the characters and "Find by name". It first cuts the text into parts, at the spaces. It then cuts each part into words, at every character that is neither a letter nor a digit. It looks for each part anywhere in the name. The steps and the callers of both functions are in [frontend.md](frontend.md#shared-helpers).
 
@@ -859,6 +986,9 @@ Where the rules come from, in the repository:
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
 | Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
+| Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
+| Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
 | Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
@@ -880,6 +1010,13 @@ Where the rules come from, in the repository:
 | Requirements | `d2r-core` | `placement::attributes` | the effective strength and dexterity of a wearer, read by `check_equip` |
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
+
+The fields of `ItemBase` read from optional columns:
+
+| Field | Value | `None` when |
+|---|---|---|
+| `defense`, `throw_damage` | the two ends | one of the two columns is empty, negative, invalid, or missing from the table of the base |
+| `durability` | the number of the column | the column is empty, negative, invalid, or missing from the table of the base |
 
 `first_free_slot` tries the slots one by one, in the order of their numbers. `Character.weapon_set_in_hand` is the weapon set in hand at the last save. The two hands of the other set come last. When no slot takes the item, the refusals it met decide which one it returns:
 
@@ -940,6 +1077,167 @@ These tests of `placement/equipment.rs` check `first_free_slot`:
 | `the_mercenary_gets_the_first_free_slot_its_own_rules_allow` | a cap, an armour and a spear for a desert mercenary, then a second armour | the head, the torso and the right hand, then refused, `EquipRefusal::SlotTaken` |
 | `the_mercenary_refuses_what_its_rules_refuse_on_every_slot` | a ring, a sword and an Amazon spear for a desert mercenary | refused, `EquipRefusal::MercenaryCannotUse`, and `EquipRefusal::ClassRestricted` for the Amazon spear |
 | `the_free_hand_of_a_barbarian_mercenary_gives_the_rule_of_the_hands` | a sword next to a two-handed sword | refused, `EquipRefusal::NeedsBothHands` |
+
+### Base of an item described from the tables
+
+`ItemDescriber::reference_base(key, language)` describes a unique or set item without an item of a save. It reads the tables of its describer. These tables are those of the kind of game given to `ItemDescriber::game(kind)`.
+
+| Type of `describe::reference_base` | What it is |
+|---|---|
+| `ReferenceBase` | the base part: names, size, requirements, defense, damage, durability |
+| `BaseRange` | the two ends `min` and `max` of the defense or of a damage |
+| `ReferenceBaseError` | the reason of a refusal (below) |
+
+Some fields of `ReferenceBase` have the name of a field of `DescribedItem`. They have the same meaning and the same values, except those listed below.
+
+The key is the one of the catalogue of the collection: `unique:<id>` or `set:<id>`. `reference_base` does not ask the catalogue. So it also describes an item that the catalogue leaves out.
+
+| Error | When |
+|---|---|
+| `UnknownItem { key }` | the key names no unique nor set item of the tables |
+| `UnknownBase { key, code }` | the tables have the row, not its base |
+
+The key of a rune or of a runeword gives `UnknownItem`. An identifier with another spelling than in the catalogue, such as `unique:0217`, gives it too. Dreadfang gives `UnknownBase` in the Expansion, because its `code` is empty there.
+
+An owned item and an item described from the tables share these functions:
+
+| Function | What it computes | From |
+|---|---|---|
+| `required_level::complete_level` | the required level | the level of the quality, the level of the base, the highest level of what the item carries, the levels added |
+| `ItemDescriber::skill_level` | the highest level required by the skills that the item gives | the statistics 97 and 107 (below) |
+| `RequiredAttributes::of_base` | the required strength and dexterity | the base, the requirement percent, the ethereal state, the requirements of the socketed items |
+| `ItemDescriber::required_class` | the required class, with its name | the base |
+| `described_item::quality` | the key and the label of a quality | the quality |
+
+`skill_level` counts a level for each skill that these statistics give:
+
+| Statistic | Level counted |
+|---|---|
+| 97, `item_nonclassskill` | the required level of the skill, plus 6 |
+| 107, `item_singleskill` | the required level of the skill |
+
+An owned item holds these statistics. For an item described from the tables, the properties of its row give them.
+
+`fixed_requirement_percent` gives the requirement percent of a row. It adds up the statistic 91 of the properties whose two bounds are equal. It reads this statistic through `Properties::stats`.
+
+These fields differ from `DescribedItem`:
+
+| Field | Difference |
+|---|---|
+| `defense` | the range of the base. `DescribedItem.defense` is one number, the saved one. Neither counts the Enhanced Defense of the item. A copy with an Enhanced Defense holds the highest value of the base plus 1, so it is above the range |
+| `level_req` | a skill picked at random does not count. It counts for an owned copy, which holds the skill picked. The result is the same today: Ormus' Robes asks 75 in both cases |
+| `max_durability` | `None` for 0. `DescribedItem.max_durability` can be 0 |
+| `key`, `one_hand_damage`, `two_hand_damage`, `throw_damage` | `DescribedItem` has none of them |
+
+In Rust, `max_durability` of `ReferenceBase` is an unsigned integer.
+
+Tests:
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `d2r-core` `tests/reference_base.rs` | every unique and set item of the catalogue of each kind of game, with the numbers of items |
+| `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the owned items of the reference saves that are not ethereal. An item whose base is not the one of its row is only named (Goldwrap) |
+| `the_defense_of_the_owned_ethereal_armours_is_half_more_than_that_of_their_base` | same file | the saved defense of the eleven ethereal armours of the reference saves. Five have an Enhanced Defense: theirs is `ethereal_value(max + 1)`, `max` being the highest defense of the base. The defense of the six others is between `ethereal_value(min)` and `ethereal_value(max)` |
+| `an_ethereal_armour_has_half_more_defense_than_its_base` | `describe/reference_base.rs` | `base_part` with the ethereal state forced on Skullder's Ire, since no armour is always ethereal: 337 to 364 instead of 225 to 243 |
+| the tests of the module | `describe/reference_base.rs` | named items: an armour, weapons, a bow, a thrown weapon, a shield, a class item, a set item, two uniques whose skill raises the required level |
+
+### Whole description of an item from the tables
+
+The rule: [Whole description of an item from the tables](../functional/business-rules.md#whole-description-of-an-item-from-the-tables).
+
+`ItemDescriber::describe_reference(key, language)` gives the whole description of a unique or set item. It is in `d2r-core` `describe/reference.rs`. It returns the same errors as `reference_base` (`ReferenceBaseError`).
+
+The route [`GET /reference`](api.md#item-described-from-the-tables) serves this description:
+
+| Crate | Function | What it does |
+|---|---|---|
+| `d2r-http` | `router::collection::reference` | reads the parameter `key` and the snapshot |
+| `d2r-app` | `collection::reference_item::reference_item` | calls `describe_reference` with the kind of game and the item language of the snapshot |
+| `d2r-app` | `collection::collection_error_reports` | gives [`NOT_FOUND`](api.md#not-found) to both errors, with the text `error.notFound.reference` |
+
+```mermaid
+flowchart TD
+  K[key] --> R["row_and_base<br/>row and base"]
+  R --> D["described_properties<br/>properties of the row,<br/>own bonuses that always count"]
+  R --> S["described_set_bonuses<br/>set items only"]
+  S -->|each group of bonuses| D
+  D --> P[lines, sockets, ethereal state, number not described]
+  P -->|ethereal state| B["base_part<br/>names, size, requirements, base values,<br/>half more defense and damage if ethereal"]
+  P --> I[ReferenceItem]
+  B --> C["describe_reference<br/>durability: none if indestructible,<br/>else halved plus 1 if ethereal"]
+  P -->|indestructible, ethereal state| C
+  C --> I
+  S --> I
+```
+
+| Type of `describe::reference` | What it is |
+|---|---|
+| `ReferenceItem` | the description. Its field `base` is a `ReferenceBase` |
+| `ReferenceProperty` | a line: `text`, `min`, `max` |
+| `ReferenceSetBonus` | a group of bonuses: `pieces`, `full`, `own`, `lines` |
+
+- The JSON writes the fields of `base` at the same level as the other fields of the description.
+- A line has `min` and `max` when it has one range. Otherwise the JSON leaves them out.
+
+Three fields tell the kind of a group:
+
+| Group | `pieces` | `full` | `own` |
+|---|---|---|---|
+| own bonuses by number of pieces | the number | `false` | `true` |
+| own bonuses by given piece | left out of the JSON | `false` | `true` |
+| partial bonuses of the set | the number | `false` | `false` |
+| bonuses of the full set | left out of the JSON | `true` | `false` |
+
+`base_part` gives the durability of the base. `describe_reference` then changes it:
+
+| Item | `max_durability` |
+|---|---|
+| indestructible, ethereal or not | `None` |
+| always ethereal, not indestructible | half that of the base, rounded down, plus 1 |
+| other | that of the base |
+
+An item is indestructible when its statistics hold `item_indesctructible`.
+
+How `described_properties` reads a list of properties:
+
+1. `rows_stats` gives the statistics of the properties it can read.
+2. `Properties::effect` reads the others (`WithoutLine::OtherFunction`).
+3. The statistics of these effects join the first ones. So `lines_as_saved` puts the charges, the indestructible line and the monster at the place of a saved item.
+4. `insert_line` (`stats.rs`) adds the text of a random skill or class. The line takes the priority of the statistic that a save would hold.
+5. `undescribed` counts the properties that cannot be described.
+
+A property counts in `undescribed` in one of these cases:
+
+- its code is unknown;
+- its value is unknown;
+- `Properties::effect` gives `None`.
+
+| Function | File | What it does |
+|---|---|---|
+| `ItemDescriber::row_and_base` | `reference_base.rs` | the row of a key and its base. `reference_base` calls it too |
+| `ItemDescriber::base_part` | `reference_base.rs` | builds the `ReferenceBase` of a row. For an ethereal item, it lowers the required strength and dexterity by 10. It raises the defense and the damage by half |
+| `ethereal_value` | `codec_tables.rs` | raises a defense or a damage by half, rounded down. `Weapon::damage` calls it too, for the damage of a wearer |
+| `UniquesAndSets::own_bonus_condition` | `uniques_and_sets.rs` | what an own bonus list needs: `OwnBonusCondition::Pieces` or `OwnBonusCondition::Piece`. `placement::attributes` calls it too, for the statistics of a wearer |
+| `SetItemDef::permanent_bonuses` | `uniques_and_sets.rs` | the own bonuses that always count: those of an item whose `add func` is empty. `describe_reference` reads them with the properties of the row |
+| the text `setBonus.withPiece` | `translations/en.json`, `fr.json` | the line of a bonus followed by the piece it needs |
+
+Tests:
+
+| Test | File | What it checks |
+|---|---|---|
+| `every_unique_and_set_item_of_the_catalogue_is_described`, `every_unique_and_set_item_of_the_tables_is_described` | `tests/reference_items.rs` | every item of both kinds of game: the numbers of lines, of ranges, of groups of bonuses and of properties not described |
+| `the_two_set_items_without_a_list_show_their_own_bonuses_among_their_properties` | same file | the exact list of the items whose own bonuses have an empty `add func`. Then every property line of these two items, in English and in French |
+| `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description` | `tests/table_rows_reference_saves.rs` | the items of the reference saves that `describe_rows` does not describe whole |
+| `an_item_always_ethereal_has_the_requirements_of_its_copy` | same file | the required strength and dexterity of the saved Ethereal Edge and Wraithflight. The description of Ethereal Edge has no durability, that of Wraithflight has 9. Each copy holds the durability that `reference_base` gives |
+| `an_item_always_ethereal_has_half_more_damage_than_its_base` | `describe/reference.rs` | the damages of the four uniques that are always ethereal |
+| `an_ethereal_item_has_half_more_defense_or_damage_rounded_down` | `codec_tables.rs` | `ethereal_value` on 0, 1, 6 and 7: 0, 1, 9 and 10 |
+| `an_indestructible_item_has_no_durability_and_keeps_its_line` | `describe/reference.rs` | Immortal King's Stone Crusher and Crown of Ages |
+| `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | `tests/table_rows_reference_saves.rs` | the own bonuses of the saved set items |
+| `some_reference_items_match_their_golden_file_in_every_language` | `tests/golden_reference.rs` | the whole description of twelve items |
+| `an_item_that_no_save_holds_is_described_in_the_language_of_the_items` | `d2r-app` `collection/reference_item.rs` | Gheed's Fortune in French, with the interface in English |
+| `the_item_is_read_in_the_tables_of_the_mode_shown` | same file | Dreadfang: described in Reign of the Warlock, refused in the Expansion |
+| `every_unique_and_set_item_described_from_the_tables_respects_the_contract` | `d2r-http` `router/collection/tests.rs` | the answer of the route for every unique and set item of the catalogue of each kind of game, against `openapi.yaml` |
+| golden files `reference-*` and `error-reference-*` | `backend/testdata/golden/api/` | the route, through the assembled application |
 
 ### Tables of each kind of game
 
@@ -1098,13 +1396,16 @@ The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `co
 
 | Where | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| search results | `d2r-app` | `scan/item_search.rs` `group_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
+| search results | `d2r-app` | `scan/item_search.rs` `group_key`, through `copies_key` | the key of the row of a runeword (below). The row is `ItemGroup`, its key `ItemGroup.key` |
+| lists of the overlay | front end | `itemGroups.ts` `groupKey` | the same key, for an item of a favourite list, of the buffer, or of the two lists of the spare copies. The card of the overlay uses it to ask for the row |
 | box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies of a runeword of a category (below) |
 | box of the copies | `d2r-app` | `scan/sets_and_uniques_dto.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
 | route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`. A missing parameter is [`MISSING_PARAMETER`](api.md#missing-parameter) (400) |
 | no copy | `d2r-app` | `read_queries::NotFound::Runeword` | [`NOT_FOUND`](api.md#not-found) (404), text `error.notFound.runeword` |
 
 The key of the row of a runeword is `runeword:<normalized name>:<category key>`, such as `runeword:spirit:shld`. `search::normalize` writes the name in lower case, without accents.
+
+This key changes with the item language. `ItemGroup.catalogue_key` does not change. It holds the key of the entry of the collection, such as `runeword:spirit`. `search_items` finds it with `Catalogue::key_of`, from the first copy of the row (see [An item and its entry](#an-item-and-its-entry)).
 
 `runeword_info` keeps the copies:
 
@@ -1115,6 +1416,174 @@ The key of the row of a runeword is `runeword:<normalized name>:<category key>`,
 It sorts them by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 
 The name asked is in the item language, as `DescribedItem.name` is. The same runeword has another name in another item language.
+
+### Properties of an item read from its row alone
+
+`d2r-core` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item. It reads one property at a time. The lines of a whole item, with their ranges, come from `describe_rows`: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+
+| Function or type | What it does |
+|---|---|
+| `Properties::effect(tables, skills, base, property)` | the `Effect` of a `Property` on an item of the base `base`. `None` means that the tables cannot describe it |
+| `Effect::Stats` | the statistics, as an item saves them. The describer writes their lines (`ItemDescriber::describe_stats`) |
+| `Effect::Sockets` | the lowest and the highest number of sockets. Both stop at `ItemBase.max_sockets` |
+| `Effect::Ethereal` | the ethereal flag of the item |
+| `Effect::RandomSkill` | the number of levels, and the class of the skills the game can pick |
+| `Effect::RandomClassSkills` | the number of levels |
+| `ItemDescriber::random_skill_text`, `ItemDescriber::random_class_skills_text` (`describe/random_skills.rs`) | the texts of the last two effects |
+
+Each function of `properties.txt` has one treatment:
+
+| Function | Effect | Constant |
+|---|---|---|
+| 12 | `RandomSkill` | `RANDOM_SKILL` |
+| 14 | `Sockets` | `SOCKETS`, of `properties/ranges.rs` |
+| 19 | `Stats`. The layer is skill × 64 + level. The value is charges × 256 + charges | `CHARGES` |
+| 20 | `Stats`, with `item_indesctructible` | `INDESTRUCTIBLE` |
+| 23 | `Ethereal` | `ETHEREAL` |
+| 24 | `Stats`. The layer is the parameter | `MONSTER_OR_STATE` |
+| 36 | `RandomClassSkills` | `RANDOM_CLASS` |
+| the functions of the list `STAT_FUNCTIONS` | `Stats`, given by `Properties::stats` | `STAT_FUNCTIONS`, of `properties.rs` |
+| any other | `None` | |
+
+- When the game picks a value, `Effect::Stats` holds its minimum. `Properties::roll` gives its range.
+- `STAT_FUNCTIONS` (`properties.rs`) lists the functions whose statistics `Properties::stats` gives. `describe_rows` reads the same list.
+- `NAMED_MONSTER` is the one monster that `describe/stat.rs` can name (`monster_name`). The two change together.
+- Each `None` of an item is a property that the tables cannot describe. The number of `None` is the number of these properties.
+
+The parameter of the function 17 can be empty. Each function of the code then takes its own value:
+
+| Function of the code | Value for an empty parameter |
+|---|---|
+| `Properties::stats` | 0 |
+| `Properties::effect` | the minimum, only when the function 17 is the first function of the property code |
+| `describe_rows` | the same, but only when the minimum equals the maximum |
+
+The function 17 of `dmg-cold` comes last: its value stays 0.
+
+Two tests check the number of properties of each effect, in both kinds of game:
+
+| Test | Table |
+|---|---|
+| `every_property_of_the_unique_items_is_described_or_counted` | `uniqueitems.txt` |
+| `every_property_of_the_set_items_is_described_or_counted` | `setitems.txt` |
+
+### Ranges of the variable values of an item
+
+`d2r-core` `properties/ranges.rs` tells whether a property is a roll, and where an item saves its value.
+
+| Function or type | What it does |
+|---|---|
+| `properties::Properties::roll(tables, property)` | the `Roll` of a `Property`, or `None` when it is not one. The statistics are found by `CodecTables::stat_id` |
+| `Roll` | `carrier` says where the value is saved. `min` and `max` are its range |
+| `Carrier::Stats` | the value is on a statistic. `ids` lists the statistics that can hold it. `layer` is their parameter, as the save holds it |
+| `Carrier::Sockets` | the value is `Item.total_sockets` |
+
+The module `properties::columns` reads the properties of a row. `RunewordDef.properties` holds those of a runeword.
+
+| Function | What it reads |
+|---|---|
+| `numbered_properties` | the properties of a unique item, a set item or a runeword. It also reads the full bonuses of a set (`FCode1` … of `sets.txt`) |
+| `property` | one property. `uniques_and_sets.rs` calls it for the own bonuses of a set item (`aprop1a` …) and for the partial bonuses of a set (`PCode2a` … of `sets.txt`) |
+
+`Properties::roll` reads the first function of the property only (`func1`).
+
+- `ids` holds several statistics for the functions 5, 6 and 7 (`implied_stats`). The value is on the first one the item holds. An item made with older tables can hold none.
+- The function `PropertyStat::layer` gives the `layer` of `Carrier::Stats`. For a `skilltab`, it converts the parameter from class × 3 + tab to class × 8 + tab. `Properties::stats` uses the same function.
+- `None` covers the cases below. Nothing tells them apart.
+  - The bounds are equal.
+  - The bounds are not a range of values. Examples: the bounds of a random skill (function 12) and of a random class (function 36) are identifiers.
+  - The function is 17. It gives the values per level.
+  - The row has no function. Example: `gems%/lvl`.
+  - The code is unknown.
+- `Property.param` must already be a number. The columns `par1` …, `apar1a` … and `T1Param1` … sometimes hold the name of a skill. Example: `apar2a` of M'avina's Caster holds `Nova`. The function `param` of `properties::columns` replaces this name with the identifier of the skill. It gives 0 for an unknown name.
+
+The tests `every_unique_item_is_classified`, `every_set_item_is_classified` and `every_runeword_is_classified` go through the three tables, in both kinds of game. They check the number of items and of rolls.
+
+| Table | Rows read |
+|---|---|
+| `uniqueitems.txt`, `setitems.txt` | the rows with an identifier (`*ID`) |
+| `runes.txt` | every row, 181 in each kind of game |
+
+`d2r-core` `describe/rolls.rs` gives the rolls of a described item. They are served in the field `DescribedItem.rolls`.
+
+| Function or type | What it does |
+|---|---|
+| `ItemDescriber::rolls` | the rolls of a unique item, a set item or a runeword, in the order of its row. The own set bonuses come last. The list is empty for another item and for an unknown row |
+| `ItemDescriber::rolled_value` | the `RolledValue` of one property. It reads the value in `Item.stats`, in `Item.runeword_stats` or in the list of the set bonus, never in the merged statistics of the card. For the sockets, it reads the value in `Item.total_sockets` |
+| `ItemDescriber::roll_text` | the text of a roll alone, with its value. When the value is missing, the text shows the lowest value |
+| `set_bonus_list` | the statistics and the lines of a list of own set bonuses |
+| `RolledValue` | the value, its range and its line: [data-model.md](data-model.md#rolledvalue) |
+| `RollPlace` | the list that holds the line: `Properties`, `SetBonuses`, or `Sockets` for the number of sockets |
+
+| In the rules | In the code |
+|---|---|
+| out of range | `in_range` false, `value` present |
+| missing | `value` `None`, `in_range` false, `text` present |
+
+- The maximum of a number of sockets is never above `ItemBase.max_sockets` (column `gemsockets`). `Properties::roll` gives the range of the table. `rolled_value` knows the base of the item, so it applies this limit.
+- An item that is not identified gets its rolls too. The rolls do not read `ItemFlags::is_identified`. Only `describe/described_item.rs` reads it, for `DescribedItem.identified`.
+- The text of a roll is served only when no line of the card shows the roll. A roll of a statistic that `roll_text` cannot describe is left out, such as the durability. A roll of sockets has no text either, but it is served.
+- A save holds the statistics of a runeword in their own list, `Item.runeword_stats`. The statistics of a superior base are in `Item.stats`. So the value of a roll of a runeword never includes them. This is deduced from the save format, to check: no reference save holds a runeword in a superior base. The value of a roll never includes the statistics of the sockets either.
+- The save holds only the lists of set bonuses whose bit is set in `Item.set_bonus_mask`. So the rank of a list in `Item.set_bonus_stats` is not its number.
+- The line is an index, like the one of a badge. `describe_properties` (`describe/stats.rs`) keeps the statistics each line describes, in `stats` of `describe::stats::Properties`. This type holds the lines of a card. It is not `properties::Properties`, the table `properties.txt`. The index is the one of the line that describes the statistic read.
+- The text of a line cannot pair a roll with its line. The line adds the sockets. It also merges several statistics.
+- The value needs no conversion. The text of a roll shows the number saved, apart from the sign. Some texts write a minus themselves, such as "-5% to Enemy Magic Resistance" for the value 5. `Properties::roll` leaves out the values per level. Their text would show another number. So the text of a roll does not depend on the level of the character. `roll_text` does not take this level.
+
+The test `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` checks each roll of sockets of the unique items and of the set items against its base. It checks that the minimum is below what the base takes. It names the two items whose maximum is lowered. No runeword has a property `sock`.
+
+The test `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown` checks the same rolls against the item type of the base. It reads `MaxSockets1` to `MaxSockets3` of `itemtypes.txt` itself, at the level `lvl` of the row. The application does not read these columns.
+
+The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks the unique items, the set items and the runewords of the three tables, in both kinds of game:
+
+- the text of each roll shows the number saved, apart from the sign;
+- no roll is on a statistic per level. The name of such a statistic holds `perlevel`;
+- no roll is on a statistic whose text shows another number. The description functions 5, 10, 11, 17 and 18 (`descfunc` of `itemstatcost.txt`) show such a number;
+- nine rolls have no text;
+- no range holds 0;
+- no other property of the same list adds to the value of a roll. The properties of a row are one list. Its own set bonuses are another one. An item saves these lists apart.
+
+### Spare copies
+
+| Crate | Module, function or type | What it does |
+|---|---|---|
+| `d2r-core` | `describe::rolls::UnrolledStat` | a statistic saved with an item. No served roll explains it. `DescribedItem.unrolled_stats` holds them, sorted. The API never serves this field |
+| `d2r-core` | `spare_copies::spare_copies` | the spare copies among the copies of one item, each with the kept one (`SpareCopy`) |
+| `d2r-core` | `spare_copies::better_copies` | the stored copies better than a worn one |
+| `d2r-core` | `spare_copies::Holding` | tells whether its owner needs a copy. `Needed`: a copy in use, or a stored copy better than a worn one. `Stored`: any other copy |
+| `d2r-app` | `settings::mule_pattern::MulePattern` | tells whether a character is a mule, from its name. An empty or invalid pattern makes no mule, like `isMule` of the front end |
+| `d2r-app` | `scan::item_search::copies_key` | the key shared by the copies of a unique item, a set item or a runeword. The item search uses it too |
+| `d2r-app` | `spare::spare_items::spare_items` | groups the copies of a snapshot, compares them and orders the rows. The answer is `SpareItems` |
+| `d2r-http` | `router.rs` `spare` | [`GET /api/spare`](api.md#spare-copies) |
+
+How `d2r-core` compares two copies:
+
+- `Compared::of` reduces a copy to two parts: `Alike` and its values. It gives `None` for a copy that is never compared.
+- `Alike` holds what two copies must share: the code of the base, the ethereal state, the number of sockets and `unrolled_stats`. The comparison with a worn copy (`Sockets::Ignored`) leaves out the sockets: their number, the roll of this number and what they hold.
+- The values are those of the rolls, then `DescribedItem.defense`. The value of a roll is the opposite of its distance to `RolledValue.max`. So the higher value is always the better one.
+- `is_replaced` tells whether another copy replaces the copy given. The other copy beats it, or equals it and comes before it. This relation has no loop. So there is always a kept copy behind a spare one.
+- The texts of the card are not compared. They add what the sockets give. The text of a value per level also changes with the level of the owner.
+
+`ItemDescriber::rolls` gives `unrolled_stats` together with the rolls:
+
+- It reads the lists of statistics saved with the item: its own, those of its runeword and those of its own set bonuses. It never reads those of its sockets.
+- A roll explains every statistic of its property that holds its value. Example: the four resistances of `res-all`, the property "All Resistances".
+- For the charges of a skill (`item_charged_skill`, statistic 204), it keeps only the highest number of charges. The low 8 bits of the value hold the number left. It drops them.
+
+How `spare_items` sorts the copies:
+
+| Function | What it does |
+|---|---|
+| `place` | reads `ItemRecord.location`. It gives `Worn`, `ActingCharm`, `Stored`, or `None` for a copy left out. A copy of a mule is never `Worn` nor `ActingCharm`: it is `Stored`. `MulePattern::is_mule` reads `ItemRecord.ownerName`, which names the character for its mercenary too |
+| `copies_of_each_item` | groups the copies of each item. It leaves out the quest items, known by `ItemBase.quest_item` |
+| `identity` | gives what makes two records one item: the game identifier and `ItemRecord.contentHash`. `ItemKeys::identifier` finds the game identifier from `ItemRecord.id`. A record without a game identifier has no identity: it is never the same item as another one |
+| `better_than_worn` | gives the stored copies better than a worn one |
+| `spare_rows` | gives the spare copies |
+| `cells` | gives `SpareItem.cells`: 0 for the locations `Equipped` and `Mercenary`, else `invWidth` × `invHeight` |
+
+- `place` leaves out a new `Location` until the function has an arm for it.
+- `copies_of_each_item` keeps the first record of each identity, before any comparison. The active records come first, then those in use, then the order of the scan. A record whose place is left out counts there too.
+- `better_than_worn` runs before `spare_rows`. Each stored copy it gives is `Needed` for `spare_rows`. So no copy is in both lists.
+- `SpareCopy` names a spare copy and its kept copy by their positions in the group. `copies_of_each_item` sorts the group before the comparison: the copies in use, then the stored ones. In each of these two parts, the active copies come before the archived ones, then the order of the scan counts.
 
 ## Active items
 
@@ -1295,7 +1764,7 @@ Rules: [Damage of the character](../functional/calculation-engine.md#damage-of-t
 | `weapon_damage` | the damages of the character with a given weapon, or with bare hands. An argument holds what the passive skills, the masteries and the active auras give |
 | `shield_damage` | the physical damage of the character that hits with its shield ([Smite](#smite-and-the-kicks)) |
 | `kick_damage` | the damages of a kick of the character, with or without boots ([Smite and the kicks](#smite-and-the-kicks)) |
-| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus. Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
+| `Weapon::damage` | the base damage of a weapon: the columns of one or of two hands, then the ethereal bonus (`codec_tables::ethereal_value`). Its argument tells whether the wearer holds a `1or2handed` sword in one hand |
 | `Weapon::attribute_bonuses` | `StrBonus` and `DexBonus` of a weapon |
 | `BARE_HANDS_DAMAGE`, `BARE_HANDS_BONUSES` | the damage and the attribute bonuses of a character or of a mercenary without a usable weapon. A mercenary adds this damage to that of its type. No table of the game gives them |
 | `Wearer` | what the computation needs besides the items: level, attributes, own damage, attribute bonuses, weapon, statistics of the passive skills, of the masteries, of the active auras and of the active skills with a duration |
@@ -2278,7 +2747,7 @@ The catalogue is the module `collection_catalogue` of `d2r-core`. It is pure dom
 | uniques | `UniquesAndSets::uniques()` | `UniqueDef`, by `*ID`, with `chronicle_disabled` (`disableChronicle`) |
 | set items | `UniquesAndSets::set_items()` | `SetItemDef`, by `*ID`, with `chronicle_disabled` |
 | runes | `CodecTables::items_of(Category::Rune)` | the base items of the category, by code |
-| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete`, `name_id` (the string id of its name) and `runes` (the non-empty columns `Rune1` to `Rune6`) |
+| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete`, `name_id` (the string id of its name), `runes` (the non-empty columns `Rune1` to `Rune6`) and `properties` (`T1Code1` to `T1Code7`) |
 
 ### Rows left out of the collection
 
@@ -2319,7 +2788,7 @@ The keys `unique:` and `set:` are those of the grouping of the search results (`
 - it adds the category of the base;
 - it uses the name in the item language.
 
-So it never equals the catalogue key.
+So it never equals the catalogue key. A row of the results holds the catalogue key in another field, `ItemGroup.catalogue_key`.
 
 ### One catalogue per kind of game
 
@@ -2374,6 +2843,11 @@ A key can leave the catalogue of a mode, such as `unique:401` in Reign of the Wa
 | set item | the entry `set:<set_item_id>` |
 | runeword | its `name`, normalized, among the names of the runewords in the language of the description. `DescribedItem` holds no runeword identifier |
 | any other item | the entry `rune:<code>`, which only runes have |
+
+Two searches use `key_of`. So both give the same key to an item:
+
+- the item search, for `ItemGroup.catalogue_key` (`search_items` of `d2r-app` `scan/item_search.rs`);
+- the search of the catalogue, to count the copies of an entry (`copies` of `d2r-app` `collection/catalogue_search.rs`).
 
 `Catalogue::key_of_saved` gives the same key from the saved item, in the same order:
 
@@ -2819,6 +3293,7 @@ The functions of `collection_view.rs`:
 | `tier_key` | the key and the text key of a tier |
 | `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
 | `group` | a `CollectionGroup` with `found` (entries with a find) and `total` summed over its entries and its sub-groups |
+| `EntryPicture::of(entry, base)` (`collection_dto.rs`) | the fields that show the picture of an entry: the code and the category of its base, its identifiers and its runes |
 | `copies` | the copies of each catalogue key in `Snapshot.items` (below) |
 | `origin_labels` | the texts `collection.origin.chronicle`, `collection.origin.scan`, `collection.origin.foundBefore` in `languages.ui` |
 
@@ -2876,6 +3351,56 @@ The tests:
 - `socketed_in` is the `DescribedItem.name` of that record when the copy is one of its socketed items, at any depth.
 - The copies are sorted by `(archived, search::sort_text(owner_name))`, as `unique_info` does.
 - `EntryFind.source` is `chronicle_sources::source_name(source, languages.items)` for `Origin::Chronicle { source: Some(_) }`. It is null for a source the strings do not know, and for the other origins.
+
+### Search of the catalogue
+
+`CollectionService::search_catalogue(&Snapshot, text) -> Vec<CatalogueMatch>` finds the entries of the catalogue by their name. The function behind it is `search_catalogue` of `d2r-app` `collection/catalogue_search.rs`:
+
+1. `copies` counts the copies of each entry in `Snapshot.items`. It gives a `Copies` per entry. Its field `all` counts every copy. Its field `socketed` counts the copies in a socket.
+2. `d2r_core::collection_catalogue::search_names` finds the entries, in the kind of game and in the item language of the snapshot.
+3. Each entry becomes a `CatalogueMatch`. `EntryPicture::of` gives the fields that show its picture, as on the wall.
+
+`copies` takes each record and the items socketed in it (`with_socketed`). `Catalogue::key_of(item, languages.items)` gives the key of each one:
+
+- An item of `Snapshot.items` counts `units(record)`: 1, or the quantity of a stack of the materials tab.
+- An item in a socket counts 1, in `all` and in `socketed`.
+- `key_of` gives a runeword one key, whatever its base. The key of its row in the results (`group_key`) adds the category of the base. So the copies of a runeword are the copies of all its rows.
+- `Snapshot.items` leaves out the hidden items. No entry of the catalogue is a hidden item.
+
+The state comes from `EntryState::of(found, held)`. The wall uses the same function.
+
+| `LoadedCollection` | `state` |
+|---|---|
+| `Started(collection)` | the result of `EntryState::of` |
+| `NotStarted`, `Unreadable { .. }` | none |
+
+- `found` is true when the collection has a find of the entry.
+- `held` is true when `copies` has the key of the entry. So one pass over `Snapshot.items` serves the counts and the state.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/catalogue_tests.rs` | the cases of the search, listed below |
+| `collection/catalogue_dto.rs` | the JSON names of the DTO |
+| `facade/tests/collection_commands.rs` | the search on the mode shown, then on another mode |
+
+The cases of `catalogue_tests.rs`:
+
+- each kind of entry;
+- the copies of a runeword in several bases and in French;
+- a stack of runes;
+- the copies in a socket;
+- the three states;
+- a collection not started or unreadable;
+- the reference saves: the count of an entry is the total of the groups of `search_items` with its `catalogue_key`;
+- the reference saves, with the items in English then in French: the `catalogue_key` of an item is the same in both languages.
+
+The comparison with `search_items` has three limits:
+
+- `search_items` lists no item in a socket. In the reference saves, one entry other than the runes has such a copy: `unique:424` (Protector's Stone).
+- The test leaves out the runes, on both sides. A stack of runes is one item of `search_items` and several copies of its entry.
+- The groups `unique:401`, `unique:402` and `unique:406` have no `catalogue_key`. They are three sunder charms of the Expansion. The catalogue of Reign of the Warlock leaves them out.
 
 ### Percentages of the collection
 
@@ -3238,6 +3763,7 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | Command | Route | Use case |
 |---|---|---|
 | `collection()` | `GET /api/collection` | `CollectionService::view` |
+| `search_catalogue(text)` | `GET /api/catalogue` | `CollectionService::search_catalogue` (see [Search of the catalogue](#search-of-the-catalogue)) |
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
 | `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `SharedCollections::list_copies` of `collection::backup_copies` (see [Backups of a collection](#backups-of-a-collection)) |

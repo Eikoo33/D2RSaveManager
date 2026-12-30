@@ -1331,7 +1331,7 @@ How the user moves, pins and closes a card is in [ui-design.md, section 10](ui-d
 
 ### Docked card of the Items tab
 
-On the Items tab, the card of the chosen item is docked at the right of the list. It is the shared card of the application (`ItemCardColumn`): a column of three blocks, gap 8, each in its own frame.
+On the Items tab, the card of the chosen item is docked at the right of the list. It is the shared card of the application (`ItemCardColumn`): a column of blocks, gap 8, each in its own frame.
 
 - **Width**: 336 px. It is 306 px when the tab is 1002 px wide or less. The card stays beside the list at every width.
 - **Height**: the one of the tab. The card scrolls on its own.
@@ -1342,7 +1342,8 @@ On the Items tab, the card of the chosen item is docked at the right of the list
 |---|---|---|
 | 1. description | a band without a portrait, with the item, its owner, its place and its size. For an archived owner, it also shows the folder. Then the description of the item (`ItemTooltip`) | never |
 | 2. favourite lists *(favourite lists)* | a header with "Favourite lists" and the number of lists, then one line per list that holds the item (`ItemFavouriteLists`) | no list holds the item, or the sheet is the one of a backup |
-| 3. set, unique or runeword | the pieces of the set of the item (`SetPanel`), or the copies of the unique (`UniquePanel`) or of the runeword on a base of the same family (`RunewordPanel`) | the item is none of these |
+| 3. tabs | "Copies", "Rolls" and "Set" ([Tabs of the item card](ui-design.md#tabs-of-the-item-card)) | the item has fewer than two of them |
+| 4. open tab | the copies of the item (`UniquePanel`, `RunewordPanel`, `CopiesPanel`), its rolls (`RollsPanel`, see [`RollsList`](ui-design.md#rollslist)) or the pieces of its set (`SetPanel`) | the item has none of these |
 
 In the block of the favourite lists, a line gives the name of the list and its number of items. The name is a link to this list in Transfer › Favourites. The block shows four lines at most. Beyond four, the lines scroll.
 
@@ -1351,17 +1352,18 @@ In the block of the favourite lists, a line gives the name of the list and its n
 - a 1 px `--gold-deep` border, with a 1 px black line around it;
 - a near-black background (`rgba(6, 5, 5, 0.97)`) and a shadow.
 
-**Header** of the second and third blocks (`.card-band`). It is a plate of worn metal closed by a gold strip:
+**Header** of the blocks under the description (`.card-band`). It is a plate of worn metal closed by a gold strip:
 
-- the title is on the left: "Favourite lists", the name of the set, or "Copies";
-- the count is on the right. For a runeword, the family of the bases comes before it ("Shields · 2").
+- the title is on the left: "Favourite lists", the name of the set, "Copies" or "Rolls";
+- the count is on the right. For a set, it is "n of total owned". For a runeword, the family of the bases comes before it ("Shields · 2").
 
 The sizes are in [ui-design.md, 7.9 Recurring blocks](ui-design.md#79-recurring-blocks).
 
-**Copies** (`CopyList`). Under the header of the copies of a unique or of a runeword, and under each piece of a set:
+**Copies** (`CopyList`). The list is under the header of the copies of a unique, of a runeword, or of a piece of a set that has two copies or more. It is also under each piece in the tab "Set". Its look:
 
 - one line per copy, 13 px, on the right of a 2 px `--gold-deep` rule;
 - the owner, then the place of the item (muted). The owner is a link to its sheet;
+- the badge "Mule" of a mule;
 - the folder badge of an archived owner. It takes 50 % of the line at most. A longer name is cut with an ellipsis;
 - a line never wraps: a long place is cut with an ellipsis;
 - the copy whose card is shown is bold, in `--gold-pale`.

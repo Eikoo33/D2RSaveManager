@@ -317,6 +317,16 @@
               "+10 à la défense",
               "Rend 25% de mana"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 24,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1038,6 +1048,16 @@
               "Augmente les points de mana max. de 5%",
               "Niveau 3 Venin (11/11 charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 101,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1099,6 +1119,16 @@
               "Résistance au Feu : +20%",
               "Résistance au Poison : +20%",
               "Ne peut pas être gelé"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 171,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

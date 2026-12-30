@@ -1,7 +1,8 @@
 //! Codec tables of the current game version (105), on the description side: stats with
 //! their description fields and description groups, base items with their name, types,
-//! category, category in the interface of the game, tier, required level, inventory size and,
-//! for a weapon, its damage and attribute bonuses. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
+//! category, category in the interface of the game, tier, required level, inventory size,
+//! durability and, for a weapon, its damage and attribute bonuses, for an armour, its defense
+//! range. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
 //! item types (`ItemTypes`).
 
 use std::collections::HashMap;
@@ -195,6 +196,11 @@ pub enum Tier {
     Elite,
 }
 
+/// `value`, a defense or a damage of a base, on an ethereal item: half more, rounded down.
+pub fn ethereal_value(value: u32) -> u32 {
+    value + value / 2
+}
+
 /// A base item of `weapons.txt`, `armor.txt` or `misc.txt`.
 #[derive(Debug, PartialEq)]
 pub struct ItemBase {
@@ -228,14 +234,22 @@ pub struct ItemBase {
     /// Minimum and maximum damage of a weapon held in both hands (`2handmindam`,
     /// `2handmaxdam`), 0 if empty.
     pub two_hand_damage: (u32, u32),
-    /// Minimum and maximum damage of a thrown weapon (`minmisdam`, `maxmisdam`), 0 if empty.
-    pub throw_damage: (u32, u32),
+    /// Minimum and maximum damage of a thrown weapon (`minmisdam`, `maxmisdam`); `None` if
+    /// one is empty: only the javelins, the throwing knives and the throwing axes have them.
+    pub throw_damage: Option<(u32, u32)>,
     /// Damage percent a point of strength gives with this item, in hundredths (`StrBonus`),
     /// 0 if empty.
     pub strength_bonus: u32,
     /// Damage percent a point of dexterity gives with this item, in hundredths (`DexBonus`),
     /// 0 if empty.
     pub dexterity_bonus: u32,
+    /// Lowest and highest defense of an armour (`minac`, `maxac`), equal for some; `None` if
+    /// one is empty: only the bases of `armor.txt` have them.
+    pub defense: Option<(u32, u32)>,
+    /// Maximum durability of the base (`durability`); `None` if empty: only the bases of
+    /// `weapons.txt` and `armor.txt` have it. A bow has one, though `nodurability` is not 0;
+    /// Phase Blade has 0.
+    pub durability: Option<u32>,
     /// Type descending from `char`.
     pub charm: bool,
     /// Type descending from `tpot`: gas and oil potions.
@@ -251,6 +265,8 @@ pub struct ItemBase {
     pub inv_width: u32,
     /// Height in the inventory (`invheight`), 0 if negative or invalid.
     pub inv_height: u32,
+    /// Highest number of sockets it takes (`gemsockets`), 0 if empty.
+    pub max_sockets: i32,
 }
 
 /// Codec tables of the description.
@@ -433,6 +449,8 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
             let text = |column| table.get(row, column).to_owned();
             let int = |column| table.get_int(row, column);
             let number = |column| table.get_number(row, column);
+            let filled = |column| table.get(row, column).parse::<u32>().ok();
+            let range = |min, max| filled(min).zip(filled(max));
             items.entry(code.to_owned()).or_insert_with(|| ItemBase {
                 code: code.to_owned(),
                 name_key: text("namestr"),
@@ -449,9 +467,11 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 one_or_two_handed: int("1or2handed") != 0,
                 one_hand_damage: (number("mindam"), number("maxdam")),
                 two_hand_damage: (number("2handmindam"), number("2handmaxdam")),
-                throw_damage: (number("minmisdam"), number("maxmisdam")),
+                throw_damage: range("minmisdam", "maxmisdam"),
                 strength_bonus: number("StrBonus"),
                 dexterity_bonus: number("DexBonus"),
+                defense: range("minac", "maxac"),
+                durability: filled("durability"),
                 charm: charms.contains(item_type),
                 throwing_potion: throwing_potions.contains(item_type),
                 misc_item: REAL_QUEST_ITEMS.contains(&code)
@@ -459,6 +479,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 quest_item: int("quest") != 0,
                 inv_width: table.get_number(row, "invwidth"),
                 inv_height: table.get_number(row, "invheight"),
+                max_sockets: int("gemsockets"),
             });
         }
     }
@@ -481,7 +502,7 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Category, CodecTables, ItemBase, StatDef, Tier};
+    use super::{Category, CodecTables, ItemBase, StatDef, Tier, ethereal_value};
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
@@ -627,15 +648,18 @@ mod tests {
             one_or_two_handed: false,
             one_hand_damage: (0, 0),
             two_hand_damage: (0, 0),
-            throw_damage: (0, 0),
+            throw_damage: None,
             strength_bonus: 0,
             dexterity_bonus: 0,
+            defense: None,
+            durability: None,
             charm: false,
             throwing_potion: false,
             misc_item: false,
             quest_item: false,
             inv_width: 0,
             inv_height: 0,
+            max_sockets: 0,
         }
     }
 
@@ -697,8 +721,9 @@ mod tests {
             NO_ITEMS,
             NO_ITEMS,
             "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\t\
-             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\tquest\n\
-             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\n",
+             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\tquest\tgemsockets\t\
+             minmisdam\tmaxmisdam\tminac\tmaxac\tdurability\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\t4\t5\t6\t11\t13\t24\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -712,11 +737,15 @@ mod tests {
                 one_or_two_handed: true,
                 one_hand_damage: (2, 9),
                 two_hand_damage: (8, 17),
+                throw_damage: Some((5, 6)),
                 strength_bonus: 100,
                 dexterity_bonus: 50,
+                defense: Some((11, 13)),
+                durability: Some(24),
                 quest_item: true,
                 inv_width: 2,
                 inv_height: 3,
+                max_sockets: 4,
                 ..item("abc")
             })
         );
@@ -1138,8 +1167,11 @@ mod tests {
                 tier: Some(Tier::Elite),
                 level_req: 43,
                 required_strength: 50,
+                defense: Some((98, 141)),
+                durability: Some(12),
                 inv_width: 2,
                 inv_height: 2,
+                max_sockets: 2,
                 ..item("uap")
             })
         );
@@ -1221,6 +1253,178 @@ mod tests {
                 (0, 0),
                 "{code}"
             );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn reads_the_defense_range_of_the_game_tables() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let defense = |code| CodecTables::game(kind).item(code).unwrap().defense;
+            // Sacred Armor, Monarch, Shako, Sash (one possible value)
+            assert_eq!(defense("uar"), Some((487, 600)), "{kind:?}");
+            assert_eq!(defense("uit"), Some((133, 148)), "{kind:?}");
+            assert_eq!(defense("uap"), Some((98, 141)), "{kind:?}");
+            assert_eq!(defense("lbl"), Some((2, 2)), "{kind:?}");
+            // Hand Axe, Ring
+            assert_eq!(defense("hax"), None, "{kind:?}");
+            assert_eq!(defense("rin"), None, "{kind:?}");
+        }
+        // Old Book: a grimoire of Reign of the Warlock, an empty row in the Expansion
+        let old_book = |kind| CodecTables::game(kind).item("wa1").unwrap().defense;
+        assert_eq!(old_book(GameKind::Warlock), Some((2, 5)));
+        assert_eq!(old_book(GameKind::Expansion), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_base_without_both_defense_columns_filled_has_no_defense() {
+        let tables = items(
+            TYPES,
+            NO_ITEMS,
+            "code\tminac\tmaxac\na\t0\t3\nb\t\t3\nc\t2\t\nd\t-1\t3\ne\t2\tx\n",
+            NO_ITEMS,
+        );
+        let defense = |code| tables.item(code).unwrap().defense;
+        assert_eq!(
+            ["a", "b", "c", "d", "e"].map(defense),
+            [Some((0, 3)), None, None, None, None]
+        );
+    }
+
+    /// Whether the items of `category` are armours of `armor.txt`.
+    fn is_armour(category: Category) -> bool {
+        matches!(
+            category,
+            Category::Helm
+                | Category::BodyArmor
+                | Category::Shield
+                | Category::Gloves
+                | Category::Boots
+                | Category::Belt
+        )
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one() {
+        // the 15 grimoires are armours of Reign of the Warlock only
+        for (kind, count) in [(GameKind::Expansion, 202), (GameKind::Warlock, 217)] {
+            let mut armours = 0;
+            for item in CodecTables::game(kind).items.values() {
+                assert_eq!(
+                    item.defense.is_some(),
+                    is_armour(item.category),
+                    "{}",
+                    item.code
+                );
+                if let Some((min, max)) = item.defense {
+                    assert!((1..=max).contains(&min), "{} {min} {max}", item.code);
+                    armours += 1;
+                }
+            }
+            assert_eq!(armours, count, "{kind:?}");
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_ethereal_item_has_half_more_defense_or_damage_rounded_down() {
+        assert_eq!([0, 1, 6, 7].map(ethereal_value), [0, 1, 9, 10]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn reads_the_durability_of_the_game_tables() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let durability = |code| CodecTables::game(kind).item(code).unwrap().durability;
+            // Sacred Armor, Monarch, Shako, Hand Axe
+            assert_eq!(durability("uar"), Some(60), "{kind:?}");
+            assert_eq!(durability("uit"), Some(86), "{kind:?}");
+            assert_eq!(durability("uap"), Some(12), "{kind:?}");
+            assert_eq!(durability("hax"), Some(28), "{kind:?}");
+            // Phase Blade, Hydra Bow
+            assert_eq!(durability("7cr"), Some(0), "{kind:?}");
+            assert_eq!(durability("6lw"), Some(55), "{kind:?}");
+            // Ring
+            assert_eq!(durability("rin"), None, "{kind:?}");
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_empty_negative_or_invalid_durability_is_none() {
+        let tables = items(
+            TYPES,
+            "code\tdurability\na\t0\nb\t\nc\t-1\nd\tx\n",
+            NO_ITEMS,
+            NO_ITEMS,
+        );
+        let durability = |code| tables.item(code).unwrap().durability;
+        assert_eq!(
+            ["a", "b", "c", "d"].map(durability),
+            [Some(0), None, None, None]
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            for item in CodecTables::game(kind).items.values() {
+                let code = item.code.as_str();
+                let weapon = item.category == Category::Weapon;
+                assert_eq!(
+                    item.durability.is_some(),
+                    weapon || is_armour(item.category),
+                    "{code}"
+                );
+                // Phase Blade is the only one whose durability is 0
+                assert_eq!(item.durability == Some(0), code == "7cr", "{code}");
+            }
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn reads_the_throw_damage_of_the_game_tables() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let damage = |code| {
+                let item = CodecTables::game(kind).item(code).unwrap();
+                (item.one_hand_damage, item.throw_damage)
+            };
+            // Flying Axe, Ceremonial Javelin, Hand Axe, Rancid Gas Potion
+            assert_eq!(damage("7ta"), ((17, 65), Some((15, 66))), "{kind:?}");
+            assert_eq!(damage("ama"), ((18, 35), Some((18, 54))), "{kind:?}");
+            assert_eq!(damage("hax"), ((3, 6), None), "{kind:?}");
+            assert_eq!(damage("gps"), ((0, 1), None), "{kind:?}");
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_base_without_both_throw_damage_columns_filled_has_no_throw_damage() {
+        let tables = items(
+            TYPES,
+            "code\tminmisdam\tmaxmisdam\na\t0\t3\nb\t\t3\nc\t2\t\n",
+            NO_ITEMS,
+            NO_ITEMS,
+        );
+        let damage = |code| tables.item(code).unwrap().throw_damage;
+        assert_eq!(["a", "b", "c"].map(damage), [Some((0, 3)), None, None]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            for item in CodecTables::game(kind).items.values() {
+                let thrown = ["jave", "ajav", "tkni", "taxe"].contains(&item.type_code.as_str());
+                assert_eq!(item.throw_damage.is_some(), thrown, "{}", item.code);
+                if let Some((min, max)) = item.throw_damage {
+                    assert!((1..max).contains(&min), "{} {min} {max}", item.code);
+                }
+            }
         }
     }
 

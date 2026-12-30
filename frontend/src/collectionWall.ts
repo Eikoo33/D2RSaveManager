@@ -70,14 +70,21 @@ export function nameFit(name: string): '' | 'smaller' {
   return em * NAME_SIZE <= NAME_ROOM ? '' : 'smaller'
 }
 
-/** found entry (owned or not) with the key `key`, at any depth; null if it is missing or not on the wall */
-export function findFound(groups: CollectionGroup[], key: string): CollectionEntry | null {
+/** entry that `filter` keeps with the key `key`, at any depth; null when there is none */
+function findEntry(groups: CollectionGroup[], key: string, filter: 'found' | 'missing'): CollectionEntry | null {
   for (const g of groups) {
-    const e = g.entries.find((x) => x.key === key && x.state !== 'missing') ?? findFound(g.groups, key)
+    const e = g.entries.find((x) => x.key === key && KEEPS[filter](x)) ?? findEntry(g.groups, key, filter)
     if (e) return e
   }
   return null
 }
+/** found entry (owned or not) with the key `key`, at any depth; null if it is missing or not on the wall */
+export const findFound = (groups: CollectionGroup[], key: string) => findEntry(groups, key, 'found')
+/** missing entry with the key `key`, at any depth; null if it is found or not on the wall */
+export const findMissing = (groups: CollectionGroup[], key: string) => findEntry(groups, key, 'missing')
+
+/** the game tables describe the entry even when it is missing: a unique or a set item */
+export const hasReference = ({ key }: CollectionEntry): boolean => /^(unique|set):/.test(key)
 
 /**
  * paths of keys (`uniques/weapons/elite`) of the groups that hold the entry with the key `key`, the outer one first:

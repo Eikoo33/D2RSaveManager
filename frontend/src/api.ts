@@ -81,12 +81,24 @@ export interface Settings {
   hardcore: boolean
   /** locked mode: the backend refuses to change gameKind / hardcore, the header no longer shows their selectors */
   gameModeLocked: boolean
+  /** opacity of the surfaces of the overlay above the game, in percent, from 10 to 100 */
+  overlayOpacity: number
+  /** the overlay starts with the game */
+  overlayStartWithGame: boolean
+  /** where the band and the panel of the overlay sit at the top of the screen */
+  overlayPlace: OverlayPlace
+  /** shortcut that opens and folds the overlay, in the only form that the backend accepts: `Ctrl+Alt+F5` */
+  overlayShortcut: string
   /**
    * version of the settings returned; sent by a save of the settings, refused (SETTINGS_CHANGED) when they have changed
    * since
    */
   settingsVersion: number
 }
+
+/** places of the overlay on the top edge of the screen, from left to right */
+export const OVERLAY_PLACES = ['left', 'centre', 'right'] as const
+export type OverlayPlace = (typeof OVERLAY_PLACES)[number]
 
 /** levels of the logs, from the most serious to the most detailed */
 export const LOG_LEVELS = ['error', 'warn', 'info', 'debug'] as const
@@ -112,8 +124,14 @@ export interface LogView {
 /** most events of the log that one request gives, the limit of the route */
 export const MAX_LOG_LINES = 1000
 
-/** filters of the log, each one optional: minimum level, category, number of events (200 by default) */
+/** the two logs, each one written by its own process: the application, and the overlay above the game */
+export const LOG_SOURCES = ['application', 'overlay'] as const
+export type LogSource = (typeof LOG_SOURCES)[number]
+
+/** filters of the log, each one optional: log read, minimum level, category, number of events (200 by default) */
 export interface LogFilter {
+  /** the log of the application by default */
+  source?: LogSource
   level?: LogLevel
   category?: string
   /** from 1 to `MAX_LOG_LINES` */
@@ -329,6 +347,24 @@ export interface DescribedItem {
   equipSlots: number[]
   /** statistic icons chosen by the backend, in their display order; missing when there is none */
   badges?: ItemStatBadge[]
+  /** values that the game picked in a range when it made the item; missing when there is none */
+  rolls?: RolledValue[]
+}
+
+/** value picked by the game in a range of its tables */
+export interface RolledValue {
+  /** list of the item that shows the value; `sockets`: the number of sockets of the item */
+  place: 'properties' | 'setBonuses' | 'sockets'
+  /** index of its line in this list, missing when no line shows it */
+  line?: number
+  /** value of the item without what its sockets add, null when the item does not have the property */
+  value: number | null
+  /** ends of the range; `max` is the best one, even in a negative range */
+  min: number
+  max: number
+  inRange: boolean
+  /** text of the value alone, only without `line` and never for `sockets` */
+  text?: string
 }
 
 /** statistic shown by an icon in the lists of items */
@@ -454,6 +490,18 @@ export interface ItemRecord {
   compact: boolean
   /** its game identifier is held by several items (duplicated item) */
   duplicateId: boolean
+}
+
+/** copies that the player does not need, and stored copies better than a worn one (`GET /api/spare`) */
+export interface SpareItems {
+  /** a worn copy has one row for each better copy that no other one beats; of several equal ones, only the first */
+  better: { worn: ItemRecord; stored: ItemRecord }[]
+  /**
+   * `kept`: the kept copy that makes `copy` spare; `cells`: the cells that `copy` takes, 0 for a copy worn by a mule
+   */
+  spare: { copy: ItemRecord; kept: ItemRecord; cells: number }[]
+  /** cells that all the spare copies take */
+  cells: number
 }
 
 /** sheet of a character (`GET /api/character`) */
@@ -1220,6 +1268,11 @@ export interface Facet {
 export interface ItemGroup {
   /** opaque key: `unique:<id>`, `set:<id>`, `runeword:<normalised name>:<family>` or `item:<id>` */
   key: string
+  /**
+   * key of its entry in the catalogue (`CatalogueMatch.key`), whatever the language of the items; null when the
+   * catalogue of the kind of game shown does not hold the item
+   */
+  catalogueKey: string | null
   items: ItemRecord[]
 }
 
@@ -1234,7 +1287,7 @@ export interface ItemPage {
   categories: Facet[]
   qualities: Facet[]
   owners: Facet[]
-  /** base types of the chosen category (small / large / grand charm…), empty without a category */
+  /** base types of the chosen categories (small / large / grand charm…), empty without a category */
   codes?: Facet[]
 }
 
@@ -1510,6 +1563,89 @@ export interface CollectionEntry {
   find: EntryFind | null
   /** copies of the last scan; empty except for `owned` */
   copies: CollectionCopy[]
+}
+
+/** entry whose name matches a search (`GET /api/catalogue`), whether the saves hold it or not */
+export interface CatalogueMatch
+  extends Pick<CollectionEntry, 'key' | 'name' | 'code' | 'category' | 'uniqueId' | 'setItemId' | 'runes'> {
+  kind: 'unique' | 'setItem' | 'rune' | 'runeword'
+  /** in the language of the items; null for a runeword */
+  baseName: string | null
+  /** in the global collection of the mode shown; null when it is not started or cannot be read */
+  state: EntryState | null
+  /** copies of the last scan */
+  copyCount: number
+  /** how many of these copies are in a socket */
+  socketedCount: number
+}
+
+/** two ends of a value that the game tables give as a range; equal when the value is fixed */
+export interface ValueRange {
+  min: number
+  max: number
+}
+
+/**
+ * unique or set item described from the game tables, whether the saves hold it or not (`GET /api/reference`), in the
+ * language of the items
+ */
+export interface ReferenceItem
+  extends Pick<
+    DescribedItem,
+    | 'name'
+    | 'baseName'
+    | 'code'
+    | 'category'
+    | 'categoryLabel'
+    | 'qualityLabel'
+    | 'tier'
+    | 'uniqueId'
+    | 'setItemId'
+    | 'setKey'
+    | 'requiredClass'
+    | 'levelReq'
+    | 'strengthReq'
+    | 'dexterityReq'
+    | 'maxDurability'
+    | 'ethereal'
+  > {
+  /** key of the entry of the catalogue: `unique:<id>` or `set:<id>` */
+  key: string
+  quality: 'unique' | 'set'
+  /** size in the inventory, in cells */
+  invWidth: number
+  invHeight: number
+  /**
+   * defense and damage of the base, without the properties of the item: only an item that is always ethereal has half
+   * more; null when the base has none
+   */
+  defense: ValueRange | null
+  oneHandDamage: ValueRange | null
+  twoHandDamage: ValueRange | null
+  /** damage of a throwing weapon when it is thrown */
+  throwDamage: ValueRange | null
+  sockets: ValueRange | null
+  properties: ReferenceProperty[]
+  /** the own bonuses of the item, then the partial and the full bonuses of its set */
+  setBonuses: ReferenceSetBonus[]
+  /** number of properties and of set bonuses that could not be described */
+  undescribed: number
+}
+
+/** property of a `ReferenceItem`: its text holds its ranges already; `min` and `max` only when it has exactly one */
+export interface ReferenceProperty extends Partial<ValueRange> {
+  text: string
+}
+
+/** set bonuses that come together */
+export interface ReferenceSetBonus {
+  /** bonuses of the item itself; false for the ones of its set */
+  own: boolean
+  /** number of pieces worn that gives them, 2 to 6; missing for the full set, or when each line names its piece */
+  pieces?: number
+  /** the whole set must be worn */
+  full: boolean
+  lines: string[]
 }
 
 export interface EntryFind {
@@ -1936,6 +2072,8 @@ export type ExportFormat = (typeof EXPORT_FORMATS)[number]
 
 export const api = {
   status: () => request<Status>('GET', '/api/status'),
+  /** spare copies of the uniques, set items and runewords, and stored copies better than a worn one */
+  spare: () => request<SpareItems>('GET', '/api/spare'),
   rescan: () => request<Status>('POST', '/api/rescan'),
   settings: () => request<Settings>('GET', '/api/settings'),
   saveSettings: (s: Partial<Settings>) => request<Settings>('PUT', '/api/settings', s),
@@ -2017,7 +2155,7 @@ export const api = {
   /** empties the buffer; the items stay in their saves */
   clearBuffer: () => request<BufferView>('DELETE', '/api/buffer'),
 
-  /** last lines of the log, filtered by minimum level and by category when they are given */
+  /** last lines of a log, that of the application unless `source` says otherwise, with the filters given */
   logs: (filter: LogFilter = {}) => {
     const qs = Object.entries(filter)
       .filter(([, v]) => v)
@@ -2058,6 +2196,10 @@ export const api = {
   deleteDatedCollection: () => request<DatedCollectionDeleted>('DELETE', '/api/collection/dated'),
   /** clears the new finds of the collection of the mode shown; returns their number */
   markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
+  /** entries of the catalogue whose name matches `q`, with the syntax of the search of items, owned or not */
+  catalogue: (q: string) => request<CatalogueMatch[]>('GET', `/api/catalogue?q=${enc(q)}`),
+  /** item of the catalogue described from the game tables; `key`: `unique:<id>` or `set:<id>` */
+  reference: (key: string) => request<ReferenceItem>('GET', `/api/reference?key=${enc(key)}`),
   /** copies of the collection of the mode shown kept by the daily backups, the most recent first */
   collectionCopies: () => request<CollectionBackup[]>('GET', '/api/collection/copies'),
   /**
@@ -2074,6 +2216,8 @@ export const api = {
       .join('&')
     return request<ItemPage>('GET', `/api/items?${qs}`)
   },
+  /** `ItemRecord.id` of every copy that `items` finds for the same text, without its pages */
+  itemIds: (q: string) => request<string[]>('GET', `/api/items/ids?q=${enc(q)}`),
   /**
    * URL to download the whole inventory (without search nor filter): the page navigates to it, without fetch, and the
    * backend names the file (Content-Disposition)

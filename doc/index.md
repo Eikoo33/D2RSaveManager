@@ -51,26 +51,27 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Configuration](technical/configuration.md) | properties, environment variables, `settings.json` |
 | [Front end](technical/frontend.md) | views, components, navigation, translations |
 | [Front end: character sheet](technical/frontend-character-sheet.md) | the sheet of a character and its tabs |
-| [Front end: item move, buffer and favourite lists](technical/frontend-item-move.md) | selection, "Move to…" window, Transfer tab, move buffer, favourite lists |
-| [Shared base of the mockups](design/common/README.md) | the style layers and the graphic components shared by the mockups |
-| [Mockup of the Characters tab](design/characters-tab-mockup/README.md) | the mockup kept as the reference of the new look and of the new Characters tab |
-| [Mockup of the Items tab](design/items-tab-mockup/README.md) | the mockup kept as the reference of the new Items tab |
-| [Mockup of the Collection tab](design/collection-tab-mockup/README.md) | the mockup kept as the reference of the new Collection tab |
-| [Mockup of the Transfer tab](design/transfer-tab-mockup/README.md) | the mockup kept as the reference of the new Transfer tab |
-| [Mockup of the Backups tab](design/backups-tab-mockup/README.md) | the mockup kept as the reference of the new Backups tab |
-| [Mockup of the Scans tab](design/scans-tab-mockup/README.md) | the mockup kept as the reference of the new Scans tab |
-| [Mockup of the Settings window](design/settings-window-mockup/README.md) | the mockup kept as the reference of the new Settings window |
-| [Mockup of the questions, the open lists and the tips](design/dialogs-mockup/README.md) | the mockup of the windows of a question, of the open list of a selector and of the tip of an icon button |
-| [Mockup of the About window and of the new version notice](design/about-window-mockup/README.md) | the mockup kept as the reference of the new About window and of the new version notice |
-| [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | the mockup kept as the reference of the new Favourites sub-tab of the Transfer tab |
-| [Mockup of the character sheet](design/character-sheet-mockup/README.md) | the mockup kept as the reference of the new character sheet and of the shared stash sheet |
+| [Front end: item move, buffer and favourite lists](technical/frontend-item-move.md) | selection, "Move to…" window, Transfer tab, move buffer, favourite lists, spare copies |
+| [Shared base of the mockups](design/common/README.md) | what the mockups share: style layers, graphic components, fonts and textures |
+| [Mockup of the Characters tab](design/characters-tab-mockup/README.md) | what the mockup decided for the new look and the new Characters tab |
+| [Mockup of the Items tab](design/items-tab-mockup/README.md) | what the mockup decided for the new Items tab |
+| [Mockup of the Collection tab](design/collection-tab-mockup/README.md) | what the mockup decided for the new Collection tab |
+| [Mockup of the Transfer tab](design/transfer-tab-mockup/README.md) | what the mockup decided for the new Transfer tab |
+| [Mockup of the Backups tab](design/backups-tab-mockup/README.md) | what the mockup decided for the new Backups tab |
+| [Mockup of the Scans tab](design/scans-tab-mockup/README.md) | what the mockup decided for the new Scans tab |
+| [Mockup of the Settings window](design/settings-window-mockup/README.md) | what the mockup decided for the new Settings window |
+| [Mockup of the questions, the open lists and the tips](design/dialogs-mockup/README.md) | what the mockup decided for the windows of a question, the open list of a selector and the tip of an icon button |
+| [Mockup of the About window and the new version notice](design/about-window-mockup/README.md) | what the mockup decided for the new About window and the new version notice |
+| [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | what the mockup decided for the new Favourites sub-tab of the Transfer tab |
+| [Mockup of the character sheet](design/character-sheet-mockup/README.md) | what the mockup decided for the new character sheet and the shared stash sheet |
 | [Mockup of the item card](design/item-card-mockup/README.md) | the mockup kept as the reference of the headers of the item card |
-| [Mockup of the two selected skills](design/selected-skills-mockup/README.md) | the mockup kept as the reference of the Skills block of the character sheet |
-| [Mockup of the blocks of the character sheet](design/sheet-blocks-mockup/README.md) | the mockup kept as the reference of the framed blocks of the character sheet |
-| [Mockup of the cards and of the rows of the characters](design/character-card-mockup/README.md) | the mockup kept as the reference of the card and of the row of a character |
+| [Mockup of the two selected skills](design/selected-skills-mockup/README.md) | what the mockup decided for the Skills block of the character sheet |
+| [Mockup of the blocks of the character sheet](design/sheet-blocks-mockup/README.md) | what the mockup decided for the framed blocks of the character sheet |
+| [Mockup of the cards and the rows of the characters](design/character-card-mockup/README.md) | what the mockup decided for the card and the row of a character |
 | [Mockup of the overlay above the game](design/overlay-mockup/README.md) | a first sketch of the small window shown above the game, in four states; nothing of it is built |
-| [Mockup of the first version of the overlay](design/overlay-v1-mockup/README.md) | the reference of the overlay: a clickable page and a screenshot of each state; nothing of it is built |
-| [Textured mockup of the Characters tab](design/textured-mockup/README.md) | the study of the interface dressed with free textures, in two variants, kept as a reference. Variant B is built: see [Textures](technical/ui-design.md#textures) |
+| [Mockup of the first version of the overlay](design/overlay-v1-mockup/README.md) | the reference of the overlay: a clickable page and a screenshot of each state. The page and the windows of the overlay exist. They were tried in the game |
+| [Study of the overlay above the game](design/overlay-study.md) | how the overlay is to be built: technology, architecture, measurements, missing parts, risks. The windows of the overlay exist. They were tried in the game |
+| [Textured mockup of the Characters tab](design/textured-mockup/README.md) | the study of the interface dressed with free textures, in two variants: sources, licences and contrast. Variant B is built: see [Textures](technical/ui-design.md#textures) |
 | [Interface design](technical/ui-design.md) | colours and their meaning, typography, buttons, layout, interaction patterns |
 | [Interface design: character sheet](technical/ui-design-character-sheet.md) | the layout of the character sheet and of its tabs |
 
@@ -87,7 +88,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 
 | Document | Subject |
 |---|---|
-| [Windows delivery](installation/windows-installer.md) | the two executables, the launch at logon, the installer |
+| [Windows delivery](installation/windows-installer.md) | the executables of the application, the launch at logon, the installer, which also installs the overlay and offers WebView2 |
 
 ## Procedures
 

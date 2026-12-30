@@ -21,6 +21,7 @@
         "history",
         "http",
         "move",
+        "overlay",
         "scan",
         "server",
         "settings"

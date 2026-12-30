@@ -1,0 +1,3 @@
+// Resource of d2r-overlay.exe: the icon of the application, shown by the Explorer and the Task
+// Manager. It is the file of d2r-server, not a copy.
+1 ICON "../d2r-server/icons/d2r-save-manager.ico"

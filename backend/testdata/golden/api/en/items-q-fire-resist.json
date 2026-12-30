@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "set:69",
+          "catalogueKey": "set:69",
           "items": [
             {
               "id": "1f760b4f",
@@ -51,6 +52,16 @@
                   "Heal Stamina Plus 32%",
                   "Fire Resist +47%",
                   "+10% Damage Taken Goes To Mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 47,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 to Dexterity",
@@ -116,6 +127,16 @@
                   "Fire Resist +46%",
                   "+10% Damage Taken Goes To Mana"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 46,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 to Dexterity",
                   "+15 to Dexterity",
@@ -151,6 +172,7 @@
         },
         {
           "key": "unique:345",
+          "catalogueKey": "unique:345",
           "items": [
             {
               "id": "66bc4e0f",
@@ -187,6 +209,32 @@
                   "Fire Resist -30%",
                   "Poison Resist +70%",
                   "Level 3 Venom (6/20 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 132,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 26,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 9,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -251,6 +299,32 @@
                   "Poison Resist +70%",
                   "Level 3 Venom (5/20 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 140,
+                    "min": 100,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 27,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 8,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -282,6 +356,7 @@
         },
         {
           "key": "set:51",
+          "catalogueKey": "set:51",
           "items": [
             {
               "id": "db749517",
@@ -345,6 +420,7 @@
         },
         {
           "key": "item:/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#2f020e91",
@@ -426,6 +502,7 @@
         },
         {
           "key": "item:Archive/Lydia#2f020e91",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#2f020e91",
@@ -507,6 +584,7 @@
         },
         {
           "key": "item:5de87669",
+          "catalogueKey": null,
           "items": [
             {
               "id": "5de87669",
@@ -604,6 +682,7 @@
         },
         {
           "key": "unique:142",
+          "catalogueKey": "unique:142",
           "items": [
             {
               "id": "26e353e5",
@@ -673,6 +752,7 @@
         },
         {
           "key": "unique:100",
+          "catalogueKey": "unique:100",
           "items": [
             {
               "id": "7ef98480",
@@ -705,6 +785,16 @@
                   "+5 to Strength",
                   "Fire Resist +75%",
                   "Magic Damage Reduced by 5"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 102,
+                    "min": 80,
+                    "max": 120,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -740,6 +830,7 @@
         },
         {
           "key": "set:26",
+          "catalogueKey": "set:26",
           "items": [
             {
               "id": "bd9b65d1",
@@ -803,6 +894,7 @@
         },
         {
           "key": "set:25",
+          "catalogueKey": "set:25",
           "items": [
             {
               "id": "3d0a391f",
@@ -869,6 +961,7 @@
         },
         {
           "key": "unique:222",
+          "catalogueKey": "unique:222",
           "items": [
             {
               "id": "77f3f3cb",
@@ -903,6 +996,16 @@
                   "Cold Resist +35%",
                   "Level 5 Corpse Explosion (17/40 Charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 179,
+                    "min": 150,
+                    "max": 180,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -934,6 +1037,7 @@
         },
         {
           "key": "runeword:coven:helm",
+          "catalogueKey": "runeword:coven",
           "items": [
             {
               "id": "7ee3b2bd",
@@ -968,6 +1072,32 @@
                   "Fire Resist +30%",
                   "+4 Life after each Kill",
                   "37% Better Chance of Getting Magic Items"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 46,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 12,
+                    "min": 1,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 4,
+                    "min": 1,
+                    "max": 5,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1100,6 +1230,7 @@
         },
         {
           "key": "item:043070d2",
+          "catalogueKey": null,
           "items": [
             {
               "id": "043070d2",
@@ -1165,6 +1296,7 @@
         },
         {
           "key": "unique:206",
+          "catalogueKey": "unique:206",
           "items": [
             {
               "id": "4d1f66d4",
@@ -1198,6 +1330,32 @@
                   "+35 to Mana",
                   "Fire Resist +33%",
                   "134% Extra Gold from Monsters"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 11,
+                    "min": 9,
+                    "max": 12,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 161,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 84,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1264,6 +1422,7 @@
         },
         {
           "key": "unique:83",
+          "catalogueKey": "unique:83",
           "items": [
             {
               "id": "b0012b6d",
@@ -1300,6 +1459,16 @@
                   "All Resistances +10",
                   "+3 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 88,
+                    "min": 70,
+                    "max": 100,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1331,6 +1500,7 @@
         },
         {
           "key": "unique:296",
+          "catalogueKey": "unique:296",
           "items": [
             {
               "id": "ef68fd12",
@@ -1364,6 +1534,32 @@
                   "Fire Resist +17%",
                   "Level 23 Enchant (5/20 Charges)",
                   "Repairs 1 durability in 20 seconds"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 201,
+                    "min": 180,
+                    "max": 230,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 7,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 17,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1428,6 +1624,32 @@
                   "Level 23 Enchant (20/20 Charges)",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 181,
+                    "min": 180,
+                    "max": 230,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 7,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 17,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1491,6 +1713,32 @@
                   "Level 23 Enchant (14/20 Charges)",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 216,
+                    "min": 180,
+                    "max": 230,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 12,
+                    "min": 7,
+                    "max": 13,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 19,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1525,6 +1773,7 @@
         },
         {
           "key": "item:7de421f2",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7de421f2",
@@ -1611,6 +1860,7 @@
         },
         {
           "key": "unique:216",
+          "catalogueKey": "unique:216",
           "items": [
             {
               "id": "40d4f68d",
@@ -1646,6 +1896,16 @@
                   "Fire Resist +20%",
                   "Poison Resist +20%",
                   "Cannot Be Frozen"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 171,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1709,6 +1969,16 @@
                   "Poison Resist +20%",
                   "Cannot Be Frozen"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 164,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1740,6 +2010,7 @@
         },
         {
           "key": "unique:14",
+          "catalogueKey": "unique:14",
           "items": [
             {
               "id": "4cc3734f",
@@ -1771,6 +2042,16 @@
                   "Knockback",
                   "Lightning Resist +60%",
                   "Fire Resist +20%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 79,
+                    "min": 70,
+                    "max": 80,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1806,6 +2087,7 @@
         },
         {
           "key": "unique:402",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f976938d",
@@ -1834,6 +2116,16 @@
                 "properties": [
                   "Monster Fire Immunity is Sundered",
                   "Fire Resist -70%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1864,6 +2156,7 @@
         },
         {
           "key": "runeword:flickering flame:helm",
+          "catalogueKey": "runeword:flickering flame",
           "items": [
             {
               "id": "e1d9a31d",
@@ -1899,6 +2192,32 @@
                   "+5% to Maximum Fire Resist",
                   "Half Freeze Duration",
                   "Poison Length Reduced by 50%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 5,
+                    "min": 4,
+                    "max": 8,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 15,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 66,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -2031,6 +2350,7 @@
         },
         {
           "key": "item:f8936448",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f8936448",
@@ -2095,6 +2415,7 @@
         },
         {
           "key": "item:6eeef8a0",
+          "catalogueKey": null,
           "items": [
             {
               "id": "6eeef8a0",
@@ -2159,6 +2480,7 @@
         },
         {
           "key": "item:00497cf6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "00497cf6",
@@ -2229,6 +2551,7 @@
         },
         {
           "key": "runeword:grief:weap",
+          "catalogueKey": "runeword:grief",
           "items": [
             {
               "id": "044c2505",
@@ -2267,6 +2590,40 @@
                   "Prevent Monster Heal",
                   "+11 Life after each Kill",
                   "+2 to Mana after each Kill"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 400,
+                    "min": 340,
+                    "max": 400,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 36,
+                    "min": 30,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 22,
+                    "min": 20,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 10,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -2468,6 +2825,7 @@
         },
         {
           "key": "item:fc6aea9a",
+          "catalogueKey": null,
           "items": [
             {
               "id": "fc6aea9a",
@@ -2545,6 +2903,7 @@
         },
         {
           "key": "item:e65eeacd",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e65eeacd",
@@ -2637,6 +2996,7 @@
         },
         {
           "key": "item:d62338c9",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d62338c9",
@@ -2718,6 +3078,7 @@
         },
         {
           "key": "unique:400",
+          "catalogueKey": "unique:400",
           "items": [
             {
               "id": "0457875f",
@@ -2756,6 +3117,24 @@
                     "stat": "allResist",
                     "property": 3,
                     "value": 15
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 12,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 15,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -2822,6 +3201,24 @@
                     "value": 16
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 13,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 16,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2884,6 +3281,24 @@
                     "stat": "allResist",
                     "property": 3,
                     "value": 14
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 16,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -2950,6 +3365,24 @@
                     "value": 10
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 18,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3012,6 +3445,24 @@
                     "stat": "allResist",
                     "property": 3,
                     "value": 11
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 16,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
                   }
                 ],
                 "setBonuses": [],
@@ -3078,6 +3529,24 @@
                     "value": 11
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 14,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3142,6 +3611,24 @@
                     "value": 15
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 20,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 15,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3171,6 +3658,7 @@
         },
         {
           "key": "unique:156",
+          "catalogueKey": "unique:156",
           "items": [
             {
               "id": "659f9c3b",
@@ -3204,6 +3692,16 @@
                   "+10% to Maximum Fire Resist",
                   "Fire Resist +25%",
                   "Level 6 Hydra (36/36 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 160,
+                    "min": 140,
+                    "max": 160,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -3239,6 +3737,7 @@
         },
         {
           "key": "unique:107",
+          "catalogueKey": "unique:107",
           "items": [
             {
               "id": "269ef374",
@@ -3272,6 +3771,16 @@
                   "+15% to Maximum Fire Resist",
                   "Fire Resist +45%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 13,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3303,6 +3812,7 @@
         },
         {
           "key": "unique:237",
+          "catalogueKey": "unique:237",
           "items": [
             {
               "id": "53dfe6b0",
@@ -3339,6 +3849,24 @@
                   "62% Extra Gold from Monsters",
                   "+2 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 135,
+                    "min": 120,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 62,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3370,6 +3898,7 @@
         },
         {
           "key": "unique:15",
+          "catalogueKey": "unique:15",
           "items": [
             {
               "id": "4b8c0737",
@@ -3402,6 +3931,16 @@
                   "+15 to Mana",
                   "Fire Resist +20%",
                   "Poison Resist +20%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 77,
+                    "min": 70,
+                    "max": 80,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -3437,6 +3976,7 @@
         },
         {
           "key": "unique:235",
+          "catalogueKey": "unique:235",
           "items": [
             {
               "id": "eec19569",
@@ -3470,6 +4010,16 @@
                   "Fire Resist +24%",
                   "Half Freeze Duration"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 181,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -3501,6 +4051,7 @@
         },
         {
           "key": "set:96",
+          "catalogueKey": "set:96",
           "items": [
             {
               "id": "/Lydia#ab08eddd",
@@ -3680,6 +4231,7 @@
         },
         {
           "key": "set:106",
+          "catalogueKey": "set:106",
           "items": [
             {
               "id": "7d31e55c",
@@ -3743,6 +4295,7 @@
         },
         {
           "key": "unique:411",
+          "catalogueKey": "unique:411",
           "items": [
             {
               "id": "54dbb14d",
@@ -3782,6 +4335,64 @@
                   "+18 to Vitality",
                   "All Resistances +41",
                   "+3 Life after each Kill"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 154,
+                    "min": 130,
+                    "max": 180,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 1,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 2,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 2,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 18,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 9,
+                    "value": 3,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 8,
+                    "value": 22,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -3851,6 +4462,7 @@
         },
         {
           "key": "item:7bec5ef1",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7bec5ef1",
@@ -3944,6 +4556,7 @@
         },
         {
           "key": "item:619c8a32",
+          "catalogueKey": null,
           "items": [
             {
               "id": "619c8a32",
@@ -4047,6 +4660,7 @@
         },
         {
           "key": "item:2a7ce81c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2a7ce81c",
@@ -4129,6 +4743,7 @@
         },
         {
           "key": "unique:433",
+          "catalogueKey": "unique:433",
           "items": [
             {
               "id": "b4359830",
@@ -4192,6 +4807,7 @@
         },
         {
           "key": "item:c19425fb",
+          "catalogueKey": null,
           "items": [
             {
               "id": "c19425fb",
@@ -4257,6 +4873,7 @@
         },
         {
           "key": "item:f4a3bc82",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f4a3bc82",
@@ -4321,6 +4938,7 @@
         },
         {
           "key": "item:208680e2",
+          "catalogueKey": null,
           "items": [
             {
               "id": "208680e2",
@@ -4385,6 +5003,7 @@
         },
         {
           "key": "item:e2769056",
+          "catalogueKey": null,
           "items": [
             {
               "id": "e2769056",
@@ -4449,6 +5068,7 @@
         },
         {
           "key": "item:1d4ed247",
+          "catalogueKey": null,
           "items": [
             {
               "id": "1d4ed247",
@@ -4519,6 +5139,7 @@
         },
         {
           "key": "item:239bc97a",
+          "catalogueKey": null,
           "items": [
             {
               "id": "239bc97a",
@@ -4589,6 +5210,7 @@
         },
         {
           "key": "item:/Lydia#e4569de5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#e4569de5",
@@ -4654,6 +5276,7 @@
         },
         {
           "key": "item:Archive/Lydia#e4569de5",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#e4569de5",
@@ -4719,6 +5342,7 @@
         },
         {
           "key": "item:463f46f2",
+          "catalogueKey": null,
           "items": [
             {
               "id": "463f46f2",
@@ -4789,6 +5413,7 @@
         },
         {
           "key": "item:/Lydia#0d561596",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#0d561596",
@@ -4859,6 +5484,7 @@
         },
         {
           "key": "item:Archive/Lydia#0d561596",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#0d561596",
@@ -4929,6 +5555,7 @@
         },
         {
           "key": "set:39",
+          "catalogueKey": "set:39",
           "items": [
             {
               "id": "17628765",
@@ -4991,6 +5618,7 @@
         },
         {
           "key": "item:aa7b2753",
+          "catalogueKey": null,
           "items": [
             {
               "id": "aa7b2753",
@@ -5090,6 +5718,7 @@
         },
         {
           "key": "runeword:spirit:shld",
+          "catalogueKey": "runeword:spirit",
           "items": [
             {
               "id": "ab4205e8",
@@ -5131,6 +5760,32 @@
                   "Poison Resist +75%",
                   "+3 Magic Absorb",
                   "Attacker Takes Damage of 14"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 96,
+                    "min": 89,
+                    "max": 112,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 27,
+                    "min": 25,
+                    "max": 35,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 10,
+                    "value": 3,
+                    "min": 3,
+                    "max": 8,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -5337,6 +5992,32 @@
                   "+7 Magic Absorb",
                   "Attacker Takes Damage of 14"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 106,
+                    "min": 89,
+                    "max": 112,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 28,
+                    "min": 25,
+                    "max": 35,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 11,
+                    "value": 7,
+                    "min": 3,
+                    "max": 8,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -5504,6 +6185,7 @@
         },
         {
           "key": "item:f35a3773",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f35a3773",
@@ -5596,6 +6278,7 @@
         },
         {
           "key": "item:75cc2269",
+          "catalogueKey": null,
           "items": [
             {
               "id": "75cc2269",
@@ -5683,6 +6366,7 @@
         },
         {
           "key": "item:73cc39c4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "73cc39c4",
@@ -5776,6 +6460,7 @@
         },
         {
           "key": "set:79",
+          "catalogueKey": "set:79",
           "items": [
             {
               "id": "365e88c3",
@@ -5877,6 +6562,7 @@
         },
         {
           "key": "set:78",
+          "catalogueKey": "set:78",
           "items": [
             {
               "id": "de4abc9e",
@@ -5913,6 +6599,32 @@
                   "+10 to Energy",
                   "+57 to Life",
                   "+77 to Mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 2,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 1,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 2,
+                    "min": 1,
+                    "max": 2,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+1 to Sorceress Skill Levels",
@@ -5953,6 +6665,7 @@
         },
         {
           "key": "unique:40",
+          "catalogueKey": "unique:40",
           "items": [
             {
               "id": "77bac279",
@@ -6020,6 +6733,7 @@
         },
         {
           "key": "unique:238",
+          "catalogueKey": "unique:238",
           "items": [
             {
               "id": "23bb8901",
@@ -6055,6 +6769,24 @@
                   "Heal Stamina Plus 50%",
                   "+5% to Maximum Fire Resist"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 181,
+                    "min": 180,
+                    "max": 210,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 53,
+                    "min": 45,
+                    "max": 65,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -6086,6 +6818,7 @@
         },
         {
           "key": "unique:192",
+          "catalogueKey": "unique:192",
           "items": [
             {
               "id": "3f3396ec",
@@ -6117,6 +6850,16 @@
                   "+153% Enhanced Damage",
                   "+1% Deadly Strike (Based on Character Level)",
                   "All Resistances +40"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 153,
+                    "min": 150,
+                    "max": 170,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -6152,6 +6895,7 @@
         },
         {
           "key": "item:0292f08c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "0292f08c",
@@ -6250,6 +6994,7 @@
         },
         {
           "key": "item:234a10b6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "234a10b6",

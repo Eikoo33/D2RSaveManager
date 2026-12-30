@@ -14,6 +14,8 @@ pub trait TrayFacade: Send + Sync {
     fn last_copy(&self) -> Option<LastCopy>;
     /// The language of the interface (setting `language`).
     fn interface_language(&self) -> Language;
+    /// Whether the overlay starts with the game (setting `overlayStartWithGame`).
+    fn overlay_starts_with_game(&self) -> bool;
     /// Copies the saves now (`Manual`).
     fn backup_now(&self) -> Result<(), BackupError>;
     /// Scans the saves again (`Manual`).

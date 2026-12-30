@@ -19,6 +19,8 @@ How we test, what blocks a change, and who does what. The build commands are in 
    - So a small drop of the score cannot go unnoticed, and the ledger can only shrink.
 5. **Determinism**: the gates depend neither on real saves nor on the network.
    - The measurements on real saves (`measure_scan` and `measure_store_queries`) are ignored by default. They are run separately, on a copy, and do not count towards the gates.
+   - The test of the real windows of the overlay (`d2r-overlay/tests/native_windows.rs`) is ignored too. It starts WebView2 on the desktop of the user. See [Running the overlay](development.md#running-the-overlay).
+   - No automatic test starts `d2r-overlay.exe`: its panel takes the keyboard. The tests of `d2r-server` give the application a fake program (`overlay_control/fakes.rs`), or turn the icon off (`D2R_TRAY=false`).
    - A Rust test never reads a file outside `backend/`: cargo-mutants tests a copy of `backend/` alone.
 
 ## The gates
@@ -30,7 +32,7 @@ How we test, what blocks a change, and who does what. The build commands are in 
 
 - A step is only finished if these commands pass.
 - The builds (`cargo build`, installers) do not run these gates.
-- `npm run test:coverage` takes about 15 seconds on the Linux disk. It takes about 5 minutes on `/mnt/c` (see [Front-end tests from WSL](development.md#front-end-tests-from-wsl)).
+- `npm run test:coverage` takes 15 to 30 seconds on the Linux disk, depending on the load of the machine. It takes about 5 minutes on `/mnt/c` (see [Front-end tests from WSL](development.md#front-end-tests-from-wsl)).
 - The full `cargo xtask verify` takes several minutes, mostly for the mutations.
 
 ### Front: coverage (Vitest)
@@ -148,8 +150,9 @@ Each message starts with `tags: `.
   - It is the `test` profile without debug information: 14 to 20 % faster to build, same verdicts.
   - `profile = "mutants"` in `backend/.cargo/mutants.toml`, so every cargo-mutants run uses it.
 - **Scope**, in `backend/.cargo/mutants.toml`:
-  - every crate of the workspace (`d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, `d2r-server`, `d2r-replay`) and `xtask`;
-  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs`, `bounded_wait.rs` and `trash.rs` stay in the scope.
+  - every crate of the workspace (`d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, `d2r-server`, `d2r-overlay`, `d2r-replay`) and `xtask`;
+  - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs`, `bounded_wait.rs` and `trash.rs` stay in the scope;
+  - except `native.rs`, `desktop.rs` and `main.rs` of `d2r-overlay`, and the function `take_foreground` of its `win32.rs` (`exclude_re`). They only call the windows and the desktop of the user. No automatic test runs them.
 - **Verdicts**:
 
   | cargo-mutants outcome | Meaning | Treatment |
@@ -217,7 +220,8 @@ Common format: one line per exception, `key | justification`. Blank lines and `#
 
 - In `mutants-survivors.txt`, the key is what precedes the **last** ` | `, because a description may contain one.
 - In `app-layers-ledger.txt`, the justification says what the link carries and which task removes it.
-- All four ledgers are empty today.
+- The Rust coverage ledger has four lines: `desktop.rs`, `main.rs`, `native.rs` and `win32.rs` of `d2r-overlay`. Running their missing lines would open windows on the desktop of the user, or take the keyboard.
+- The other three ledgers are empty today.
 - `backend/quality/app-layers.txt` is not a ledger. It gives the layer of each top-level module of `d2r-app`, one `module | layer` line per module. It is an exact set too (see [Step 1](#step-1-layers-of-the-modules-of-d2r-app)).
 - No ledger has a `DEBT` line: `xtask` refuses it.
 
@@ -231,17 +235,17 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 4888, in 188 files | 100% | empty |
-| Rust backend | 4155 passed, 2 ignored (`measure_a_cold_then_a_warm_scan` and `count_the_queries_of_a_scan`, run by hand on a copy of the saves) | 100% | empty (coverage, mutations and layers) |
+| Front end | 6298, in 223 files | 100% | empty |
+| Rust backend | 4856 passed, 3 ignored (`measure_a_cold_then_a_warm_scan` and `count_the_queries_of_a_scan`, run by hand on a copy of the saves), and `native_windows`, which starts WebView2 | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 698 | 3306 |
-| `component` | 3033 | — |
-| `integration` | 1157 | 796 |
-| `golden` | — | 53 |
+| `unit` | 985 | 3969 |
+| `component` | 3720 | — |
+| `integration` | 1593 | 834 |
+| `golden` | — | 54 |
 | `measure` | — | 2 |
 
 These tables give the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -328,7 +332,7 @@ This table says where the tests are. Their type is their tag (see [Types of the 
 | Level | Where | Role |
 | --- | --- | --- |
 | Rust, in the modules | `#[cfg(test)] mod tests` in each module of `backend/crates/*/src/` and `backend/xtask/src/` | pure logic, use cases with hand-written fakes of the ports, adapters on real files in a temporary folder |
-| Rust, in the `tests/` folders | `backend/crates/*/tests/*.rs`, `backend/xtask/tests/usage.rs` | reference saves, golden files, the real executables (`d2r-server/tests/startup.rs`), the real notification-area icon |
+| Rust, in the `tests/` folders | `backend/crates/*/tests/*.rs`, `backend/xtask/tests/usage.rs` | reference saves, golden files, the real executables (`d2r-server/tests/startup.rs`), the real notification-area icon, the sources of the overlay (`d2r-overlay/tests/sources.rs`) and its executable, read as a file (`tests/executable.rs`) |
 | Golden | the golden tests below; files in [`backend/testdata/golden/`](../../backend/testdata/golden/README.md), regenerated by `D2R_GOLDEN_UPDATE=1` | reference outputs compared character for character |
 | Front end | `frontend/src/**/*.test.ts` | modules and components, API mocked by `vi.spyOn(api, …)` |
 | Gates | `backend/xtask` (`cargo xtask verify`), `frontend/scripts/coverage-gate.mjs` | layers of the modules of `d2r-app`, coverage and mutations, see above |
@@ -342,6 +346,7 @@ The golden tests:
 | `d2r-save` | `golden_parse` | raw reading of the reference saves |
 | `d2r-core` | `golden_describe` | en / fr description of every item |
 | `d2r-core` | `golden_describe_stats` | text of each stat |
+| `d2r-core` | `golden_reference` | en / fr description of twelve unique and set items from the tables |
 | `d2r-app` | `golden_api` | API responses in en / fr, answered by the use cases without HTTP; search of the names with a ligature and of a rare name on the reference saves |
 | `d2r-http` | `contract_golden` | OpenAPI contract, validated by the API golden files |
 | `d2r-server` | `golden_replay` | API responses in en / fr, replayed against the assembled application |
@@ -432,6 +437,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - Other fakes:
   - the router of `d2r-http` is tested on `FakeApp`, a fake of the application facade;
   - the icon on `tray/fakes.rs`, fakes of the ports of its menu;
+  - the overlay seen by the application on `overlay_control/fakes.rs` (its program, and a time that passes without waiting) and `overlay_link/fakes.rs` (the end of the pipe that receives the orders);
   - `xtask` on `fakes.rs`.
 - Logs are checked with `testing::log_capture`, a hand-written `tracing` subscriber, mutated like the code.
   - `captured` gives the level and the message of each event.
@@ -498,7 +504,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 #### Processes and windows
 
 - `winit` allows one event loop per process, so a test that runs a real loop is alone in its test file.
-- The tests that start the backend pass `D2R_TRAY=false` (or a fake), so that no icon stays in the notification area.
+- The tests that start the backend pass `D2R_TRAY=false` (or a fake), so that no icon stays in the notification area. Without the icon, the backend never starts the overlay either.
 - No test listens on port 8080, opens a real browser or sends a real console signal.
 
 #### A stopped server
@@ -530,18 +536,42 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/stashSheet.fixture.ts` serves the tests of the shared stash sheet: `StashDetail` and its tabs `StashOverview` and `StashStacks`. These tests open the whole sheet.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.
-- `src/resizeObserver.fixture.ts` serves the tests of the floating cards. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
+- `src/spare.fixture.ts` serves the tests of the spare copies: copies of an item, and an answer of `api.spare`. `copy(over, item)` gives a copy of a Harlequin Crest, with the fields that the test changes. `MULE_CREST` is a copy worn by a mule.
+- `src/referenceItem.fixture.ts` serves the tests of the reference items:
+  - its items are answers of `GET /api/reference`, copied from the golden files or from the route. Copy them again when the backend changes these answers;
+  - `REFUSALS` holds the refusals of the route, for an unknown key and for a missing key: the status, the code and the message;
+  - `referenceItem(over)` gives a bare item. This one is not an answer.
+- `src/resizeObserver.fixture.ts` serves the tests of the floating cards and of the height of the overlay. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
-- `src/intersectionObserver.fixture.ts` serves the tests of the Items tab. happy-dom never calls an `IntersectionObserver` either. `stubIntersectionObserver(isInside)` replaces it until `vi.unstubAllGlobals()`:
-  - the test gives `isInside(target, options)`. This function tells whether the element is in the zone watched;
-  - `nextFrame()` looks at the elements again. It tells the observers what has changed;
-  - `observers()` gives the number of observers that still watch an element.
+- `src/intersectionObserver.fixture.ts` serves the tests of the long lists and of the Items tab. happy-dom has an `IntersectionObserver`, but never calls it. `stubIntersectionObserver()` replaces it until `vi.unstubAllGlobals()`. An observer never says the same thing twice, like in a browser. A test tells the observers where their element is in one of two ways:
+  - with `stubIntersectionObserver(isInside)`, the function `isInside(target, options)` tells whether the element is in the zone watched. `nextFrame()` looks at the elements again. It tells the observers what has changed;
+  - without `isInside`, `seen()` tells that the watched elements have come into view, and `seen(false)` that they have left it.
+
+  `observers()` gives the number of observers that still watch an element.
+- `LONG_SPARE` of `src/spare.fixture.ts` has 50 rows in each list. A list draws 20 of them at first. `OverlayLists.test.ts`, `FavouriteEntries.test.ts`, `BufferPanel.test.ts` and `FavouritesPanel.test.ts` make their own lists of 50 rows.
+- `src/components/overlay/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
+  - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
+  - As in an ordinary browser. There is no `window.ipc`. The fake shell (`src/overlayFakeShell.ts`) replaces the program of the overlay. It opens and closes the surfaces.
+- `src/components/overlay/OverlayPanel.test.ts` tests the search and the tabs of the overlay. It mounts the panel alone. It empties `overlayPanelView`, `overlaySearch`, `recentSearches`, `overlayBackup` and `overlayScan` before each test, because these modules outlive the panel.
+- `src/components/overlay/OverlayMules.test.ts` tests the view Mules, in the panel. `muleRooms.ts` is a module: it keeps its readings and its requests from one test to the next. So each test starts at a new revision, and a request left without an answer is rejected after the test.
+- `src/components/overlay/OverlayLists.test.ts` tests the view Lists, in the panel too. It gives another answer to the mocks of the API, then a new status, to stand for a change made in another window.
+- `src/components/overlay/OverlaySpare.test.ts` tests the spare copies and the copies better than a worn one, in the panel of the overlay. It empties `spareCopies` and `spareSending` before each test, because this module outlives the view. `SpareView.test.ts` does the same for the Transfer tab.
+- `src/overlayRecent.test.ts` loads its module again for each start of the page (`vi.resetModules`). The module reads the `localStorage` when it loads.
+- `src/components/overlay/OverlayCard.test.ts` tests **the card of the overlay** alone, with `api.items` mocked. It changes `store.revision` to have the item read again.
+- `src/overlayMove.test.ts` tests the move of this card. It gives `screenX` and `screenY` to the pointer events, and reads the messages that the page posts.
+- `src/components/overlay/OverlaySettings.test.ts` tests the settings view in the page of the overlay. The mocks of the API keep the settings and their version, like the backend.
+- `src/overlay.test.ts` and `src/main.test.ts` import a whole page. The import is slow on `/mnt/c`. Each of these tests has a time limit of its own, 90 s.
+- `src/overlayHtml.test.ts` guards the build of the overlay page. This build stays apart from the build of the application.
 - **A test that imports a file outside `frontend/`.** `api.test.ts` reads the contract with `import … from '../../doc/technical/openapi.yaml?raw'`.
   - Vitest keeps the transform of each test file in `frontend/node_modules/.vitest-cache`.
   - Vite marks such an import as safe when it analyses the test file. Vitest skips this step when it takes the test file from its cache.
   - So, as soon as `openapi.yaml` changed, the cached test was refused with `Denied ID …openapi.yaml?raw`.
   - `server.fs.allow: ['../doc/technical']`, in `vitest.config.ts`, allows this folder. A test that reads another folder outside `frontend/` adds it to this list.
+
+- **A change of a style sheet that components share** (`<style scoped src="./overlayListPart.css">`). The cache of Vitest can then break the tests of these components.
+  - The message is `Cannot read properties of undefined (reading 'scoped')`, from the plugin `vite:vue`.
+  - The code is right. Delete `frontend/node_modules/.vitest-cache`, then run the tests again.
 
 #### Clock of the tests
 
@@ -562,15 +592,15 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the cards of the characters, the sizes of their names on a card and on a row, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it, what makes a checkbox shown on hover visible |
-| `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, whatever their folder, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something |
+| `src/style.test.ts` | `style.css`, `overlayListPart.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, the two cards side by side of the Sort out sub-tab, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the cards of the characters, the sizes of their names on a card and on a row, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it, what makes a checkbox shown on hover visible |
+| `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, whatever their folder, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not, or kept inside the sub-tabs of Transfer. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something. In every style sheet: no size in a rule for the hover |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
-| `src/textures.test.ts` | `textures.css`, `style.css`, `main.ts`, `App.vue` and every component, as text; the names of the files of `assets/textures/` | the texture layer: its tiles and their sizes, the elements with a texture, the surfaces without one, the buttons without a plate, the pressed button, its colours (below) |
+| `src/textures.test.ts` | `textures.css`, `style.css`, `main.ts`, `overlay.ts`, `App.vue` and every component, as text; the names of the files of `assets/textures/` | the texture layer: its tiles and their sizes, the elements with a texture, the surfaces without one, the buttons without a plate, the pressed button, its colours (below) |
 
 How they read the styles:
 
-- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are two of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They use `import css from './style.css?raw'`, or `'./textures.css?raw'`.
+- Vitest empties the style sheets by default. `css.include` of `vitest.config.ts` keeps the text of `src/style.css`, of `src/textures.css` and of the style sheets of `components/`. There are six of them. `ItemsView` and `ItemResultRow` share `src/components/items/itemRow.css`. Only `SheetMercenary` loads `src/components/character-sheet/wearer.css`. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` share `src/components/overlay/overlayCardPart.css`. In the same folder, `OverlaySearch`, `OverlayLists` and `OverlayFavourites` share `overlayChip.css`. The parts of the views Lists and Mules share `overlayListPart.css`. `ItemTooltip` and `ReferenceItemText` share `src/components/common/item-card/itemText.css`. So `style.test.ts`, `localStyles.test.ts`, `screen.test.ts` and `textures.test.ts` can read them. They import the text of a sheet with `?raw`, such as `import css from './style.css?raw'`.
 - The tests that read the components find them with `import.meta.glob`, at any depth of `components/`. They cover a new component without any declaration.
 - `PopWindow.test.ts` reads the components in the same way. It checks that no component styles the veil of `PopWindow`.
 - Each of these test files checks its own list of files. The list must hold every component of `src/`, whatever its folder. A pattern that misses a folder makes this test fail.
@@ -585,7 +615,7 @@ The lists of these tests are exact sets, like the ledgers:
 | `COLOURS`, `RADII`, `FONTS` | `localStyles.test.ts` | per component, each literal it may write, with its reason |
 | `TITLES` | `style.test.ts` | the selectors of the single rule that gives the display font |
 | the seven components that open a `PopWindow` | `style.test.ts` | the dialogs |
-| the four tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
+| the tab bars | `style.test.ts` | the components that hold a `role="tablist"` |
 | the windows of each view | `windows.test.ts` | per view, the name of each window and the title of its strip |
 | the side windows of each view | `windows.test.ts` | per view, the name of each window that has the class `side` |
 | the tiles and their sizes | `textures.test.ts` | the seven files of `assets/textures/`, and the size at which the layer draws each one |
@@ -633,10 +663,14 @@ A third test, `leaves the colour of a status mark to the mark itself, not to its
 | What it checks | How |
 |---|---|
 | the tiles | the layer uses every file of `assets/textures/`, and no other image. The folder holds seven files |
-| the order of the style sheets | `main.ts` imports `textures.css` on the line after `style.css` |
+| the order of the style sheets | `main.ts` and `overlay.ts` import `textures.css` on the line after `style.css` |
 | the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
 | the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider, a block of the character sheet |
-| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a menu, a toast, a docked card, a field |
+| the elements of the overlay with a texture | each sample gets the tile expected: the band and the heads, their gold edge, the content of the panel, the head of a card, the content of a card |
+| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a menu, a toast, a docked card, a field, the band of the overlay itself |
+| the surfaces of the overlay | a surface has no background of its own. Only `OverlayTexture`, the plate of the buttons and the veil read `--overlay-opacity` |
+| the text buttons of the overlay | their plate is on their `::before` layer. Their list of flat buttons is the one of the application |
+| the icon buttons of the overlay | the icon buttons of a head have no plate, even under the pointer |
 | the states | the pressed button, the height of a title strip and of a divider, the gold line of an open sub-tab, the open row of a side window |
 | the colours | the layer writes no text colour. Its other colours are the variables, black veils, white lights and the gold frame of the main button, the same as in `style.css` |
 

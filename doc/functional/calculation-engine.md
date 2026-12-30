@@ -578,18 +578,34 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | --- | --- | --- |
 | in general | the value of the property: its minimum. The tables read give a fixed value, except for a range of damage | |
 | 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
-| 17 | its parameter (a value per character level) | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
+| 17 | its parameter | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
+
+The statistics of a wearer read an empty parameter of the function 17 as 0. The [reading of a row alone](business-rules.md#value-per-level-without-parameter) does not always do so. The meaning of the empty parameter depends on the place of the function 17 in the row of `properties.txt`:
+
+| Place of the function 17 | Properties | Where the value is |
+|---|---|---|
+| `func1` | `ac/lvl`, `abs-cold/lvl`, `fade` and `hp/lvl`, on four rows | in the minimum and the maximum: see [Values per level](business-rules.md#values-per-level) |
+| a later function | `dmg-cold` (cold damage) and `dmg-elem` (fire, lightning and cold damage), on two uniques and four runewords | nowhere: the tables give no length of the cold |
+
+- The two uniques are Baranar's Star and The Reaper's Toll. The four runewords are Lawbringer, Voice of Reason, Famine and Harmony.
+- For these uniques and runewords, the minimum and the maximum are the damage, not the length of the cold.
+- For a unique or a runeword, the application takes the length of the cold (`coldlength`) from the save, not from the tables. It never shows this length.
+
+The full set bonus `fade` of Natalya's Odium has the function 17. Its parameter is empty, so the statistics of a wearer give it the value 0. Its minimum and its maximum are 1. The statistics of a wearer do not read them. This property is only a visual effect. The column `*Notes` of `properties.txt` says so ("Visuals Only"). Only the table of the Expansion has this column. The statistics that the application shows do not use `fade`.
 
 **Parameter of each stat** (called the layer of the stat in the save).
 
 | Function | Parameter | Example |
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
-| 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 10 | class × 8 + tab, see below | the property `skilltab` (+N to a skill tab) gives `item_addskill_tab` |
 | 11 | the skill × 64 + its level | the property `gethit-skill` (chance to cast a skill when struck) gives `item_skillongethit` |
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
+- A skill tab is a skill tree of a class. Its number goes from 0 to 2.
+- The function 10 changes the number of the skill tab. The parameter of the property is class × 3 + tab. The parameter of the statistic is class × 8 + tab.
+- Example: `skilltab` with the parameter 10 is the tab 1 of the Paladin (class 3). It gives `item_addskill_tab` with the parameter 25.
 - Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
 - Function 11 gives a chance to cast a skill. The parameter of the property is the skill. The minimum of the property is the chance. The maximum of the property is the level of the skill. Example: the full set bonus of Cow King's Leathers holds `gethit-skill` with 42, 25 and 5. It gives a 25 % chance to cast Static Field (the skill 42) at level 5.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.

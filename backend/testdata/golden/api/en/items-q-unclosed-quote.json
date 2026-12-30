@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "set:69",
+          "catalogueKey": "set:69",
           "items": [
             {
               "id": "1f760b4f",
@@ -51,6 +52,16 @@
                   "Heal Stamina Plus 32%",
                   "Fire Resist +47%",
                   "+10% Damage Taken Goes To Mana"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 47,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [
                   "+15 to Dexterity",
@@ -116,6 +127,16 @@
                   "Fire Resist +46%",
                   "+10% Damage Taken Goes To Mana"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 46,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [
                   "+15 to Dexterity",
                   "+15 to Dexterity",
@@ -151,6 +172,7 @@
         },
         {
           "key": "item:d327bad9",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d327bad9",
@@ -221,6 +243,7 @@
         },
         {
           "key": "item:f91d9d79",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f91d9d79",
@@ -293,6 +316,7 @@
         },
         {
           "key": "item:60908e58",
+          "catalogueKey": null,
           "items": [
             {
               "id": "60908e58",
@@ -353,6 +377,7 @@
         },
         {
           "key": "item:d5f0216d",
+          "catalogueKey": null,
           "items": [
             {
               "id": "d5f0216d",
@@ -423,6 +448,7 @@
         },
         {
           "key": "item:addd29bd",
+          "catalogueKey": null,
           "items": [
             {
               "id": "addd29bd",
@@ -494,6 +520,7 @@
         },
         {
           "key": "item:00497cf6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "00497cf6",
@@ -564,6 +591,7 @@
         },
         {
           "key": "unique:241",
+          "catalogueKey": "unique:241",
           "items": [
             {
               "id": "90a7ead3",
@@ -597,6 +625,16 @@
                   "+195% Enhanced Defense",
                   "+20 Maximum Stamina",
                   "Requirements -25%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 195,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -658,6 +696,16 @@
                   "+20 Maximum Stamina",
                   "Requirements -25%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 185,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -689,6 +737,7 @@
         },
         {
           "key": "unique:84",
+          "catalogueKey": "unique:84",
           "items": [
             {
               "id": "5a4c98b0",
@@ -720,6 +769,16 @@
                   "+15% to Maximum Cold Resist",
                   "Cold Resist +15%",
                   "Cannot Be Frozen"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 83,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -779,6 +838,16 @@
                   "Cold Resist +15%",
                   "Cannot Be Frozen"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 99,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -810,6 +879,7 @@
         },
         {
           "key": "unique:237",
+          "catalogueKey": "unique:237",
           "items": [
             {
               "id": "53dfe6b0",
@@ -846,6 +916,24 @@
                   "62% Extra Gold from Monsters",
                   "+2 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 135,
+                    "min": 120,
+                    "max": 150,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 62,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -877,6 +965,7 @@
         },
         {
           "key": "item:a3ce44c9",
+          "catalogueKey": null,
           "items": [
             {
               "id": "a3ce44c9",
@@ -947,6 +1036,7 @@
         },
         {
           "key": "item:286ef482",
+          "catalogueKey": null,
           "items": [
             {
               "id": "286ef482",
@@ -1017,6 +1107,7 @@
         },
         {
           "key": "item:fcd756ea",
+          "catalogueKey": null,
           "items": [
             {
               "id": "fcd756ea",
@@ -1087,6 +1178,7 @@
         },
         {
           "key": "set:93",
+          "catalogueKey": "set:93",
           "items": [
             {
               "id": "/Lydia#d4c59f8a",
@@ -1210,6 +1302,7 @@
         },
         {
           "key": "set:65",
+          "catalogueKey": "set:65",
           "items": [
             {
               "id": "64efc75c",
@@ -1242,6 +1335,32 @@
                   "Cold Resist +20%",
                   "Lightning Resist +24%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 115,
+                    "min": 75,
+                    "max": 125,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 20,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 24,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": "Natalya's Odium",
@@ -1273,6 +1392,7 @@
         },
         {
           "key": "item:/Lydia#853458b4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "/Lydia#853458b4",
@@ -1337,6 +1457,7 @@
         },
         {
           "key": "item:Archive/Lydia#853458b4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "Archive/Lydia#853458b4",
@@ -1401,6 +1522,7 @@
         },
         {
           "key": "unique:436",
+          "catalogueKey": "unique:436",
           "items": [
             {
               "id": "1a402153",
@@ -1464,6 +1586,7 @@
         },
         {
           "key": "unique:433",
+          "catalogueKey": "unique:433",
           "items": [
             {
               "id": "b4359830",
@@ -1527,6 +1650,7 @@
         },
         {
           "key": "set:97",
+          "catalogueKey": "set:97",
           "items": [
             {
               "id": "153242b8",
@@ -1557,6 +1681,16 @@
                   "+25 Defense",
                   "+24 Maximum Stamina",
                   "Half Freeze Duration"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 24,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1589,6 +1723,7 @@
         },
         {
           "key": "set:124",
+          "catalogueKey": "set:124",
           "items": [
             {
               "id": "7f60db98",
@@ -1708,6 +1843,7 @@
         },
         {
           "key": "unique:369",
+          "catalogueKey": "unique:369",
           "items": [
             {
               "id": "9fec3209",
@@ -1743,6 +1879,40 @@
                   "50% Slower Stamina Drain",
                   "Poison Resist +42%",
                   "Repairs 1 durability in 20 seconds"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 170,
+                    "min": 140,
+                    "max": 170,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 42,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 15,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1806,6 +1976,40 @@
                   "Poison Resist +47%",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 161,
+                    "min": 140,
+                    "max": 170,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 47,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 10,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1868,6 +2072,40 @@
                   "Poison Resist +50%",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 154,
+                    "min": 140,
+                    "max": 170,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 50,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 10,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1899,6 +2137,7 @@
         },
         {
           "key": "set:32",
+          "catalogueKey": "set:32",
           "items": [
             {
               "id": "d919aad6",
@@ -1962,6 +2201,7 @@
         },
         {
           "key": "unique:269",
+          "catalogueKey": "unique:269",
           "items": [
             {
               "id": "17a8acf6",
@@ -2037,6 +2277,7 @@
         },
         {
           "key": "set:18",
+          "catalogueKey": "set:18",
           "items": [
             {
               "id": "9646a822",
@@ -2099,6 +2340,7 @@
         },
         {
           "key": "unique:240",
+          "catalogueKey": "unique:240",
           "items": [
             {
               "id": "9fe4ac85",
@@ -2133,6 +2375,32 @@
                   "40% Slower Stamina Drain",
                   "Attacker Takes Damage of 5",
                   "34% Better Chance of Getting Magic Items"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 34,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 178,
+                    "min": 150,
+                    "max": 190,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 5,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2195,6 +2463,32 @@
                   "Attacker Takes Damage of 5",
                   "48% Better Chance of Getting Magic Items"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 48,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 176,
+                    "min": 150,
+                    "max": 190,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 5,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2226,6 +2520,7 @@
         },
         {
           "key": "unique:238",
+          "catalogueKey": "unique:238",
           "items": [
             {
               "id": "23bb8901",
@@ -2260,6 +2555,24 @@
                   "+40 Maximum Stamina",
                   "Heal Stamina Plus 50%",
                   "+5% to Maximum Fire Resist"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 181,
+                    "min": 180,
+                    "max": 210,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 53,
+                    "min": 45,
+                    "max": 65,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

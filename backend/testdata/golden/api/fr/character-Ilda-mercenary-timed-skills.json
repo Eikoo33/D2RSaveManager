@@ -401,6 +401,24 @@
                 "value": 6
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 6,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 6,
+                "min": 5,
+                "max": 8,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -460,6 +478,16 @@
               "Défense augmentée de +25%",
               "+10 à la défense",
               "Rend 25% de mana"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 25,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -606,6 +634,16 @@
               "15% de chances suppl. d’obtenir des objets magiques",
               "Conditions requises : -20%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "+60 à la défense",
               "Vitesse de sort très rapide : +10%"
@@ -670,6 +708,40 @@
               "Drain d’Endurance ralenti de 50%",
               "Résistance au Poison : +50%",
               "Répare 1 pts de durabilité en 20 s"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 154,
+                "min": 140,
+                "max": 170,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 50,
+                "min": 40,
+                "max": 70,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 10,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -915,6 +987,24 @@
               "38% de chances suppl. d’obtenir des objets magiques",
               "+2 à la portée lumineuse"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 38,
+                "min": 25,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 30,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -982,6 +1072,24 @@
                 "stat": "manaLeech",
                 "property": 0,
                 "value": 6
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 6,
+                "min": 4,
+                "max": 7,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 6,
+                "min": 5,
+                "max": 8,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1597,6 +1705,32 @@
               "+57 aux points de vie",
               "+77 au Mana"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 2,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 2,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              }
+            ],
             "setBonuses": [
               "+1 aux niv. de compétence de la Sorcière",
               "-15% à la résistance au Feu de l’ennemi",
@@ -1668,6 +1802,32 @@
               "Résistance au Poison : +35%",
               "+6 à l’absorption de la Magie",
               "L’adversaire subit des dégâts de 14"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 106,
+                "min": 89,
+                "max": 112,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 26,
+                "min": 25,
+                "max": 35,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 9,
+                "value": 6,
+                "min": 3,
+                "max": 8,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [
@@ -1867,6 +2027,32 @@
               "Résistance au Feu : -30%",
               "Résistance au Poison : +70%",
               "Niveau 3 Venin (6/20 charges)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 132,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 26,
+                "min": 25,
+                "max": 30,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 9,
+                "min": 8,
+                "max": 10,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -2091,6 +2277,40 @@
               "+5 à toutes les caractéristiques",
               "+2 de mana après chaque victime",
               "23% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 233,
+                "min": 200,
+                "max": 260,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 182,
+                "min": 180,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 2,
+                "min": 1,
+                "max": 6,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 12,
+                "min": 12,
+                "max": 17,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

@@ -13,6 +13,7 @@ import {
   type Status,
 } from '../../../api'
 import { favourites } from '../../../favourites'
+import { stubIntersectionObserver } from '../../../intersectionObserver.fixture'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
 import ButtonIcon from '../../common/ButtonIcon.vue'
@@ -242,6 +243,46 @@ describe('favourites panel: chosen list', () => {
     await entries(w)[1].trigger('mouseenter')
     await entries(w)[2].trigger('mouseenter')
     expect(w.emitted('hover')).toEqual([[SHAKO]])
+  })
+})
+
+describe('favourites panel: long list', () => {
+  const long = (name: string) =>
+    list(name, ...Array.from({ length: 50 }, (_, n) => entry(`${name}${n}`, name, 'unique', copy(`${name}${n}`, name))))
+  let end: ReturnType<typeof stubIntersectionObserver>
+  beforeEach(() => {
+    end = stubIntersectionObserver()
+    read.mockResolvedValue({ lists: [long('Build'), long('Other')] })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+  const tiles = (w: Wrapper) => w.findAll('.entry').length
+
+  it('draws its first tiles, then more on the way to its end', async () => {
+    const w = await opened()
+    expect(tiles(w)).toBe(20)
+    end.seen()
+    await flushPromises()
+    expect(tiles(w)).toBe(40)
+  })
+
+  it('starts another list from its beginning', async () => {
+    const w = await opened()
+    end.seen()
+    await flushPromises()
+    w.get('.entries').element.scrollLeft = 900
+    await choose(w, 'Other')
+    expect(w.get('.entries').element.scrollLeft).toBe(0)
+    expect(tiles(w)).toBe(20)
+  })
+
+  it('ticks with "Select all" the items whose tile is not drawn yet: it counts them and sends their ids', async () => {
+    const put = vi.spyOn(api, 'favouritesToBuffer').mockReturnValue(new Promise(() => {}))
+    const w = await opened()
+    await all(w)[0].trigger('click')
+    expect(w.findAll('.entry.picked')).toHaveLength(20)
+    expect(w.get('button.to-buffer').text()).toBe('Put in the buffer (50)')
+    await w.get('button.to-buffer').trigger('click')
+    expect(put).toHaveBeenCalledExactlyOnceWith('Build', Array.from({ length: 50 }, (_, n) => `Build${n}`))
   })
 })
 

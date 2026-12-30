@@ -27,6 +27,7 @@ pub mod save_store;
 pub mod saves_write_lock;
 pub mod scan;
 pub mod settings;
+pub mod spare;
 pub mod storage_layout;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

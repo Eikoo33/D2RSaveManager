@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "item:88fbcd62",
+          "catalogueKey": null,
           "items": [
             {
               "id": "88fbcd62",
@@ -85,6 +86,7 @@
         },
         {
           "key": "item:094108d4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "094108d4",
@@ -149,6 +151,7 @@
         },
         {
           "key": "item:9f2e5d7f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9f2e5d7f",
@@ -213,6 +216,7 @@
         },
         {
           "key": "item:16799bd4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "16799bd4",
@@ -277,6 +281,7 @@
         },
         {
           "key": "item:7a55cc6b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7a55cc6b",
@@ -341,6 +346,7 @@
         },
         {
           "key": "item:57c0238b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "57c0238b",
@@ -405,6 +411,7 @@
         },
         {
           "key": "item:2630df81",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2630df81",
@@ -469,6 +476,7 @@
         },
         {
           "key": "item:0ab1e1cd",
+          "catalogueKey": null,
           "items": [
             {
               "id": "0ab1e1cd",
@@ -533,6 +541,7 @@
         },
         {
           "key": "item:f4a3bc82",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f4a3bc82",
@@ -597,6 +606,7 @@
         },
         {
           "key": "item:1d4ed247",
+          "catalogueKey": null,
           "items": [
             {
               "id": "1d4ed247",
@@ -667,6 +677,7 @@
         },
         {
           "key": "item:463f46f2",
+          "catalogueKey": null,
           "items": [
             {
               "id": "463f46f2",
@@ -737,6 +748,7 @@
         },
         {
           "key": "item:ac284690",
+          "catalogueKey": null,
           "items": [
             {
               "id": "ac284690",
@@ -801,6 +813,7 @@
         },
         {
           "key": "item:f153a8e6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f153a8e6",
@@ -865,6 +878,7 @@
         },
         {
           "key": "item:c06df89e",
+          "catalogueKey": null,
           "items": [
             {
               "id": "c06df89e",
@@ -929,6 +943,7 @@
         },
         {
           "key": "unique:369",
+          "catalogueKey": "unique:369",
           "items": [
             {
               "id": "817adb91",
@@ -965,6 +980,40 @@
                   "Résistance au Poison : +47%",
                   "Répare 1 pts de durabilité en 20 s"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 161,
+                    "min": 140,
+                    "max": 170,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 47,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 10,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -996,6 +1045,7 @@
         },
         {
           "key": "unique:248",
+          "catalogueKey": "unique:248",
           "items": [
             {
               "id": "2f252ade",
@@ -1094,6 +1144,7 @@
         },
         {
           "key": "unique:411",
+          "catalogueKey": "unique:411",
           "items": [
             {
               "id": "54dbb14d",
@@ -1133,6 +1184,64 @@
                   "+18 à la Vitalité",
                   "+41 à toutes les résistances",
                   "+3 pts de vie après chaque victime"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 154,
+                    "min": 130,
+                    "max": 180,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 1,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 2,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 2,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 18,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 9,
+                    "value": 3,
+                    "min": 3,
+                    "max": 5,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 8,
+                    "value": 22,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1202,6 +1311,7 @@
         },
         {
           "key": "item:8ea2703c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "8ea2703c",
@@ -1257,6 +1367,7 @@
         },
         {
           "key": "unique:359",
+          "catalogueKey": "unique:359",
           "items": [
             {
               "id": "b855555e",
@@ -1299,6 +1410,32 @@
                     "value": 26
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 26,
+                    "min": 20,
+                    "max": 40,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 156,
+                    "min": 80,
+                    "max": 160,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 11,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1328,6 +1465,7 @@
         },
         {
           "key": "unique:240",
+          "catalogueKey": "unique:240",
           "items": [
             {
               "id": "9fe4ac85",
@@ -1363,6 +1501,32 @@
                   "L’adversaire subit des dégâts de 5",
                   "34% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 34,
+                    "min": 30,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 178,
+                    "min": 150,
+                    "max": 190,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 5,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1394,6 +1558,7 @@
         },
         {
           "key": "unique:272",
+          "catalogueKey": "unique:272",
           "items": [
             {
               "id": "4be3f206",
@@ -1431,6 +1596,16 @@
                     "value": 21
                   }
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 21,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1462,6 +1637,7 @@
         },
         {
           "key": "unique:402",
+          "catalogueKey": null,
           "items": [
             {
               "id": "f976938d",
@@ -1490,6 +1666,16 @@
                 "properties": [
                   "L’immunité au feu des monstres est brisée.",
                   "Résistance au Feu : -70%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1520,6 +1706,7 @@
         },
         {
           "key": "unique:373",
+          "catalogueKey": "unique:373",
           "items": [
             {
               "id": "2d51edbf",
@@ -1553,6 +1740,16 @@
                   "Augmente les points de mana max. de 5%",
                   "Niveau 3 Venin (5/11 charges)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 100,
+                    "min": 90,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1584,6 +1781,7 @@
         },
         {
           "key": "item:2a7ce81c",
+          "catalogueKey": null,
           "items": [
             {
               "id": "2a7ce81c",
@@ -1666,6 +1864,7 @@
         },
         {
           "key": "item:75cc2269",
+          "catalogueKey": null,
           "items": [
             {
               "id": "75cc2269",
@@ -1753,6 +1952,7 @@
         },
         {
           "key": "unique:105",
+          "catalogueKey": "unique:105",
           "items": [
             {
               "id": "117b8379",
@@ -1786,6 +1986,16 @@
                   "+10 à la défense",
                   "Rend 25% de mana"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 25,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1817,6 +2027,7 @@
         },
         {
           "key": "unique:388",
+          "catalogueKey": "unique:388",
           "items": [
             {
               "id": "028e9e25",
@@ -1849,6 +2060,40 @@
                   "+49 à l’Énergie",
                   "Dégâts magiques réduits de 6",
                   "+5% au gain d’exp."
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 49,
+                    "min": 40,
+                    "max": 50,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 4,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 525,
+                    "min": 450,
+                    "max": 550,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 6,
+                    "min": 5,
+                    "max": 8,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1884,6 +2129,7 @@
         },
         {
           "key": "item:4bc1fcaf",
+          "catalogueKey": null,
           "items": [
             {
               "id": "4bc1fcaf",
@@ -1953,6 +2199,7 @@
         },
         {
           "key": "item:32013c61",
+          "catalogueKey": null,
           "items": [
             {
               "id": "32013c61",

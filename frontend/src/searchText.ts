@@ -1,18 +1,22 @@
 /**
- * Text brought to the form compared by the filters (`nameFilter`, items of a sheet): without accents nor
- * other diacritics, in lower case, each curly apostrophe as a straight one, each no-break space as a space, each
- * ligature as its two letters. The spaces are kept. No sort uses it. The item search of the backend makes the same
- * replacements (`normalize` and `word_list` of `d2r-core` `search.rs`).
+ * Text without accents nor other diacritics, in lower case, each curly apostrophe as a straight one, each no-break
+ * space as a space. It is `normalize` of the backend (`d2r-core` `search.rs`).
  */
-export const normalizeSearchText = (s: string): string =>
+export const plainText = (s: string): string =>
   s
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
     .toLowerCase()
     .replaceAll('’', "'")
     .replaceAll('\u00A0', ' ')
-    .replaceAll('œ', 'oe')
-    .replaceAll('æ', 'ae')
+
+/**
+ * Text brought to the form compared by the filters (`nameFilter`, items of a sheet): `plainText`, with each ligature as
+ * its two letters. The spaces are kept. No sort uses it. The item search of the backend makes the same replacements
+ * (`normalize` and `word_list` of `d2r-core` `search.rs`).
+ */
+export const normalizeSearchText = (s: string): string =>
+  plainText(s).replaceAll('œ', 'oe').replaceAll('æ', 'ae')
 
 /** words (letters and digits) of a text, brought to the form of `normalizeSearchText`, separated by one space */
 const wordList = (s: string): string =>

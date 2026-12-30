@@ -19,7 +19,7 @@ use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::history::history_store::RunPage;
 use d2r_app::page_size::PageSize;
-use d2r_app::scan::item_search::search_items;
+use d2r_app::scan::item_search::{found_ids, search_items};
 use d2r_app::scan::items_dto::ItemPage;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
@@ -27,7 +27,10 @@ use d2r_app::scan::scan_history::ScanFilter;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::sets_and_uniques_dto::{RunewordInfo, SetInfo, UniqueInfo};
 use d2r_app::scan::snapshot::Snapshot;
+use d2r_app::settings::mule_pattern::MulePattern;
 use d2r_app::settings::{Settings, VersionedSettings, daily_time_text, default_git_message};
+use d2r_app::spare::spare_dto::SpareItems;
+use d2r_app::spare::spare_items::spare_items;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
@@ -120,7 +123,9 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/unique", unique),
         read("/api/runeword", runeword),
         read("/api/set", set),
+        read("/api/spare", spare),
         read("/api/items", items),
+        read("/api/items/ids", item_ids),
         route(
             Method::GET,
             "/api/items/export",
@@ -268,6 +273,8 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/collection/restore",
             with_body(collection::restore),
         ),
+        read("/api/catalogue", collection::catalogue),
+        read("/api/reference", collection::reference),
         route(Method::GET, "/api/data/export", download(data::export_data)),
         route(
             Method::POST,
@@ -503,6 +510,10 @@ fn settings_view(
         hardcore: settings.game_mode.hardcore,
         game_mode_locked: settings.game_mode_locked,
         max_floating_cards: settings.max_floating_cards,
+        overlay_opacity: settings.overlay_opacity,
+        overlay_start_with_game: settings.overlay_start_with_game,
+        overlay_place: settings.overlay_place.key(),
+        overlay_shortcut: settings.overlay_shortcut.to_string(),
         settings_version: version,
     }
 }
@@ -745,6 +756,15 @@ fn set(state: &ApiState, Query(SetParams { key }): Query<SetParams>) -> Result<S
     read_queries::set_info(&snapshot, &key).map_err(|error| app_error(&error, &settings))
 }
 
+/// `GET /api/spare`: the copies that can be spared, and the stored copies better than those
+/// that are worn, in every folder.
+fn spare(state: &ApiState, (): ()) -> Result<SpareItems, Failure> {
+    let settings = state.app.settings();
+    let snapshot = snapshot(state, &settings);
+    let mules = MulePattern::of(&settings.mule_regex);
+    Ok(spare_items(&snapshot, &mules))
+}
+
 /// Parameters of `GET /api/items`, in a fixed order (the first wrongly typed one is
 /// refused).
 #[derive(Deserialize)]
@@ -762,6 +782,7 @@ struct ItemParams {
     buffered: Option<bool>,
     #[serde(default, deserialize_with = "number")]
     min_sockets: Option<i32>,
+    key: Option<String>,
     sort: Option<String>,
     #[serde(default, deserialize_with = "number")]
     page: Option<i32>,
@@ -769,8 +790,10 @@ struct ItemParams {
     size: Option<i32>,
 }
 
-/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&sort=&page=&size=`;
-/// `buffered=true` keeps only the items of the move buffer, as `GET /api/buffer` lists them.
+/// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&key=&sort=&page=&size=`;
+/// `category`, `code` and `quality` each take one value or several separated by commas;
+/// `buffered=true` keeps only the items of the move buffer, as `GET /api/buffer` lists them;
+/// `key` keeps only the copies of one group (`ItemGroup.key`).
 fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage, Failure> {
     let (page, size) = page_and_size(state, params.page, params.size)?;
     let query = ItemQuery {
@@ -787,6 +810,7 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
         ethereal: params.ethereal,
         min_sockets: params.min_sockets.map(|min| min.max(0).unsigned_abs()),
         ids: (params.buffered == Some(true)).then(|| state.app.list_buffer().item_ids()),
+        key: params.key,
         sort: match params.sort.as_deref() {
             Some("owner") => Sort::Owner,
             Some("quality") => Sort::Quality,
@@ -796,7 +820,23 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
         page,
         size,
     };
-    Ok(search_items(&current_snapshot(state).items, &query))
+    Ok(search_items(&current_snapshot(state), &query))
+}
+
+/// Parameters of `GET /api/items/ids`.
+#[derive(Deserialize)]
+struct ItemIdsParams {
+    /// Searched text, as in `GET /api/items`.
+    q: Option<String>,
+}
+
+/// `GET /api/items/ids?q=`: the identifiers of the items that `GET /api/items?q=` finds, every
+/// copy, in the order of the scan.
+fn item_ids(
+    state: &ApiState,
+    Query(ItemIdsParams { q }): Query<ItemIdsParams>,
+) -> Result<Vec<String>, Failure> {
+    Ok(found_ids(&current_snapshot(state).items, q))
 }
 
 /// The snapshot of the saves for the current settings.

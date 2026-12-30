@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "unique:139",
+          "catalogueKey": "unique:139",
           "items": [
             {
               "id": "8044c09e",
@@ -85,6 +86,7 @@
         },
         {
           "key": "unique:216",
+          "catalogueKey": "unique:216",
           "items": [
             {
               "id": "40d4f68d",
@@ -121,6 +123,16 @@
                   "Résistance au Poison : +20%",
                   "Ne peut pas être gelé"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 171,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -152,6 +164,7 @@
         },
         {
           "key": "item:9704f016",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9704f016",
@@ -209,6 +222,7 @@
         },
         {
           "key": "unique:369",
+          "catalogueKey": "unique:369",
           "items": [
             {
               "id": "817adb91",
@@ -245,6 +259,40 @@
                   "Résistance au Poison : +47%",
                   "Répare 1 pts de durabilité en 20 s"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 161,
+                    "min": 140,
+                    "max": 170,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 47,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 10,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -276,6 +324,7 @@
         },
         {
           "key": "unique:206",
+          "catalogueKey": "unique:206",
           "items": [
             {
               "id": "4d1f66d4",
@@ -309,6 +358,32 @@
                   "+35 au Mana",
                   "Résistance au Feu : +33%",
                   "134% d’or suppl. sur les monstres"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 11,
+                    "min": 9,
+                    "max": 12,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 161,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 84,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -375,6 +450,7 @@
         },
         {
           "key": "unique:386",
+          "catalogueKey": "unique:386",
           "items": [
             {
               "id": "d4403af2",
@@ -405,6 +481,24 @@
                   "12% de vie volée à chaque coup",
                   "+15 de mana après chaque victime",
                   "Auto-approvisionnement"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 154,
+                    "min": 150,
+                    "max": 190,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 12,
+                    "min": 9,
+                    "max": 13,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -440,6 +534,7 @@
         },
         {
           "key": "runeword:fierte:weap",
+          "catalogueKey": "runeword:pride",
           "items": [
             {
               "id": "2a69cdb4",
@@ -477,6 +572,24 @@
                   "+10 à la Vitalité",
                   "Rend +8 PV",
                   "168% d’or suppl. sur les monstres (Selon niv. du perso.)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 299,
+                    "min": 260,
+                    "max": 300,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 20,
+                    "min": 16,
+                    "max": 20,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -645,6 +758,7 @@
         },
         {
           "key": "unique:148",
+          "catalogueKey": "unique:148",
           "items": [
             {
               "id": "27dd474c",
@@ -677,6 +791,16 @@
                   "Immobilise l’adversaire +3",
                   "Ne peut pas être gelé",
                   "Niveau 9 Orbe gelé (20/50 charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 162,
+                    "min": 150,
+                    "max": 180,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -712,6 +836,7 @@
         },
         {
           "key": "unique:367",
+          "catalogueKey": "unique:367",
           "items": [
             {
               "id": "6741b58f",
@@ -747,6 +872,40 @@
                   "+10% aux dégâts de Foudre",
                   "+26 à l’Énergie"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 3,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 13,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 26,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -781,6 +940,7 @@
         },
         {
           "key": "unique:335",
+          "catalogueKey": "unique:335",
           "items": [
             {
               "id": "abaf3a19",
@@ -813,6 +973,16 @@
                   "Ajoute 29 à 501 pts de dégâts de Foudre",
                   "Ajoute 176 à 397 pts de dégâts de Froid",
                   "Quantité maximale augmentée"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 206,
+                    "min": 160,
+                    "max": 210,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -848,6 +1018,7 @@
         },
         {
           "key": "unique:389",
+          "catalogueKey": "unique:389",
           "items": [
             {
               "id": "b7f0cda9",
@@ -884,6 +1055,48 @@
                   "+3 à la portée lumineuse",
                   "Conditions requises : -60%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 264,
+                    "min": 250,
+                    "max": 300,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 208,
+                    "min": 200,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 2,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 4,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 77,
+                    "min": 60,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -918,6 +1131,7 @@
         },
         {
           "key": "item:64aab683",
+          "catalogueKey": null,
           "items": [
             {
               "id": "64aab683",
@@ -975,6 +1189,7 @@
         },
         {
           "key": "unique:110",
+          "catalogueKey": "unique:110",
           "items": [
             {
               "id": "/Lydia#55a15f36",
@@ -1007,6 +1222,16 @@
                   "Dégâts réduits de 1",
                   "Dégâts magiques réduits de 1",
                   "-1 à la portée lumineuse"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1067,6 +1292,16 @@
                   "Dégâts magiques réduits de 1",
                   "-1 à la portée lumineuse"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1098,6 +1333,7 @@
         },
         {
           "key": "unique:103",
+          "catalogueKey": "unique:103",
           "items": [
             {
               "id": "7f10ef44",
@@ -1131,6 +1367,16 @@
                   "+10 à la défense",
                   "+40 aux points de vie"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1162,6 +1408,7 @@
         },
         {
           "key": "runeword:rempart:helm",
+          "catalogueKey": "runeword:bulwark",
           "items": [
             {
               "id": "96dc7a83",
@@ -1196,6 +1443,32 @@
                   "Rend +30 PV",
                   "Dégâts physiques subis réduits de 13 %",
                   "Dégâts réduits de 7"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 91,
+                    "min": 75,
+                    "max": 100,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 13,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 6,
+                    "min": 4,
+                    "max": 6,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1328,6 +1601,7 @@
         },
         {
           "key": "runeword:richesse:tors",
+          "catalogueKey": "runeword:wealth",
           "items": [
             {
               "id": "6fbb58d9",
@@ -1490,6 +1764,7 @@
         },
         {
           "key": "runeword:souffle des mourants:weap",
+          "catalogueKey": "runeword:breath of the dying",
           "items": [
             {
               "id": "ec5aaaae",
@@ -1529,6 +1804,24 @@
                   "+30 à toutes les caractéristiques",
                   "+1 à la portée lumineuse",
                   "Conditions requises : -20%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 8,
+                    "value": 14,
+                    "min": 12,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 382,
+                    "min": 350,
+                    "max": 400,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1763,6 +2056,7 @@
         },
         {
           "key": "runeword:spiritualite:weap",
+          "catalogueKey": "runeword:insight",
           "items": [
             {
               "id": "04d99db1",
@@ -1800,6 +2094,40 @@
                   "+5 à toutes les caractéristiques",
                   "+2 de mana après chaque victime",
                   "23% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 240,
+                    "min": 200,
+                    "max": 260,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 208,
+                    "min": 180,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 4,
+                    "min": 1,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 15,
+                    "min": 12,
+                    "max": 17,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -2001,6 +2329,40 @@
                   "+2 de mana après chaque victime",
                   "23% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 233,
+                    "min": 200,
+                    "max": 260,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 182,
+                    "min": 180,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 2,
+                    "min": 1,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 12,
+                    "min": 12,
+                    "max": 17,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -2168,6 +2530,7 @@
         },
         {
           "key": "runeword:traitrise:tors",
+          "catalogueKey": "runeword:treachery",
           "items": [
             {
               "id": "1460e9ff",
@@ -2493,6 +2856,7 @@
         },
         {
           "key": "unique:324",
+          "catalogueKey": "unique:324",
           "items": [
             {
               "id": "67806b05",
@@ -2526,6 +2890,48 @@
                   "Dégâts contre les démons : +160%",
                   "+11 à l’absorption du Feu",
                   "+10 points de vie après chaque démon tué"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 158,
+                    "min": 220,
+                    "max": 260,
+                    "inRange": false
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 11,
+                    "min": 10,
+                    "max": 12,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 160,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 10,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 287,
+                    "min": 270,
+                    "max": 350,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

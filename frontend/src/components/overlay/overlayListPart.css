@@ -1,0 +1,34 @@
+/* parts of the views Mules and Lists of the overlay: the messages stay above the rows, which alone scroll */
+.note,
+.empty,
+.error-text {
+  flex: none;
+  margin: 0;
+  padding: 0 2px 8px;
+}
+.note {
+  color: var(--muted);
+}
+.rows {
+  min-height: 0;
+  margin: 0 -6px;
+  overflow-y: auto;
+}
+.rows,
+.rows ul {
+  padding: 0;
+  list-style: none;
+}
+.rows ul {
+  margin: 0;
+}
+/* rows without a comparison, by hundreds on the way down: the browser lays out and paints only those near the part in
+   view. The others keep the height they had, or the usual one */
+.plain-rows :deep(.list-row) {
+  content-visibility: auto;
+  contain-intrinsic-height: auto 48px;
+}
+/* a comparison: under the name and the place, up to the end of the row */
+.why {
+  grid-column: 2 / -1;
+}

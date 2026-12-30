@@ -23,6 +23,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Character present in several folders](#character-present-in-several-folders)
 - [Move buffer](#move-buffer)
 - [Favourite lists](#favourite-lists)
+- [Spare copies](#spare-copies)
 - [Shared stash](#shared-stash)
 - [Items tab](#items-tab)
 - [Collection tab](#collection-tab)
@@ -50,6 +51,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Global state](#global-state)
 - [REST client](#rest-client)
 - [i18n](#i18n)
+- [Page of the overlay](#page-of-the-overlay)
 
 ## Characters tab
 
@@ -358,7 +360,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
 - Its first value is `chars.spaceAny` ("any" / « toutes »): no search.
 - Its props `id` and `labelId` tie it to the label that its parent writes above it. `id` is the id of its button. The `for` of the label uses it. `labelId` is the id of the label. The name of the button is the label, then the value chosen (`aria-labelledby`).
-- `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar`, `CollectionProgressChart` and `SelectedSkillCard` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
+- `useDropdown(root)` of `dropdown.ts` opens the list and closes it. A click elsewhere closes it too. `ExportMenu`, `FavouriteButtons`, `MoveSelectionBar`, `OverlayCardActions`, `CollectionProgressChart` and `SelectedSkillCard` also use `useDropdown`. `useDropdown` listens to the `mousedown` and the `keydown` of the page only while the list is open.
 - Escape closes the list even when the list does not have the focus. `useDropdown` listens to the key on `document`, in the capture phase. So it hears the key before everything else. It then stops the event. It also prevents the default action. So a search field that has the focus keeps its text. It leaves the key alone in these cases:
 
   | Case | What closes |
@@ -370,6 +372,7 @@ The "Free space" list (`SizeSelect`, value `spaceSize`) keeps only the mules tha
 
 - A window that holds the list is not above it. Escape closes the list first.
 - A toast does not listen to Escape. With the focus in a toast, Escape closes the list.
+- `OverlayCardActions` uses `useDropdown` for the menu of the favourite lists, in the card of the overlay. Escape closes this menu. The key does not reach `OverlayApp`. So the overlay does not fold.
 - When the list has the focus, `SizeSelect` closes it on Escape and prevents the default action of the key. The character sheet stays open, whether `SizeSelect` or `useDropdown` closes the list ([Escape and the character sheet](#escape-and-the-character-sheet)).
 - For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character (`spaceCounts`). When `store.revision` changes, the sheets are read again. The former counts stay shown until the answer.
@@ -439,6 +442,10 @@ Described in [frontend-item-move.md](frontend-item-move.md#move-buffer).
 ## Favourite lists
 
 Described in [frontend-item-move.md](frontend-item-move.md#favourite-lists).
+
+## Spare copies
+
+Described in [frontend-item-move.md](frontend-item-move.md#spare-copies).
 
 ## Shared stash
 
@@ -753,7 +760,7 @@ Two lists declare this container:
 
 ### Copies of a unique or a runeword
 
-Two blocks list every copy of the same item and where it is. They belong to the third block of the item card. `ItemCardColumn` mounts them after `SetPanel`, unless its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show under the card of:
+Three blocks list every copy of the same item and where it is. They show in the tab "Copies" of the item card. `ItemCardColumn` leaves them out when its prop `copies` is false (see [Item card](#item-card-itemcardcolumn)). So they show in the card of:
 
 - the Items tab (`ItemsView`);
 - the character sheet (`CharacterDetail`, with `readOnly` on a dated backup);
@@ -765,8 +772,9 @@ The floating cards of the Transfer tab do not show them.
 |---|---|---|---|---|
 | `UniquePanel` | a unique (`uniqueId` not null) | `api.unique(uniqueId)` (`GET /api/unique`) | `unique.copies` ("N copies"), `unique.copiesOne` ("1 copy") | `unique.only` |
 | `RunewordPanel` | an item with a runeword (`runeword` true) | `api.runeword(name, category)` (`GET /api/runeword`): the copies of the runeword whose base is of the same family | `runeword.copies` ("Family · N copies"), `runeword.copiesOne` ("Family · 1 copy"). The family is `categoryLabel` of the answer | `runeword.only` |
+| `CopiesPanel`, without `only` | a piece of a set (`setItemId`) that has two copies or more | none of its own: its copies are the owners of the piece in the answer of `SetPanel` | `unique.copies` | no block: the band of the card tells where the single copy is |
 
-An item is never both, so at most one of the two shows. `tCount` chooses the text of the count by the number of copies. Both load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`, each giving only its request key and its API call:
+An item matches one row of this table at most. So at most one of the three blocks shows. `tCount` chooses the text of the count by the number of copies. `UniquePanel` and `RunewordPanel` load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`. Each one gives only its request key and its API call:
 
 | Panel | Request key (`key`) | API call (`fetch`) |
 |---|---|---|
@@ -794,22 +802,42 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 | `info` | `{ owners }` or null | the copies; null before the answer |
 | `count` | `string` | the whole text of the count, read by a screen reader |
 | `note` | optional `string` | a discreet word before the number. `RunewordPanel` gives the family of the bases (`categoryLabel`) |
-| `only` | `string` | the sentence shown when there is one copy |
+| `only` | `string`, optional | the sentence shown when there is one copy. A piece of a set gives none: its single copy has no block |
 | `itemId`, `readOnly` | optional | given to `CopyList` |
 
-- `BandCount` is the count on the right of a header. It shows the number alone (`n`), after `note`. This visible part is `aria-hidden`. A screen reader reads the whole text (`label`) instead, in a `.sr-only`. `ItemFavouriteLists` uses it too.
+- `BandCount` is the count on the right of a header. It shows the number alone (`n`), after `note`. This visible part is `aria-hidden`. A screen reader reads the whole text (`label`) instead, in a `.sr-only`. `ItemFavouriteLists`, `RollsPanel` and the tab "Rolls" of `OverlayCard` use it too.
 - The global class `card-band` of `style.css` gives the header the display font.
-- `UniquePanel` and `RunewordPanel` use `CopiesPanel`.
+- `UniquePanel` and `RunewordPanel` use `CopiesPanel`. `ItemCardColumn` uses it too, for a piece of a set with several copies.
 
-`SetPanel` is built the same way: a `section.card-block`, a header with the name of the set and `set.owned`, then one `CopyList` per piece of the set that has an owner. It loads its set itself (`api.set(setKey)`) and does not use `useCopiesLoading`:
+`SetPanel` is built the same way: a `section.card-block`, a header with the name of the set and `set.owned`, then one `CopyList` per piece of the set that has an owner. It does not use `useCopiesLoading`. It loads its set with `useSetInfo(setKey, onFailure)` of `setInfo.ts`. The [card of the overlay](#tabs-of-the-card) uses the same function.
 
-- It keeps one answer per set (`cache`). A scan empties this cache. A set already read is not asked again before the next scan.
-- Only the last request of each set since the last scan counts (`requests`). The panel drops the answer and the failure of an older request. It neither shows nor keeps this answer.
-- An answer can come once another set is shown. If it answers the last request of its set, the panel keeps it for later.
-- When the item changes to another set, the panel forgets the pieces of the former one at once (`lastKey`).
-- "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
+What `useSetInfo` returns:
+
+| Field | Content |
+|---|---|
+| `info` | the set, its pieces and their owners (`SetInfo`), or `null` |
+| `loading` | the set shown is being read |
+| `failure` | the message of the error when the set shown could not be read, empty otherwise |
+| `load` | reads the set shown again |
+
+How `useSetInfo` reads the set (`api.set(setKey)`):
+
+- It keeps one answer per set (`cache`). Each new `store.revision` empties this cache. A set already read is not asked again before the next revision.
+- Only the last request of each set since the last revision counts (`requests`). `useSetInfo` drops the answer and the failure of an older request. It neither shows nor keeps this answer.
+- An answer can come once another set is shown. If it answers the last request of its set, `useSetInfo` keeps it for later.
+- When the item changes to another set, `useSetInfo` forgets the pieces of the former one at once (`lastKey`).
 - At a new revision, the pieces shown stay until the new answer.
+- `loading` becomes false at once when the item goes to a set already read, or to no set.
+- `onFailure` is optional. It receives the failure of the last request of a set, even when this set is no longer shown. `SetPanel` gives `toastError`. The card of the overlay gives nothing and reads `failure`.
+
+`ownedPieces(set)` of the same file counts the pieces that have at least one owner.
+
+What `SetPanel` shows:
+
+- "Loading…" shows while the panel has nothing to show and waits for the set of the item. The answer for another set does not end it.
 - A failure shows an error toast. If the panel already shows the pieces of this set, they stay. Otherwise, the panel is empty.
+
+`SetPanel` exposes `info`. `ItemCardColumn` reads the owners of the piece shown in `info`. These owners are the copies of the piece.
 
 ### Keyboard
 
@@ -1368,10 +1396,11 @@ In the `started` state, `CollectionView` shows `CollectionWall` in the window of
 
 | Component | Props | Events | What it shows |
 |---|---|---|---|
-| `CollectionWall` | `view: CollectionView` | none. It exposes `showEntry(key)` and `showCategory(key)`, see [Ways to the wall](#ways-to-the-wall) | the bar, the legend, the tree of `view.categories`, and the cards of the found entries opened |
-| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open`: a found entry was clicked | one entry: its picture and its name |
+| `CollectionWall` | `view: CollectionView` | none. It exposes `showEntry(key)` and `showCategory(key)`, see [Ways to the wall](#ways-to-the-wall) | the bar, the legend, the tree of `view.categories`, and the cards opened |
+| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its card had the focus last) | `open`: an entry that has a card was clicked | one entry: its picture and its name |
 | `CollectionEntryDetail` | see [Detail of a found entry](#detail-of-a-found-entry) | `close`, `pin` | the find of the entry and where its copies are |
-| `CollectionPicture` | `entry: CollectionEntry` | none | the picture of an entry, on its tile and in its card |
+| `CollectionReferenceCard` | see [Card of a missing entry](#card-of-a-missing-entry) | `close`, `pin` | the item of a missing unique or set entry, described from the game tables |
+| `CollectionPicture` | `entry: CollectionEntry \| CatalogueMatch` | none | the picture of an entry, on its tile, in its card and in the panel of the overlay |
 | `NotOwnedMark` | none | none | the crossed circle of an entry no longer owned, on its tile and in the legend |
 
 From top to bottom:
@@ -1449,11 +1478,25 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 | missing | `collection.wall.legend.missing` |
 | new find | `collection.wall.legend.novelty` |
 
-**The cards.** A click on a found tile opens its card, a `CollectionEntryDetail`, over the tiles. The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
+**The cards.** A click on a tile opens its card over the tiles. The entry decides which card:
+
+| Entry | Card |
+|---|---|
+| found, whatever its category | [`CollectionEntryDetail`](#detail-of-a-found-entry) |
+| missing, a unique or a set item (`hasReference`) | [`CollectionReferenceCard`](#card-of-a-missing-entry) |
+| missing, a rune or a runeword | none |
+
+The wall holds its cards with [`useFloatingCards`](#several-floating-cards-usefloatingcards): several cards, the pin, the limit, the closing.
 
 - The card is in `.body`, so it scrolls with its tile. The edge of `.body` cuts it.
 - The tiles move when `.body` changes its size, and when a fold, the filter or the search changes the rows. The wall then calls `follow`, so each card stays beside its tile. A `ResizeObserver` watches `.body`.
-- Each card keeps the key of its entry. At each new view, the wall looks the entry up again (`findFound` of `collectionWall.ts`). The card shows the entry read again. It closes when the entry is no longer found.
+- Each card keeps the key of its entry. At each new view, the wall looks the entry up again. The card then shows the entry read again. It closes when the lookup finds nothing:
+
+  | Card of | Lookup | The card closes when |
+  |---|---|---|
+  | a found entry | `findFound` | the entry is no longer found |
+  | a missing entry | `findMissing` | the entry is now found, or it is no longer in the view |
+
 - The tile of the front card gets `shown`.
 - A card stays open when the filter, the search or a fold hides its tile.
 
@@ -1492,6 +1535,8 @@ The groups counted are those of the whole tree received (`view.categories`, `all
 | `CountKind` | `'found' \| 'missing' \| 'notOwned'`: what the heading of a group counts |
 | `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
+| `findMissing(groups, key)` | the missing entry of that key, at any depth; null when it is found or absent |
+| `hasReference(entry)` | true when the game tables describe the entry, so its card opens even when it is missing. It is a unique or a set item. Its key starts with `unique:` or `set:` |
 | `parentPaths(groups, key)` | the paths of keys of the groups that hold the entry of that key, the outer one first; none when the entry is not on the wall |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
 | `nameFit(name)` | the size class of the name of a tile: `''` for the normal size, `'smaller'` for the reduced size. The rules are under this table |
@@ -1511,7 +1556,8 @@ How `nameFit` chooses the size:
 
 | State | Element | Accessible name and `title` |
 |---|---|---|
-| `missing` | a `div` with `role="img"`: nothing to open | "Name (missing)" |
+| `missing`, a unique or a set item | a `button` that emits `open` | "Name (missing)" |
+| `missing`, a rune or a runeword | a `div` with `role="img"`: nothing to open | "Name (missing)" |
 | `owned` | a `button` that emits `open` | "Name (found)" |
 | `notOwned` | the same, with the mark `NotOwnedMark` (`.gone`, `aria-hidden`) | "Name (found, no longer owned)" |
 | any, with `find.novelty` | the pill `.new`, "New" (`aria-hidden`) | "Name (found, new find)" |
@@ -1576,6 +1622,29 @@ So a runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) gives o
 
 - The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines.
 - Copies that are not socketed are never grouped, since each one opens its own item.
+
+### Card of a missing entry
+
+(`CollectionReferenceCard`, [`EF-COL-07`](../functional/functional-specification.md#ef-col-07))
+
+The card shows the item of a missing unique or set entry, as the game tables describe it.
+
+Its props are those of `CollectionEntryDetail`, without `originLabels`. Its `entry` is a missing entry.
+
+| Element | Content | Key |
+|---|---|---|
+| `.head` | the word "Missing", in the interface language, then `CardTools` with the pin and the ✕ | `collection.wall.legend.missing` |
+| `ReferenceItemText` | the item read, see [Text of a reference item](#text-of-a-reference-item-referenceitemtext) | `tip.*` |
+| `.name` | the name of the entry, in the class of `entryTone`, when the text of the item does not show. That text already has the name | none |
+| `.loading` | "Loading…" under the name, until the first answer | `loading` |
+| `.error-text` | under the name, the message of a failed read. For a refused key, this message comes from the backend | none |
+
+- The card reads the item with [`api.reference(entry.key)`](#routes-of-the-collection) when it opens. It reads the item again when `store.revision` changes. A change of the saves or of the settings changes it. The item language is one of these settings.
+- The request holds no language. The backend answers in the item language of the settings.
+- During a new read, the text shown stays until the answer. When the new read fails, the name and the message replace the text.
+- Only the last request counts. The card drops the late answer or failure of an older one.
+- The card floats like `CollectionEntryDetail`. It has the class `floats` and `role="dialog"`. Its head is the grip.
+- The accessible name of the card is the name of the entry (`aria-label`).
 
 ## Backups tab
 
@@ -2216,10 +2285,15 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 | Composable | File | What it does |
 |---|---|---|
 | `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | loads the copies of the item under its card |
-| `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items |
+| `useListKeys(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the `onKey` handler of the up / down arrows on a list of items, or of other lines that have an `id` |
+| `useListSteps(navigable, selected, listEl, rowSelector, resume)` | `listKeys.ts` | gives the function `move(step)`. `useListKeys` uses this function. The list of the copies of the overlay calls `move` without a key event |
 | `useNearEnd(list, end, ready, load)` | `nearEnd.ts` | calls `load()` when the end of a list is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | holds the page read, the current page and the size |
 | `usePolling(load, refresh)` | `polling.ts` | calls `load()` on mount, then `refresh()` every 5 s |
+| `useSetInfo(setKey, onFailure)` | `setInfo.ts` | loads the pieces of a set and their owners, for `SetPanel` and the card of the overlay |
+| `useStatusPolling()` | `statusPolling.ts` | reads the status regularly, then updates what follows it: the settings and `store.revision` |
+
+`App` and `OverlayApp`, the roots of the two pages, use `useStatusPolling`.
 
 `useCopiesLoading` is used by `UniquePanel` and `RunewordPanel` ([Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)). It:
 
@@ -2228,7 +2302,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 - drops the answer and the failure of an older request;
 - sends the failure of the last request to `toastError`.
 
-`useListKeys` is used by `SheetItems` and `ItemsView`. Its handler:
+`useListKeys` is used by `SheetItems`, `ItemsView` and `OverlaySearch`. Its handler:
 
 - selects the previous or the next item of `navigable()`;
 - stops at the first and at the last item;
@@ -2245,7 +2319,7 @@ A scan is a `li.history-row`. It holds a `details`. The `summary.row` of this `d
 
 `ItemsView` passes a computed as `selected`. Its setter is `goTo`. Only the arrows go through it. A click on a row sets the selection directly, so it opens and closes no group.
 
-The two components give their own `resume`:
+The `resume` of `OverlaySearch` always gives -1. The two other components give their own `resume`:
 
 | Component | Function | First position it looks for | Otherwise |
 |---|---|---|---|
@@ -2288,7 +2362,7 @@ The front end reads the settings once and keeps them in `config`, a reactive sta
 | `backup` | the backup settings of `GET /api/backup` |
 | `version` | the `settingsVersion` they were read at (see [api.md](api.md#version-of-the-settings)) |
 
-**When the configuration is read.** `App.vue` calls `ensureConfig(status.settingsVersion)` after each reading of the status:
+**When the configuration is read.** The application and the overlay both use `useStatusPolling` of `statusPolling.ts`. After each reading of the status, it calls `ensureConfig(status.settingsVersion)`:
 
 | Situation | What `ensureConfig` does |
 |---|---|
@@ -2306,7 +2380,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 
 | Function | Used by | What it keeps |
 |---|---|---|
-| `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker` | the `Settings` answered and their version. When the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
+| `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker`, `OverlaySettings` | the `Settings` answered and their version. When the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
 | `saveBackup(patch)` | `BackupSettings` | the backup settings answered and their version |
 
 **A save refused with [`SETTINGS_CHANGED`](api.md#settings-changed)** (`settingsChanged(e)` recognises it):
@@ -2315,7 +2389,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 2. the error goes on to the form;
 3. the form shows the message of the backend in an error toast, and fills itself with the configuration read again. The Settings window keeps the fields that the user changed.
 
-`GameModePicker` puts its selectors back on the mode shown.
+`GameModePicker` puts its selectors back on the mode shown. `OverlaySettings` shows the message in its view, without a toast.
 
 **How each form follows the configuration kept:**
 
@@ -2324,7 +2398,7 @@ No other code calls `api.settings()`: showing a screen, switching the game mode,
 | Settings window | only the fields that the user did not change take the new values. The foot says so (see [Changes not saved](#changes-not-saved)) |
 | Scans tab | it is filled again only when the scan interval or the live scan changed |
 | `BackupSettings` | a form without change is filled again entirely. Of a modified form, only the commit message follows, and only if it was not edited |
-| `GameModePicker`, `LogPanel` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
+| `GameModePicker`, `LogList` | they read [`gameModeLocked`](configuration.md#gamemodelocked) and [`logLevel`](configuration.md#loglevel) in `config.settings` |
 
 `useFloatingCards` reads [`maxFloatingCards`](configuration.md#maxfloatingcards) in `config.settings`, at each opening of a card. No form changes this key.
 
@@ -2358,7 +2432,7 @@ The window has three tabs:
 
 - The tab chosen is not remembered: the window always opens on General.
 - The form stays mounted under the other tabs (`v-show`). So it keeps what was typed and not saved. **Save**, in the foot, submits the form from every tab.
-- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`). So the panel reads the log again each time the Log tab opens.
+- `LogPanel` and `DataPanel` are mounted only while their tab is shown (`v-if`). So each opening of the Log tab reads the log again. The tab then shows the log of the application, with its first filters.
 - On the Log tab, the `role="tabpanel"` has the class `fills`. It takes the height of the content, so only the table scrolls. Under 240 px, the tab scrolls too.
 
 ### Fields
@@ -2480,7 +2554,20 @@ flowchart TD
 
 ### Log tab
 
-(`LogPanel`, [`EF-JRN-03`](../functional/functional-specification.md#ef-jrn-03), [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04))
+(`LogPanel`, `LogList`, [`EF-JRN-03`](../functional/functional-specification.md#ef-jrn-03), [`EF-JRN-04`](../functional/functional-specification.md#ef-jrn-04))
+
+`LogPanel` holds a sub-tab bar (`.subtabs`). The bar has one sub-tab per entry of `LOG_SOURCES` of `api.ts`:
+
+| Sub-tab | Key | Log shown |
+|---|---|---|
+| Application / Application, open first | `log.source.application` | the log of the application |
+| Overlay / Overlay | `log.source.overlay` | the log of the overlay |
+
+- `LogList` shows one log. Its prop `source` names it.
+- Each sub-tab has its own `LogList`, in a `<KeepAlive>`. So each one keeps its filters while the Log tab stays open.
+- A `LogList` reads its log each time its sub-tab opens (`onActivated`).
+
+What `LogList` shows:
 
 | Part | What it does |
 |---|---|
@@ -2497,11 +2584,21 @@ flowchart TD
 | "Show more events" (`log.showMore`, `button.more`) | asks for 200 more events, see below |
 | "Details (n)" (`log.details`) | on an event that has continuation lines: a `small` framed button with `aria-expanded` that unfolds them in a row under the event |
 
-The "Minimum level" filter:
+What differs on the Overlay sub-tab:
+
+| Part | Application | Overlay |
+|---|---|---|
+| filter "Category", column "Category" of the table | shown | not shown. `category` is not sent, and the `categories` of the answer are not used |
+| filter "Minimum level", when it opens | on the level written | on Information. The overlay always writes from this level |
+| level written, marks "(not written at present)" | shown | not shown. The [`logLevel`](configuration.md#loglevel) setting has no effect on the overlay |
+| `source` in the request | not sent | `overlay` |
+| empty answer | `log.empty` | `log.overlayEmpty` or `log.empty`, see the states below |
+
+The "Minimum level" filter of the Application sub-tab:
 
 - opens on the level written, or on Debug while the settings are not read;
 - is always sent to the API (`level=debug`);
-- names each entry as a minimum (`log.minLevel.<level>`): "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only";
+- names each entry as a minimum (`log.minLevel.<level>`), as on the Overlay sub-tab: "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only";
 - wraps an entry below the level written in `log.notWritten` ("… (not written at present)"). That entry stays selectable.
 
 The level written:
@@ -2513,9 +2610,9 @@ The level written:
 A block of the table holds:
 
 - a row `tr.day` with the date;
-- one row per event, with its time, level, category and message.
+- one row per event, with its time, level, category and message. The Overlay sub-tab has no category.
 
-The API answers the oldest event first. The panel reverses the list.
+The API answers the oldest event first. `LogList` reverses the list.
 
 The "Show more events" button:
 
@@ -2525,11 +2622,11 @@ The "Show more events" button:
 
 How the panel works:
 
-- **Loading.** The panel calls `api.logs(filter)` (`GET /api/logs`) when it is mounted, when a filter changes, on "Show more events" and on Refresh.
+- **Loading.** `LogList` calls `api.logs(filter)` (`GET /api/logs`) when its sub-tab opens, when a filter changes, on "Show more events" and on Refresh.
   - The level written is the [`logLevel`](configuration.md#loglevel) of the configuration kept (`config.settings`).
   - While the settings are not read, the lines still show, without the level written and without marks on the entries. No error message is added.
   - Each reading folds the details again.
-  - The panel always sends the parameter `lines`. It is 200 at first. It keeps its value when a filter changes and on Refresh.
+  - `LogList` always sends the parameter `lines`. It is 200 at first. It keeps its value when a filter changes and on Refresh.
 - **Level.** The level of a line is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
 - **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious. An entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
 - **States.**
@@ -2538,19 +2635,20 @@ How the panel works:
   |---|---|
   | before the first answer | `loading` |
   | empty answer | `log.empty` ("No lines" / "Aucune ligne") |
+  | empty answer on the Overlay sub-tab, filter on Information or Debug | `log.overlayEmpty` ("The overlay has not written any event yet." / "L'overlay n'a encore écrit aucun événement."). At these levels, the filter hides nothing that the overlay writes |
   | the reading fails | `log.loadError` in `.error-text`, cleared by the next successful reading |
 
-- **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { level?, category?, lines? }`, `MAX_LOG_LINES`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
+- **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogSource` and `LOG_SOURCES`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { source?, level?, category?, lines? }`, `MAX_LOG_LINES`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
 
 ### Data tab
 
 (`DataPanel`, `DataImportDialog`, `dataImport.ts`)
 
-The export and the import of the data of the application: the settings, the collections (dated collections and trophies included), the favourite lists and the histories of the scans and of the backups. The move buffer, the versions set aside and the logs are not part of it.
+The export and the import of the data of the application: the settings, the collections (dated collections and trophies included), the favourite lists and the histories of the scans and of the backups. The export also holds the log of the overlay. The import leaves it out. The export does not hold the move buffer, the versions set aside nor the log of the application.
 
 | Element | Content | Key |
 |---|---|---|
-| `.export` | block "Export": what the export holds (`.held`), then what it does not hold (`.left-out`). The saves of the game are in the second list | `data.group.export`, `data.holds`, `data.holds.*`, `data.leavesOut`, `data.leavesOut.*` |
+| `.export` | block "Export": what the export holds (`.held`), then what it does not hold (`.left-out`). The log of the overlay is in the first list. The log of the application and the saves of the game are in the second one | `data.group.export`, `data.holds`, `data.holds.*`, `data.leavesOut`, `data.leavesOut.*` |
 | `.export button.primary` | "Export the data…": clicks the hidden link of the export, see below | `data.export`, `data.exportHint` |
 | `.import` | block "Import": how the import works, then the rule (`ImportRule`). The rule is shown before a file is chosen | `data.group.import`, `data.importText`, `data.import.rules`, `data.import.noCopy` |
 | `.import button` | "Import data…": clicks the hidden `input[type=file]` (`accept=".zip,application/zip"`) | `data.import` |
@@ -2874,7 +2972,7 @@ So a rule of `style.css` or `textures.css` wins over an equally specific rule of
 
 **Shared code.** The code that several views use goes into files of its own. The build names each of these files after one of its modules.
 
-The page loads two JavaScript files at the start:
+The page of the application loads two JavaScript files at the start:
 
 - `index-*.js`: the header, the settings, the dialogs;
 - `ButtonIcon-*.js`: Vue, the texts of the interface and the shared modules `i18n.ts`, `api.ts` and `store.ts`. It is the largest file.
@@ -3116,12 +3214,14 @@ The components are in `frontend/src/components/`, one folder per screen. The fol
 | `stash/` | the sheet of a shared stash |
 | `items/` | the Items tab: its search, its results, its export |
 | `collection/` | the Collection tab |
-| `transfer/` | the Transfer tab itself. It holds the two sub-tabs. The folder also holds what these two share |
+| `transfer/` | the Transfer tab itself. It holds the three sub-tabs. The folder also holds what the Move and Favourites sub-tabs share |
 | `transfer/move/` | the Move sub-tab: the owners, the buffer, the panel of the favourites |
 | `transfer/favourites/` | the Favourites sub-tab |
+| `transfer/spare/` | the Sort out sub-tab |
 | `backups/` | the Backups tab |
 | `scans/` | the Scans tab |
 | `settings/` | the Settings window |
+| `overlay/` | the overlay above the game, the page `overlay.html` |
 | `common/` | the general parts: a window, a pager, an icon, the text of a view that loads. They know no item and no character |
 | `common/owner/` | the characters and the shared stashes on several screens: their rows, names, folders and badges |
 | `common/item-card/` | the card of an item and its blocks |
@@ -3139,7 +3239,6 @@ To choose the folder of a new component, take the first case that applies:
 
 - A component used only by another one stays with it. The Backups tab opens the whole character sheet, but the parts of the sheet stay in `character-sheet/`.
 - A component that gets a second screen moves to `common/`.
-- `CollectionPicture` is an exception. Only the Collection tab uses it, but it stays in `common/item-list/`, with the icons of the items.
 - The test `<name>.test.ts` stays beside its component. A style sheet in a file of its own stays beside the components that load it.
 - Two components never have the same name, even in two folders. A test of `localStyles.test.ts` checks it.
 - A new tab goes into `views.ts` too. See [Views loaded on demand](#views-loaded-on-demand).
@@ -3159,7 +3258,9 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `LegendRow.vue` | a row of samples that starts with the word "Legend" |
 | `GoldLine.vue` | the gold of a character or of a shared stash, on one line |
 | `PickMark.vue` | the tick of an item picked for a move, on its tile, and of a ticked favourite |
-| `ItemCardColumn.vue` | the card of an item, a column of three blocks |
+| `ItemCardColumn.vue` | the card of an item, a column of blocks |
+| `ItemPicture.vue` | the picture above the name of an item. See [Text of a reference item](#text-of-a-reference-item-referenceitemtext) |
+| `ReferenceItemText.vue` | the text of a [reference item](#text-of-a-reference-item-referenceitemtext), described from the game tables |
 | `CardTools.vue` | the fold button, the pin and the ✕ in the corner of a card |
 | `OwnerPortrait.vue` | the portrait of the owner in the band of a card: a class, or a chest for a shared stash |
 | `CopyList.vue` | the copies of an item, one line each |
@@ -3215,7 +3316,7 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `move` | `MoveSelectionBar`: "Move to…" and "Move to {owner}" |
 | `addToList` | `MoveSelectionBar`: "Add to a list…" |
 | `unfold`, `fold` | `CollectionWall`: "Expand all" and "Collapse all" |
-| `buffer` | `FavouritesPanel` and `FavouriteEntries`: "Put in the buffer" |
+| `buffer` | `FavouritesPanel` and `FavouriteEntries`: "Put in the buffer". `SpareView`: "Put all in the buffer" |
 | `emptyBuffer` | `BufferPanel`: "Empty the buffer" |
 | `backUp` | `BackupState`: "Back up now" |
 | `restore` | `CollectionSelector`: "Restore a backup…". `CollectionRestoreDialog` and `BackupSheet`: "Restore" |
@@ -3230,8 +3331,8 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `remove` | `FavouriteEntries`: "Remove from the list", the text button of an item not found. `BufferPanel`: "Remove from the buffer", the text button of an unverified reference |
 | `add` | `ItemSearchPicker`: "Add". `FavouriteLists` and `FavouriteListMenu`: "Create" |
 | `defaultText` | `BackupSettings`: "Default message" |
-| `refresh` | `ScanState`: "Scan now". `LogPanel`: "Refresh". `ItemsView`: "Retry". `ViewFailed`: "Reload the page" |
-| `openFolder` | `BackupState`: "Open the backup folder". `LogPanel` and `DataPanel`: "Open the logs folder" |
+| `refresh` | `ScanState`: "Scan now". `LogList`: "Refresh". `ItemsView`: "Retry". `ViewFailed`: "Reload the page" |
+| `openFolder` | `BackupState`: "Open the backup folder". `LogList` and `DataPanel`: "Open the logs folder" |
 | `back` | `BackButton` |
 
 - The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
@@ -3482,13 +3583,14 @@ It emits no event.
 
 ### Item card (`ItemCardColumn`)
 
-`ItemCardColumn` is the card of an item, wherever the application shows one. It is a `div.card-column`: a column of three blocks, each a `.card-block` of `style.css`.
+`ItemCardColumn` is the card of an item, wherever the application shows one. It is a `div.card-column`: a column of blocks, each a `.card-block` of `style.css`.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut. It scrolls in two cases only. The first one is a card [beside a list](#card-beside-a-list-card-beside). The second one is a floating card that has a [`maxHeight`](#opening-place-of-a-floating-card-floatingplacets) | never |
+| 1. description (`div.card-block.description`) | a top band (`CardPlace`, a `div.where`), then `ItemTooltip`. The description is never cut. It scrolls in two cases only. The first one is a card [beside a list](#card-beside-a-list-card-beside). The second one is a card [in the Transfer tab](#card-kept-inside-its-page-in-view), when it is too tall for its place | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
-| 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
+| 3. tab bar | `CardTabs`, in a `div.card-block.card-tabs` | there are fewer than two tabs |
+| 4. open tab | the panel of the open tab, see [Tabs of the item card](#tabs-of-the-item-card) | there is no tab |
 
 | Prop | Type | What it is |
 |---|---|---|
@@ -3498,7 +3600,7 @@ It emits no event.
 | `readOnly` | `boolean`, optional | read-only sheet of a backup: no favourite lists, and the copies as plain text |
 | `place` | `ItemPlace`, optional | where the item is: the band shows its owner, its place and its size |
 | `portrait` | `boolean`, true by default | false leaves the portrait of the owner out of the band. All the lines stay |
-| `copies` | `boolean`, true by default | false hides the third block |
+| `copies` | `boolean`, true by default | false removes the tabs "Copies" and "Set". The rolls stay |
 | `floating` | `boolean`, optional | the card floats over the page, and its band moves it |
 | `pinned` | `boolean`, optional | the card is pinned: its pin is pressed |
 | `folded` | `boolean`, optional | the card is folded: see [Folded card](#folded-card) |
@@ -3567,6 +3669,37 @@ The page places the column and gives its width. A moved card keeps its place whe
 | `MoveView`, cards of the hovered items | `place`, `copies` false, `floating`, then what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. The `place` of a buffer entry comes from `bufferPlace` |
 | `FavouritesView`, cards of the hovered items and results | `place`, `copies` false, `floating`, then what `bind` of `useHoverCards` gives |
 
+#### Tabs of the item card
+
+`tabs` of `ItemCardColumn` lists the tabs that have something to show, in this order:
+
+| Tab | When it exists | Panel |
+|---|---|---|
+| `copies` | the prop `copies` is true. The item is a unique, a runeword, or a piece of a set with two copies or more | `UniquePanel`, `RunewordPanel` or `CopiesPanel` |
+| `rolls` | the item has `rolls` | `RollsPanel`: the [rolls](#rolls-of-an-item-rollslist) |
+| `set` | the prop `copies` is true, and the item has a `setKey` | `SetPanel` |
+
+- `SetPanel` reads the set of the item. The owners of the piece in this set are its copies. So the tab `copies` of a piece adds no request. It comes with the answer for the set.
+- A closed panel stays in the page with the attribute `hidden`. So it does not read its data again when the user comes back to its tab.
+- The [card of the overlay](#tabs-of-the-card) uses `CardTabs` and `useCardTabs` too.
+
+`useCardTabs(tabs, last)` of `cardTabs.ts` holds the open tab. It returns:
+
+| Field | Content |
+|---|---|
+| `open` | the tab chosen last, when the item has it. Otherwise, the first tab |
+| `role` | the role of the content of the tab: `tabpanel` when there is a bar, undefined otherwise |
+
+- The choice stays when the card takes another item. It also stays while the chosen tab is gone.
+- A floating card holds a single item. Another item has another card, a new instance of the component. So the choice also goes into `lastCardTab`, a `ref` of the module:
+  - `ItemCardColumn` gives `lastCardTab` as `last`. A new card starts with this tab;
+  - a click on a tab writes it in the card and in `lastCardTab`. The cards already open keep their own tab;
+  - `lastCardTab` lasts as long as the page. After a reload, a card starts with its first tab.
+- `OverlayCard` gives no `last`. A new card of the overlay starts with its first tab.
+- The labels are `itemCard.tab.copies`, `itemCard.tab.rolls` and `itemCard.tab.set`, in the interface language.
+- A tab is a button. The Tab key reaches it and the Enter key opens it.
+- `CardTabs` draws nothing for a single tab.
+
 #### Folded card
 
 With `folded`, the card keeps its band and the top of its description. `v-if` removes the rest from the page.
@@ -3575,7 +3708,7 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 |---|---|
 | the band | keeps `CardTools`, the grip and the metal plate, without its portrait nor its lines |
 | `ItemTooltip` | gets `compact`: only `.picture`, `.name`, `.runes`, `.base` and `.meta` stay |
-| `ItemFavouriteLists`, `SetPanel`, `UniquePanel`, `RunewordPanel` | removed |
+| `ItemFavouriteLists`, the tabs and their panels | removed. The chosen tab is kept |
 
 - `.runes` is there for a runeword only.
 - `.base` is there only when the base name differs from the name.
@@ -3584,6 +3717,36 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 - An unfolded card draws the removed blocks again. So it reads the set or the copies again.
 - The card does not hold its own fold state. `useFloatingCards` holds `folded` with the other fields of the card (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 - A docked card has no fold button. Its page never gives `folded`.
+
+#### Short band (`short`)
+
+A floating card of the Transfer tab can have very little height. Its band is then short. It loses the portrait and the lines. The text of the item takes their room.
+
+| Part | With `short` |
+|---|---|
+| the band of `ItemCardColumn` | keeps `CardTools`, the grip and the metal plate. It has the class `short` and a minimum height of 35 px |
+| the pair `ItemPairCard` | both cards lose the slot `place` together. Their colour bands stay, with the buttons and the grips |
+| the other blocks | stay |
+
+`chooseBand` of `floatingCards.ts` decides, on a page with `still` only:
+
+```mermaid
+flowchart TD
+  size["the card is drawn, its size changes, or the page calls follow"] --> low{"free height under 420 px?"}
+  low -- no --> whole["whole band"]
+  low -- yes --> already{"band already short?"}
+  already -- yes --> short["short band"]
+  already -- no --> full{"does the card fill the free height?"}
+  full -- yes --> short
+  full -- no --> whole
+```
+
+- The free height (`freeHeight` of `floatingPlace.ts`) is the space between the ceiling and the floor. Without a floor, it goes down to the bottom of the window. The height of the card does not count in it.
+- So a card made lower by its short band does not take its whole band back. The two states cannot alternate.
+- 420 px is the constant `SHORT_BAND`. Under it, the whole band would leave less than three lines to the text, beside the favourite lists and the rolls.
+- The choice is made before the browser draws the card.
+- When the short card is lower than the space above its floor, `putOnFloor` puts it back on this floor.
+- The overlay does not use `short`. The place of a copy has two lines there, without a portrait.
 
 #### Card beside a list (`.card-beside`)
 
@@ -3602,15 +3765,257 @@ The sheet of a backup is 900 px wide at most. Its card always takes 306 px.
 
 When the blocks are higher than the room, they shrink in this order:
 
-1. the third block (set or copies), down to 94 px: its header and two lines. Its list scrolls;
+1. the panel of the open tab, down to 94 px: its header and two lines of text. Its list scrolls. The tab bar keeps its height;
 2. the description, down to 160 px. It scrolls;
 3. then the whole column scrolls.
 
 The favourite lists keep their height.
 
+#### Card kept inside its page (`.in-view`)
+
+`MoveView` and `FavouritesView` never scroll as a whole. They give the class `in-view` to their floating cards. The rules of this class are in `style.css`. The two cards of `SpareView` have their own rule: they [scroll together](#two-cards-side-by-side-itempaircard).
+
+- The `max-height` of the card is the variable `--card-limit`, or `100cqh` without it:
+
+  | Card | `max-height` |
+  |---|---|
+  | above a window | `--card-limit`. `bind` of [`useFloatingCards`](#several-floating-cards-usefloatingcards) writes it in the style of the card. Its value is the [`maxHeight`](#opening-place-of-a-floating-card-floatingplacets) of its place |
+  | beside its anchor | `100cqh`, the height of the view without its padding. The root of each view is a size container (`container-type: size`). So no script computes this height, and the zoom of the page does not change it |
+
+- When the blocks are higher than this limit, they shrink in this order. Each block has two lowest heights. The smaller one applies:
+
+  | Order | Block | Lowest height in px | Lowest height in % of `--shared` |
+  |---|---|---|---|
+  | 1 | the rolls | 93 px: the band and one roll | 24 % |
+  | 2 | the description | 210 px: the band with the portrait, and some lines of the text | 50 % |
+  | 3 | the favourite lists | 78 px: the band and one line of lists | 20 % |
+
+- The description of a folded card has no lowest height.
+- Under a [short band](#short-band-short), the favourite lists shrink with the rolls, before the description. The lowest height of both is 78 px or 24 % of `--shared`.
+- `--shared` is a variable of the card. It is the limit less 60 px. These 60 px are for the tabs and the gaps. So the card fits in a very low window too.
+- The tab bar (`.card-tabs`) keeps its height. It has nothing to scroll.
+- Each block scrolls under its band. The element that scrolls is `.tooltip` in the description, and `ul` in the other blocks.
+- The band of the description (`.where`) stays in view, with the owner, the grip and the buttons. A short band has no owner.
+- The name of the item is in `ItemTooltip`. So it scrolls with the description.
+- `useHoverCards` keeps the card inside the window, with the option `still` (see [Several floating cards](#several-floating-cards-usefloatingcards)).
+
+### Two cards side by side (`ItemPairCard`)
+
+`ItemPairCard` shows two copies of an item side by side, and what differs between them ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)). Only `SpareView` uses it. The overlay shows the same cards with [`OverlayPair`](#two-cards-in-the-overlay-overlaypair).
+
+```mermaid
+flowchart TD
+  pair["cardPair(copy, other, against)"] --> view["ItemPairCard: dialog, move, buttons"]
+  view --> cards["ComparedCards: the grid of both cards"]
+  cards --> band["CardBand"]
+  cards --> tooltip["ItemTooltip, with compared"]
+  tooltip --> line["ComparedLine"]
+  cards --> rolls["RollsPanel"]
+  view -- "slot tools" --> tools["CardTools"]
+  view -- "slot place" --> place["CardPlace"]
+  view -- "slot lists" --> lists["ItemFavouriteLists"]
+```
+
+`cardPair(copy, other, against)` of `cardPair.ts` compares the copies. `against` is `kept` or `worn`, as in [`SpareValues`](frontend-item-move.md#comparison-of-two-copies-sparevalues). `cardPair` gives a `CardPair`:
+
+| Field | What it is |
+|---|---|
+| `sides` | the first card, then the second one |
+| `rows` | the rows of the grid, as a value of `grid-template-rows` |
+
+Each row of the grid has the name of its part. Two variables of `ComparedCards` give heights to these rows. `--band` is the height of the band. `--block-gap` is the gap between two blocks.
+
+Each card of `sides` has these fields:
+
+| Field | What it is |
+|---|---|
+| `record` | the copy |
+| `tone` | `worse` or `better` |
+| `title`, `note` | the keys of the words of its band |
+| `lines.gaps` | the lines that differ, by part. `defense` is the defence. `properties-3` is the line 3 of `properties` |
+| `lines.rows` | the row of each line of a list, by part |
+
+**The words of the bands.** `ROW_SIDES` holds the keys of the title and of the note, the tone and the order of both copies. `SpareValues` reads the same constant. So a row and its cards always have the same words. When both copies have the same values, `SAME_NOTES` gives the two notes instead: `spare.same` and `spare.sameValues`.
+
+**The gaps.** They come from `comparedValues` of `spareCopies.ts`: the defence, then the rolls.
+
+- A gap is the absolute difference of two values. The arrow follows the card: ▼ on the first one, ▲ on the second one.
+- `gaps` has one number per compared value of the line: a roll or the defense. A line without any difference is not in `lines.gaps`.
+- `bare` holds the compared values, when the line also counts what the socketed items add.
+- A roll without a line on the card gives no gap. The backend compares no copy with a missing roll.
+- `ComparedLine` draws the line. A screen reader does not read the arrow. It reads `tip.gap.worse` ("5 less") or `tip.gap.better` ("5 more").
+
+**The alignment.** Both cards share the rows of one grid. No script measures a height.
+
+1. Each part has its own row, down to each line of the description and of the rolls. When a card lacks a part, the row of this part stays empty on this card.
+2. Every level of a card is a subgrid (`grid-template: subgrid / subgrid`). `ItemTooltip` puts each line in the row of its name.
+3. The portrait of the owner is out of the rows. It stands at the left of the lines of the place, with a fixed size of 52 × 68 px.
+4. The description ends above the next block of its card. So both cards have the same bottom.
+
+A level must be a subgrid in both directions. With columns of its own, the browser counts its lines in a column without any width, and the rows get too high.
+
+The name of a row never ends in `-start` or `-end`. CSS gives these names another meaning.
+
+**The lines of a list.** The lists are `properties`, `setBonuses` and `socketed`. `cardPair` matches their lines in their order. It matches as many lines as possible. Two lines match in one of these cases:
+
+- they show the same roll;
+- they have the same text once their numbers are left out.
+
+A line without a match gets a row of its own. So the next lines stay level.
+
+**`ComparedCards`** draws both cards. `ItemPairCard` and `OverlayPair` share it:
+
+| Prop, event or slot | What it is |
+|---|---|
+| `pair` | the `CardPair` |
+| `folded?` | shows only the bands and what `compact` leaves of `ItemTooltip`, on the rows `FOLDED_ROWS` |
+| `press` | the pointer is down on a band. The page starts the move |
+| slot `tools` | the buttons, in the top right corner |
+| slot `place` | optional: where the copy is, in a root with the class `where`. It has five lines at most: the children of the root, or those of its element `lines` beside a portrait |
+| slot `lists` | the block between the description and the rolls. Its root has the class `item-favourite-lists` or `card-actions` |
+| `cards` (exposed) | the element that holds both cards, whole |
+
+- Under 510 px of width, the second card goes under the first one. Each card then has its own rows. This rule is a container query. So the component follows its own width.
+- One under the other, the cards are `display: contents`. A band is `sticky` inside its containing block only. So this block must hold both cards. The band of the second card can then stay at the bottom (`bottom: 0`) while the first card shows.
+- A page limits the height with the variable `--pair-height`. Both cards then scroll together, and their bands stay in view.
+- Each card is a `role="group"`. Its name (`itemCard.compared`) holds the words of its band and the name of the item.
+
+**`isPair(copy, other, against)`** of `cardPair.ts` says whether the bands would be true. It follows the rule of the backend ([Spare copies](../functional/business-rules.md#spare-copies)): a higher value is always the better one. The overlay calls it, because its cards stay open after a change of the saves.
+
+| `against` | Both copies make a pair when |
+|---|---|
+| `kept` | no value of `other` is lower than the one of `copy` |
+| `worn` | `other` is worn by a character or a mercenary. No value of `copy` is lower, and one at least is higher |
+
+In both cases, both copies have the same number of values. No roll is missing nor out of its range, except the sockets, which are not looked at.
+
+**`ItemPairCard`** is a `role="dialog"` with the name `itemCard.pair`. It takes what `bind` of [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) gives. It moves with [`useDraggableCard`](#floating-card-moved-by-its-band-usedraggablecard).
+
+An `ItemTooltip` without `compared` has neither the class `aligned`, nor a row, nor a gap. A test compares its HTML with a snapshot.
+
+### Rolls of an item (`RollsList`)
+
+A roll is a value that the game picked in a range when it made a unique, a set item or a runeword ([rule](../functional/business-rules.md#ranges-of-the-variable-values-of-an-item)). The backend gives the rolls in `DescribedItem.rolls` ([`RolledValue`](data-model.md#rolledvalue)). An item without a roll has no such field.
+
+| Part | Where | Role |
+|---|---|---|
+| `rollLines(item)` | `rolls.ts` | gives the content of each line |
+| `RollsList` | `components/common/item-card/` | draws the lines, in a `ul.rolls` |
+| `RollsPanel` | `components/common/item-card/` | the tab "Rolls" of the [item card](#tabs-of-the-item-card): a `section.card-block`, a header with `rolls.title` and the number of rolls (`BandCount`, read as `rolls.count`), then `RollsList` |
+| `OverlayCard` | `components/overlay/` | the tab "Rolls" of the [card of the overlay](#tabs-of-the-card): the count, then `RollsList` |
+
+What `rollLines` gives for each roll, in the order of the backend:
+
+| Field | Content |
+|---|---|
+| `text` | the line `line` of `properties` or of `setBonuses`. Without `line`, the `text` of the roll. Undefined for the sockets |
+| `value`, `min`, `max` | the numbers of the roll |
+| `position` | the place of the value in its range, from 0 (`min`) to 1 (`max`). `null` when the value is out of its range or missing |
+
+`max` is the best value, also in a negative range: -70 in -90 to -70 has the position 1.
+
+What `RollsList` draws for each roll:
+
+```mermaid
+flowchart TD
+    A[a roll] --> B{"does it have a position?"}
+    B -->|yes| C["the bar .track, filled up to the position"]
+    B -->|no| D{"is the value null?"}
+    D -->|no| E["the word tip.rolls.outOfRange"]
+    D -->|yes| F["the word tip.rolls.missing. No value shows"]
+```
+
+- The text comes first. The sockets have no text in the game: the label is `tip.rolls.sockets`.
+- Under it are the bar or the word, the value, then the range ("30–50"). A negative range has spaces around its dash: "-90 – -70".
+- The value is the one of the item alone. The text of the line can give a higher number, because it adds the socketed items.
+- A minimum and a maximum damage are two rolls. They can have the same text. Their values tell them apart.
+- The text of a missing roll gives the lowest value of the range. The class `missing` greys it, because the item does not have this value.
+- The tooltip of the word gives the reason (`tip.rolls.outOfRangeHelp`, `tip.rolls.missingHelp`).
+- The labels of the lines are in the item language (`tItem()`), like `ItemTooltip`. The titles and the counts are in the interface language.
+- A socketed unique jewel has its own `rolls`. The card does not show them.
+
+### Text of a reference item (`ReferenceItemText`)
+
+A reference item is a unique or a set item described from the game tables. The user may own it or not. It has no value of its own. The text shows the range of each value that varies. Two cards use the component:
+
+- the [card of a missing entry](#card-of-a-missing-entry) of the Collection tab;
+- the [reference card of the overlay](#reference-card-of-the-overlay).
+
+The route [`GET /api/reference`](api.md#item-described-from-the-tables) describes the item.
+
+| Part | Where | Role |
+|---|---|---|
+| `ReferenceItem` | `api.ts` | the answer of [`reference(key)`](#routes-of-the-collection) |
+| `ReferenceItemText` | `components/common/item-card/` | draws the text. Its only prop is `item: ReferenceItem` |
+| `ItemPicture` | `components/common/item-card/` | the picture above the name: the image of the item at 28 px per cell, or a pictogram. `ItemTooltip` uses it too |
+| `itemText.css` | `components/common/item-card/` | the style that `ItemTooltip` and `ReferenceItemText` share. Both load it in their scoped style |
+| `referenceItem.fixture.ts` | `src/` | the data of the tests. The items in constants are answers of the route, copied from the backend. `referenceItem(over)` gives a bare item, which is not an answer. `REFUSALS` holds the status, the code and the message of the refusals |
+
+`ReferenceItem` takes from `DescribedItem` the fields that have the same meaning. So the helpers of an owned item work with it:
+
+- `itemTypeIcon(code, category, hints)` gets the code and the category, then the whole item as `hints`;
+- `qualityClass(quality, runeword, category)` gets the quality, `false` and the category. A reference item is never a runeword.
+
+These fields have another form than in `DescribedItem`:
+
+| Field | In `ReferenceItem` |
+|---|---|
+| `invWidth`, `invHeight` | always a number |
+| `quality` | `unique` or `set` |
+| `defense`, `sockets` | a `ValueRange` `{ min, max }`, or `null` |
+| `properties` | a list of `ReferenceProperty` `{ text, min?, max? }` |
+| `setBonuses` | a list of `ReferenceSetBonus` `{ own, pieces?, full, lines }`, one per group of bonuses |
+
+`DescribedItem` does not have these fields:
+
+| Field | In `ReferenceItem` |
+|---|---|
+| `key` | the key of the entry of the catalogue, `unique:<id>` or `set:<id>` |
+| `oneHandDamage`, `twoHandDamage` | a `ValueRange`, or `null` |
+| `throwDamage` | the damage of a throwing weapon when it is thrown: a `ValueRange`, or `null` |
+| `undescribed` | the number of properties and of set bonuses that the backend could not describe |
+
+- The defense, the damage and the durability are the ones of the base. The required level counts the skills that the item gives.
+- The backend already applies the rules of an item that is always ethereal. They change its defense, its damage, its durability, its required strength and its required dexterity (see [data-model.md](data-model.md#referenceitem)).
+- The `text` of a property already holds its ranges. `min` and `max` are there only when the text has exactly one range. Example: the line "Adds (10-12)-(15-25) fire damage" of Griswold's Edge has two ranges. It has neither field.
+
+The component writes these parts, from top to bottom. It leaves out a line without a value.
+
+| Part | Content |
+|---|---|
+| heading | the picture, the name, the base, then the quality, the type and the tier |
+| lines before the properties | the defense, the damage in one hand, the damage in two hands, the damage when thrown, the durability, the class, the dexterity, the strength, the level, the sockets, the ethereal state |
+| properties | one line each. A line with a `min` has the class `variable` |
+| set bonuses | two blocks: the bonuses of the item, then those of its whole set |
+| note | `tip.undescribed`, when `undescribed` is not 0 |
+
+- A range of the defense or of the sockets is written "410-517". The hyphen is the one of the ranges of the properties. Two equal ends give one number.
+- The damage uses the words of the game: "One-Hand Damage: 25 to 65".
+- The durability uses the key of `ItemTooltip`, with the same number twice: "Durability: 60 of 60".
+- Every text is in the item language (`tItem()`, `tItemCount()`).
+- The component has no button and shows no owner.
+
+The field `own` tells the two blocks of set bonuses apart. The component leaves out a block without a group.
+
+| `own` | Block | Title | Colour |
+|---|---|---|---|
+| true | `.set`: the bonuses of the item itself | `tip.setBonuses`: "Set bonuses", as in `ItemTooltip` | set green |
+| false | `.set.q-set-bonus`: the bonuses of its whole set | `tip.wholeSetBonuses`: "Bonuses of the whole set" | the game's gold, `--q-set-bonus` |
+
+In a block, the groups keep the order of the backend. Above its lines, each group says what it asks for (`.pieces`):
+
+```mermaid
+flowchart TD
+    A[a group of set bonuses] --> B{"full?"}
+    B -->|yes| C["tip.fullSet: Full set"]
+    B -->|no| D{"does it have pieces?"}
+    D -->|yes| E["tip.pieces: 2 pieces"]
+    D -->|no| F["nothing: the lines are right under the title of the block"]
+```
+
 ### Buttons of a card (`CardTools`)
 
-`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn` and `CollectionEntryDetail` use it. The band of the card is positioned, so the buttons sit in its corner.
+`CardTools` draws the buttons in the top right corner of a card. `ItemCardColumn`, `CollectionEntryDetail`, `CollectionReferenceCard`, `OverlayCard`, `OverlayReferenceCard` and `OverlayCopiesList` use it. `OverlayCopiesList` only asks for the ✕ (`closable`). The band of the card is positioned, so the buttons sit in its corner.
 
 | Prop | What it does |
 |---|---|
@@ -3620,11 +4025,11 @@ The favourite lists keep their height.
 | `pinned` | the pin is gold and filled. Its text is "Unpin this card" (`itemCard.unpin`) instead of "Pin this card" (`itemCard.pin`) |
 | `closable` | shows the ✕: `button.close` (`close`) |
 
-It emits `fold`, `pin` and `close`. Without `foldable`, `pinnable` nor `closable`, it draws nothing. `CollectionEntryDetail` never gives `foldable`.
+It emits `fold`, `pin` and `close`. Without `foldable`, `pinnable` nor `closable`, it draws nothing. `CollectionEntryDetail` and `CollectionReferenceCard` never give `foldable`.
 
 ### List of copies (`CopyList`)
 
-`CopyList` lists the copies of an item, one line each (`ul.owners`). `CopiesPanel` uses it for a unique and a runeword, and `SetPanel` for each piece of a set.
+`CopyList` lists the copies of an item, one line each (`ul.owners`). `CopiesPanel` uses it for a unique, a runeword and a piece of a set. `SetPanel` and `OverlayCardSet` use it for each piece of a set.
 
 | Prop | Type | What it is |
 |---|---|---|
@@ -3637,7 +4042,8 @@ It emits no event.
 A line is a `li`. It holds:
 
 1. an `OwnerLink`: the owner, then its place (`locationLabel`) as `detail`. It gets the `itemId` of the copy, so the click opens the sheet on the item. A place that is too long is cut with "…";
-2. a `FolderBadge` with the folder of an archived owner, shortened when it is long.
+2. the badge "Mule" (`mule.badge`), when the owner is a character and `isMule` recognises its name. A shared stash never has this badge;
+3. a `FolderBadge` with the folder of an archived owner, shortened when it is long.
 
 ### Floating card moved by its band (`useDraggableCard`)
 
@@ -3690,8 +4096,9 @@ The move is for the pointer only: there is no keyboard way.
 |---|---|---|
 | `ItemCardColumn` with `floating` | the column | the top band `.where` |
 | `CollectionEntryDetail` | the detail | its head |
+| `CollectionReferenceCard` | the whole card | its head |
 
-The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor.
+The band of a card has the class `grip` of `style.css`. The class draws a mark of six dots at its left edge and gives the move cursor. `OverlaySurface` changes this mark on the cards of the overlay. Its dots are bigger and lighter, with a dark rim. `OverlaySurface` also gives the pin and the ✕ of these cards a light colour and a dark outline.
 
 The module also exports two functions, shared with `floatingPlace.ts`:
 
@@ -3734,7 +4141,7 @@ How `floatingPlace` chooses:
 With a `floor`, two choices change:
 
 - the card is level with the left side of its anchor. Its bottom is on the floor;
-- `maxHeight` is the space between the ceiling and the floor. A card taller than this space takes this height. Its description then scrolls (rules `.card-column.floating > …` of `style.css`). The band stays at the top of the description. The favourite lists stay whole.
+- `maxHeight` is the space between the ceiling and the floor. A card taller than this space takes this height. Its blocks then shrink and scroll like those of any [card kept inside its page](#card-kept-inside-its-page-in-view).
 
 How `raisedPlace` chooses the `top`:
 
@@ -3746,7 +4153,7 @@ How `raisedPlace` chooses the `top`:
 
 #### Card that closes by itself (`useCardAutoClose`)
 
-`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 0.5 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
+`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 0.5 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView`, `FavouritesView` and `SpareView`. It holds for every source: grids, dolls, buffer, favourites, search results and spare copies. The other pages keep their cards open.
 
 **What `useHoverCards` gives** (`AutoClosePage`):
 
@@ -3807,7 +4214,7 @@ flowchart TD
 
 | Page | Function | What it adds |
 |---|---|---|
-| `MoveView`, `FavouritesView` | [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) of `hoverCards.ts` | the opening at the hover of an item |
+| `MoveView`, `FavouritesView`, `SpareView` | [`useHoverCards`](#cards-of-the-hovered-items-usehovercards) of `hoverCards.ts` | the opening at the hover of an item |
 | `CharacterDetail`, `StashDetail` | `useSheetCards` of `sheetCards.ts` | the chosen item that the tabs share. See [Shared state of the tabs](frontend-character-sheet.md#shared-state-of-the-tabs) |
 
 The cards of each page:
@@ -3816,9 +4223,10 @@ The cards of each page:
 |---|---|---|
 | `CharacterDetail`, on the Overview, Character and Mercenary tabs ([`EF-PERS-12`](../functional/functional-specification.md#ef-pers-12)) | `ItemCardColumn` | an item |
 | `StashDetail`, on the Overview ([`EF-COF-02`](../functional/functional-specification.md#ef-cof-02)) | `ItemCardColumn` | an item |
-| `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail` | a found entry of the collection |
+| `CollectionWall` ([`EF-COL-07`](../functional/functional-specification.md#ef-col-07)) | `CollectionEntryDetail`, `CollectionReferenceCard` | a found entry of the collection; a missing unique or set item |
 | `MoveView` ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)) | `ItemCardColumn` | an item of an owner, of the buffer or of the favourites panel |
 | `FavouritesView` ([`EF-FAV-02`](../functional/functional-specification.md#ef-fav-02)) | `ItemCardColumn` | an item of the open list, or a result of the search |
+| `SpareView` ([`EF-DEP-08`](../functional/functional-specification.md#ef-dep-08)) | `ItemPairCard` | the two copies of a row |
 
 **What the page gives** (`CardsPage`):
 
@@ -3829,10 +4237,11 @@ The cards of each page:
 | `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the element of `openers` whose `data-item-id` is the id |
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the closest element that matches `anchor`. Without any, `root` |
 | `above` | optional: the window above which the card of an item opens. The top of this window gives the floor | none | none | `above` of the view |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `keep` of the view |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the tiles that open a card and the names of the last finds | `keep` of the view |
+| `still` | optional: the page never scrolls as a whole. `follow` then keeps the cards in the window, and their band can be [short](#short-band-short) | left out | left out | `true` |
 | `onEscape` | optional: what Escape closes instead of the front card. It returns true when it has closed something | `closeOpened` | none | none |
 
-The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
+The values of `MoveView`, `FavouritesView` and `SpareView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
 
 **What it returns:**
 
@@ -3846,7 +4255,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `closeFront()` | closes the front card. It returns false when the page draws no card |
 | `hold()` | to call before a read that takes the cards away |
 | `refresh(find)` | to call after a new read of the items |
-| `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView` and `FavouritesView` call it, see below |
+| `follow()` | to call when the page has moved what opens the cards. `CollectionWall`, `MoveView`, `FavouritesView` and `SpareView` call it, see below |
 | `bind(card)` | the props, the style and the listeners of the component that draws a card |
 | `elementOf(card)` | the element drawn for a card. `undefined` while the page does not draw it |
 
@@ -3855,6 +4264,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `item` | the item shown |
 | `pinned` | the card is pinned |
 | `folded` | the card is folded. False when it opens |
+| `short` | its band is [short](#short-band-short), for lack of height |
 | `rank` | the higher it is, the more recently the card had the focus |
 | `place` | the place of the card, as its style |
 | `offset` | its move by its band |
@@ -3902,9 +4312,11 @@ While the card is not folded, `bind` gives `folded` as `undefined`. The card of 
 | down, beside an anchor | the card moves as much as its anchor, even out of view. It never passes the top of the page |
 | down, above a window | the card moves as much as the top of this window. `raisedPlace` then keeps it above this window, with the new `maxHeight` |
 
+On a `still` page, `raisedPlace` then puts the card back in the window.
+
 A card keeps its place in two cases:
 
-- the page does not draw its opener;
+- the page does not draw its opener. On a `still` page, the card goes up all the same when it passes the bottom of the window;
 - the page is out of the document (another tab).
 
 **A card closes:**
@@ -3915,14 +4327,14 @@ A card keeps its place in two cases:
 | Escape, while no window is open over the page | `front`. In a sheet, all of them (`onEscape`) | back to the tile of the item of `front` |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
-- In `MoveView` and `FavouritesView`, a card also closes 0.5 second after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
+- In `MoveView`, `FavouritesView` and `SpareView`, a card also closes 0.5 second after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
 - A card is known by its drawn element, whatever its component.
 - These callers also use `closeUnpinned`:
 
   | Caller | When |
   |---|---|
   | `MoveView` | at the start of a drag |
-  | `FavouritesView` | when a window scrolls |
+  | `FavouritesView`, `SpareView` | when a window scrolls |
   | `useHoverCards` | at the hover of a source without an item: an entry not found of `FavouritesView` |
 
 - `useFloatingCards` listens to Escape on the document. When a window holds the page, it listens on this window instead. This is the case of the sheet of a backup.
@@ -3939,12 +4351,13 @@ A card keeps its place in two cases:
 
 **After a new read of the collection**, `CollectionWall` calls `refresh` alone: its cards stay drawn.
 
-**After a new read in `MoveView` or `FavouritesView`**, the view calls `refresh` alone: its cards stay drawn.
+**After a new read in `MoveView`, `FavouritesView` or `SpareView`**, the view calls `refresh` alone: its cards stay drawn.
 
 | View | What is read |
 |---|---|
 | `MoveView` | the items of the owners shown, the buffer, the favourite lists, or the lists of characters and of shared stashes. These two lists give the place of a buffer item |
 | `FavouritesView` | the favourite lists |
+| `SpareView` | the spare copies |
 
 **After a new read of the owner**, in `CharacterDetail` (a scan, for example):
 
@@ -3967,21 +4380,21 @@ When the cards come back, the card that had the focus gets it back, unless anoth
 
 ### Cards of the hovered items (`useHoverCards`)
 
-`useHoverCards(page)` of `hoverCards.ts` holds the floating cards that open at the hover of an item. `MoveView` and `FavouritesView` use it. It is built on [`useFloatingCards`](#several-floating-cards-usefloatingcards).
+`useHoverCards(page)` of `hoverCards.ts` holds the floating cards that open at the hover of an item. `MoveView`, `FavouritesView` and `SpareView` use it. It is built on [`useFloatingCards`](#several-floating-cards-usefloatingcards).
 
 A **source** tells where an item was hovered. It names a window, and what finds the item in that window. Each view has its own type `Source`.
 
 **What the page gives** (`HoverPage`):
 
-| Field | What it gives | In `MoveView` | In `FavouritesView` |
-|---|---|---|---|
-| `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` |
-| `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` |
-| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results |
-| `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
-| `above(source)`, optional | the window above which the card opens. `undefined`: the card opens beside its anchor | `.favourites-panel` for a favourite, `undefined` for the other sources | left out |
-| `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
-| `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view |
+| Field | What it gives | In `MoveView` | In `FavouritesView` | In `SpareView` |
+|---|---|---|---|---|
+| `root` | the element that places the cards. No card opens above its top | `.move-view` | `.favourites-view` | `.spare-view` |
+| `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` | `Shown` |
+| `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results | the rows of the hovered window |
+| `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` | `.entry` |
+| `above(source)`, optional | the window above which the card opens. `undefined`: the card opens beside its anchor | `.favourites-panel` for a favourite, `undefined` for the other sources | left out | left out |
+| `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` | `.entry` |
+| `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view | left out, for the same reason |
 
 The item that `describe` gives:
 
@@ -3991,6 +4404,7 @@ The item that `describe` gives:
 | `MoveView` | an entry of the buffer | the entry as it is now |
 | `MoveView`, `FavouritesView` | an entry of a favourite list | its first copy as it is now |
 | `FavouritesView` | a search result | the record received at the hover, always the same |
+| `SpareView` | a row | its two copies as the last reading gives them (`cardPair`). The `id` is the one of the row, not of a copy |
 
 The element that opens a card is the one of `openers` whose `data-item-id` is the id of the item. The card opens beside the first of these elements that exists:
 
@@ -4081,7 +4495,7 @@ The item is kept when `idAt` does not find it at its new place. This happens in 
 - the reading of its owner has failed;
 - no side shows its owner;
 - the item has left this place since, for example in the game. A new move in the application replaces the whole list instead;
-- the page gives no `idAt`, like `FavouritesView`.
+- the page gives no `idAt`, like `FavouritesView` and `SpareView`.
 
 Two more facts:
 
@@ -4156,7 +4570,7 @@ One rule of `style.css` gives the display font. Nothing else gives it. The rule 
 |---|---|
 | the name of the application | `.app-name` |
 | the title of a window | `.window-title`, `.dialog-title`, the title of a `.title-strip` |
-| the title of a block | `.panel-title`, `.section-title`, `.card-band` |
+| the title of a block | `.panel-title`, `.section-title`, `.card-band`, `.band-title` |
 | the title of a group | the classes of the titles of groups |
 | a tab | `button[role='tab']` |
 | the name that opens a sheet (character, shared stash) | `.sheet-name` |
@@ -4228,6 +4642,7 @@ The windows of each tab:
 | `BackupView` | the state (`BackupState`), the backups to restore (`BackupRestore`), the history (`BackupHistory`) and the settings (`BackupSettings`), in a `.settings-page`. The sheet of a character of a backup opens in a `PopWindow`, so it is not a window of the page |
 | `MoveView` | the left owner (`OwnerPanel`, title: the owner shown), the buffer (title `buffer.title`), the right owner, the favourites panel (title `favourites.panelTitle`). The cards of the hovered items are not windows |
 | `FavouritesView` | the lists (`FavouriteLists`, title `favourites.title`), the open list (`FavouriteEntries`, title: its name, or `favourites.panelList` without a list) and the search (`FavouriteAddItems`, title `favourites.addItems`, then "·" and `favourites.addItemsTo` when a list is open). The cards of the hovered items are not windows |
+| `SpareView` | the copies better than a worn one (title `spare.better`) and the spare copies (title `spare.title`, or `spare.titleAlone` when there is no cell to free). The cards of the hovered items are not windows |
 
 Seven of these windows are side windows:
 
@@ -4252,9 +4667,10 @@ Seven of these windows are side windows:
 | `.item-line` | the line under a row of a list of items: 1 px, `--border`. It is on the results and the group banners of the Items tab (`ItemResultRow`, `ItemsView`) and on the rows of a sheet (`SheetItems`). Its rule starts with `#app`: it wins over the transparent border of a row of a sheet |
 | `.help-line` | the help sentence of a tab of the character sheet: 12.5 px, `--muted`, no margin |
 | `.card-beside` | a list with the docked card of an item at its right (see [Card beside a list](#card-beside-a-list-card-beside)) |
+| `.in-view` | a floating card never higher than its page (see [Card kept inside its page](#card-kept-inside-its-page-in-view)) |
 | `.floats` | the look of what floats over the page: an open list, a menu, a floating collection entry, a toast. The blocks of a floating item card (`.card-column.floating > .card-block`) share the same rule. `textures.css` puts the floating item card and the floating collection entry on very dark stone |
 | `.grip` | the top band by which a floating card is moved: the move cursor and a mark of six dots |
-| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the image also covers the rows of `FavouriteEntries` |
+| `.tile-grid` | a grid of item tiles: the buffer, the favourites panel. Its rule for the image also covers the rows of `FavouriteEntries` and of `SpareRow` |
 | `.item-frame` | the same tile outside a `.tile-grid`: the tiles of `ItemMoveDialog` |
 | `.subtabs` | a bar of sub-tabs (see [Tabs and sub-tabs](#tabs-and-sub-tabs)) |
 | `.settings-page`, `.settings-grid` | the page of a tab with its settings in a column on the right, see below |
@@ -4289,7 +4705,7 @@ A floating card being moved has the class `dragging`, on `.floats` or on `.card-
 
 ### Texture layer
 
-(`textures.css`, imported by `main.ts` right after `style.css`)
+(`textures.css`, imported by `main.ts` and `overlay.ts` right after `style.css`)
 
 `textures.css` lays the textures over the rules of `style.css`. A texture is written in this file and nowhere else. The look, the table of the textured elements and the sources of the tiles are in [ui-design.md, Textures](ui-design.md#textures).
 
@@ -4298,6 +4714,8 @@ What the file holds:
 | Part | What it does |
 |---|---|
 | `--plate-top`, `--plate-bottom`, `--plate-relief` | variables of `:root`: the veil and the relief of the plate of a button. The hovered and pressed states only change these variables |
+| `#app .overlay-surface`, `#app .overlay-band` | the shadow of the surfaces of the overlay, and the dark shadow of their texts. A framed surface has no background |
+| `.overlay-texture.metal`, `.stone`, `.ornament`, `.dark-stone` | the textures of the overlay, on a layer under the texts. A framed surface has two of them: one for its head, one for its content (see [Opacity of the surfaces](#opacity-of-the-surfaces)) |
 | `#app > .app`, `#app > .app > .top` | the stone of the page and the metal of the header. The page stone is on the root of the application, not on `body`, which the zoom leaves out |
 | `.window`, `.window.side` | the stone of a window, the metal of a side window |
 | `.window > :is(.window-title, .title-strip)`, `.dialog > .dialog-title` | the ornament band of the title strips |
@@ -4306,7 +4724,7 @@ What the file holds:
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |
 | `.card-column.floating > .card-block`, `.entry-detail.floats` | the very dark stone of a floating card |
-| `#app .tile-grid > li:not(.shown, .picked)`, `#app .item-frame`, `#app .favourites-view .entries > li:not(.shown, .picked)` | the darkened stone of an item of the Transfer tab or of "Move to…". The item shown and a ticked favourite stay flat, under their gold |
+| `#app .tile-grid > li:not(.shown, .picked)`, `#app .item-frame`, `#app .favourites-view .entries > li:not(.shown, .picked)`, `#app .spare-view .entry:not(.shown)` | the darkened stone of an item of the Transfer tab or of "Move to…". The item shown and a ticked favourite stay flat, under their gold |
 | `.section-title`, `.subtabs` | the gold strip of the dividers |
 | `#app :is(.character-card, .character-row):not(.selected, .open)` | the metal of the card and of the row of a character. A ticked card or row, and the row of the open sheet, keep the flat background of their component |
 
@@ -4328,6 +4746,7 @@ The `:not(…)` list of the button rule:
 | `.chip`, `.stash-owner`, `.trigger` | the chips, the shared stash button of `OwnerPicker`, the button of `SizeSelect` |
 | `.buffer-toggle`, `.star` | the buffer button (`BufferToggle`) and the star of the favourite lists (`FavouriteButtons`). They keep the flat plate and the hairline of `style.css` |
 | `.copy`, `.fold`, `.group-title`, `.item`, `.pick`, `.row`, `.tile` | buttons that their component draws as a row, an item, a tile or a title |
+| `.overlay-band` | the folded band of the overlay. Its texture is on its own layer |
 | `:not(.views) >` before the button | the choices of a `ViewSelector`, by their parent `.views` |
 
 Two rules for a new screen:
@@ -4347,7 +4766,7 @@ One rule of `style.css` gives the look of a tab. It is on the attribute of the b
 
 So a tab bar only needs `role="tablist"`, and `role="tab"` with `aria-selected` on its buttons. The tabs carry no class for their state.
 
-The application has six tab bars:
+The front end has eight tab bars:
 
 | Bar | Component | Class of the bar |
 |---|---|---|
@@ -4357,6 +4776,8 @@ The application has six tab bars:
 | the tabs of the Settings window | `SettingsDialog` | `.subtabs` |
 | the sub-tabs of the Transfer tab | `TransferView` | `.subtabs` |
 | the tabs of a shared stash in the Transfer tab | `StashTabs` | `.subtabs` |
+| the sub-tabs of the Log tab | `LogPanel` | `.subtabs` |
+| the tabs of the card of an item, in the application and in the overlay | `CardTabs` | `.subtabs` |
 
 A bar changes the look of its tabs with these variables, set on the bar:
 
@@ -4379,7 +4800,7 @@ A bar changes the look of its tabs with these variables, set on the bar:
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
 | a tile of the item shown, in the buffer and in the favourites panel | `.tile-grid > li.shown` | the same gold frame and background |
 | a ticked favourite | `.tile-grid > li.picked` (favourites panel), `.favourites-view li.picked` (open list) | the same gold frame and background, and the tick `PickMark`. In the open list, they replace the mark of the row shown |
-| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets, `.favourites-view li.shown` of the Favourites sub-tab (open list and results of "Add items") | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
+| a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets, `li.shown` in `.favourites-view` (open list and results of "Add items") and in `.spare-view` (both windows) | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
 - In the Items tab, the banner of a closed group has the bar and the highlight too, when the item shown is one of its copies.
@@ -4421,7 +4842,10 @@ The colour of the icon comes from the inline colour of a statistic, or from the 
 Guard tests keep these rules (see [testing.md](../development/testing.md#front-test-conventions)):
 
 - a colour, a rounded corner or a font written in a component must be in the exact list of the allowed literals of `localStyles.test.ts`;
-- a literal colour written in three components or more must become a variable.
+- a literal colour written in three components or more must become a variable;
+- a rule for the hover sets no size: no width, height, margin, padding, border width, font size nor line height.
+
+<a id="no-size-in-a-hover"></a>**No size in a rule for the hover.** An element that shrinks under the mouse loses the hover. It takes its size back, is hovered again, and so on: it flickers. A size that the hover only repeats has the same risk. The rule of the hover is more precise, so it wins over the size that a view gives to the same element. A rule shared with the hover holds only what the hover of `style.css` would change, such as the background.
 
 ## Application icon
 
@@ -4491,8 +4915,9 @@ A function needed by several components lives in one module of `src/`, never cop
 
 | Function | Module | What it does | Used by |
 |---|---|---|---|
+| `plainText(s)` | `searchText.ts` | gives the text as `normalize` of the backend does: the replacements of `normalizeSearchText`, except those of the ligatures | `normalizeSearchText`, `groupKey` |
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case, `’` → `'`, no-break space → space, ligatures as two letters (`œ` → `oe`, `æ` → `ae`). The backend makes the same replacements for the item search. The function keeps the spaces. No sort uses it | `nameFilter`, `itemFilter` |
-| `nameFilter(text)` | `searchText.ts` | gives the filter by name for a text, see below | the character filter of `CharactersView`, the search by name of the collection wall (`filterByName` of `collectionWall.ts`) |
+| `nameFilter(text)` | `searchText.ts` | gives the filter by name for a text, see below | the character filter of `CharactersView`, the search by name of the collection wall (`filterByName` of `collectionWall.ts`), the mules and the lost favourites of the overlay (`OverlayRooms`, `OverlayFavourites`) |
 | `itemFilter(text)` | `itemMatch.ts` | gives the filter of the items for a text, see below | `SheetItems`, `StashStacks`, `leftOut` |
 | `leftOut(text, items)` | `itemMatch.ts` | gives the ids of the items that the filter leaves out. An empty text leaves none out | `CharacterLayout` and `StashOverview` (the dimmed tiles) |
 | `itemPlace(record)` | `itemPlace.ts` | gives the place of an item in its group, see below | `SheetItems` |
@@ -4597,7 +5022,7 @@ Three toasts stay until closed:
 
 They can hold full paths.
 
-The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
+`useStatusPolling` (`statusPolling.ts`) reads the status every 10 s, or every 2 s while the game runs.
 
 ## REST client
 
@@ -4631,6 +5056,7 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `deleteDatedCollection()` | DELETE `/api/collection/dated`; `DatedCollectionDeleted` `{ found, setAside }` (`found` null for an unreadable dated collection, `setAside` null without a file) |
 | `markCollectionSeen()` | POST `/api/collection/seen`; `{ seen }` |
 | `collectionCopies()` | GET `/api/collection/copies`; `CollectionBackup[]` `{ day, date, readable, startedAt, found, datedStartedAt, datedUnreadable, trophies, currentWonAsTrophy }`, newest first (`startedAt` and `found` null for an unreadable backup of the collection; `datedStartedAt` null without a readable dated collection; `trophies` null when they cannot be read) |
+| `reference(key)` | GET `/api/reference?key=<key>`. `key` is the key of an entry of the catalogue, `unique:<id>` or `set:<id>`. Answer: `ReferenceItem` (see [Text of a reference item](#text-of-a-reference-item-referenceitemtext)). The backend refuses a key that names no unique nor set item of the game kind shown, with [`NOT_FOUND`](api.md#not-found). The cases are in [api.md](api.md#item-described-from-the-tables). The message of this error is in the interface language |
 | `restoreCollection(day, dated?)` | POST `/api/collection/restore` `{ day, dated }` (`dated`: `DatedChoice`, `keep` or `replace`, absent without a choice); `CollectionRestored` `{ day, startedAt, found, setAside, dated, datedSetAside, datedWonAsTrophy, trophiesAdded }` (`setAside` null when the mode had no collection file; `dated`: `DatedOutcome`) |
 
 ### Routes of the data
@@ -4648,6 +5074,10 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 - `ImportedFavouriteList` is `{ mode, name, exists }`.
 - `ImportedHistory` is `{ history, exists }`, with `history` `scans` or `backups`.
 - In both, `exists` says the file replaces one of the application.
+
+### Route of the spare copies
+
+`spare()` reads `GET /api/spare`. It takes no argument. It answers `SpareItems` ([data-model.md](data-model.md#spare-copies-of-an-item)): `better`, `spare` and `cells`.
 
 ### Routes of the favourite lists
 
@@ -4715,11 +5145,12 @@ Every key must exist in every language.
 | `searchExamples` | the clickable search examples of the Items tab |
 | `byteUnits` | the size units of `formatBytes` (`B`… / `o`, `Ko`…) |
 
-Two functions write an instant in local time. The rows of the scans use both.
+Three functions write an instant in local time. The rows of the scans use `formatTime` and `formatDayOf`. The overlay uses `formatHour` and `formatDayOf`.
 
 | Function | What it writes |
 |---|---|
 | `formatTime` | the time with its seconds: "15:04:09" in French, "03:04:09 PM" in English |
+| `formatHour` | the time without its seconds: "15:04" in French, "03:04 PM" in English |
 | `formatDayOf` | the day |
 
 The units of `formatDuration` are the keys `duration.ms` and `duration.s`. `formatDays` writes a long duration, such as the duration of a trophy. It counts whole days and hours, rounded down:
@@ -4783,6 +5214,7 @@ The whole procedure, step by step: [new-language.md](../procedures/new-language.
   | `badge.homonymCopies` | `HomonymBadge` shows only when the character is in another folder too. It counts this folder and the others |
   | `items.copies` | the banner of a group shows from two copies on |
   | `itemMove.title`, `itemMove.done` | a single item takes the `One` key, which names it ([below](#one-keys-chosen-by-the-caller)) |
+  | `tip.pieces` | the bonuses by number of pieces start at 2 in the game tables. The partial bonuses of a set are in the columns `PCode2a` to `PCode5b` of `sets.txt`. A piece whose `add func` is 2 in `setitems.txt` gives its list `n` with `n + 1` pieces (rules: [own bonuses](../functional/calculation-engine.md#own-set-bonuses-of-a-set-item), [bonuses of the set](../functional/calculation-engine.md#bonuses-of-the-whole-set)) |
   | `quests.summary.untouched` | it counts every quest of a difficulty where none is started |
 
 - A `One` text never writes its number as a digit. The number is a parameter, because French also puts 0 in the singular.
@@ -4852,3 +5284,1254 @@ Only these remain untranslated:
 ### Search examples
 
 The clickable search examples (`searchExamples` of the language) follow the item language. The first one finds the unique Harlequin Crest: `harlequin` in English and `arlequin` in French (its French game name is "Cimier arlequin").
+
+## Page of the overlay
+
+`overlay.html` is the second page of the front end. The windows of the overlay above the game load it. The [study of the overlay](../design/overlay-study.md) describes these windows. `d2r-overlay.exe` is the program that opens them. The page also runs in an ordinary browser (see [development.md](../development/development.md#page-of-the-overlay-in-a-browser)).
+
+- Its entry `overlay.ts` imports `OverlayApp`, then `style.css` and `textures.css`. Then it mounts `OverlayApp`.
+- The page has neither the tabs nor the header of the application. It shares modules with the application, for example `i18n.ts`, `store.ts` and `config.ts`. It also shares the component `CardTools`.
+- `OverlayApp` reads the status regularly, like the application ([`useStatusPolling`](#shared-composables)). The status gives the language of the user. While the backend does not answer, the page keeps the last known language.
+- The settings follow the status ([Configuration kept by the front end](#configuration-kept-by-the-front-end)).
+- The page has no background. The class `overlay` of its `<html>` removes the background of `style.css`. The game shows around the surfaces.
+
+### Views of the overlay
+
+One window shows one view. The hash of the address names the view. `viewOf(hash)` of `overlayViews.ts` reads it.
+
+| Address | Component | Width × height |
+|---|---|---|
+| `overlay.html#/band` | `OverlayBand`: the [band](#band-of-the-overlay) | 148 × 26 px |
+| `overlay.html#/panel` | `OverlayPanel`: the [tabs](#tabs-of-the-panel), with the search, the mules or the lists | 640 px × its content |
+| `overlay.html#/settings` | `OverlaySettings`: the settings of the overlay | 640 px × its content |
+| `overlay.html#/card/<key>/copy/<id>` | `OverlayCard`: the [card of one copy](#card-of-an-item-in-the-overlay) | 304 px × its content |
+| `overlay.html#/card/<key>/copy/<id>/pinned` | `OverlayCard`: the same card, pinned | 304 px × its content |
+| `overlay.html#/card/<key>/copy/<id>/with/<with>`, with or without `/pinned` | `OverlayCard`: the [two cards](#two-cards-in-the-overlay-overlaypair) of a copy and of the one it is compared with | 618 px × its content, or 304 px on a narrow screen |
+| `overlay.html#/card/reference%3Aunique%3A<id>`, `overlay.html#/card/reference%3Aset%3A<id>` | `OverlayReferenceCard`: the [reference card](#reference-card-of-the-overlay) of an item without a copy to show | 304 px × its content |
+| the same address, then `/pinned` | `OverlayReferenceCard`: the same card, pinned | 304 px × its content |
+| `overlay.html#/copies/<list>` | `OverlayCopiesList`: the [list of the copies](#list-of-the-copies-of-a-row) of a row | 304 px × its content |
+| any other address | `OverlayBand` | 148 × 26 px |
+
+- `<key>` is the key of a row of the search results ([`ItemGroup.key`](api.md#item-search)). `<id>` is the [`id`](data-model.md#forms-of-id) of a copy of this row.
+- `<list>` is the name of a list. It holds the key of a row, `?q=`, then the text of the search. Example: `unique:248?q=shako`. See [The text of the search in the list](#the-text-of-the-search-in-the-list).
+- `encodeURIComponent` encodes these parts in the address, so they hold no `/`. An address with an empty or badly encoded part names no card and no list. The address of a card can only end with `/pinned` after these parts. Nothing can follow `<list>`.
+- The type `CardId` of `overlayViews.ts` names a card by its content. Its `itemId` is the key. Its `copy` is the `id` of the copy. Only a reference card has no `copy`. `viewOf` refuses the address of any other card without a copy. The page then shows the band. Two copies of a row have two different cards. `d2r-overlay` has another type `CardId`. It is the number that the shell gives to a card.
+- On a screen less than 960 logical pixels wide, the window of the card is narrower than 304 px. `max-width: 100%` in `OverlaySurface` then gives the card the width of its window. So its ✕ is never cut.
+- An unknown address shows the band, never an empty view. An empty view would be an invisible window that takes the clicks of the game.
+- The page follows a change of its address. The shell shows the copies of another row in this way. When only `/pinned` changes, the card stays. It does not read its item again.
+
+`OverlaySurface` draws the frame of the panel, of the settings, of the card and of the list of the copies. The frame has a head, then the content. The head holds the title and the buttons. The slot `title` replaces the written title. The search puts its field there. Each press on the head gives the event `press`. Only the card listens to it. Only the head of a card has the class `grip`. The property `bare` hides every button of the surface and removes the class `grip`. The card gives it [while the panel is folded](#card-while-the-panel-is-folded). The property `fixed` only removes the class `grip`. The list of the copies gives it, because its window does not move.
+
+### Band of the overlay
+
+(`OverlayBand`, [`EF-OVL-02`](../functional/functional-specification.md#ef-ovl-02))
+
+The band is one button, with three parts: a dot, an arrow and the place of a count. A click sends the message `toggle`. The count is not read yet. The band shows "–" in its place.
+
+**The arrow.** It follows `panelOpen` of `overlayOrders.ts`:
+
+| `panelOpen` | Arrow | Tip and `aria-label` of the button |
+|---|---|---|
+| `true` | up | `overlay.fold` |
+| `false` | down | `overlay.open` |
+| `null`: the shell has not answered yet | down | `overlay.open` |
+
+**The dot.** It follows `gameRunning` of the status (`store.status`):
+
+| Status | Class of the dot | Tip of the dot |
+|---|---|---|
+| the game runs | `on`: green | `overlay.gameRunning` |
+| the game does not run | `off`: red | `overlay.gameStopped` |
+| no status yet | none: muted | none |
+
+- The band has no timer of its own. [`useStatusPolling`](#shared-composables) reads the status every 2 s while the game runs, every 10 s otherwise. The delay starts again after each answer. So the dot turns red about 2 s after the end of the game. It turns green about 10 s after its start, often sooner. It can take longer when the answer waits for a scan.
+- When the backend does not answer, the dot keeps the last known state.
+- `aria-describedby` gives the tip of the dot to a screen reader, after the name of the button.
+- In the real overlay, the mouse goes through the window of the band ([windows of the overlay](../design/overlay-study.md#one-small-window-per-surface)). So the two tips only show in an ordinary browser.
+
+### Tabs of the panel
+
+(`OverlayPanel`, `OverlayTabs`, `overlayPanelView.ts`, [`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09))
+
+`OverlayPanel` draws the field, the tab bar, the view of the open tab, then the foot. Its constant `TABS` lists the tabs. Each entry has three fields:
+
+| Field | Role |
+|---|---|
+| `id` | the name of the tab, of the type `OverlayTab` |
+| `label` | the key of its text |
+| `component` | its view. The search has none |
+
+- To add a tab, add its name to `OverlayTab` and its entry to `TABS`.
+- `OverlayPanel` gives the class `tab-view` to the root of each view. This class limits the height of the view to 390 px. So the panel fits in the 544 px of its window. The rows of a view scroll inside it.
+- A press of the mouse in a view leaves the keyboard in the field.
+- `overlayPanelView` is in a module. So its state is still there when the panel shows again. It holds:
+  - the open tab;
+  - the part shown in the view Mules;
+  - the size looked for on the mules;
+  - the part shown in the view Lists;
+  - the name of the chosen favourite list.
+- The tabs have no address. The shell only knows `#/panel`.
+- `OverlaySearch` stays mounted behind another view (`v-show`). It keeps its choice and follows the saves. The other views are mounted only while their tab is open.
+- An `input` event of the field opens the tab of the search only when the text is a command (`isCommand`). Any other text, and the ✕, leave the open tab.
+- `fieldText` gives the placeholder and the `aria-label` of the field. In the search, they are `items.search` and `items.searchLabel`. In another tab, both are the key `overlay.filterBy.<part>` of the part shown.
+- While another tab is open, the field has no `aria-activedescendant` and its `aria-expanded` is `false`.
+- `OverlayTabs` is a `tablist`. Only the open tab has the `tabindex` 0.
+- ←, →, Home and End act on the bar only when a tab has the focus. They open another tab and give it the focus. The bar ignores ↑ and ↓.
+- `usePostedHeight` watches the whole surface. So the page posts the new height at each change of tab.
+- `openSearch` of `OverlaySettings` opens the tab of the search before it sends the message `openSearch`.
+
+### Filter of the lists of the overlay
+
+(`foundItems.ts`, `listFilter` of `overlaySearch.ts`, [`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09))
+
+`listFilter()` gives the text that filters the views Mules and Lists. It is the text of the field, without its outer spaces. It is empty for a command.
+
+| Part | How it filters |
+|---|---|
+| `OverlayRooms` | `nameFilter(listFilter())` on the name of the mule. It asks the backend for nothing |
+| `OverlaySpare`, `OverlayBetter` | `shownSpare` and `shownBetter` of `spareCopies.ts`. `OverlaySpareList` calls `followFoundItems(listFilter)` for both |
+| `OverlayFavourites` | an item with a copy that `isFound` accepts. An item without a copy goes through `nameFilter`, on its name and its base |
+| `OverlayBuffer` | `isFound(itemId)` |
+
+- [Items found for a text](frontend-item-move.md#items-found-for-a-text) describes `foundItems`, which the Transfer tab uses too.
+- `OverlayFavourites` gives `foundItems.text` to `nameFilter`, not the text of the field. So all its rows change together.
+- The list has the text for `key`. So the rows of a new text are a new element, which starts from its top.
+- `emptyText(list, none)` gives the message of a list without a row.
+- `OverlayRooms` looks at every mule to say that none has room. So the filter cannot make this sentence false.
+- `OverlaySearch` still follows the text behind another tab. Its results are ready when the user comes back.
+
+### Search of the overlay
+
+(`OverlaySearch`, `OverlayPanel`, `OverlayResult`, `OverlayAnswer`, `OverlayEntry`, `OverlayCopies`, `OverlayCopyCount`, `overlaySearch.ts`, `overlayRecent.ts`, `overlayCommands.ts`, [`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03), [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06), [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07), [`EF-OVL-08`](../functional/functional-specification.md#ef-ovl-08))
+
+The text of the field decides which list the panel shows. `mode` of `OverlaySearch` names this list:
+
+| Text, without its outer spaces | `mode` | List shown |
+|---|---|---|
+| empty | `recent` | the [recent searches](#recent-searches-of-the-overlay) |
+| starts with "/" (`isCommand`) | `commands` | the [commands](#commands-of-the-overlay) |
+| any other text | `results` | the results of the search |
+
+`overlaySearch` holds the text, the filter, the chosen line, the results, the entries of the catalogue and the reasons of the failures. This state is in a module, not in the component. So it is still there when the panel closes, then opens again.
+
+**The requests.** `searchOverlay()` sends a request with `api.items`, like the Items tab. It asks for the first page of 100 rows. It also sends one with `api.catalogue`, for the [entries of the catalogue](#entries-of-the-catalogue-in-the-search). It sends this second one only when the filter keeps a kind of entry and the text names something. So "Magic and rare", "Bases" and a text made only of exclusions send one request.
+
+- A blank text and a command send no request.
+- `QUICK_FILTERS` gives the parameters that each filter adds:
+
+  | Filter | `quality` | `category` | `sort` |
+  |---|---|---|---|
+  | "All" | – | – | – |
+  | "Unique" | `unique` | – | – |
+  | "Set" | `set` | – | – |
+  | "Runeword" | `runeword` | – | – |
+  | "Magic and rare" | `rare,magic` | – | `quality` |
+  | "Bases" | `superior,normal,inferior` | `weap,tors,helm,shld,glov,boot,belt` | `quality` |
+
+- The categories of "Bases" are the weapons and the pieces of armour. Without them, the quality `normal` would also give the runes and the gems.
+- The backend sorts the rows ([Order of the rows](api.md#order-of-the-rows)). Without `sort`, it sorts them by name.
+- `searchOverlay()` drops a late answer. `requestId` numbers the requests.
+
+| When `OverlaySearch` searches | Why |
+|---|---|
+| 220 ms after the last key | the text changed |
+| at once, when the text becomes blank or a command | nothing is asked. The rows and the message of a failed search leave without delay |
+| at once, when the filter alone changes | the user clicked on a filter |
+| when `store.revision` changes | the saves changed |
+| when one of the two last requests failed and the backend answers its status (`store.status`) | the backend may answer the search now |
+| when the panel shows | the saves may have changed while it was closed |
+
+[`useStatusPolling`](#shared-composables) changes `store.revision` and `store.status`.
+
+| Case | What the panel shows |
+|---|---|
+| the answer has not come yet | the rows already on screen |
+| `api.items` failed (`error`) | its message, in place of the results. The [entries of the catalogue](#entries-of-the-catalogue-in-the-search) stay under it, on 5 lines at most |
+| `api.catalogue` failed (`catalogueError`) | its message, above the results. No row has an answer and no entry has a line |
+| both failed | the message of `api.items` only |
+| only the status gets no answer (`store.offline`) | the text `offline`, above the rows |
+
+The computed `failure` chooses the message, in the order `error`, `catalogueError`, `offline`. So the search shows one red message at a time. The lines of the [commands](#commands-of-the-overlay) are apart, in `.report`. They can be red at the same time. The message of a failed request stays until a search succeeds, or until the text becomes blank or a command.
+
+**The keyboard.** The field keeps the keyboard, except while the user moves in the tab bar with the keyboard.
+
+- The field takes the focus when the panel shows and at each `focus` event of the window. The page stays loaded while its window is hidden.
+- A click anywhere in the panel gives the focus back to the field. A press on a row leaves the focus in the field.
+- `OverlayPanel` draws the field. It gives each key to `onKey` of `OverlaySearch`, only while the tab of the search is open.
+- The field is a `combobox` and the list a `listbox`. `aria-activedescendant` names the chosen line.
+- The three lists share one `listbox`. `shown` holds the name of the list, its lines and the key of the chosen line. Each line has an `id`. A line that can be chosen also has a function `run`.
+- `useListKeys` moves the choice among the lines that have a `run`.
+- `chosenLine` holds the key of the chosen recent search or of the chosen command. A change of the text empties it.
+- On a search, `shown` takes its lines from `cardLines`. They are the rows and the lines that open a [reference card](#entries-of-the-catalogue-in-the-search). The arrows go through them from top to bottom: the lines above the rows, the rows, then the lines below them.
+- `overlaySearch.selected` holds the key of the chosen line. It is the key of a row, or the `itemId` of a reference card.
+  - The panel empties it when `cardLines` changes and no longer holds this key.
+  - So a blank text or a command empties it too.
+  - A failed search keeps it. When only `api.catalogue` failed, the panel keeps the `itemId` of a reference card.
+- Enter calls the `run` of the chosen line. On a search, `run` opens what a click on this line opens. The table below gives the case of a row. Without a chosen line, Enter sends nothing.
+- While the [list of the copies](#list-of-the-copies-of-a-row) is open, ↑, ↓ and Enter act in this list. The panel sends them to the shell. `COPY_KEYS` gives the message of each key. The chosen line of the panel stays the same.
+- On a search, Enter adds the text to the [recent searches](#recent-searches-of-the-overlay), even without a chosen line. It does not do so while the list of the copies is open.
+- Escape closes the [list of the copies](#list-of-the-copies-of-a-row) when it is open. Otherwise, it folds the overlay. A repeated Escape does nothing.
+- The field has the type `text`, not `search`. In a field of type `search`, the browser would also empty the field on Escape.
+
+**The choice of a row.** Enter on the chosen row calls `openRow`. A click on a row calls `clickRow`. This function calls `openRow` too, with [one exception](#second-click-on-a-row). `openRow` adds the text to the recent searches. The row becomes the chosen one. The message then depends on the copies in the results (`group.items`):
+
+| Copies in the results | What `openRow` sends |
+|---|---|
+| one | `closeCopies` when a list is open, then `openCard` with the key of the row and the `id` of this copy |
+| several, and their list is closed | `openCopies` with the name of their list, then `openCard` for the first copy. The shell opens this list, in place of the one of another row |
+| several, and their list is open | `openCopies` with the same name, then `closeCards`. The shell closes this list |
+
+- The first copy of `group.items` is also the first line of the list. Both requests have the same order. They also have the same text, except just after a keystroke. The rows are then still those of the former text. The list already reads the copies of the new text.
+  - `overlaySearch.answered` holds the text of the last search answered. The panel watches it.
+  - The panel reacts only when this text changes. So it reacts only for a list opened just after a keystroke, before the answer.
+  - When the new results do not hold the row, the panel sends `closeCopies`. A failed search gives no results. So the panel also sends `closeCopies` when the search of the new text fails.
+  - After a change of the saves, the text is the same. A row that leaves the results does not close its list. The list reads its copies apart, with its key and its text. So it still shows them when the row is only beyond the first 100 results. When the search finds no copy any more, the list shows `items.none`.
+  - When the new results still hold the row, the panel sends nothing. The list itself [opens the card](#list-of-the-copies-of-a-row) of its first copy. The user may already have chosen another card in the list. This card always stays.
+- The shell puts a new card in place of the last card that is not pinned. It closes the other cards that are not pinned. So the card of the former row leaves. The panel sends no message for that.
+- `openRow` builds the name of the list with `copiesId(key, q)` of `overlayViews.ts`. This name holds the key of the row and the text of the search, without its outer spaces.
+- It writes this name in `openCopiesList` of `overlayOrders.ts` before it sends the message.
+- A line that opens a reference card calls `openReference`. It sends `closeCopies` when a list is open, then `openCard` with the `itemId` of the [reference card](#reference-card-of-the-overlay).
+
+<a id="second-click-on-a-row"></a>**Second click on a row with one copy, or on the line of a reference card.** `openedCard` of `overlayOrders.ts` holds the card that this row or this line has opened. It is the key of the row and the `id` of the copy, or the `itemId` of the reference card.
+
+- When `openedCard` names the row and its copy, `clickRow` sends `closeCards`. A pinned card therefore stays. `clickRow` then empties `openedCard`, so the next click opens the card again.
+- `clickReference` does the same for the line of a reference card. Without a card to close, it calls `openReference`.
+- A row with several copies empties `openedCard`. The order `cardClosed` for its key empties it too. Another row or another line puts its own card in it.
+- Enter calls `openRow` or `openReference` directly. So Enter never closes a card, even held down.
+
+**The row.** `OverlayResult` writes the owners as plain text. It does not use `OwnerLink`, because `OwnerLink` opens a sheet of the application. `itemGroups.ts` gives the base and the owners in short. The Items tab uses this module too. The column of the number of copies is `minmax(90px, max-content)`. Its text never wraps. The French "×12 exemplaires" is 90 px wide. So the owners start at the same place in every plain row, as long as the number has one or two digits.
+
+**The number of copies.** `OverlayCopyCount` writes it at the end of a line. With the property `listOf`, the key of a row, it draws a `button.link`. Without it, it draws plain text.
+
+| Line | What it shows |
+|---|---|
+| a row with two copies or more in the results | the button |
+| a row with one copy, with the answer of its entry | plain text |
+| a row with one copy, without an entry | no number: the row does not draw `OverlayCopyCount` |
+| the line of an entry (`OverlayAnswer`) | plain text |
+
+The copies in the results (`group.items`) decide for the button. The number of an entry (`copyCount`) does not.
+
+- The button has no action of its own. Its click reaches the row. The row then opens or closes the list.
+- `aria-expanded` is `true` while `openCopiesList` holds the name of the list of this row.
+- The line of an entry with several rows keeps plain text. Its number covers all these rows, and a list shows the copies of one row only.
+
+#### Entries of the catalogue in the search
+
+`api.catalogue(q)` ([`GET /api/catalogue`](api.md#search-of-the-catalogue)) gives the uniques, the set items, the runes and the runewords that the text names ([`CatalogueMatch`](data-model.md#collection)). The panel says whether the player owns them.
+
+```mermaid
+flowchart TD
+    A[a text to search] --> B[api.items]
+    A --> C{"does the filter keep a kind of entry, and the text name something?"}
+    C -->|yes| D[api.catalogue]
+    C -->|no| E[no entry]
+    B --> S{"are there more rows than the page of 100?"}
+    S -->|no| F[both answers show together]
+    S -->|yes| T["rowsNamed reads the rows of the first 5 owned entries that have none"]
+    T --> V{"does an entry with a copy outside a socket still have no row?"}
+    V -->|yes| X["this entry leaves: it has no line"]
+    D --> S
+    V -->|no| F
+    X --> F
+    E --> F
+    F --> H["one row OverlayResult per result"]
+    F --> I{"how many rows does the entry have?"}
+    I -->|one| J["its row also shows OverlayCopies"]
+    I -->|none or several| K["the entries owned come first. The first 5 entries get a line OverlayAnswer"]
+    K --> L{"which rows and copies?"}
+    L -->|several rows| M["line just above the first row"]
+    L -->|"no row, a copy"| N["line above all the rows"]
+    N --> P
+    L -->|"no row, no copy"| O["line below all the rows, then the number left"]
+    O --> P{"which kind of entry?"}
+    P -->|"unique or set item"| Q["the line opens the reference card"]
+    P -->|"rune or runeword"| R["the line opens nothing"]
+```
+
+- `CATALOGUE_KINDS` gives the kinds that each quick filter keeps. "Magic and rare" and "Bases" keep none, so the route is not asked.
+- `namesSomething` refuses a text made only of exclusions, so the route is not asked. Such a text names nearly the whole catalogue. A group of alternatives with an exclusion, such as `jah|-zod`, counts as an exclusion too.
+- Both answers show together. So the results do not move under the mouse.
+- An answer holds 100 rows at most. A text of one letter finds more. The rows of an entry that the text names can then be after the page.
+  - `searchOverlay` looks for the owned entries without a row in the page. An entry whose copies are all in a socket does not count.
+  - `rowsNamed` asks `api.items` for the first 5 of them. The text is the name of the entry in quotes, then the text typed. It keeps the rows whose `catalogueKey` is the key of the entry.
+  - These rows go before the rows of the page. They are rows like the others.
+  - An entry whose rows are still missing leaves `overlaySearch.catalogue`. It has no line, because the panel cannot tell whether the search finds a copy of it.
+  - A failure of these requests shows no message. The entry then has no line.
+- When one request fails, the answer of the other one shows. `catalogueError` holds the message of `api.catalogue`. `failure` keeps one message only. The message of the results comes first.
+
+| Part | What it shows |
+|---|---|
+| `OverlayEntry` | the picture (`CollectionPicture`), the name in its colour (`entryTone`), the base when it differs from the name |
+| `OverlayCopies` | the number of copies (`copyCount`), how many of them are in a socket (`socketedCount`) and the `state` |
+| `OverlayAnswer` | an `OverlayEntry`, then `OverlayCopies` |
+| `OverlayResult`, with its property `entry` | the row of the result. `OverlayCopies` takes the place of its number of copies. The quantity after the name is absent |
+
+On a row, `OverlayCopies` also receives `found`, the number of copies in the results. This number matters only when the row has a list (`listOf`):
+
+| Copies found | Text |
+|---|---|
+| every copy that is not in a socket (`copyCount` − `socketedCount`) | `copyCount`, then `socketedCount` |
+| fewer | `found` alone, like the list |
+
+The search never finds a copy set in a socket. So `OverlayCopies` removes `socketedCount` before it compares. Otherwise, a socketed copy would count as a copy that the search leaves out.
+
+- `rowsOf` finds the rows of an entry in the results. A row (`ItemGroup`) carries the key of its entry in [`catalogueKey`](api.md#item-search). `rowsOf` compares it with the `key` of the entry. It never compares the names shown.
+
+  | Entry | Its `key` | Its rows |
+  |---|---|---|
+  | a unique | `unique:<id>` | one |
+  | a set item | `set:<id>` | one |
+  | a runeword | `runeword:<English name>`, in lower case and without accents (`runeword:spirit`) | one per family of bases |
+  | a rune | `rune:<code>` | one per item or stack |
+
+- The item language does not change `catalogueKey`. So a runeword finds its rows in every language.
+- A row without an entry has a null `catalogueKey`. It is a plain row, like a magic item.
+- `rowsOf` sees the first page of the results, which holds 100 rows. It also sees the rows that `rowsNamed` adds. Beyond 100 rows, an entry can seem to have fewer rows. An owned entry without any row then has no line. An owned entry whose copies are all in a socket keeps its line. `copyCount` stays right, because the backend counts it.
+- `merged` holds the entries that have exactly one row. The key of the row gives its entry. The panel gives this entry to the `OverlayResult` of the row.
+- `unmerged` holds the other entries. They have no row, or several rows. Each one needs a line `OverlayAnswer`. The entries with a copy (`copyCount`) come first.
+- `MAX_ANSWERS` is the largest number of these lines: 5. The entries of `merged` do not count. `answers` holds the entries that get a line. `moreAnswers` is the number of entries left. Three values place the lines:
+
+  | Value | Entries | Place |
+  |---|---|---|
+  | `answersAbove` | no row, at least one copy | above the rows |
+  | `totals` | several rows | just above the first row of the entry |
+  | `answersBelow` | no copy | below the rows, before `moreAnswers` |
+
+- On a click or on Enter, a merged row does the same as any other row.
+- A click on a line of `totals` calls `clickRow` for the first row of the entry. A click on this row does the same. The line has the class `opens`.
+- `answerLine` gives the attributes of a line of `answersAbove` or of `answersBelow`:
+
+  | Entry (`kind`) | Role | A click, or Enter on the chosen line |
+  |---|---|---|
+  | `unique`, `setItem` | `option` | opens the card `referenceId(key)`. A click calls `clickReference`, and Enter calls `openReference` |
+  | `rune`, `runeword` | `presentation` | does nothing |
+
+  The `itemId` of this message is `reference:unique:<id>` or `reference:set:<id>`.
+
+- `referencesOf` keeps the lines that open a card. `lineOfRow` gives the place of a row among the options. It counts the options above the rows.
+- The `state` of the entry does not count. An entry already found has a reference card too. So does an entry without a Collection.
+- An entry without a row has its line only. The results hold the items of the saves that the text finds.
+- The `listbox` holds the lines above the rows, the rows, then the lines below them. The lines above and the lines below are each in a `group`.
+- A line of `totals` is between the rows. It has the role `presentation`.
+- Each option has an identifier `overlay-line-<i>`. `<i>` is its place in `cardLines`. The arrows go through the options only.
+- The scroller `.results` holds the `listbox`. It goes back to its top when the text changes.
+
+### Recent searches of the overlay
+
+(`overlayRecent.ts`, [`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06))
+
+| Name | Role |
+|---|---|
+| `recentSearches` | the texts of the last searches, the newest first |
+| `rememberSearch(text)` | puts a text at the top, without its outer spaces. It removes the same text in another case, then keeps the first 8 |
+
+- `OverlaySearch` calls `rememberSearch` when the user:
+  - presses Enter on a search;
+  - clicks a row, or a line that opens a card or the list of the copies;
+  - chooses a recent search.
+- While the list of the copies is open, Enter acts in this list. It adds no text to the recent searches.
+
+- When the user chooses a recent search, the panel writes its text in the field and sets the filter `all`. One watcher follows both. So the page sends one request only.
+- The page keeps the list in its `localStorage`, under the key `d2r.overlay.recentSearches`. The value is a JSON list of texts. No route and no file of the application hold it. [Files of WebView2](storage.md#files-of-webview2) says where this storage is.
+- A value that is not a list of texts gives an empty list.
+- When the browser refuses the storage, the list lasts as long as the page.
+
+### Commands of the overlay
+
+(`overlayCommands.ts`, [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
+
+`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has four fields:
+
+| Field | Role |
+|---|---|
+| `name` | what the user types, with its "/" |
+| `label` | the key of its text |
+| `run` | what it does. It receives the text typed after the name. It returns the reason when it refuses this text. The field is missing while the command is not available |
+| `inFull` | `true` for `/quit` only. The start of its name is not enough for Enter to run it |
+
+- To make a command available, add its `run`. It then goes up with the available ones by itself.
+- `matchingCommands(text)` gives the commands whose name starts with the first word of the text.
+- `defaultCommand(text)` gives the command that Enter runs when the user has chosen no other one:
+
+  | Text | Command given |
+  |---|---|
+  | an available command, typed in full | this command |
+  | a command that is not available, typed in full | none |
+  | any other text | the first available command of `matchingCommands(text)` that has no `inFull` |
+  | any other text, when there is no such command, for example `/q` | none |
+
+- `runCommand` of `OverlaySearch` gives `run` the text typed after the name (`typedAfterName`). It does nothing for a command without `run`.
+
+  | Answer of `run` | What `runCommand` does |
+  |---|---|
+  | none | it empties the field |
+  | a reason | it keeps the text of the field. The reason shows under the list (`refused`) |
+
+- When the field becomes empty, `chosenLine` and `overlaySearch.selected` become empty too. So no row stays chosen.
+- A command without `run` has `aria-disabled`.
+- `/quit` runs in three cases:
+  - the user types it in full, then presses Enter;
+  - the user chooses its row with the arrows, then presses Enter;
+  - the user clicks its row.
+- When there is no command to run, the text shown depends on `matchingCommands(text)`:
+
+  | `matchingCommands(text)` | Text shown | When it shows |
+  |---|---|---|
+  | at least one command that is not available | `overlay.commandNotYet`, under the list (`refused`) | when the user presses Enter |
+  | `/quit` alone, for example for `/q` | none | – |
+  | no command | `overlay.commandUnknown`, in place of the list (`message`) | as soon as the text is typed |
+
+  - For `/q`, the row of `/quit` stays in the list, not chosen.
+  - `overlay.commandNotYet` leaves when the text changes.
+  - While `overlay.commandUnknown` shows, Enter does nothing.
+
+- The list has the `key` of the `mode`. So the list of the commands starts from its top, even when the results were scrolled.
+
+| Command | What its `run` does |
+|---|---|
+| `/fold` | sends the message `fold` |
+| `/backup` | calls `api.runBackup()`, the route of the Backups tab. The backend logs the backup as a manual one |
+| `/room` | reads the size (`room`), then calls `showRoom(size)`. The [free room of the mules](#free-room-of-the-mules) opens. See below for the size |
+| `/spare` | calls `showSpare()`. The [spare copies](#spare-copies-of-the-overlay) open |
+| `/scan` | calls `api.rescan()`, the route of "Scan now", then `changed()` of `store.ts` |
+| `/settings` | sends the message `openSettings` |
+| `/close` | sends the message `closeCards` |
+| `/quit` | sends the message `quit` |
+| `/buffer`, `/fav` | call `showLists(part)`. This part of the [view Lists](#lists-of-the-overlay) opens |
+
+**The size of `/room`.** `room` compares the size typed with those of `ITEM_SIZES`, as `sizeText` writes them. It refuses an unknown size with the text `overlay.unknownSize`. Without a size, the tab opens with the last size chosen.
+
+**After a scan.** `changed()` reads the status and raises `store.revision`. The field is empty by then, so the panel sends no search. If the user has typed a search during the scan, the panel sends it again.
+
+**Result of `/backup` and of `/scan`.** `overlayBackup` and `overlayScan` hold these results. They are in a module, so the results outlive the panel. Both have the same fields:
+
+| Field | Content |
+|---|---|
+| `running` | the request runs. The same command does nothing meanwhile |
+| `answer` | the answer of the API. A backup that failed is an answer too |
+| `refusal` | the message of a refused request |
+
+`reports` of `OverlaySearch` turns the results into lines above the list:
+
+| Case | `/backup` | `/scan` |
+|---|---|---|
+| `running` | `backup.running` | `overlay.scanning` |
+| `refusal` | this text, in `.error-text` | this text, in `.error-text` |
+| `answer` | `overlay.backedUp` with the time and the number of files, or `overlay.backedUpNothing` | `overlay.scanned`, with the time of the scan |
+| the run has an `error` | this text alone, in `.error-text` | – |
+| the `gitStatus` of the run is `ERROR` | its `gitMessage` in `.error-text`, under the result of the copy | – |
+
+`forgetAnswers()` removes the answers and the refusals. The panel calls it as soon as the field holds a new text. A new `/backup` or `/scan` calls it too.
+
+### Free room of the mules
+
+(`OverlayMules`, `OverlayParts`, `OverlayRooms`, `OverlayRoomRow`, `OverlayRoomGrid`, `muleRooms.ts`, `freeSpace.ts`, [`EF-OVL-10`](../functional/functional-specification.md#ef-ovl-10), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01))
+
+`OverlayMules` is the view of the tab. It shows one part at a time, the one of `overlayPanelView.mulesPart`:
+
+| Part | Component |
+|---|---|
+| `room` | `OverlayRooms`: the choice of a size, then one `OverlayRoomRow` per mule |
+| `spare` | `OverlaySpare`: the [spare copies](#spare-copies-of-the-overlay) |
+| `better` | `OverlayBetter`: the copies [better than a worn one](#spare-copies-of-the-overlay) |
+
+`OverlayParts` draws the buttons of the parts, then the part chosen. The view Lists uses it too. To add a part to a view, add its entry to the prop `parts` of `OverlayParts`. An entry has an `id`, a `label` and a `component`.
+
+- `freeSpace` computes the room of a mule from its sheet, hidden cells included. No component computes it again.
+- `OverlayRoomGrid` draws a grid: its taken cells (`taken`) and the `spots` of the size.
+- A change of size only sorts the rows. It asks the backend for nothing.
+- `overlayPanelView.size` holds the size, as `sizeText` writes it (`2×3`).
+
+**The readings.** `muleRooms` of `muleRooms.ts` holds what is read. It is in a module, so it outlives the view. `followMuleRooms()` reads while the view is mounted:
+
+```mermaid
+flowchart TD
+  start["the view shows, the saves change, a status comes, or an answer comes"] --> mounted{"is the view mounted?"}
+  mounted -- no --> stop["ask for nothing"]
+  mounted -- yes --> list{"are the characters those of this revision?"}
+  list -- no --> characters["ask for api.characters()"]
+  list -- yes --> missing{"is there a mule not read at this revision?"}
+  missing -- no --> stop
+  missing -- yes --> sheets["ask for api.character(), four sheets at a time at most"]
+  characters --> same{"is the revision still the same?"}
+  sheets --> same
+  same -- yes --> keep["keep the answer"] --> start
+  same -- no --> drop["drop the answer"] --> start
+```
+
+- `muleRooms.ts` keeps the room of a mule with its revision (`store.revision`). It reads the room again only when the revision changes. The former room stays shown until the new answer.
+- When the reading of a sheet fails, the row of the mule shows the reason. The reading of the other sheets goes on. Each new `store.status` asks again for what has failed.
+- `CharacterInfo.error` tells that a save cannot be read. `muleRooms.ts` does not ask for the sheet of this save. This sheet has no item, so the mule would look empty.
+- `muleRooms.error` tells why the list of the characters cannot be read. `OverlayRooms` shows it in red, above the rows.
+- The panel does not know that the overlay is folded. An open view stays mounted then, and still follows the saves.
+
+`CharactersView` has its own reading (`loadSpaces`). The two readings only share `freeSpace`:
+
+| | `loadSpaces` | `muleRooms.ts` |
+|---|---|---|
+| What it reads | the sheets of one folder, at once | four sheets at a time at most |
+| What shows | all the counts together | each mule as it comes |
+| A failure | in a toast | in the row of the mule |
+
+### Spare copies of the overlay
+
+(`OverlaySpare`, `OverlayBetter`, `OverlaySpareList`, `SpareValues`, `SpareOutcome`, `spareCopies.ts`, [`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11), [`RG-OBJ-08`](../functional/functional-specification.md#rg-obj-08))
+
+Two parts of the view Mules show the lists of `spareCopies`. They share their readings and their comparison with the Transfer tab. [Spare copies](frontend-item-move.md#spare-copies) describes these shared parts.
+
+| Component | What it shows |
+|---|---|
+| `OverlaySpareList` | the frame of both parts: the sentence (prop `help`), the messages in red, then its slot |
+| `OverlaySpare` | `shownSpare`: `SpareOutcome`, the title (`spareTitle()`) with the button (`toBufferText()`), the rows |
+| `OverlayBetter` | `shownBetter`: the rows |
+
+- The slot of `OverlaySpareList` receives `lists` once they are read. Before that, the frame shows `loading`. When the first reading fails, it shows only the reason, in red. In a mode without any save, it shows `noSaveInMode`.
+- `OverlaySpareList` calls `followSpareCopies()`. The answer is in a module. So a change of part asks the backend for the lists only in three cases: the saves have changed, the setting [`muleRegex`](configuration.md#muleregex) has changed, or the last reading failed.
+- The rows are [`OverlayListRow`](#lists-of-the-overlay), without a ✕. In `OverlaySpare`, the slot `end` holds the cells and `BufferToggle`. A copy worn by a mule takes no cell. Its `.cells` stays, without text, so the rows stay aligned.
+- Only `OverlaySpare` reads the buffer, with `useOverlayList(readBuffer, …)`. It reads it when it shows, and when a card or the application may have changed it. So the buffer buttons of the rows stay up to date.
+- [`GrowingRows`](frontend-item-move.md#rows-drawn-little-by-little-growingrows) draws the rows of both lists little by little.
+- A click on a row opens the [two cards](#two-cards-in-the-overlay-overlaypair) of its copies. The prop `comparedWith` of `OverlayListRow` names the other copy.
+- The prop `toggle` of `BufferToggle` goes through `act`. The page has no toast. So `OverlaySpare` gives the refusals to the frame (prop `errors`).
+
+### Lists of the overlay
+
+(`OverlayLists`, `OverlayFavourites`, `OverlayBuffer`, `OverlayListRow`, `OverlayNotice`, `overlayList.ts`, `overlayCards.ts`, [`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09))
+
+`OverlayLists` shows one part at a time, the one of `overlayPanelView.part`:
+
+| Part | Component | State and actions |
+|---|---|---|
+| `favourites` | `OverlayFavourites` | `favourites`, `readFavourites`, `removeFromList` of `favourites.ts` |
+| `buffer` | `OverlayBuffer` | `moveBuffer`, `readBuffer`, `takeOutOfBuffer`, `closeNotice` of `moveBuffer.ts` |
+
+**The readings.** `useOverlayList(read, failures)` of `overlayList.ts` reads the list of the part shown:
+
+- when the part shows;
+- when `store.revision` or `store.status` changes;
+- at each `focus` event of the window.
+
+A card of the overlay is another page. When it changes the buffer or a list, `store.revision` does not change. That is why the part also follows `store.status`. The status comes every 2 s while the game runs, every 10 s otherwise.
+
+| Result of `useOverlayList` | Role |
+|---|---|
+| `answered` | the first reading has ended. The messages of an empty list wait for it |
+| `errors` | the messages in red, each once: the refusal of the last action, the failures of the readings, the text `offline` |
+| `act(action)` | runs an action and keeps its refusal. After a refusal, it reads the list again |
+
+A reading can start before a removal and end after it. `readFavourites` and `readBuffer` drop the answer of a reading older than the list shown ([Order of the answers](frontend-item-move.md#order-of-the-answers)). So a removed item does not come back for a moment.
+
+**A row.** `OverlayListRow` shows an item and its copies.
+
+- An item in the saves is described by its first copy. An item without a copy is described by the snapshot of the favourite.
+- A click on a copy sends `openCard`. A second click sends `closeCards`. The functions of `overlayCards.ts` send these messages. The search uses them too.
+- The button of the first copy covers the whole row (`::after`). The ✕ and the other copies are above it.
+- The card needs the key of the row of the search. The routes of the favourites and of the buffer do not give this key. `groupKey` of `itemGroups.ts` computes it with the rule of `group_key` of the backend ([Copies of a runeword](rules-implementation.md#copies-of-a-runeword)).
+- `aria-current` marks the copy whose card is open (`openedCard`).
+- `removeLabel` is the tooltip of the ✕. Without this prop, the row has no ✕.
+- The slot `lost` takes the place of the copies when the item has none. `OverlayFavourites` writes there where the item was last seen.
+- The slot `end` is before the ✕. The default slot is under the row. The [spare copies](#spare-copies-of-the-overlay) use both.
+
+**The rows of both lists.** [`GrowingRows`](frontend-item-move.md#rows-drawn-little-by-little-growingrows) draws them little by little. The computed `found` holds all the items that the text finds. The message of an empty list reads `found`, not the rows drawn. The rows start again from the top when the text or the favourite list changes.
+
+**Favourites.** `overlayPanelView.list` holds the name of the chosen list. When no list has this name, the first one shows. The ✕ of an item without a copy opens a question under the row. The page of the overlay has no `DialogHost`, so it cannot use `confirmDialog`.
+
+**Buffer.**
+
+- `bufferPlace` gives the name of the owner, from `api.characters()` and `api.stashes()`. The part reads both once per `store.revision`, and again after a failure. Until then, the identifier of the owner stands for its name.
+- `moveBuffer.notices` gives the items that have left the buffer. The backend tells them once, to the first page that reads the buffer.
+- `moveBuffer.unverified` gives the items whose save cannot be read.
+
+### List of the copies of a row
+
+(`OverlayCopiesList`, [`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04))
+
+The list is a window beside the panel. It works like a menu. A [row with several copies](#search-of-the-overlay) opens it.
+
+| Part | Content |
+|---|---|
+| head | the name of the item, in the colour of its quality, then the ✕ of [`CardTools`](#buttons-of-a-card-cardtools) |
+| title | the number of copies (`unique.copies`) |
+| lines | one button per copy, in the order of the API. `OverlayPlace` gives the owner and the place, as on the card |
+
+- Without a copy to show, the head shows the text `overlay.copiesList` in place of the name.
+- A click on a line sends `openCard` with the key of the row and the `id` of the copy. It does not send the text of the search. So the card is the same as without a search. The list stays open.
+- The ✕ sends `closeCopies`. The page changes nothing by itself.
+- `useItemCopies(itemId, { q })` of `overlayItemCopies.ts` reads the copies. The card uses it too, with `copyId` and without `q`. So the list reads the copies in the [same cases](#when-the-card-reads-its-item) as the card. Only `copyId` gives a value to `described`, the copy to describe.
+- The list shows the same [texts in place of the copies](#texts-in-place-of-an-item) as the card, with one exception. Without any copy, the list shows `items.none`, and the card shows `overlay.itemGone`. The saves can still hold copies that the search does not find.
+- The page sends `contentHeight`, like the card. In a window too low, the lines scroll under the head.
+- The list does not ask for the state of the panel (`askPanel`). It never stays open while the panel is folded.
+
+**The card of the first copy.** At its first answer that holds a copy, the list sends `openCard` for its first copy. This is a later answer when the first reading fails or finds no copy.
+
+- The panel has already sent the same message. So the card opens without waiting for the list. When the list sends its message, the card is already open. The shell only puts it above the others.
+- Just after a keystroke, the first copy of the panel can still be the one of the former text. The card of the list then takes its place.
+- Before this answer, the list has no line. So the user cannot have chosen another copy, and this message never replaces a chosen card.
+- After this answer, no other reading of the same list opens a card.
+
+**The highlighted copy.** One line is highlighted as soon as the list shows a copy. It has `aria-current`. `chosen` holds the `id` of this copy. The first answer that holds a copy writes the `id` of the first copy in it. An arrow or a click then writes the `id` of another copy.
+
+| Event | Highlighted copy |
+|---|---|
+| the list opens, or takes another row | the first one |
+| ↑ or ↓ | the previous or the next one. At the first and at the last one, it does not move |
+| a click on a copy | this copy. The arrows then go on from it |
+| the pointer goes over a copy | the same as before. The copy under the pointer only has a light veil |
+| the saves change | the same copy, even at another place. When it is gone, the first one |
+| this copy comes back in a later reading, before any arrow or click | this copy again. `chosen` keeps its `id` while it is gone |
+
+- The panel keeps the keyboard while the list is open. It sends the keys to the shell. The shell gives them to the list as [orders](#bridge-to-the-window).
+- `receiveOrder` writes each of these orders in `copyKey` of `overlayOrders.ts`. The list watches it with `flush: 'sync'`. So two keys typed very fast both count.
+- `useListSteps` of `listKeys.ts` moves the highlight and scrolls to its line. `useListKeys` of the panel uses it too. So both lists stop at their ends in the same way.
+- Enter does what a click on the highlighted copy does.
+- While the list is open, the panel ignores a repeated Enter (`event.repeat`). Otherwise, an Enter held down on a row would open the list, then choose its first copy again and again. Without an open list, a repeated Enter still runs the chosen line.
+- A key does nothing while no copy shows. This happens during the first reading, after a failure, or when no copy is left.
+- A press on a line leaves the focus in the field of the panel. This matters in an ordinary browser, where one page holds both.
+
+<a id="the-text-of-the-search-in-the-list"></a>**The text of the search in the list.** The window of the list is another page. It does not know the field of the panel. So the `itemId` of `openCopies` holds the text of the search. The shell reads nothing in this `itemId`. It only copies it into the address of the list.
+
+| Function of `overlayViews.ts` | Role |
+|---|---|
+| `copiesId(key, q)` | gives the name of a list: the key, `?q=`, then the text |
+| `copiesOf(id)` | gives the key and the text of this name. A key alone has no text |
+
+- The list sends `api.items({ key, q })`. The backend keeps the copies of this row that the text finds. The number of the row counts the same copies, with two exceptions:
+  - The number of an entry can include copies set in a socket. The list never shows them.
+  - After a keystroke, the panel waits 220 ms, then it waits for the answer. Until then, the rows are still those of the former text. A click on a row already asks for the list of the new text. The list then [opens the card of its own first copy](#list-of-the-copies-of-a-row).
+- The key of a row with several copies never holds `?q=`. So the first `?q=` always ends the key.
+- The quick filter is not in the name. All the copies of a row have the same quality, so a filter keeps them all or none.
+- A key alone only comes from an address typed by hand. The list then shows every copy.
+
+`OverlaySearch` keeps the list and the rows together:
+
+| What changes while the list is open | What happens |
+|---|---|
+| the text of the search. Its outer spaces do not count | the panel sends `closeCopies` at once |
+| the quick filter | the panel sends `closeCopies` at once |
+| the panel shows the settings | `OverlaySearch` sends `closeCopies` when it leaves the page (`onUnmounted`), whatever has opened the settings |
+| another tab opens | `OverlaySearch` sends `closeCopies` at once |
+| the user chooses a row with one copy, or a line that opens a reference card | the panel sends `closeCopies`, then `openCard` |
+| the answer to a new text, for a list opened before it | the panel sends `closeCopies` when the row is not in the results, or when the search failed |
+| `store.revision` | the panel and the list both read again, with the same text. The list stays open, even when its row leaves the results |
+
+After `closeCopies`, the panel empties `openCopiesList` at once. It does not wait for the order `copiesClosed`. So the next key acts in the panel again.
+
+**Escape.** `onEscape` of `OverlayApp` sends `escape` in every view. It ignores a repeated Escape (`event.repeat`). Otherwise, an Escape held down would close the list, then fold the overlay. The page of a card does not know that a list is open. So the shell chooses:
+
+| When the key is pressed | What the shell does |
+|---|---|
+| the list of the copies is open | closes the list |
+| no list is open, and the message comes from the panel or from an open card | folds the overlay |
+| no list is open, and the message comes from the window of the list | nothing |
+| the overlay is folded | nothing |
+| the message comes from the band | nothing, in every case |
+
+### Card of an item in the overlay
+
+This section describes the card of an item that the saves hold. A unique or a set item without a copy to show has a [reference card](#reference-card-of-the-overlay).
+
+`OverlayCard` receives the key of a row of the search results. It asks for the copies of this row with `api.items({ key })`. This request is `GET /api/items?key=<key>`, without any other parameter. It answers one row at most. The card never sends a blank key, because the search would then answer every item.
+
+What the card shows, from top to bottom:
+
+| Part | Component | Content |
+|---|---|---|
+| head | `OverlayPlace`, [`CardTools`](#buttons-of-a-card-cardtools) | the name of the item (`.item-name`), then the owner and the place of the copy described. The pin and the ✕ are in the corner |
+| description (`.text`) | `ItemTooltip` | the copy described, in the item language. It is [the one of the address](#card-of-one-copy) |
+| buttons | `OverlayCardActions` | the [buffer and the favourite lists](#buttons-of-the-card) of the copy described |
+| tab bar, when there are two tabs or more | `CardTabs` | the [tabs](#tabs-of-the-card) |
+| tab "Rolls", for an item that has rolls | `RollsList` | the [rolls](#rolls-of-an-item-rollslist) of the copy described |
+| tab "Set", for an item of a set | `OverlayCardSet` | the pieces of the set, each one with its owners |
+
+- `OverlayPlace` shows the badge "Mule" of a mule and the folder of an archived character. It is plain text: the overlay opens no sheet.
+- The card does not list the other copies. The [list beside the panel](#list-of-the-copies-of-a-row) shows them.
+- `qualityClass` gives the colour of the name, in the head and in the description.
+- The name wraps (`overflow-wrap: anywhere`). The head keeps 56 px at its right for the pin and the ✕.
+- When there is no copy to describe, the head shows the title `itemCard.label` alone. The accessible name of the card is always this text.
+
+<a id="card-of-one-copy"></a>**Card of one copy.** The property `copyId` of `OverlayCard` is the `id` of a copy. It comes from the address. The panel and the list of the copies always give it. An address without a copy only names a [reference card](#reference-card-of-the-overlay).
+
+- The request stays the same. The card reads every copy of the row. It then describes the copy that has this `id`, not the first one.
+- The head, the buttons, the rolls and the mark in the set are those of this copy.
+- When no copy has this `id`, the card shows `overlay.itemGone`. It never shows another copy in its place.
+- A key or an `id` can also stop naming its item. "Keys that do not last" below gives the cases.
+
+**Pin and ✕.** The property `pinned` comes from the address. The pin sends `pinCard`, or `unpinCard` on a pinned card. The ✕ sends `closeCard`. The page changes nothing by itself. The shell loads the new address, or closes the window.
+
+**Move.** `moveWindow(down, send)` of `overlayMove.ts` follows the pointer. The card calls it at each press on its head.
+
+1. `moveWindow` ignores a press on a button of the head. It also ignores a press with a mouse button other than the main one.
+2. The head captures the pointer. The page sends `grabCard`.
+3. At each move of the pointer, the page sends `moveCard` with the distance from the point of the press. It computes this distance from `screenX` and `screenY`, then rounds it.
+4. The page sends nothing when the distance is the same as in the last message. The window can move under a still pointer. The browser can then report a move.
+5. The page stops at `pointerup`, `pointercancel` or `lostpointercapture`. It sends no message.
+
+`useDraggableCard` does not fit here. It moves an element inside its page. Here, the whole window moves.
+
+**No keyboard.** The window of a card is made not to take the keyboard. So nothing in the card needs a key. The page can still get the keyboard by accident while the panel is open (see [The keyboard and the cards](../design/overlay-study.md#the-keyboard-and-the-cards)). `OverlayApp` therefore still listens to Escape in this view. Escape also serves in an ordinary browser.
+
+<a id="when-the-card-reads-its-item"></a>**When the card reads its item.** The card reads its item with `useItemCopies` of `overlayItemCopies.ts`. It reads it in four cases:
+
+- The card opens.
+- The key or the copy changes. The previous item leaves at once.
+- `store.revision` changes. The item stays in view during the reading.
+- The last reading failed, and the backend answers its status (`store.status`). The reason of the failure does not matter. The error stays in view until the new answer.
+
+The card ignores the answer of an older reading.
+
+<a id="texts-in-place-of-an-item"></a>**What the card shows in place of an item:**
+
+| Case | Text |
+|---|---|
+| the first answer is not there yet | `loading` |
+| no copy is left, the chosen copy is gone, or the key is blank | `overlay.itemGone` |
+| the reading failed | the message of the error, in the class `.error-text` |
+
+**Keys that do not last.** Some keys can stop naming the item of the card:
+
+- **`copyId` that ends with `#<n>`.** `<n>` is the number of the copy in its file ([forms of `id`](data-model.md#forms-of-id)). After the next save, this number can name another item.
+  - So the card compares `contentHash` with the one of its first reading. When they differ, the card considers that no copy is left.
+  - A stack of compact items is the exception. A new `quantity` changes its `contentHash`. The card keeps the stack as long as `item.code` is the same.
+  - The first reading may have found no item. The card then never takes the item that gets this number later.
+  - The part before `#` holds the folder of the character. When the character changes folder, the `id` names nothing any more.
+- **`copyId` of 8 hex digits**, alone or after `<ownerId>#`. It names one item. The card follows this item even when its content changes.
+- **Key of a runeword.** This key holds the name of the runeword in the item language. After a change of this language, the card may find no copy left.
+- **Item that becomes duplicated.** The 8 hex digits are the game identifier of the item. Another item of the saves can get the same identifier. The `id` of both items then changes. A key `item:<id>` changes with it. The new `id` is:
+  - `<ownerId>#<8 hex digits>` when several saves hold them;
+  - `<ownerId>#<n>` when one save holds both.
+
+  The old `id` then names nothing. The card shows `overlay.itemGone`, but the item is still in the saves. The same happens in three other cases:
+  - a duplicated item becomes the only one;
+  - a duplicated item goes to another owner;
+  - a character with a duplicated item changes folder (`<ownerId>` holds the folder).
+
+#### Tabs of the card
+
+`tabs` of `OverlayCard` lists the tabs that have something to show, in this order:
+
+| Tab | Label | When it exists |
+|---|---|---|
+| `rolls` | `itemCard.tab.rolls` | the item has `rolls` |
+| `set` | `itemCard.tab.set` | the item has a `setKey` |
+
+- `CardTabs` draws the bar, like on the [item card of the application](#tabs-of-the-item-card). It draws nothing for a single tab. The content of this tab then shows right under the buttons.
+- Without any tab, the card ends with its buttons.
+- `useCardTabs` holds the open tab. It is the tab clicked last, when the item has it. Otherwise, it is the first tab.
+- The choice stays when the card takes another item. So a user who compares sets stays on the tab "Set".
+- The labels are in the interface language (`t()`).
+- The [item card of the application](#tabs-of-the-item-card) has a tab `copies` too.
+- Only a click changes the tab. No tab listens to a key. In an ordinary browser, a tab is a button like any other. The Tab key reaches it and the Enter key opens it.
+- The bar has the role `tablist`, and its buttons the role `tab`. The content has the role `tabpanel` only when there is a bar.
+
+**Tab "Rolls".** Its title is `rolls.title`, then the number of rolls alone (`BandCount`). A screen reader reads `rolls.count` ("2 rolls"). [`RollsList`](#rolls-of-an-item-rollslist) follows.
+
+**Tab "Set".** `OverlayCardSet` shows the set that `useSetInfo` gives to `OverlayCard` (see [Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)):
+
+- The title gives the name of the set, then the number of pieces owned (`set.owned`).
+- Each piece has its name, in the item language.
+- `CopyList` with `readOnly` lists the owners of the piece, in the order of the API. The active owners come first. The archived ones follow, with their folder.
+- A piece without an owner shows `set.none`.
+- `aria-current` marks the piece described. The class `self` marks the copy described among its owners.
+- A click on a piece or on an owner does nothing.
+- `OverlayCard` reads the set as soon as it knows the item, even when the tab "Set" is not open. So a change of tab does not wait.
+
+When the answer is not there, or when the reading failed:
+
+| Case | What the tab shows |
+|---|---|
+| the first answer is not there yet | `loading` |
+| the first reading failed | the message of the error, in the class `.error-text` |
+| a later reading failed | the message of the error, then the pieces read before |
+
+After a failed reading, the card reads the set again at the next `store.status`.
+
+`overlayCardPart.css` holds the style that the parts of a card share: the scroll of the description, the message in place of an item, the title and the list of a tab. `OverlayCard`, `OverlayCardSet`, `OverlayCopiesList` and `OverlayReferenceCard` load it in their scoped style.
+
+One rule of this file draws a `--gold-deep` line above each of these parts:
+
+- the description;
+- a message in place of the item;
+- the part of a tab, when the card has no tab bar. Under a tab bar, `.subtabs + .card-part` removes this line. The bar has its own gold strip.
+
+So the head of a card always has a line under it. `OverlayCopiesList` removes this line.
+
+#### Card while the panel is folded
+
+Only a pinned card stays while the panel is folded. The mouse then goes through it, to the game. So the card shows no button.
+
+- The card follows `panelOpen` of `overlayOrders.ts`. `null` counts as open.
+- While `panelOpen` is `false`, the card gives `bare` to `OverlaySurface`:
+  - every button left in the card has `visibility: hidden`: the pin, the ✕ and the ✕ of a message;
+  - the head has no grip.
+- `OverlayCardActions` does not draw the two buttons under the description (`reachable`). Its whole block leaves the card (`v-show`) when it holds no message. So no empty band stays.
+- `usePostedHeight` then sends the new height, and the window gets lower. It sends the former height when the panel opens again. The shell takes the height of a card while the overlay is folded too.
+- `OverlayCard` does not draw `CardTabs` (`folded`). The content of the open tab stays, under a `--gold-deep` line, as with a single tab. It has no role `tabpanel` meanwhile. `useCardTabs` keeps the chosen tab. So the bar comes back on the same tab.
+- The hidden buttons keep their room. So the head does not move.
+- `OverlayCardActions` closes the menu of the lists at each change of `panelOpen`. The menu stays closed when the panel opens again.
+- The messages under the buttons stay.
+
+#### Height of a card
+
+The page of a card never scrolls. The head, the two buttons and the tab bar always stay in view.
+
+`OverlaySurface` limits the card to the height of its window (`--screen-height`). It adds one pixel. The window can round its height down to a pixel of the screen. Without this pixel, a scroll bar would then show for nothing.
+
+The window grows with its card. Its largest height is the one of the screen without the band. So the card shows whole, without a scroll bar, unless the screen is too low. No part of a card has its own limit of height.
+
+When the window is too low, the parts give their height in this order:
+
+```mermaid
+flowchart TD
+    A["the card needs more height than its window has"] --> B["the list of the open tab shrinks and scrolls, down to a line and a half"]
+    B --> C{"is it enough?"}
+    C -->|yes| D["the description shows whole"]
+    C -->|no| E["the description shrinks too, and scrolls in its own area"]
+    E --> F{"is it enough?"}
+    F -->|yes| G["an open menu of the lists shows whole"]
+    F -->|no| H["an open menu of the lists shrinks and scrolls, down to one list"]
+```
+
+- Each area has its own scroll bar.
+- The order comes from `flex-shrink`. It is 10,000,000,000 for the list of the tab, 100,000 for the description and 1 for the open menu. These values are far apart. So a part does not lose a pixel before its turn.
+- The bar of the description is over its padding (`100cqw` in `overlayCardPart.css`). So the lines of the text break at the same places with or without the bar. Otherwise, the bar would change the height of the text. The text would then change the bar.
+- In a card without any tab, the description shrinks first, then the open menu of the lists.
+- An open menu of the lists adds its height to the card. With many lists, the description can shrink a lot. It takes its height back when the menu closes.
+- `OverlayCardActions` removes the limit of 300 px that `FavouriteListMenu` gives to its lines.
+
+**The height sent to the window.** `usePostedHeight(surface, contents)` of `overlayHeight.ts` posts the message `contentHeight` when the surface is shown, then at each change. The cards, the list of the copies, the panel and the settings use this function. The height is in logical pixels, rounded up. It is the height that the surface needs, not the height of its window.
+
+- The function measures the surface without its limit of height. It puts the limit back at once, with the scroll of each area. Otherwise, a card limited by its window would send the height of this window. The window could then never grow again.
+- A `ResizeObserver` watches the surface. In a window too low, a content can grow while the card keeps its size. So the card also gives its `contents` to watch: the description, the buttons with their menu, and the list of the open tab.
+- The height sent is the sum of the contents. So it is the same in a high window and in a low one.
+- A change of tab puts another list in the card. The observer watches this list at once. So the card posts its new height.
+- The card can also change its surface, between [two cards](#two-cards-in-the-overlay-overlaypair) and one. The observer then leaves the former surface for the new one.
+
+**No scroll bar around a surface.** `:root.overlay` of `style.css` has `scrollbar-width: none`. A window has the size of its surface, so it has no room for a bar. But the height of a window has a limit:
+
+| Window | Largest height |
+|---|---|
+| the panel | 544 |
+| the list of the copies | 728 |
+| a card, a pair | the height of the screen, less the 26 of the band |
+
+The limit is lower on a low screen. Without this rule, a window too low for an instant would keep two bars:
+
+1. A vertical bar shows. It takes some of the width.
+2. So a horizontal bar shows too. It takes some of the height.
+3. Both bars then stay.
+
+In a window too low for the search or the settings, the page still scrolls, without a bar. The page of a card does not (`overflow: hidden`). The lists inside a surface keep their own bar.
+
+#### Two cards in the overlay (`OverlayPair`)
+
+A row of the [spare copies](#spare-copies-of-the-overlay) opens the cards of its two copies in one window ([`EF-OVL-11`](../functional/functional-specification.md#ef-ovl-11)).
+
+```mermaid
+flowchart TD
+  address["address .../copy/id/with/spare:other"] --> card["OverlayCard: reads the copies of the row"]
+  card --> copy{"is the copy of the row there?"}
+  copy -- no --> gone["overlay.itemGone, as for any card"]
+  copy -- yes --> pair{"is the other copy there, and is isPair() true?"}
+  pair -- yes --> both["OverlayPair: both cards"]
+  pair -- no --> single["the card of the copy alone, as wide as a pair"]
+```
+
+- `viewOf` of `overlayViews.ts` reads the address. It decodes `with`. A text that it cannot decode is left out, and the card is the one of the copy alone.
+- `withOther(against, other)` writes the field `with`. `comparisonOf(text)` reads it. It gives nothing for a text that it does not know.
+- `useItemCopies` finds the other copy with `otherId`. It makes no other request, because both copies are in the same row.
+- The card works out the pair again at each reading. So it goes from a pair to a single card and back. The single card keeps the width of a pair.
+- The card does not read `GET /api/spare`. This answer holds every row of the two lists, and `isPair` needs only two copies.
+- The pair does not follow the choice of the backend. A third copy can become the kept one. The pair stays, because its bands are still true.
+- `OverlayPair` gives `ComparedCards` the slots of the overlay: `CardTools`, `OverlayPlace` and `OverlayCardActions`. `OverlayCardActions` is only on the card of the copy of the row.
+- A pair does not show the pieces of the set. So the card does not read them.
+- Its messages are those of a single card. `usePostedHeight` posts the height of both cards.
+- When the pair gives way to a single card, the surface of the window is another element. `usePostedHeight` watches this new surface and posts its height, even the same one.
+- The surface has the limit of height of a card. In a window too low, `.scroll` of `ComparedCards` then scrolls both cards.
+- In `textures.css`, the stone of each block is on a `::before` layer that takes `--overlay-opacity`.
+
+#### Buttons of the card
+
+`OverlayCardActions` receives the copy described (`ItemRecord`). It follows the rules of the buttons of an item row (`BufferToggle` and `FavouriteButtons`, see [frontend-item-move.md](frontend-item-move.md#buffer-button-buffertoggle)).
+
+| Button | Text | When it shows | A click |
+|---|---|---|---|
+| `.buffer` | `buffer.put`, or `buffer.in` when the item is in the buffer | when `isBufferable` accepts the item | puts the item in the buffer or removes it (`changeBuffer`) |
+| `.favourite` | ☆ or ★, then `overlay.cardFavourite` | always. It is disabled on a compact item | opens or closes the menu of the lists |
+
+- The menu is `FavouriteListMenu`, with `unmanaged`. It only ticks and unticks lists.
+  - It has no field to create a list. The window of the card is made not to take the keyboard, so a field would receive no key.
+  - It has no link "Manage the lists", because the overlay has no view for them.
+- Without any list, a click on `.favourite` shows no menu. The line `overlay.noFavouriteList` takes the place of the menu. This line does not show when the lists could not be read.
+- The buttons read the lists again when the menu opens. The user may have created one in the application.
+- The menu is in the flow of the card, not over it. The window has the height of the card, so it would cut a floating menu. The card grows with the menu, and `contentHeight` follows. Beyond the limit of the window, [the list of the open tab shrinks, then the description, then the menu](#height-of-a-card).
+- The menu closes after each choice, on a click outside the buttons, and when the panel folds or opens. In a browser, Escape closes it too, without folding the overlay.
+- When the copy described changes, the card gets new buttons. The menu closes and the refusal leaves.
+
+**Reading.** The buttons call `followBuffer()` and `followFavourites()`. They read the buffer and the lists when they show, then at each change of `store.revision`. They also read the lists when the menu opens. After a refusal, they read both again, because another window may have changed them.
+
+**Messages.** The page of the overlay shows no toast. The messages are under the buttons:
+
+| Message | Source | When it leaves |
+|---|---|---|
+| a refused action, in `.error-text` | the error of the action | at the next action, or when `store.revision` changes |
+| a failed reading, in `.error-text` | `moveBuffer.loadError`, `favourites.loadError` | when the reading succeeds |
+| an item that left the buffer, `buffer.removed` | the notices `removed` of `moveBuffer` | on its ✕ |
+
+- After a failed reading, each new `store.status` starts the reading again.
+- The same text shows once, even when two sources give it.
+- The backend gives a removed item only once, to the first page that reads the buffer. This page can be the card, so the card shows the message.
+- The card does not show the unverified references. The buffer keeps them, and the application shows them.
+
+**No move.** No source of the page calls a route of the item move. A test of `overlay.test.ts` follows the imports of `overlay.ts` and checks it.
+
+### Reference card of the overlay
+
+(`OverlayReferenceCard`, [`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04))
+
+The card describes a unique or a set item from the game tables. The [line of this item](#entries-of-the-catalogue-in-the-search) in the search opens it. Such a line exists when the search finds no copy of the item. There are three cases:
+
+- the saves hold no copy;
+- every copy is in a socket;
+- the text leaves out every copy. When the search finds more than 100 rows, such an item has [no line](#entries-of-the-catalogue-in-the-search).
+
+**Its key.** The `itemId` of the card is `reference:`, then the key of the entry of the catalogue. The shell reads nothing in this key. So it treats the card like any other. Three functions of `overlayViews.ts` handle the prefix:
+
+| Function | What it does |
+|---|---|
+| `referenceId(catalogueKey)` | gives the `itemId` of the card of an entry |
+| `isReference(itemId)` | says whether an `itemId` names a reference card |
+| `catalogueKeyOf(itemId)` | gives the key of the entry again, without the prefix |
+
+`OverlayApp` and `OverlayStage` choose the component with `isReference`.
+
+What the card shows, from top to bottom:
+
+| Part | Component | Content |
+|---|---|---|
+| head | [`CardTools`](#buttons-of-a-card-cardtools) | the name of the item in the colour of its quality, then the pin and the ✕ |
+| description (`.text`) | [`ReferenceItemText`](#text-of-a-reference-item-referenceitemtext) | the item described from the game tables, in the item language |
+| last line (`.no-copy`) | none | `overlay.noCopy`, while the saves hold no copy. `overlay.onlySocketed`, while every copy is in a socket |
+
+- The card has no owner, no tab, no buffer button and no favourite button. All of them belong to one copy.
+- The pin, the ✕, the move, the folded panel and the height work as on [the card of an item](#card-of-an-item-in-the-overlay).
+
+**When the card reads its item.** The card reads its item with `api.reference(key)`. It reads it in the [same cases](#when-the-card-reads-its-item) as the card of an item. Each revision counts, because the text follows the item language. A change of this setting makes the backend scan again, and `store.revision` goes up. Before the first answer, the card shows `loading`. After a failed reading, it shows the message of the error. This message takes the place of the description and of the last line. For a refused key, it comes from the backend.
+
+The head depends on the readings of this item. The same rule applies during a reading and after a failure:
+
+| Readings of this item | Head |
+|---|---|
+| none has succeeded yet | the title `itemCard.label` |
+| one has succeeded | the name of the item, as read last |
+
+**The last line.** It needs two answers:
+
+- `useItemCopies` reads the copies of the key `unique:<id>` or `set:<id>`. This answer never holds a copy set in a socket. It decides whether the line shows.
+- `api.catalogue` gives the number of copies in a socket (`socketedCount`). After each answer of `api.reference`, the card searches the catalogue for the name of the item, in quotes. It keeps the entry that has its own key. `isSocketed` chooses the text of the line. A failure counts as a failed reading of the item.
+
+| Case | The last line |
+|---|---|
+| `useItemCopies` finds no copy, and no copy is in a socket | shows `overlay.noCopy` |
+| the text of the search leaves out every copy | does not show. The card reads the copies without this text |
+| the user pins the card, then finds the item | leaves. The description stays |
+| no reading of the copies has succeeded yet | does not show |
+| a reading of the copies failed after one that succeeded | still follows the last answer |
+| `useItemCopies` finds no copy, and a copy is in a socket | shows `overlay.onlySocketed` |
+| `api.catalogue` has not answered yet for this item | does not show |
+
+After a failed reading of the copies, the card reads them again at the next status.
+
+### Settings view of the overlay
+
+(`OverlaySettings`, [`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01))
+
+| Field | Setting | When it is saved |
+|---|---|---|
+| a slider from 10 to 100 %, in steps of 5, with its value | [`overlayOpacity`](configuration.md#overlayopacity) | when the user releases the slider (event `change`) |
+| three radio buttons, `left`, `centre` and `right` (`OVERLAY_PLACES` of `api.ts`) | [`overlayPlace`](configuration.md#overlayplace) | at the choice |
+| `OverlayShortcut`: the shortcut, a button that gives the default back, a line under them, and a second line when [Windows refused the shortcut](#shortcut-that-works) | [`overlayShortcut`](configuration.md#overlayshortcut) | at the end of the [capture](#capture-of-the-shortcut), or at the click on the button |
+| a checkbox, with a line of help | [`overlayStartWithGame`](configuration.md#overlaystartwithgame) | at the click |
+
+- The view shows no field until the settings are read. If the backend does not answer during that time, the view shows the text `offline` in red.
+- `chosen` holds the values chosen and not saved yet. The view shows them in place of the saved ones.
+- The view saves with `saveSettings` of `config.ts`. It sends only the values chosen.
+- One save runs at a time, because each save sends the version of the settings.
+- A choice made during a save waits. The next save sends it, with the last value of each field.
+- After each successful save, the view sends the message `settingsSaved`. The program of the overlay then reads its settings again at once. A refused save sends nothing.
+- The view sends the message `opacity` each time the opacity that it shows changes. The other windows follow the slider at once. See [Opacity of the surfaces](#opacity-of-the-surfaces).
+- When a save is refused, the view shows the message of the backend in `.error-text`. It shows the saved values again. The message disappears at the next save.
+- `shortcutSent` says whether the last save carried the shortcut. If it did, the message shows under the field of the shortcut, not under the settings. The message also disappears at the next capture.
+- The radio buttons are transparent, not removed. So the arrows of the keyboard go from one place to the next.
+- The labels of the radio buttons show the state. The label of the chosen place has a gold veil of 28 %, like the chosen quick filter. The opacity does not change this veil.
+- The page only saves the place and the shortcut. The program of the overlay applies them, right after `settingsSaved`. See [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge) and [Keyboard and mouse](../design/overlay-study.md#keyboard-and-mouse).
+- There is no setting for the screen.
+
+#### Capture of the shortcut
+
+The field is a button. A click, Enter or Space starts the capture. The field then receives the keys. It calls `preventDefault` and `stopPropagation` on each `keydown`. So Escape does not reach `OverlayApp`. Otherwise, `OverlayApp` would fold the overlay.
+
+```mermaid
+flowchart TD
+    A["field: the shortcut"] -->|"click, Enter or Space"| B["capture: the field waits for the keys"]
+    B --> C{"which key?"}
+    C -->|"modifier alone, pressed"| B
+    C -->|"modifier released without a key"| E["red line: what is expected"]
+    C -->|"Escape alone, or loss of the keyboard"| A
+    C -->|"other keys"| D{"does shortcutOf give a text, from the letter marked on the key?"}
+    D -->|no| E
+    E --> B
+    D -->|yes| F["the shortcut is saved"]
+    F --> A
+```
+
+`overlayShortcut.ts` holds the rules:
+
+| Function | What it does |
+|---|---|
+| `isModifier(e)` | says whether the key is Ctrl, Alt, Shift or the Windows key |
+| `shortcutOf(e)` | gives the text of the combination in the [form of the setting](configuration.md#shortcut-of-the-overlay), or `null` when it is refused |
+
+- A letter or a digit comes from `event.keyCode`. In the browser of the overlay, it is the virtual key of Windows: 65 to 90 for A to Z, 48 to 57 for 0 to 9. Windows listens to this same virtual key.
+  - The virtual key follows the letter marked on the key. On a French keyboard, the key marked A gives `A`, and the key marked M gives `M`.
+  - The digits of a French keyboard give 48 to 57 too, without Shift.
+- Space, Tab and F1 to F12 come from `event.code`. Their place is the same on every keyboard.
+- `shortcutOf` refuses:
+  - a combination without Ctrl or Alt;
+  - a combination with the Windows key;
+  - Alt with Tab or F4;
+  - a combination that writes a character with AltGr, such as `€`. The browser then gives neither Ctrl nor Alt;
+  - a key that the setting does not accept, such as Enter or Escape.
+- The field ignores a key held down (`event.repeat`). So it does not refuse the Enter that starts the capture.
+- The field shows the text of the setting. It translates `Shift` and `Space` (`overlay.key.shift`, `overlay.key.space`).
+- Every text of this view writes the name of a shortcut with no-break spaces. So a line break never cuts this name.
+- The button `overlay.shortcutDefault` saves the default shortcut (`DEFAULT_SHORTCUT`). It is in the page only when the saved shortcut is another one.
+
+#### Shortcut that works
+
+The saved shortcut is not always the one that opens the overlay. Another program may already use it. Only the program of the overlay knows which shortcut works.
+
+1. `OverlayShortcut` sends `askShortcut` when it shows. It sends this message again each time the saved shortcut changes.
+2. The program answers with the order `shortcut`. It also sends this order by itself when something changes.
+3. `receiveOrder` of `overlayOrders.ts` keeps the last order in `shortcutState` of `overlayShortcut.ts`. The order has two fields:
+   - `listened` is the shortcut that opens the overlay;
+   - `refused` is the one that Windows refused.
+4. When `refused` is the saved shortcut, `works` of `OverlayShortcut` gives a second line under the field, in `.error-text`. Otherwise, there is no second line.
+
+```mermaid
+flowchart TD
+    A["order shortcut, or new saved shortcut"] --> B{"is refused the saved shortcut?"}
+    B -->|"no, or no order has come"| N["no second line"]
+    B -->|yes| C{"is listened a shortcut?"}
+    C -->|yes| R["overlay.shortcutRefused: the former one still opens the overlay"]
+    C -->|"no: it is null"| S["overlay.shortcutRefusedNone: the overlay has no shortcut"]
+```
+
+**After a save.** The field shows the new shortcut at once, before the request. If the backend refuses it, the field shows the saved shortcut again. If the backend accepts it, the program of the overlay reads the settings, then sends the order `shortcut`. Until this order, the view shows no second line. The former shortcut still works. If Windows refuses the new one, the red line shows when the order comes.
+
+- In an ordinary browser, the [fake shell](#fake-shell) answers with the saved shortcut. So no line shows.
+
+### Bridge to the window
+
+`overlayShell.ts` is the only module that talks to the native shell. The shell is the program that owns the windows.
+
+**From the page to the shell.** `sendToShell(message)` posts JSON text through `window.ipc.postMessage`. The library `wry` gives this object to the pages of its windows. The list of messages is closed (type `PageMessage`):
+
+| Message | What it asks | Who sends it |
+|---|---|---|
+| `{"type":"toggle"}` | open the panel, or fold it when it is open | a click on the band |
+| `{"type":"fold"}` | fold the overlay | the command `/fold` |
+| `{"type":"escape"}` | close the list of the copies when it is open. Otherwise, fold the overlay | Escape in any view. From the list, the shell never folds the overlay |
+| `{"type":"openSearch"}` | show the search in the panel | the search button of the settings |
+| `{"type":"openSettings"}` | show the settings in the panel | the settings button of the search, the command `/settings` |
+| `{"type":"openCard","itemId":"…"}` | show the card of an item | the choice of the line of a unique or set item without a row |
+| `{"type":"openCard","itemId":"…","copy":"…"}` | show the card of one copy of this item | the choice of a result, for its first copy found. The first answer of the list of the copies that holds a copy, for its first copy. The choice of a copy in this list |
+| `{"type":"openCard","itemId":"…","copy":"…","with":"…"}` | show the [two cards](#two-cards-in-the-overlay-overlaypair) of this copy and of another one | the choice of a row of the spare copies, or of the copies better than a worn one |
+| `{"type":"openCopies","itemId":"…"}` | show this [list of copies](#the-text-of-the-search-in-the-list), or close it when it is already open | the choice of a result with several copies found |
+| `{"type":"closeCopies"}` | close the list of the copies | the ✕ of the list. While the list is open, a change of the text or of the quick filter, the choice of a line without a list, and the opening of the settings. Also the answer to a new text, when it fails or does not hold the row of the list |
+| `{"type":"previousCopy"}` | give ↑ to the list of the copies | ↑ in the search, while the list is open |
+| `{"type":"nextCopy"}` | give ↓ to the list of the copies | ↓ in the search, while the list is open |
+| `{"type":"chooseCopy"}` | give Enter to the list of the copies | Enter in the search, while the list is open |
+| `{"type":"closeCards"}` | close every card that is not pinned | the command `/close`. The [second click](#second-click-on-a-row) on a row with one copy, or on the line of a reference card. The choice of a row with several copies whose list is open |
+| `{"type":"askShortcut"}` | tell which shortcut works. The answer is the order `shortcut` | the settings, when they show and when the saved shortcut changes |
+| `{"type":"settingsSaved"}` | read the settings of the overlay again at once | the settings, after each successful save |
+| `{"type":"opacity","percent":70}` | give this opacity to the other windows at once. `percent` is an integer from 10 to 100 | the settings, when the opacity that they show changes. They also send it when they close, if the other windows do not have the saved opacity |
+| `{"type":"askPanel"}` | tell whether the panel is open. The answer is the order `panel` | the band and the card, once, when `window.overlayShell` is ready |
+| `{"type":"quit"}` | stop the overlay | the command `/quit` |
+| `{"type":"closeCard"}` | close this card | the ✕ of the card |
+| `{"type":"pinCard"}` | pin this card | the pin of a card that is not pinned |
+| `{"type":"unpinCard"}` | unpin this card | the pin of a pinned card |
+| `{"type":"grabCard"}` | start a move of this card | a press on the head of the card |
+| `{"type":"moveCard","x":-16,"y":41}` | move this card with the pointer | the pointer that moves after this press |
+| `{"type":"contentHeight","height":520}` | give the window this height, in logical pixels | the search, the settings, the card and the list of the copies, when they are shown and when their height changes |
+
+The fields of `openCard` and of `openCopies`:
+
+- **`itemId`** is the key of a row of the search results. In `openCard`, it can also be the one of a [reference card](#reference-card-of-the-overlay), for example `reference:unique:7`. In `openCopies`, the [text of the search](#the-text-of-the-search-in-the-list) follows the key, for example `unique:7?q=shako`.
+- **`copy`**, in `openCard` only, is the [`id`](data-model.md#forms-of-id) of one copy of this row, for example `/Eikar#0`. Every `openCard` has this field, except the one of a reference card.
+- **`with`**, in `openCard` only, names the other copy of a pair. It is `spare:<id>` for the kept copy, for example `spare:/Toto#3`. It is `better:<id>` for the worn copy. It is a part of the identity of the card. So a pair and the card of its copy can be open together.
+
+The new card takes the place of the last card that is not pinned. The shell closes the other cards that are not pinned. It does so even when the card asked for is already open. When every card is pinned, one more card opens ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The shell alone chooses the place of the card.
+
+The setting [`maxFloatingCards`](configuration.md#maxfloatingcards) limits the number of open cards. It is 10 by default. When a new card would go beyond this limit, the oldest card closes, even pinned.
+
+The `x` and `y` of `moveCard` are the distances from the point of the press, to the right and down. They are integers, in logical pixels.
+
+The messages of a card do not name it. The shell knows which window sent them. The fake shell has every card in one page, so it cannot know. A card therefore gives its `CardId` as the second argument of `sendToShell`. This argument never goes into the message.
+
+A view never changes by itself after a message. The shell changes it with a new address. It can also close the window.
+
+**From the shell to the page.** The shell runs a script in the page: `window.overlayShell.receive({"type":"shortcut","listened":"Ctrl+Space","refused":null})`. This function is the only entry point. `followShell` opens it when `OverlayApp` is mounted. Before that, `window.overlayShell` does not exist. `receiveOrder` of `overlayOrders.ts` does what the order asks. The shell sends these orders (type `ShellOrder`):
+
+| Order | What the page does |
+|---|---|
+| `{"type":"shortcut","listened":"Ctrl+Space","refused":null}` | keeps [the shortcut that works](#shortcut-that-works) in `shortcutState` |
+| `{"type":"cardClosed","itemId":"…"}` | empties `overlaySearch.selected` and [`openedCard`](#second-click-on-a-row) when they hold this key. The line is then no longer chosen. The page of the panel receives this order |
+| `{"type":"cardClosed","itemId":"…","copy":"…","with":"…"}` | empties `openedCard` when it holds this pair. The chosen line of the search stays chosen |
+| `{"type":"copiesClosed","itemId":"…"}` | empties `openCopiesList` of `overlayOrders.ts` when it holds this list. The count of the row is then no longer marked. The page of the panel receives this order |
+| `{"type":"previousCopy"}`, `{"type":"nextCopy"}`, `{"type":"chooseCopy"}` | keeps the key in `copyKey`. The page of the list receives this order. It acts on its [highlighted copy](#list-of-the-copies-of-a-row) |
+| `{"type":"panel","open":true}` | keeps `open` in `panelOpen`. The [band](#band-of-the-overlay) turns its arrow. The [card](#card-while-the-panel-is-folded) shows or hides its buttons |
+| `{"type":"opacity","percent":70}` | draws its surfaces at [this opacity](#opacity-of-the-surfaces), saved or not. The band, the cards, the pairs and the list of the copies receive this order |
+
+- [Order of the shortcut](architecture.md#order-of-the-shortcut) gives the meaning of `listened` and `refused`.
+- `cardClosed` also comes when a card takes an item of another row. It then holds the key of the former row. The row just chosen has another key, so it stays chosen.
+- `cardClosed` does not come while another card shows the same item. A pair does not count among these cards. It has its own order, with `copy` and `with`.
+- `copiesClosed` also comes when the window takes another list. It then holds the name of the former list. The page then keeps the name of the new one.
+- `copiesClosed` also comes when the shell receives `openCopies` while the overlay is folded. No list opens then.
+- `copiesClosed` does not come when the overlay stops.
+- `panelOpen` is `null` until the first order `panel`.
+
+The page ignores any other order. An order never changes the view. Only a new address does.
+
+### Fake shell
+
+In an ordinary browser, `window.ipc` does not exist. `overlayFakeShell.ts` then receives the messages in place of the shell.
+
+`OverlayStage` shows the open surfaces in one page:
+
+| Surface | Place | When it shows |
+|---|---|---|
+| the band | at the top | until `quit` |
+| the search or the settings | under the band | when the panel is open |
+| the list of the copies | at the left of the panel | when `fakeShell.copies` holds a key |
+| the cards | side by side, at the right of the panel | when a card is open. A pinned card also shows while the overlay is folded |
+
+- `fakeShell` holds what is open. `receiveMessage` does what a message asks.
+- The fake shell follows the rules of the shell:
+  - While the overlay is folded, only `toggle` does something. `askPanel` still gets its answer. `openCopies` gets the order `copiesClosed`.
+  - `escape` closes the list of the copies when it is open. Otherwise, it folds the overlay.
+  - `previousCopy`, `nextCopy` and `chooseCopy` go to the list of the copies as they are.
+  - Each opening and each fold gives the order `panel`.
+  - A card that closes or takes another item gives the order `cardClosed`, unless another card shows the same item. A pair gives its own order, with `copy` and `with`, whatever the other cards show. Two events give no `cardClosed`: `quit`, and a new address that replaces the cards.
+  - `openCard` closes every other card that is not pinned. The pinned cards stay. When a card with the same item, the same copy and the same `with` is already open, it stays, pinned or not. Otherwise, a new card opens after the others.
+  - `fakeShell.copies` holds the name of the open list of copies.
+
+    | Event | List of the copies |
+    |---|---|
+    | `openCopies`, without an open list | opens |
+    | `openCopies` for the open list | closes |
+    | `openCopies` for another list | gives its place to this other list |
+    | `closeCopies`, `escape` or a fold | closes |
+    | a new address | closes |
+    | the new address `#/copies/<list>` | closes, then the list of this address opens |
+    | `quit` | closes, without the order `copiesClosed` |
+    | `openSettings` or `closeCards` | stays open. For the settings, the panel sends `closeCopies` itself |
+
+    A list that closes or gives its place to another one gives the order `copiesClosed`. There are two exceptions: `quit`, and a new address. The new address writes `openCopiesList` itself, because no click has done it.
+  - `closeCard`, `pinCard` and `unpinCard` act on the card that sends them. From the panel, they do nothing.
+  - `closeCards` closes the cards that are not pinned. The panel stays open.
+  - `askShortcut` and `settingsSaved` give the saved shortcut as the one that works. Nothing is ever refused here.
+  - `quit` removes every surface, the band and the pinned cards included (`stopped`). The page stays empty. A reload or a new address brings the surfaces back.
+  - Folding closes the cards that are not pinned. The pinned ones stay. The attribute `inert` then keeps the mouse and the keyboard away from them. Their buttons are hidden.
+  - The next opening shows the last view again: the search or the settings. The first opening shows the search.
+- An address opens the page on a view, with what this view needs. For example, `#/card/<key>/copy/<id>` opens the panel and the card.
+- An address shows its view alone. It closes every other card, even pinned.
+- `opacity` does nothing here. All the surfaces share one page, so they follow the slider already.
+- `contentHeight` does nothing here. In one page, a surface already has the height of its content.
+- A card never goes below the bottom of the page. To see a card in a window too low, make the browser window lower.
+- `grabCard` and `moveCard` do nothing here. The cards have no window to move.
+- The number of cards has no limit here.
+- A [reference card](#reference-card-of-the-overlay) follows the same rules as any card. Only `OverlayStage` tells it apart. It draws this card with `OverlayReferenceCard`.
+- The views are the same components as in the windows. They only know `sendToShell`.
+
+### Opacity of the surfaces
+
+`applyOverlayOpacity(percent)` of `overlayOpacity.ts` writes the CSS variable `--overlay-opacity` on the root of the page. `percent` goes from 10 to 100, like the setting [`overlayOpacity`](configuration.md#overlayopacity). The variable goes from 0.1 to 1. While the settings are not read, the opacity is 50 %.
+
+| When | Who calls it | Opacity written |
+|---|---|---|
+| the page starts, then each time the saved opacity changes | `OverlayApp`, in every view | the saved one |
+| the slider of the settings moves | `OverlaySettings` | the one of the slider |
+| the order `opacity` comes | `receiveOrder` of `overlayOrders.ts` | the one of the order |
+| the save of the opacity is refused | `OverlaySettings` | the saved one |
+| the settings view closes | `OverlaySettings` | the saved one |
+
+**The other windows.** Each window of the overlay is a page of its own. The program of the overlay passes the opacity of the slider on to the other pages:
+
+```mermaid
+sequenceDiagram
+  participant Settings as Settings (panel)
+  participant Overlay as Program of the overlay
+  participant Pages as Band, cards, pairs, list of the copies
+  Settings->>Overlay: opacity 70 (the slider moves)
+  Overlay->>Pages: opacity 70
+  Pages->>Pages: applyOverlayOpacity(70)
+```
+
+`told`, in `OverlaySettings`, holds the opacity that the other windows have. It starts with the saved opacity.
+
+| Event | Message `opacity` |
+|---|---|
+| the settings are read | none. Each page reads them itself |
+| the slider moves | the opacity of the slider |
+| the slider is released | none. The other windows have this opacity already. The view saves it |
+| the save is refused | the saved opacity |
+| the view closes, and the saved opacity is not `told` | the saved opacity |
+
+A page also learns from the status that another one saved the opacity. So a window that missed an order still gets the saved opacity. A window opened later gets it too:
+
+1. The save raises the version of the settings by 1 (`settingsVersion` of the status).
+2. The other pages read the status every 2 s while the game runs, every 10 s otherwise.
+3. `ensureConfig` sees that this version differs from the one kept. It reads the settings again.
+4. `OverlayApp` applies the new opacity.
+
+Three places read this variable:
+
+| Where | What takes the opacity |
+|---|---|
+| `OverlayTexture` | the texture of a surface, on a layer under its texts |
+| the button rule of the overlay, in `textures.css` | the stone plate of a text button, on its `::before` layer |
+| `--overlay-veil`, in `textures.css` | the dark background of a field, of a small grid of the view Mules, or of a button that is not chosen: a quick filter, a part of a view, a favourite list, a size, a place |
+
+The texts, the icons and the outlines stay opaque. The gold strip is part of the texture `metal`, so it takes the opacity. The band and the head of the panel have this texture. The head of the card has no gold strip.
+
+Some backgrounds are a gold veil. The opacity does not change them:
+
+| Element | Veil |
+|---|---|
+| the chosen quick filter, the chosen part of a view, the chosen favourite list, the chosen size, the chosen place, the chosen row, a ticked line of the menu of the lists | 28 % |
+| the row under the pointer, the line of this menu under the pointer or with the focus | 12 % |
+
+A new surface of the overlay follows two rules:
+
+1. It has no background of its own. It holds an `OverlayTexture` in an element that is positioned and isolated (`isolation: isolate`).
+   - In `OverlayBand`, this element is the band itself.
+   - In `OverlaySurface`, the head and the content are two such elements. Each one holds its own `OverlayTexture`.
+2. The tile of the texture is written in `textures.css`.
+
+A new field or a new flat button of the overlay takes `background: var(--overlay-veil)`. A new flat button also goes into the `:not(…)` lists of `textures.css`. The button rule of the application and the one of the overlay hold the same list.
+
+### Build of the overlay page
+
+`npm run build` runs two builds, one after the other, into `frontend/dist/`:
+
+| Build | Configuration | Page |
+|---|---|---|
+| the application | `vite.config.ts` | `index.html` |
+| the overlay | `vite.overlay.config.ts`, over `vite.config.ts` | `overlay.html` |
+
+Both builds put the style sheets in the same two groups, `component-styles` then `global-styles` (see [Views loaded on demand](#views-loaded-on-demand)). So each page reads `style.css` after the styles of its components. Some rules of equal weight rely on this order.
+
+A single build of the two pages would keep this order. But it would have two drawbacks:
+
+- each page would load the styles of the components of both pages;
+- the build would cut the code that both pages use into more files. The application would load one more file at its start.

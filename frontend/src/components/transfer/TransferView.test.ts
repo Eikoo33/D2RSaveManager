@@ -1,7 +1,7 @@
 /** @module-tag component */
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type DescribedItem, type ItemRecord, type Status } from '../../api'
+import { api, type DescribedItem, type GameMode, type ItemRecord, type Status } from '../../api'
 import { VIEW } from '../../favourites.fixture'
 import { clearPicks, togglePick } from '../../selection'
 import { openFavourites, store } from '../../store'
@@ -17,6 +17,7 @@ beforeEach(() => {
   store.openFavourites = null
   clearPicks()
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
+  vi.spyOn(api, 'spare').mockResolvedValue({ better: [], spare: [], cells: 0 })
   vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
 })
 
@@ -39,7 +40,7 @@ describe('TransferView', () => {
   it('opens the Move sub-tab by default, before Favourites', () => {
     const w = view()
     expect(w.find('[role="tablist"]').exists()).toBe(true)
-    expect(tabs(w).map((b) => b.text())).toEqual(['Move', 'Favourites'])
+    expect(tabs(w).map((b) => b.text())).toEqual(['Move', 'Favourites', 'Sort out'])
     expect(selected(w)).toEqual(['Move'])
     expect(shown(w)).toEqual({ move: true, favourites: false })
   })
@@ -151,10 +152,33 @@ describe('TransferView', () => {
   it('shows the labels in French', async () => {
     store.status = { language: 'fr' } as Status
     const w = view()
-    expect(tabs(w).map((b) => b.text())).toEqual(['Déplacer', 'Favoris'])
+    expect(tabs(w).map((b) => b.text())).toEqual(['Déplacer', 'Favoris', 'Faire le tri'])
     await tabs(w)[1].trigger('click')
     expect(w.get('.favourites-view h2').text()).toBe('Listes de favoris')
     expect(w.get('.favourites-view .empty').text()).toBe('Aucune liste de favoris pour le moment.')
+  })
+
+  it.each([
+    [
+      'en',
+      'These copies take up room: you keep one that is as good or better. The application moves and deletes nothing by itself.',
+    ],
+    [
+      'fr',
+      "Ces exemplaires prennent de la place : vous en gardez un aussi bon ou meilleur. L'application ne déplace et ne supprime rien d'elle-même.",
+    ],
+  ])('goes to the spare copies, explained in the strip, and remembers them (%s)', async (language, help) => {
+    const gameMode: GameMode = { gameKind: 'rotw', hardcore: false }
+    store.status = { language, gameMode, gameModes: [gameMode] } as Status
+    const w = view()
+    await tabs(w)[2].trigger('click')
+    expect(selected(w)).toEqual([tabs(w)[2].text()])
+    expect(w.findAll('.strip .help').map((p) => p.text())).toEqual([help])
+    expect(w.find('.strip .move-selection').exists()).toBe(false)
+    expect(shown(w)).toEqual({ move: false, favourites: false })
+    expect(w.find('[role="tabpanel"] .spare-view').exists()).toBe(true)
+    w.unmount()
+    expect(view().find('.spare-view').exists()).toBe(true)
   })
 
   it('goes to Favourites when another view asks for it, and remembers it', async () => {

@@ -10,6 +10,7 @@ use d2r_core::translations::text_with;
 use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport, bad_request, error, owned};
 use crate::settings::SettingsError;
 use crate::settings::log_level::LogLevel;
+use crate::settings::overlay_place::OverlayPlace;
 
 impl ToErrorReport for SettingsError {
     fn to_error_report(&self, language: Language) -> ErrorReport {
@@ -26,6 +27,11 @@ impl ToErrorReport for SettingsError {
             SettingsError::ScanIntervalOutOfRange { max } => {
                 with_max("error.settings.scanIntervalOutOfRange", max)
             }
+            SettingsError::OverlayOpacityOutOfRange { min, max } => text_with(
+                language,
+                "error.settings.overlayOpacityOutOfRange",
+                &[("min", min), ("max", max)],
+            ),
             SettingsError::BackupIntervalOutOfRange { max } => {
                 with_max("error.settings.backupIntervalOutOfRange", max)
             }
@@ -59,6 +65,16 @@ impl ToErrorReport for SettingsError {
                 language,
                 "error.settings.unknownGameKind",
                 &[("value", value), ("values", &GameKind::accepted_keys())],
+            ),
+            SettingsError::UnknownOverlayPlace { value } => text_with(
+                language,
+                "error.settings.unknownOverlayPlace",
+                &[("value", value), ("values", &OverlayPlace::accepted_keys())],
+            ),
+            SettingsError::InvalidOverlayShortcut { value } => text_with(
+                language,
+                "error.settings.invalidOverlayShortcut",
+                &[("value", value)],
             ),
             SettingsError::GameModeLocked => owned(language, "error.settings.gameModeLocked"),
             SettingsError::SettingsChanged { .. } => {
@@ -210,6 +226,20 @@ mod tests {
 
     #[tag(unit)]
     #[test]
+    fn an_opacity_of_the_overlay_out_of_its_range_is_a_bad_request_naming_the_limits() {
+        let error = SettingsError::OverlayOpacityOutOfRange { min: 10, max: 100 };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Overlay opacity must be between 10 and 100%",
+                "L'opacité de l'overlay doit être comprise entre 10 et 100 %",
+            )
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
     fn an_unknown_language_is_a_bad_request_naming_it_and_the_accepted_codes() {
         let error = SettingsError::UnknownLanguage {
             value: "de".to_owned(),
@@ -236,6 +266,42 @@ mod tests {
                 ErrorCode::BadRequest,
                 "Unknown log level: trace (accepted values: error, warn, info, debug)",
                 "Niveau de journal inconnu : trace (valeurs acceptées : error, warn, info, debug)",
+            )
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_unknown_place_of_the_overlay_is_a_bad_request_naming_it_and_the_accepted_values() {
+        let error = SettingsError::UnknownOverlayPlace {
+            value: "top".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown overlay place: top (accepted values: left, centre, right)",
+                "Place de l'overlay inconnue : top (valeurs acceptées : left, centre, right)",
+            )
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_invalid_shortcut_of_the_overlay_is_a_bad_request_naming_it_and_what_is_expected() {
+        let error = SettingsError::InvalidOverlayShortcut {
+            value: "Space".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Invalid overlay shortcut: Space. Write Ctrl, Alt or both, then Shift if \
+                 needed, in this order, then one key: a letter, a digit, F1 to F12, Space or Tab. \
+                 Windows keeps Alt+Tab and Alt+F4. Examples: Ctrl+Space, Ctrl+Alt+F5",
+                "Raccourci de l'overlay invalide : Space. Écrivez Ctrl, Alt ou les deux, puis \
+                 Shift si besoin, dans cet ordre, puis une seule touche : une lettre, un chiffre, \
+                 F1 à F12, Space ou Tab. Windows garde Alt+Tab et Alt+F4. Exemples : Ctrl+Space, Ctrl+Alt+F5",
             )
         );
     }

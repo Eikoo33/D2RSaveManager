@@ -9,8 +9,9 @@ use crate::data::data_import::DataImportError;
 
 /// The data of the data folder, as the routes command it.
 pub trait DataCommands {
-    /// The zip of the settings, the collections, the favourite lists and the histories of the
-    /// data folder; the first file that cannot be read fails it (`export_data` of
+    /// The zip of the settings, the collections, the favourite lists, the histories and the logs
+    /// of the overlay of the data folder. A log of the overlay that cannot be read is left out;
+    /// the first other file that cannot be read fails it (`export_data` of
     /// `d2r_app::data::data_export`).
     fn export_data(&self) -> Result<DataExportFile, UnreadableDataFile>;
 

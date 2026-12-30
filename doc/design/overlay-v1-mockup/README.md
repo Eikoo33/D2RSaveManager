@@ -1,10 +1,22 @@
 # Mockup of the first version of the overlay
 
-This folder holds the mockup of the first version of the overlay above the game. It belongs to the study of Backlog task TASK-148. Nothing of it is built.
+This folder holds the mockup of the first version of the overlay above the game. It belongs to the study of Backlog task TASK-148.
+
+The state of each part of the overlay:
+
+| Part | State |
+|---|---|
+| the [page of the overlay](../../technical/frontend.md#page-of-the-overlay) | its views exist |
+| the search, the settings view and the card | they work |
+| the tabs | Search, Mules and Lists exist ([`EF-OVL-09`](../../functional/functional-specification.md#ef-ovl-09)) |
+| the [logic of the overlay](../../technical/architecture.md#d2r-overlay-modules) | written, in a crate of its own |
+| the windows above the game | the band, the panel and the card exist. They were tried in the game |
 
 The overlay is a small window of its own, above Diablo II: Resurrected. The player searches an item of the saves, judges a find and prepares the storage without leaving the game.
 
 The [first sketch of the overlay](../overlay-mockup/README.md) shows four states only. This mockup is the reference.
+
+The [study of the overlay](../overlay-study.md) says how to build it: technology, architecture, measurements, and what is missing for each state.
 
 ## Open the mockup
 
@@ -27,7 +39,7 @@ The state `card` shows the search with the card of an item. It is the best start
 | `rest` | [rest](shots/rest.webp) | the folded band at the top of the screen |
 | `search` | [search](shots/search.webp) | the empty field, the recent searches |
 | `card` | [card](shots/card.webp) | the results of a search and the card of an item, with its copies |
-| `commands` | [commands](shots/commands.webp) | the commands typed after "/" |
+| `commands` | [commands](shots/commands.webp) | the commands typed after "/". The overlay lists more commands, in another order ([`EF-OVL-07`](../../functional/functional-specification.md#ef-ovl-07)) |
 | `settings` | [settings](shots/settings.webp) | the settings of the overlay, with its opacity |
 
 ### Judge a find
@@ -46,9 +58,9 @@ The state `card` shows the search with the card of an item. It is the best start
 |---|---|---|
 | `runes` | [runes](shots/runes.webp) | the runes in stock and the runewords they allow |
 | `cube` | [cube](shots/cube.webp) | the runes to upgrade with the Horadric Cube |
-| `room` | [room](shots/room.webp) | the mules that have room for an item of a given size |
-| `spare` | [spare](shots/spare.webp) | the spare copies, and the copies better than the one worn |
-| `buffer` | [buffer](shots/buffer.webp) | the items put in the buffer, to move once the game is closed |
+| `room` | [room](shots/room.webp) | the mules that have room for an item of a given size. The overlay has this view, in the tab Mules ([`EF-OVL-10`](../../functional/functional-specification.md#ef-ovl-10)) |
+| `spare` | [spare](shots/spare.webp) | the spare copies, and the copies better than the one worn. The overlay has this view, in the tab Mules ([`EF-OVL-11`](../../functional/functional-specification.md#ef-ovl-11)). It shows the values that differ in place of the score. Each list has its own part, and the spare copies come first |
+| `buffer` | [buffer](shots/buffer.webp) | the items put in the buffer, to move once the game is closed. The overlay has this view, in the tab Lists |
 
 ### Follow the progress
 
@@ -58,7 +70,7 @@ The state `card` shows the search with the card of an item. It is the best start
 | `collection` | [collection](shots/collection.webp) | the progress of the Collection and the missing items |
 | `goals` | [goals](shots/goals.webp) | the goals of the player |
 | `session` | [session](shots/session.webp) | the runs, the gains of the session and the backup |
-| `favourites` | [favourites](shots/favourites.webp) | the favourite lists |
+| `favourites` | [favourites](shots/favourites.webp) | the favourite lists. The overlay has this view, without the button "Put in the buffer" |
 
 ### While fighting, band folded
 
@@ -70,7 +82,7 @@ The state `card` shows the search with the card of an item. It is the best start
 
 ## Limits of the overlay
 
-- The overlay reads nothing from the game: no process, no memory, no window, no network.
+- The overlay reads nothing inside the game: no memory, no content of its window, no network. It only asks Windows [which window is the one of the game](../overlay-study.md#questions-to-windows).
 - It shows the data of the save files, through the backend. This data is as old as the last save of the game.
 - It never moves an item while the game runs.
 
@@ -87,7 +99,6 @@ The state `card` shows the search with the card of an item. It is the best start
 
 | Point | Question |
 |---|---|
-| Range of the opacity setting | The mockup goes from 10 % to 100 %. Is this range right? |
 | Life bar of an enemy | The game may show it at the top centre of the screen, under the open band. Is the setting left / centre / right enough? |
 | Keyboard | Does the game get the keyboard back when the band folds? |
 | Reading | Do the texts read well above a bright scene of the game? |
@@ -113,12 +124,12 @@ The background is a placeholder. No page holds an image of the game screen.
 
 `overlay.html` is written by hand. There is no build.
 
-Two parts come from other folders. The mockup loses them if these folders move.
+Two parts come from the [shared base](../common/README.md). The mockup loses them if this folder moves.
 
 | Part | Folder | Licences |
 |---|---|---|
-| Fonts | `../characters-tab-mockup/fonts/` | [README of the Characters mockup](../characters-tab-mockup/README.md#fonts) |
-| Textures | `../textured-mockup/img/` | [README of the textured mockup](../textured-mockup/README.md) |
+| Fonts | `../common/fonts/` | [README of the shared base](../common/README.md#fonts) |
+| Textures | `../common/img/` | [README of the textured mockup](../textured-mockup/README.md#textures-used) |
 
 ## Retake the screenshots
 

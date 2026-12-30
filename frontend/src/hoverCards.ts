@@ -54,7 +54,8 @@ export interface HoverPage<S, T extends HoveredItem<S>> {
 
 /**
  * Floating cards of the hovered items of a page, over `useFloatingCards`. The page calls `hover` with the source of the
- * item, and `refresh` when its items have been read again. It draws `cards` with `v-for`, keyed by `card.item.key`.
+ * item, and `refresh` when its items have been read again. The cards never leave the window. It draws `cards` with
+ * `v-for`, keyed by `card.item.key`.
  */
 export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>) {
   /** `key`: number of the card, since another reading can give the id of its item to another item */
@@ -74,6 +75,7 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
     anchor: (opener) => opener?.closest(page.anchor) ?? page.root(),
     above: (id) => page.above?.(cardOf(id)!.item.source),
     keep: page.keep,
+    still: true,
   })
 
   useCardAutoClose({

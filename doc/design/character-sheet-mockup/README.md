@@ -1,48 +1,36 @@
 # Mockup of the character sheet and of the shared stash sheet
 
-This folder holds the mockup of the character sheet and of the shared stash sheet in the graphic base of mockup E. The review of the sheets produced it (Backlog task TASK-127). It is the model of their new layout (Backlog task TASK-131).
+Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
 
-The mockup is a set of static pages. It is not part of the application, and nothing builds it with the front end.
+```bash
+git restore --source=1.10 -- doc/design/character-sheet-mockup ':!doc/design/character-sheet-mockup/README.md'
+```
+
+The pages also need the folder `characters-tab-mockup`, for their fonts. Bring it back the same way.
+
+This is the mockup of the character sheet and of the shared stash sheet in the graphic base of mockup E. The review of the sheets produced it (Backlog task TASK-127). It is the model of their new layout (Backlog task TASK-131).
 
 This mockup complements the [mockup of the Characters tab](../characters-tab-mockup/README.md). Mockup E settles the header of the sheet, the floating item card and the Overview of a mule. This mockup draws the sub-tabs of the sheet.
 
-## Files
+## What it shows
 
-Each page has a screenshot at 1440 × 900 and one at 1100 × 900 in `narrow/`.
-
-| File | What it shows |
+| Screen | What the mockup draws |
 |---|---|
-| `overview.html`, `overview.png` | the Overview sub-tab of a played character: the filter, the weapon set, the help line of the marks, and the grids |
-| `character.html`, `character.png` | the Character sub-tab: the statistics and the sources of a value |
-| `mercenary.html`, `mercenary.png` | the Mercenary sub-tab |
-| `skills.html`, `skills.png` | the Skills sub-tab: the three trees side by side with the names of the skills, and the detail of a skill in a side window |
-| `skills-detail.html`, `skills-detail.png` | a close-up at scale 2 of the skill trees |
-| `quests.html`, `quests.png` | the Quests and Waypoints sub-tab, quests shown |
-| `waypoints.html`, `waypoints.png` | the same sub-tab, waypoints shown |
-| `items.html`, `items.png` | the Items sub-tab: the list of the items, the card of one item, and the foot with "Archive to…". The card is the column of the [mockup of the Items tab](../items-tab-mockup/README.md), beside the list: the description, the favourite lists of the item, and its copies. The row of the item shown has a gold highlight. The tick box of a row shows only while the pointer is on it, with the keyboard focus, or once ticked: the page draws the row of Mara's Kaleidoscope under the pointer |
-| `archived.html`, `archived.png` | the Overview of an archived character: its folder is open in the left menu, a light gold badge names the folder, and the main button "Back to active characters" puts it back in play |
-| `restore-sheet.html` | the sheet alone, as a dated backup holds it: the day of the backup, the mark Read only and the button Restore. The Backups mockup shows it in a window (`backups-restore-sheet.html`). It has no screenshot of its own |
-| `archived-mule.html`, `archived-mule.png` | the sheet of an archived mule: the marks Mule and Archived in Retired side by side, the button Back to active characters, the three sub-tabs of a mule and its free room |
-| `stash.html`, `stash.png` | the sheet of the shared stash: sub-tabs as for a character, and a filter that dims the grids |
-| `src/` | the sources of the pages: the style sheet `sheet.css` for the sheets, the body `body-e.html` of mockup E, and the script `build.py` that builds the pages |
-| `img/` | the images of the pages, copied from `frontend/src/assets/` and `frontend/public/`. `img/skills/` holds the skill icons and `img/quests/` the quest icons. |
-| `shot.sh` | the script that takes one screenshot with headless Edge |
-
-Open `overview.html` in a browser to see the mockup. It loads nothing from the network.
-
-## Rebuild and screenshots
-
-1. Run `python3 -B src/build.py`. It writes the nine pages.
-2. `skills-detail.html` is not built. It is a copy of `skills.html` with a changed style. One rule moves the page. The narrow layout is turned off. After a rebuild, copy `skills.html` again and redo these changes.
-3. Run `./shot.sh <page> <png> [width] [height] [scale]` from WSL to retake a screenshot. For example `./shot.sh skills.html skills.png 1440 900`.
-4. The close-up is `./shot.sh skills-detail.html skills-detail.png 904 630 2`.
-
-The script keeps the Edge profile in the Windows temporary folder, outside the repository.
+| Overview of a played character | the filter, the weapon set, the help line of the marks, and the grids |
+| Character | the statistics and the sources of a value |
+| Mercenary | the whole sub-tab |
+| Skills | the three trees side by side with the names of the skills, and the detail of a skill in a side window |
+| Quests and Waypoints | the quests, then the waypoints |
+| Items | the list of the items, the card of one item, and the foot with "Archive to…". The card is the column of the [mockup of the Items tab](../items-tab-mockup/README.md), beside the list. The row of the item shown has a gold highlight. The tick box of a row shows only while the pointer is on it, with the keyboard focus, or once ticked |
+| Overview of an archived character | its folder is open in the left menu. A light gold badge names the folder. The main button "Back to active characters" puts it back in play |
+| sheet of an archived mule | the marks Mule and "Archived in Retired" side by side, the button "Back to active characters", the three sub-tabs of a mule and its free room |
+| sheet of a character in a dated backup | the day of the backup, the mark Read only and the button Restore |
+| sheet of the shared stash | sub-tabs as for a character, and a filter that dims the grids |
 
 ## What is invented
 
 - The whole Mercenary page is invented. No screenshot of this sub-tab exists.
-- The other values are illustrative. No page reads a save.
+- The other values are illustrative. They do not come from a save.
 
 The names of the waypoints and the arrows of the skill trees are not invented. The application already shows both, from the game data.
 
@@ -93,25 +81,4 @@ The visual design of the application is in [ui-design-character-sheet.md](../../
 
 ## Wide screens
 
-The style layer `src/screen.css` makes each page grow with the window. It enlarges the whole page by one factor, step by step.
-
-| Width of the window | Factor |
-|---|---|
-| under 1800 px | 1 |
-| from 1800 px | 1.15 |
-| from 2200 px | 1.3 |
-| from 2500 px | 1.45 |
-
-A step also needs a window high enough, from 900 px for the first one to 1250 px for the last one. The folder `wide/` holds a screenshot of each page at 1920 × 1080, 2560 × 1440 and 3840 × 2160, named `<page>-<width>.png`.
-
-The mockup of the Transfer tab has its own rules instead: see [its README](../transfer-tab-mockup/README.md#layout).
-
-## Fonts
-
-The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
-
-The build script writes this path into the pages. The pages lose their fonts when the folder of the Characters mockup moves.
-
-## Style layers
-
-The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css`, `screen.css` and `svgs.py`. The build script reads them there. This folder keeps only the style sheet of this mockup. `src/body-e.html` is an unchanged copy of the file of [`../characters-tab-mockup/src/`](../characters-tab-mockup/README.md). `base.css` still names `fonts/`. The build script replaces it by the shared path.
+The page grows with the window, by the steps of the [shared base](../common/README.md#wide-screens).

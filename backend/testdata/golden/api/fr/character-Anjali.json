@@ -71,6 +71,16 @@
               "Dégâts magiques réduits de 1",
               "-1 à la portée lumineuse"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 59,
+                "min": 50,
+                "max": 60,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -293,6 +303,24 @@
                 "value": 29
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 71,
+                "min": 50,
+                "max": 75,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 29,
+                "min": 15,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -356,6 +384,24 @@
                 "stat": "magicFind",
                 "property": 3,
                 "value": 28
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 55,
+                "min": 50,
+                "max": 75,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 28,
+                "min": 15,
+                "max": 30,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -423,6 +469,24 @@
               "9% de vie volée à chaque coup",
               "+20 à la Force",
               "+20 à la Dextérité"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 192,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 9,
+                "min": 5,
+                "max": 9,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -659,6 +723,40 @@
               "Résistance au Poison : +42%",
               "Répare 1 pts de durabilité en 20 s"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 170,
+                "min": 140,
+                "max": 170,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 42,
+                "min": 40,
+                "max": 70,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 15,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -831,6 +929,24 @@
               "9% de vie volée à chaque coup",
               "+20 à la Force",
               "+20 à la Dextérité"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 198,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 9,
+                "min": 5,
+                "max": 9,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1034,6 +1150,24 @@
                 "value": 40
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 185,
+                "min": 150,
+                "max": 250,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1154,6 +1288,16 @@
                 "stat": "allResist",
                 "property": 2,
                 "value": 29
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 29,
+                "min": 20,
+                "max": 30,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1367,6 +1511,40 @@
               "+10 à la Force",
               "+6 pts de vie après chaque victime"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 120,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 9,
+                "min": 7,
+                "max": 10,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 6,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 10,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1428,6 +1606,16 @@
               "+20 à la Vitalité",
               "+10% au max. de résistance à la Foudre",
               "+20 à l’absorption de la Foudre"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 183,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1600,6 +1788,24 @@
                 "value": 15
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 12,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1653,6 +1859,16 @@
               "L’immunité au froid des monstres est brisée.",
               "Résistance au Froid : -70%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": -70,
+                "min": -90,
+                "max": -70,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1705,6 +1921,16 @@
             "properties": [
               "L’immunité à la foudre des monstres est brisée.",
               "Résistance à la Foudre : -70%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": -70,
+                "min": -90,
+                "max": -70,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -2840,6 +3066,16 @@
               "Augmente les points de mana max. de 5%",
               "Niveau 3 Venin (5/11 charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 103,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -3419,6 +3655,40 @@
               "+3 à Lames de glace (Assassin uniquement)",
               "Empêche les monstres de guérir"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 223,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 10,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 12,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 15,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -3589,6 +3859,40 @@
               "+2 à Manteau des Ombres (Assassin uniquement)",
               "+2 à Griffes du Tonnerre (Assassin uniquement)",
               "Empêche les monstres de guérir"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 230,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 14,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 8,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 14,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

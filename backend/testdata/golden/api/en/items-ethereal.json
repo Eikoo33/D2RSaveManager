@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "unique:103",
+          "catalogueKey": "unique:103",
           "items": [
             {
               "id": "7f10ef44",
@@ -51,6 +52,16 @@
                   "+10 Defense",
                   "+40 to Life"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -82,6 +93,7 @@
         },
         {
           "key": "item:9704f016",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9704f016",
@@ -139,6 +151,7 @@
         },
         {
           "key": "runeword:breath of the dying:weap",
+          "catalogueKey": "runeword:breath of the dying",
           "items": [
             {
               "id": "ec5aaaae",
@@ -178,6 +191,24 @@
                   "+30 to all Attributes",
                   "+1 to Light Radius",
                   "Requirements -20%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 8,
+                    "value": 14,
+                    "min": 12,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 382,
+                    "min": 350,
+                    "max": 400,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -412,6 +443,7 @@
         },
         {
           "key": "runeword:bulwark:helm",
+          "catalogueKey": "runeword:bulwark",
           "items": [
             {
               "id": "96dc7a83",
@@ -446,6 +478,32 @@
                   "Replenish Life +30",
                   "Physical Damage Received Reduced by 13%",
                   "Damage Reduced by 7"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 91,
+                    "min": 75,
+                    "max": 100,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 13,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 6,
+                    "min": 4,
+                    "max": 6,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -578,6 +636,7 @@
         },
         {
           "key": "unique:206",
+          "catalogueKey": "unique:206",
           "items": [
             {
               "id": "4d1f66d4",
@@ -611,6 +670,32 @@
                   "+35 to Mana",
                   "Fire Resist +33%",
                   "134% Extra Gold from Monsters"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 11,
+                    "min": 9,
+                    "max": 12,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 161,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 84,
+                    "min": 80,
+                    "max": 100,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -677,6 +762,7 @@
         },
         {
           "key": "unique:216",
+          "catalogueKey": "unique:216",
           "items": [
             {
               "id": "40d4f68d",
@@ -713,6 +799,16 @@
                   "Poison Resist +20%",
                   "Cannot Be Frozen"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 171,
+                    "min": 160,
+                    "max": 200,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -744,6 +840,7 @@
         },
         {
           "key": "item:64aab683",
+          "catalogueKey": null,
           "items": [
             {
               "id": "64aab683",
@@ -801,6 +898,7 @@
         },
         {
           "key": "unique:367",
+          "catalogueKey": "unique:367",
           "items": [
             {
               "id": "6741b58f",
@@ -836,6 +934,40 @@
                   "+10% to Lightning Skill Damage",
                   "+26 to Energy"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 3,
+                    "min": 1,
+                    "max": 3,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 13,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 10,
+                    "min": 10,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 26,
+                    "min": 20,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -870,6 +1002,7 @@
         },
         {
           "key": "unique:324",
+          "catalogueKey": "unique:324",
           "items": [
             {
               "id": "67806b05",
@@ -903,6 +1036,48 @@
                   "+160% Damage to Demons",
                   "+11 Fire Absorb",
                   "+10 Life after each Demon Kill"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 158,
+                    "min": 220,
+                    "max": 260,
+                    "inRange": false
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 11,
+                    "min": 10,
+                    "max": 12,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 160,
+                    "min": 150,
+                    "max": 200,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 10,
+                    "min": 5,
+                    "max": 10,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 287,
+                    "min": 270,
+                    "max": 350,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -938,6 +1113,7 @@
         },
         {
           "key": "unique:335",
+          "catalogueKey": "unique:335",
           "items": [
             {
               "id": "abaf3a19",
@@ -970,6 +1146,16 @@
                   "Adds 29-501 lightning damage",
                   "Adds 176-397 cold damage",
                   "Increased Stack Size"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 206,
+                    "min": 160,
+                    "max": 210,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1005,6 +1191,7 @@
         },
         {
           "key": "unique:110",
+          "catalogueKey": "unique:110",
           "items": [
             {
               "id": "/Lydia#55a15f36",
@@ -1037,6 +1224,16 @@
                   "Damage Reduced by 1",
                   "Magic Damage Reduced by 1",
                   "-1 to Light Radius"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1097,6 +1294,16 @@
                   "Magic Damage Reduced by 1",
                   "-1 to Light Radius"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 54,
+                    "min": 50,
+                    "max": 60,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1128,6 +1335,7 @@
         },
         {
           "key": "runeword:insight:weap",
+          "catalogueKey": "runeword:insight",
           "items": [
             {
               "id": "1742323f",
@@ -1165,6 +1373,40 @@
                   "+5 to all Attributes",
                   "+2 to Mana after each Kill",
                   "23% Better Chance of Getting Magic Items"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 233,
+                    "min": 200,
+                    "max": 260,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 182,
+                    "min": 180,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 2,
+                    "min": 1,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 12,
+                    "min": 12,
+                    "max": 17,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1366,6 +1608,40 @@
                   "+2 to Mana after each Kill",
                   "23% Better Chance of Getting Magic Items"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 240,
+                    "min": 200,
+                    "max": 260,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 208,
+                    "min": 180,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 4,
+                    "min": 1,
+                    "max": 6,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 15,
+                    "min": 12,
+                    "max": 17,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -1533,6 +1809,7 @@
         },
         {
           "key": "runeword:pride:weap",
+          "catalogueKey": "runeword:pride",
           "items": [
             {
               "id": "2a69cdb4",
@@ -1570,6 +1847,24 @@
                   "+10 to Vitality",
                   "Replenish Life +8",
                   "168% Extra Gold from Monsters (Based on Character Level)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 299,
+                    "min": 260,
+                    "max": 300,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 20,
+                    "min": 16,
+                    "max": 20,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -1738,6 +2033,7 @@
         },
         {
           "key": "unique:369",
+          "catalogueKey": "unique:369",
           "items": [
             {
               "id": "817adb91",
@@ -1774,6 +2070,40 @@
                   "Poison Resist +47%",
                   "Repairs 1 durability in 20 seconds"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 161,
+                    "min": 140,
+                    "max": 170,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 47,
+                    "min": 40,
+                    "max": 70,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 14,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 10,
+                    "min": 10,
+                    "max": 15,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1805,6 +2135,7 @@
         },
         {
           "key": "unique:139",
+          "catalogueKey": "unique:139",
           "items": [
             {
               "id": "8044c09e",
@@ -1872,6 +2203,7 @@
         },
         {
           "key": "unique:148",
+          "catalogueKey": "unique:148",
           "items": [
             {
               "id": "27dd474c",
@@ -1904,6 +2236,16 @@
                   "Freezes target +3",
                   "Cannot Be Frozen",
                   "Level 9 Frozen Orb (20/50 Charges)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 162,
+                    "min": 150,
+                    "max": 180,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1939,6 +2281,7 @@
         },
         {
           "key": "unique:389",
+          "catalogueKey": "unique:389",
           "items": [
             {
               "id": "b7f0cda9",
@@ -1975,6 +2318,48 @@
                   "+3 to Light Radius",
                   "Requirements -60%"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 264,
+                    "min": 250,
+                    "max": 300,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 208,
+                    "min": 200,
+                    "max": 250,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 6,
+                    "value": 2,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 4,
+                    "min": 2,
+                    "max": 4,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 77,
+                    "min": 60,
+                    "max": 120,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2009,6 +2394,7 @@
         },
         {
           "key": "runeword:treachery:tors",
+          "catalogueKey": "runeword:treachery",
           "items": [
             {
               "id": "a099ca19",
@@ -2334,6 +2720,7 @@
         },
         {
           "key": "runeword:wealth:tors",
+          "catalogueKey": "runeword:wealth",
           "items": [
             {
               "id": "6fbb58d9",
@@ -2496,6 +2883,7 @@
         },
         {
           "key": "unique:386",
+          "catalogueKey": "unique:386",
           "items": [
             {
               "id": "d4403af2",
@@ -2526,6 +2914,24 @@
                   "12% Life stolen per hit",
                   "+15 to Mana after each Kill",
                   "Replenishes quantity"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 154,
+                    "min": 150,
+                    "max": 190,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 12,
+                    "min": 9,
+                    "max": 13,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

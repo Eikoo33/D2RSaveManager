@@ -1,0 +1,154 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reference",
+    "params": {
+      "key": "set:75"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "set:75",
+      "name": "Immortal King's Stone Crusher",
+      "baseName": "Ogre Maul",
+      "code": "7m7",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "quality": "set",
+      "qualityLabel": "Set",
+      "tier": "elite",
+      "uniqueId": null,
+      "setItemId": 75,
+      "setKey": "Immortal King",
+      "invWidth": 2,
+      "invHeight": 4,
+      "requiredClass": null,
+      "levelReq": 76,
+      "strengthReq": 225,
+      "dexterityReq": null,
+      "defense": null,
+      "oneHandDamage": null,
+      "twoHandDamage": {
+        "min": 77,
+        "max": 106
+      },
+      "throwDamage": null,
+      "maxDurability": null,
+      "sockets": {
+        "min": 2,
+        "max": 2
+      },
+      "ethereal": false,
+      "properties": [
+        {
+          "text": "Indestructible"
+        },
+        {
+          "text": "+40% Increased Attack Speed"
+        },
+        {
+          "text": "+200% Enhanced Damage"
+        },
+        {
+          "text": "+200% Damage to Demons"
+        },
+        {
+          "text": "+200% Damage to Undead"
+        },
+        {
+          "text": "+(35-40)% Chance of Crushing Blow",
+          "min": 35,
+          "max": 40
+        }
+      ],
+      "setBonuses": [
+        {
+          "pieces": 2,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Adds 211-397 fire damage"
+          ]
+        },
+        {
+          "pieces": 3,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Adds 7-477 lightning damage"
+          ]
+        },
+        {
+          "pieces": 4,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Adds 127-364 cold damage"
+          ]
+        },
+        {
+          "pieces": 5,
+          "full": false,
+          "own": true,
+          "lines": [
+            "+204 poison damage over 6 seconds"
+          ]
+        },
+        {
+          "pieces": 6,
+          "full": false,
+          "own": true,
+          "lines": [
+            "Adds 250-361 magic damage"
+          ]
+        },
+        {
+          "pieces": 2,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+50 to Attack Rating"
+          ]
+        },
+        {
+          "pieces": 3,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+75 to Attack Rating"
+          ]
+        },
+        {
+          "pieces": 4,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+125 to Attack Rating"
+          ]
+        },
+        {
+          "pieces": 5,
+          "full": false,
+          "own": false,
+          "lines": [
+            "+200 to Attack Rating"
+          ]
+        },
+        {
+          "full": true,
+          "own": false,
+          "lines": [
+            "+3 to Barbarian Skill Levels",
+            "+150 to Life",
+            "All Resistances +50",
+            "Magic Damage Reduced by 10"
+          ]
+        }
+      ],
+      "undescribed": 0
+    }
+  }
+}

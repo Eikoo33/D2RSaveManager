@@ -153,7 +153,7 @@ onDeactivated(() => (active.value = false))
       <ItemCardColumn
         v-for="card in cards"
         :key="card.item.key"
-        class="item-card"
+        class="item-card in-view"
         :item="card.item.record.item"
         :item-id="card.item.id"
         :place="card.item.record"
@@ -166,10 +166,11 @@ onDeactivated(() => (active.value = false))
 </template>
 
 <style scoped>
-/* the tab fills the height of the window and never scrolls as a whole: the content of each window does */
+/* the tab fills the height of the window: the content of each window scrolls. It never scrolls
+   as a whole: a floating card stays inside it (.in-view of style.css) */
 .favourites-view {
   position: relative;
-  container: favourites-view / inline-size;
+  container: favourites-view / size;
   height: 100%;
 }
 /* the lists, the open list, the search of items to add. --foot-height: the feet of the first two windows, whose top

@@ -2,7 +2,7 @@
 //! `D2Common`): the affixes of its quality or its unique / set row, its base, its socketed
 //! items, the skills it carries, then the required level stat.
 
-use d2r_save::item::{Item, QualityData, RareAffixes};
+use d2r_save::item::{Item, ItemStat, QualityData, RareAffixes};
 
 use super::item_describer::ItemDescriber;
 
@@ -23,6 +23,21 @@ const OTHER_CLASS_SKILL_BONUS: i32 = 6;
 const ITEM_LEVELREQ: i32 = 92;
 const ITEM_NONCLASSSKILL: i32 = 97;
 const ITEM_SINGLESKILL: i32 = 107;
+
+/// Level required to use an item, `None` without requirement: the highest of the level of its
+/// quality (its affixes, its unique or set row), of its base and of what it carries (its
+/// socketed items and its skills), then `added` (its required level stat).
+pub(super) fn complete_level(
+    quality_level: i32,
+    base_level: i32,
+    carried_level: Option<i32>,
+    added: i32,
+) -> Option<i32> {
+    Some(quality_level.max(base_level))
+        .max(carried_level)
+        .map(|level| level + added)
+        .filter(|&level| level > 0)
+}
 
 impl ItemDescriber<'_> {
     /// Complete level required to use `item` (`DescribedItem.level_req`), `None` without
@@ -92,26 +107,29 @@ impl ItemDescriber<'_> {
             _ => 0,
         };
         let stats = || item.stats.iter().chain(&item.runeword_stats);
-        let skill_levels = stats().filter_map(|stat| {
-            let bonus = match stat.id {
-                ITEM_SINGLESKILL => 0,
-                ITEM_NONCLASSSKILL => OTHER_CLASS_SKILL_BONUS,
-                _ => return None,
-            };
-            let skill = self.skills_and_classes.skill(stat.layer)?;
-            Some(skill.level_req + bonus)
-        });
-        let level = [quality_level, base_level]
-            .into_iter()
-            .chain(socketed_levels)
-            .chain(skill_levels)
-            .max()
-            .unwrap_or(0);
+        let skill_level = self.skill_level(stats());
+        let carried_level = socketed_levels.into_iter().chain(skill_level).max();
         let added: i32 = stats()
             .filter(|stat| stat.id == ITEM_LEVELREQ)
             .map(|stat| stat.value)
             .sum();
-        Some(level + added).filter(|&level| level > 0)
+        complete_level(quality_level, base_level, carried_level, added)
+    }
+
+    /// Highest level required by the known skills among `stats`, those an item holds; `None`
+    /// without one.
+    pub(super) fn skill_level<'s>(&self, stats: impl Iterator<Item = &'s ItemStat>) -> Option<i32> {
+        stats
+            .filter_map(|stat| {
+                let bonus = match stat.id {
+                    ITEM_SINGLESKILL => 0,
+                    ITEM_NONCLASSSKILL => OTHER_CLASS_SKILL_BONUS,
+                    _ => return None,
+                };
+                let skill = self.skills_and_classes.skill(stat.layer)?;
+                Some(skill.level_req + bonus)
+            })
+            .max()
     }
 
     /// Required levels of the known prefixes and suffixes of a rare or crafted item.

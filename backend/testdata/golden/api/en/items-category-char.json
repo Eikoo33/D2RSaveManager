@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "item:9f2e5d7f",
+          "catalogueKey": null,
           "items": [
             {
               "id": "9f2e5d7f",
@@ -83,6 +84,7 @@
         },
         {
           "key": "item:16799bd4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "16799bd4",
@@ -147,6 +149,7 @@
         },
         {
           "key": "item:7a55cc6b",
+          "catalogueKey": null,
           "items": [
             {
               "id": "7a55cc6b",
@@ -211,6 +214,7 @@
         },
         {
           "key": "item:caeb46e1",
+          "catalogueKey": null,
           "items": [
             {
               "id": "caeb46e1",
@@ -276,6 +280,7 @@
         },
         {
           "key": "item:1893eeaa",
+          "catalogueKey": null,
           "items": [
             {
               "id": "1893eeaa",

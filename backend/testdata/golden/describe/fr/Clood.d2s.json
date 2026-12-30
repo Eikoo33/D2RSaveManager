@@ -91,6 +91,16 @@
       "qualityLabel": "Ensemble",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 50,
+          "min": 40,
+          "place": "properties",
+          "value": 47
+        }
+      ],
       "runeword": false,
       "setBonuses": [
         "+15 à la Dextérité",
@@ -137,6 +147,24 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 40,
+          "min": 25,
+          "place": "properties",
+          "value": 30
+        },
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 24
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -515,6 +543,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 200,
+          "min": 160,
+          "place": "properties",
+          "value": 164
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1013,6 +1051,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": -45,
+          "min": -65,
+          "place": "properties",
+          "value": -60
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1111,6 +1159,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 4,
+          "max": 15,
+          "min": 12,
+          "place": "properties",
+          "value": 13
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1193,6 +1251,32 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 1,
+          "max": 40,
+          "min": 20,
+          "place": "properties",
+          "value": 32
+        },
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 160,
+          "min": 80,
+          "place": "properties",
+          "value": 85
+        },
+        {
+          "inRange": true,
+          "line": 2,
+          "max": 15,
+          "min": 10,
+          "place": "properties",
+          "value": 14
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1285,6 +1369,16 @@
         "id": 3,
         "name": "Paladin"
       },
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 5,
+          "max": 200,
+          "min": 150,
+          "place": "properties",
+          "value": 165
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,

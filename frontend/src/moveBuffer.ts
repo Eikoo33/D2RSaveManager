@@ -1,7 +1,9 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
+import { createAnswerOrder } from './answerOrder'
 import { api, type BufferedItem, type BufferReference, type BufferView, type ItemRecord, type UnverifiedBufferItem } from './api'
 import { t } from './i18n'
-import { store, toast } from './store'
+import { isPickable } from './selection'
+import { store, toast, toastError } from './store'
 
 /** the tray of the buffer alone: paths of a 24 × 24 viewBox */
 export const BUFFER_TRAY = ['M4 13v6h16v-6', 'M4 13h4.5l1.5 2.5h4l1.5-2.5H20']
@@ -36,20 +38,20 @@ export const moveBuffer = reactive({
   loadError: null as string | null,
 })
 
-/**
- * applies a view of the backend (routes of the buffer, or favourite list put in the buffer); a message still open (same
- * key) is not repeated
- */
-export function showBuffer(view: BufferView): void {
+const order = createAnswerOrder()
+
+/** adds messages to the ones still open; a message still open (same key) is not repeated */
+function addNotices(notices: BufferNotice[]) {
+  for (const n of notices) if (!moveBuffer.notices.some((o) => o.key === n.key)) moveBuffer.notices.push(n)
+}
+const removedNotices = ({ removed }: BufferView): BufferNotice[] =>
+  removed.map((r) => ({ key: `removed|${r.name}|${r.reason}`, kind: 'removed', name: r.name, message: r.message }))
+
+function applyView(view: BufferView) {
   moveBuffer.entries = view.entries
   moveBuffer.unverified = view.unverified
-  const notices: BufferNotice[] = [
-    ...view.removed.map((r) => ({
-      key: `removed|${r.name}|${r.reason}`,
-      kind: 'removed' as const,
-      name: r.name,
-      message: r.message,
-    })),
+  addNotices([
+    ...removedNotices(view),
     ...view.unverified.map((u) => ({
       key: `unverified|${u.reference}`,
       kind: 'unverified' as const,
@@ -57,17 +59,29 @@ export function showBuffer(view: BufferView): void {
       file: u.file,
       reference: u.reference,
     })),
-  ]
-  for (const n of notices) if (!moveBuffer.notices.some((o) => o.key === n.key)) moveBuffer.notices.push(n)
+  ])
 }
 
-/** reads the buffer; a failure is kept until the next successful reading */
+/** applies the view that a change has returned (routes of the buffer, or favourite list put in the buffer) */
+export function showBuffer(view: BufferView): void {
+  order.show()
+  applyView(view)
+}
+
+/**
+ * reads the buffer; a failure is kept until the next successful reading. An answer or a failure older than the buffer
+ * shown is dropped, but for the items removed: the backend tells them once
+ */
 export async function readBuffer(): Promise<void> {
+  const reading = order.ask()
   try {
-    showBuffer(await api.buffer())
+    const view = await api.buffer()
+    if (order.isLate(reading)) return addNotices(removedNotices(view))
+    order.show(reading)
+    applyView(view)
     moveBuffer.loadError = null
   } catch (e) {
-    moveBuffer.loadError = (e as Error).message
+    if (!order.isLate(reading)) moveBuffer.loadError = (e as Error).message
   }
 }
 
@@ -106,22 +120,33 @@ export function bufferEntryOf(itemId: string): BufferedItem | undefined {
   return moveBuffer.entries.find((e) => e.itemId === itemId)
 }
 
+/** the buffer accepts the item: a place that the selection takes, and never a compact item (it stays in its file) */
+export const isBufferable = (item: ItemRecord) => isPickable(item) && !item.compact
+
 /**
- * Button of the buffer on a row: puts the item in the buffer (a toast confirms it), or removes it if it is there
- * (without a toast: its mark disappears). A refusal is an error toast that names the item. The selection is not
- * touched.
+ * Puts the item in the buffer, or removes it if it is there; true when it entered the buffer. A refusal is thrown: its
+ * message names the item. The selection is not touched.
  */
-export async function toggleBuffer(item: ItemRecord): Promise<void> {
-  const name = item.item.name
+export async function changeBuffer(item: ItemRecord): Promise<boolean> {
   const entry = bufferEntryOf(item.id)
   try {
     if (entry) await takeOutOfBuffer(entry.reference)
-    else {
-      showBuffer(await api.addToBuffer(item.id))
-      toast(t('buffer.putOne', { name }))
-    }
+    else showBuffer(await api.addToBuffer(item.id))
+    return !entry
   } catch (e) {
-    toast(t('itemMove.refused', { name, message: (e as Error).message }), 'error', 7000)
+    throw new Error(t('itemMove.refused', { name: item.item.name, message: (e as Error).message }))
+  }
+}
+
+/**
+ * Button of the buffer on a row: a toast confirms an item put in the buffer; an item removed has none, since its mark
+ * disappears. A refusal is an error toast.
+ */
+export async function toggleBuffer(item: ItemRecord): Promise<void> {
+  try {
+    if (await changeBuffer(item)) toast(t('buffer.putOne', { name: item.item.name }))
+  } catch (e) {
+    toastError(e)
   }
 }
 

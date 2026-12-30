@@ -882,6 +882,24 @@
               "+15 to Mana after each Kill",
               "Replenishes quantity"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 154,
+                "min": 150,
+                "max": 190,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 12,
+                "min": 9,
+                "max": 13,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -947,6 +965,40 @@
               "+1 to Battle Command (Barbarian Only)",
               "+152% Enhanced Defense",
               "Replenish Life +19"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 152,
+                "min": 140,
+                "max": 170,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 19,
+                "min": 15,
+                "max": 23,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 2,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1412,6 +1464,16 @@
               "Prevent Monster Heal",
               "Hit Causes Monster to Flee +50%",
               "Replenishes quantity"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 205,
+                "min": 150,
+                "max": 210,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1983,6 +2045,40 @@
               "+40% Deadly Strike",
               "Replenishes quantity"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 150,
+                "min": 130,
+                "max": 180,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 312,
+                "min": 200,
+                "max": 450,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 8,
+                "min": 7,
+                "max": 9,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 4,
+                "min": 4,
+                "max": 6,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -2453,6 +2549,24 @@
               "187% Extra Gold from Monsters (Based on Character Level)",
               "75% Better Chance of Getting Magic Items (Based on Character Level)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 112,
+                "min": 60,
+                "max": 120,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 11,
+                "min": 5,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -2513,6 +2627,24 @@
               "+15 to Mana",
               "187% Extra Gold from Monsters (Based on Character Level)",
               "75% Better Chance of Getting Magic Items (Based on Character Level)"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 73,
+                "min": 60,
+                "max": 120,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 11,
+                "min": 5,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -2575,6 +2707,24 @@
               "78% Extra Gold from Monsters",
               "30% Better Chance of Getting Magic Items",
               "+2 to Light Radius"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 40,
+                "min": 40,
+                "max": 60,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 78,
+                "min": 50,
+                "max": 80,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -2642,6 +2792,32 @@
                 "stat": "magicFind",
                 "property": 1,
                 "value": 26
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 26,
+                "min": 20,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 148,
+                "min": 80,
+                "max": 160,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 10,
+                "max": 15,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -2767,6 +2943,24 @@
                 "value": 16
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 13,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 16,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -2836,6 +3030,16 @@
                 "value": 100
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 12,
+                "min": 12,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -2898,6 +3102,16 @@
                 "stat": "allResist",
                 "property": 2,
                 "value": 21
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 21,
+                "min": 20,
+                "max": 30,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -2971,6 +3185,16 @@
                 "value": 100
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 12,
+                "min": 12,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -3038,6 +3262,24 @@
                 "value": 40
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 19,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 243,
+                "min": 150,
+                "max": 250,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -3097,6 +3339,24 @@
               "78% Extra Gold from Monsters",
               "30% Better Chance of Getting Magic Items",
               "+2 to Light Radius"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 60,
+                "min": 40,
+                "max": 60,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 78,
+                "min": 50,
+                "max": 80,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -3160,6 +3420,24 @@
               "62% Extra Gold from Monsters",
               "+2 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 135,
+                "min": 120,
+                "max": 150,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 62,
+                "min": 40,
+                "max": 70,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -3218,6 +3496,24 @@
               "200% Extra Gold from Monsters",
               "39% Better Chance of Getting Magic Items",
               "+2 to Light Radius"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 39,
+                "min": 25,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 28,
+                "min": 20,
+                "max": 30,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -3279,6 +3575,16 @@
               "137% Extra Gold from Monsters",
               "25% Better Chance of Getting Magic Items",
               "+4 to Light Radius"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 25,
+                "min": 25,
+                "max": 40,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [
@@ -3860,6 +4166,40 @@
               "+11 Life after each Kill",
               "+2 to Mana after each Kill"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 400,
+                "min": 340,
+                "max": 400,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 36,
+                "min": 30,
+                "max": 40,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 22,
+                "min": 20,
+                "max": 25,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 10,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -4345,6 +4685,32 @@
               "Fire Resist +33%",
               "134% Extra Gold from Monsters"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 11,
+                "min": 9,
+                "max": 12,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 161,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 84,
+                "min": 80,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -4444,6 +4810,24 @@
               "+30 to all Attributes",
               "+1 to Light Radius",
               "Requirements -20%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 8,
+                "value": 14,
+                "min": 12,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 382,
+                "min": 350,
+                "max": 400,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

@@ -119,7 +119,7 @@ What it is: a new family of weapons, armour or misc items.
 
 - **Backend internal**:
   - `d2r-save` `item.rs`: `Quality` (quality of an item, saved on 4 bits), `QualityData` (the data saved for each quality), `read_quality_data` (reads that data), the field read;
-  - `d2r-core` `describe/`: name, required level;
+  - `d2r-core` `describe/`: name, required level, and the base part of an item described from the tables (`reference_base.rs`). `reference.rs` builds the whole description on it;
   - search.
 - **Front / back interface**:
   - new field or value in `DescribedItem` / `ItemRecord`;
@@ -460,7 +460,7 @@ The codec tables tell the reader how many bits each field of an item takes.
 | `itemstatcost.txt` | `d2r-core` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay`, `damagerelated` | same identifier; the last row of an identifier wins |
 | `itemtypes.txt` | `ItemTypes::parse` (both crates) | `Code`, `Equiv1`, `Equiv2`; `d2r-core` `placement/equipment.rs` also reads `BodyLoc1`, `BodyLoc2`, `Class` | type code |
 | `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
-| same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `StrBonus`, `DexBonus`, `invwidth`, `invheight` | same |
+| same | `d2r-core` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
 
 **Not read** in `itemstatcost.txt`: `descval`, `dgrpval`, `dgrpstrneg` (see [Description functions](#description-functions-descfunc)).
 
@@ -505,9 +505,13 @@ What the columns are:
 | `namestr` | item tables | key of the name in the strings |
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
+| `gemsockets` | item tables | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
 | `2handed`, `1or2handed` | item tables | `2handed`: held in both hands. `1or2handed`: a two-handed sword a barbarian can hold in one hand |
 | `mindam`, `maxdam`, `2handmindam`, `2handmaxdam` | item tables | damage held in one hand, in both hands |
+| `minmisdam`, `maxmisdam` | `weapons.txt` | damage when thrown. Only the javelins, the throwing knives and the throwing axes have it |
 | `StrBonus`, `DexBonus` | item tables | damage percent a point of strength / dexterity gives, in hundredths |
+| `minac`, `maxac` | `armor.txt` | lowest and highest defense of the base |
+| `durability` | `weapons.txt`, `armor.txt` | maximum durability of the base |
 | `invwidth`, `invheight` | item tables | size in the inventory |
 
 Two groups of stats have a value in `advdisplay` and are exceptions:
@@ -515,16 +519,22 @@ Two groups of stats have a value in `advdisplay` and are exceptions:
 - The auras, the chances to cast and the reanimations. Only the application shows them.
 - The four `item_absorb_…_bytime` stats. They vary with the time of day in the game. The application leaves them out. No item gives them today. After an update, check it: no affix that can appear (`spawnable`) may use a property whose code ends in `/time`.
 
+The bows, the crossbows, the throwing potions and Phase Blade have no durability in the game. Their column `durability` is filled all the same:
+
+- A bow and a crossbow have a number above 0. A save holds this number.
+- The six throwing potions have 2.
+- Phase Blade has 0.
+
 ### Description tables (`backend/crates/d2r-core/donnees/excel/<kind of game>/` and `strings/`)
 
 The table below gives the format of the files of Reign of the Warlock. The files of the Expansion are whole game files, except the copies ([Tables of each kind of game](#tables-of-each-kind-of-game)).
 
 | File | Read by (`backend/crates/d2r-core/src/`) | Columns read | Key | Format kept |
 |---|---|---|---|---|
-| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1`, `disableChronicle` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
-| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func`, `disableChronicle` | `*ID` | whole game file |
+| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1`, `disableChronicle`, `prop1` … `prop12` with their `par`, `min`, `max` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
+| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func`, `disableChronicle`, `prop1` … `prop9` with their `par`, `min`, `max`, `aprop1a` … `aprop5b` with their `apar`, `amin`, `amax` | `*ID` | whole game file |
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
-| `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
+| `runes.txt` | `runewords.rs` | `Name`, `complete`, `Rune1` … `Rune6`, `T1Code1` … `T1Code7` with their `T1Param`, `T1Min`, `T1Max` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
 | `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name`, a key of the string files of `string_table.rs`, then of `chronicle_sources.rs` | **row position** (from 1: suffixes then prefixes) | whole game file |
 | `lowqualityitems.txt` | `affixes.rs` | `Name` | **row position** (from 0) | the `Name` column only |
@@ -544,12 +554,18 @@ What the readers do:
 
 | Reader | What it does |
 |---|---|
-| `uniques_and_sets.rs` | unique items, set items, set names and set bonuses |
-| `runewords.rs` | runewords, found by the string id of their name |
+| `uniques_and_sets.rs` | unique items and set items with their properties, set names and set bonuses |
+| `runewords.rs` | runewords with their properties. A runeword is found by the string id of its name |
 | `collection_catalogue.rs` | the catalogue of the collection, built from the readers above and the codec tables: no table of its own |
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
+| `properties/columns.rs` | the properties of a row. Each one has a code, a parameter (a number or the name of a skill), a minimum and a maximum |
+| `properties/ranges.rs` | which properties of a unique item, a set item or a runeword have a range of values. It also tells where the item saves the value: in a stat, or in its number of sockets |
+| `properties/effects.rs` | what each property of a unique item or a set item gives, from its row alone. It also tells which properties cannot be described |
+| `describe/rolls.rs` | for a described item, the value and the range of each of these properties |
+| `describe/table_rows.rs` | the lines of a unique item or of a set item from its row, with the ranges |
+| `describe/reference.rs` | the whole description of a unique item or of a set item from its row, with the bonuses of its set |
 | `experience.rs` | the experience that reaches each level |
 | `mercenaries.rs` | the mercenaries |
 | `missiles.rs` | the missiles that the skills launch, and their damage by level |
@@ -574,6 +590,11 @@ What the columns are:
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
 | `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle. The collection then leaves it out too, unless its base is a charm |
 | `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 always: they are saved with the ordinary statistics of the item |
+| `prop1` … `prop12` | `uniqueitems.txt` | codes of the properties of a unique. An empty column is skipped. A code that `properties.txt` does not have is kept as written |
+| `prop1` … `prop9` | `setitems.txt` | codes of the properties of a set item, read in the same way |
+| `aprop1a` … `aprop5b` | `setitems.txt` | codes of the item's own set bonuses: five lists of two properties. The figure is the number of the list |
+| `par` (both tables), `apar` (`setitems.txt` only) | `uniqueitems.txt`, `setitems.txt` | parameter of each property: a number, or the name of a skill (`skill` of `skills.txt`, whatever the case). Another text gives 0 |
+| `min`, `max` (both tables), `amin`, `amax` (`setitems.txt` only) | `uniqueitems.txt`, `setitems.txt` | minimum and maximum of each property |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
 | `FCode1` … `FCode8` | `sets.txt` | full set bonuses, when every item of the set is worn |
@@ -581,6 +602,9 @@ What the columns are:
 | `Name` | `runes.txt` | key of the name of the runeword |
 | `complete` | `runes.txt` | 1 when the game makes the runeword. The collection counts only those |
 | `Rune1` … `Rune6` | `runes.txt` | the runes of the runeword, in order. The collection shows them |
+| `T1Code1` … `T1Code7` | `runes.txt` | the properties of the runeword. The properties of its runes are left out |
+| `T1Param1` … `T1Param7` | `runes.txt` | the parameter of each property: a number or the name of a skill |
+| `T1Min1` … `T1Min7`, `T1Max1` … `T1Max7` | `runes.txt` | the minimum and the maximum of each property. An owned runeword shows the range of its values |
 | `name` | affix tables | key of the name of the affix |
 | `levelreq` | `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` | required level |
 | `Name` | `lowqualityitems.txt` | key of the name ("Crude", "Cracked"…) |
@@ -1114,9 +1138,14 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
    | New content | Test | File (`backend/crates/d2r-core/src/`) | What it checks |
    |---|---|---|---|
-   | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game(<kind>).unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
-   | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
+   | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game(<kind>).unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group`, `properties` |
+   | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)` (with its `properties` and `own_bonuses`), `set_members("<set index>")`, `set_bonuses("<set index>")` |
+   | a unique or a set item, a changed `prop…` or `aprop…` | `the_rows_of_the_game_that_have_a_property` | `uniques_and_sets.rs` | the number of rows with a property, and of set items with an own set bonus |
+   | a property code of a unique or a set item | `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` | `uniques_and_sets.rs` | the exact list of the codes missing from `properties.txt` |
+   | a skill named by a unique item, a set item or a runeword | `every_skill_name_of_the_game_gives_its_skill` | `uniques_and_sets.rs` | every name is in `skills.txt`, whatever the case |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game(<kind>).runeword(<string id>)` gives the new `name_key` |
+   | a changed `T1Code…` of a runeword | `the_properties_of_runewords_of_the_game` | `runewords.rs` | in both kinds of game: `hp/lvl` of Fortitude, `aura` and `oskill` of Insight, and no property for Armageddon. It checks no other property. For a new case, add an assertion on `runeword(<string id>)` with the code, the parameter, the minimum and the maximum of the property |
+   | a property code of a runeword | `every_runeword_is_classified` | `properties/ranges.rs` | only the number of codes missing from `properties.txt` (`unknown`). See [below](#unknown-code-of-a-runeword) |
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md) |
    | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
@@ -1124,8 +1153,76 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a word of a rare name (`rareprefix.txt`, `raresuffix.txt`) | `every_rare_affix_of_the_game_has_a_text_in_english_and_in_french` | `describe/name.rs` | every word has a text in English and in French. Update its number of words when the tables have new rows |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
+   | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
+   | a unique or a set item, a changed property of one | `every_property_of_the_unique_items_is_described_or_counted`, `every_property_of_the_set_items_is_described_or_counted` | `properties/effects.rs` | in each kind of game, the number of properties of each effect and the properties that are not described. See [below](#property-that-cannot-be-described) |
+   | a runeword, a changed range of one | `every_runeword_is_classified` | `properties/ranges.rs` | the same numbers, for the rows of `runes.txt` |
+   | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game. The sockets are left out. It also checks the rules under this table |
+   | a unique or a set item, a changed `prop…`, `par…`, `min…` or `max…` | `every_unique_and_set_item_is_described` | `backend/crates/d2r-core/tests/table_rows_of_the_game.rs` (outside `src/`) | the number of lines, of ranges and of properties without line, in each kind of game. When the code is known but not the value (`unknown_value`), the property must be a skill cast at the level 0 |
+   | an own set bonus of a set item | `every_own_bonus_of_a_set_item_is_described` | the same file | each bonus gives one line. The number of bonuses, in each kind of game |
+   | a unique or a set item of the reference saves, a changed `prop…`, `par…`, `min…` or `max…` (not the own set bonuses) | `the_items_of_the_reference_saves_have_the_lines_of_their_rows` | `backend/crates/d2r-core/tests/table_rows_reference_saves.rs` (outside `src/`) | the exact list of the items whose saved fixed values are not those of their row. These values are those of the row of the Expansion. An item made before the patch can enter this list |
+   | a function of `properties.txt` (`func1` to `func7`) that no item used before | the same tests | `properties.rs`, `describe/table_rows.rs` | `STAT_FUNCTIONS` of `properties.rs` or `OTHER_FUNCTIONS` of `describe/table_rows.rs` must list the function. Otherwise the property is `WithoutLine::UnknownValue` |
+   | a unique or a set item with a range of sockets, a changed `gemsockets` of its base | `every_base_of_the_game_takes_more_than_the_lowest_number_of_sockets` | `describe/rolls.rs` | for every unique and set item with such a range, the minimum is below what the base takes. Then the exact list of the items whose table gives more sockets than the base takes |
+   | the same, a changed `lvl` of the row, a changed `MaxSockets…` of the type of the base | `the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown` | `describe/rolls.rs` | the type of the base takes at least the maximum shown, at the level of the row. It also checks the number of these ranges |
+   | a unique or a set item, a changed base of one | `every_unique_and_set_item_of_the_catalogue_has_a_base_part` | `backend/crates/d2r-core/tests/reference_base.rs` (outside `src/`) | in each kind of game, the number of items described from the tables. Then how many have a set, a defense, a damage, a class, a durability |
+   | a property `ease` or `levelreq` of a unique or a set item | `no_unique_nor_set_item_has_a_requirement_percent_in_a_range_nor_a_required_level_property` | same file | no unique nor set item has an `ease` with a range, nor a `levelreq`. See [Base of an item described from the tables](../functional/business-rules.md#base-of-an-item-described-from-the-tables) |
+   | a changed row or base of an item of the reference saves | `the_base_part_of_an_owned_item_agrees_with_its_description` | same file | the saved item and its row agree. An item made with the old row becomes an exception of the test |
+   | a unique or a set item, a bonus of a set, a changed `add func` | `every_unique_and_set_item_of_the_catalogue_is_described`, `every_unique_and_set_item_of_the_tables_is_described`, `the_two_set_items_without_a_list_show_their_own_bonuses_among_their_properties` | `backend/crates/d2r-core/tests/reference_items.rs` (outside `src/`) | in each kind of game, the number of lines, of groups of bonuses and of properties not described. Then the list of the items whose own bonuses have an empty `add func`. Then every property line of these items |
+   | a changed row of an item of the reference saves | `the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description`, `the_own_bonuses_of_a_set_item_are_the_lists_its_copy_saves` | `backend/crates/d2r-core/tests/table_rows_reference_saves.rs` (outside `src/`) | the lines and the own set bonuses of the saved items. An item made with the old row enters the list of the exceptions |
    | a string | the tests of `string_table.rs` | `string_table.rs` | `StringTable::game().get("<Key>", Language::Fr)` |
    | a name as the describer gives it, when the new row makes a better example | `a_unique_is_named_by_its_row`, `a_set_item_is_named_by_its_row` | `describe/name.rs` | |
+
+   The test `the_rolls_of_the_game_are_read_as_the_item_saves_them` checks five rules on each value with a range saved on a stat:
+
+   - its range does not hold 0;
+   - its text shows the number saved, apart from the sign;
+   - the name of its stat does not hold `perlevel`. A value per level is not a roll;
+   - the description function of its stat (`descfunc` of `itemstatcost.txt`) is none of 5, 10, 11, 17 and 18. These functions show a number other than the one saved;
+   - no other property of the same list adds to it. The properties of the row are one list. The own set bonuses of a set item are another list.
+
+   It also counts the values without text. There are nine in each kind of game.
+
+   When one of these rules fails, `describe/rolls.rs` must handle the new case.
+
+   <a id="property-that-cannot-be-described"></a>**Property that cannot be described.** When a test of `properties/effects.rs` fails, look at the field of `Count` that changed:
+
+   | Field | What to do |
+   |---|---|
+   | `written`, `sockets`, `ethereal`, `random` | check that the changed rows explain the difference. Then change the number |
+   | `silent` | the game never writes the statistic of this code. Check that its `descfunc` is empty in `itemstatcost.txt`. Then change the list |
+   | `undescribed` | find the reason in the list below. Then handle the case, or change the expected list |
+
+   A property is not described for one of these reasons:
+
+   - its code is not in `properties.txt`. The test `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` changes too;
+   - its function is not handled. Add it to `Properties::effect`. When `Properties::stats` gives the right statistics, add it to `STAT_FUNCTIONS` of `properties.rs` too. Otherwise, add it to `OTHER_FUNCTIONS` of `describe/table_rows.rs`;
+   - its monster has no name. See the steps below;
+   - its skill is not in `skills.txt`;
+   - the level of its skill is not from 1 to 63 (`charged`, and the chances to cast a skill);
+   - the number of charges of its skill is not from 1 to 255 (`charged`);
+   - its row gives no number of sockets (`sock`);
+   - its skills are of two classes, or of no class (`skill-rand`).
+
+   To name a monster:
+
+   1. Read its name in the game, in English and in French.
+   2. Add a key to `backend/crates/d2r-core/translations/en.json` and `fr.json`, such as `monster.returned`, the existing one.
+   3. Add an arm to the `match` of `monster_name` (`describe/stat.rs`): the index of the monster in `monstats.txt`, then the text of this key.
+   4. Accept the index in `Properties::effect` (`properties/effects.rs`). It only knows `NAMED_MONSTER`, the index 1.
+
+   These tests also check each property alone. Such a failure does not show two `Count`. Its message holds the identifier of the item and the code of the property:
+
+   | Cause | What the message shows |
+   |---|---|
+   | a line names a skill or a monster by its number | the identifier and the code |
+   | the lowest number of sockets is below 1 or above the highest | the identifier and the code |
+   | a property gives no statistic | the identifier and the code, then two empty lists, `left` and `right` |
+
+   <a id="unknown-code-of-a-runeword"></a>**Unknown property code of a runeword.** `the_codes_of_the_game_that_properties_txt_does_not_have_are_kept` reads the uniques and the set items only. For a runeword, `every_runeword_is_classified` gives a number, not the code. Today this number is 0 in the Expansion. It is 1 in Reign of the Warlock: `eternity-update`, on the runeword Eternity. When `unknown` changes:
+
+   1. Find the code by hand: compare `T1Code1` to `T1Code7` of the changed rows of `runes.txt` with the column `code` of `properties.txt`.
+   2. If the patch adds the code to `properties.txt`, replace this table too (step 2). The number then goes back to its former value.
+   3. Otherwise, change the expected `unknown`. The application never takes such a property as a roll, even when its minimum and its maximum differ.
+   4. Name the code in [Properties that are never rolls](../functional/business-rules.md#properties-that-are-never-rolls).
 
 2. **Replace the tables** of `backend/crates/d2r-core/donnees/excel/` that changed, in the folder of each kind of game the patch changed ([Tables of each kind of game](#tables-of-each-kind-of-game)). Replace the strings of `donnees/strings/` together with them:
    - a new unique or set item needs its **name string** (`index` → `item-names.json`);
@@ -1168,7 +1265,18 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
 
 1. **Test first**:
    - in `backend/crates/d2r-save/src/codec_tables.rs`: extend `reads_the_item_bases_of_the_game_tables` with the new code and its expected `ItemBase` families (`ItemBase`: what reading must know about a base). Or extend `picks_the_tables_by_version`, which already checks that `wa1` (Old Book) exists only in 105;
-   - in `backend/crates/d2r-core/src/codec_tables.rs`: a test on `CodecTables::game(<kind>).item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`.
+   - in `backend/crates/d2r-core/src/codec_tables.rs`: a test on `CodecTables::game(<kind>).item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`;
+   - in the same file: the tests of the defense, the durability and the throw damage.
+
+     | New base | Test | What it holds |
+     |---|---|---|
+     | an armour | `reads_the_defense_range_of_the_game_tables` | its defense range |
+     | an armour | `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the number of armours of each kind of game |
+     | an armour or a weapon | `reads_the_durability_of_the_game_tables` | its durability |
+     | a base | `the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade` | which bases have a durability. Only Phase Blade has 0 |
+     | a weapon | `reads_the_throw_damage_of_the_game_tables` | its damage when thrown |
+     | a weapon | `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | the list of the thrown weapons |
+
 2. **Replace** `weapons.txt`, `armor.txt`, `misc.txt` and `itemtypes.txt` of `backend/crates/d2r-save/donnees/codec/105/` (whole files).
    - The `105/` folder serves every version from 104 on.
    - If the patch changed a width an older save of the same version relies on, it needs a new folder and a version split ([new-save-format.md](new-save-format.md)).
@@ -1231,7 +1339,7 @@ A stat read like the existing ones (an identifier, a layer, a value), and descri
    | is in a **description group** (`dgrp`) | check the group's function (see below) | `describe/stats.rs` |
    | changes the **character's statistics** (strength, dexterity, defense, resistances…) | check `d2r-core` `placement::attributes` and `statistics`, which read stats by identifier; see `calculation-engine.md` ("Active items", "Statistics of a wearer") | `d2r-core` `placement` |
 
-   - **Per level**: a stat per character level is recognised by its **name**. `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs`), with `op param` as the shift.
+   - **Per level**: a stat per character level is recognised by its **name**. `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs`), with `op param` as the shift. `per_level_rule` writes the rule. It assumes the description function 19 (`descfunc`) and the second text `increaseswithplaylevelX`. The test `every_stat_per_level_of_the_game_adds_its_value_over_a_power_of_two_at_each_level` checks both.
    - **Description group**: `groups` (`describe/stats.rs`) builds the lines of the description groups. It assumes that the group's function always gives a text (`.expect("text of a group")`). A group whose function can return `None` (13, 14) would panic.
 4. **Golden files**:
    - `describe/stats/en.json` and `fr.json` hold every identifier from 0 to 519 (`STAT_COUNT`, `backend/crates/d2r-core/tests/golden_describe_stats.rs`).
@@ -1247,18 +1355,23 @@ How a property line is built (`backend/crates/d2r-core/src/describe/`):
 
 ```mermaid
 flowchart LR
-  A[describe_stats] -->|special lines first| L[lines]
+  I[describe_stats] --> A[described_lines]
+  T[describe_rows] --> A
+  F[describe_reference] --> A
+  A -->|special lines first| L[lines]
   A -->|every other stat| B[stat_text]
-  B --> D[resolved_stat_text]
+  B -->|rule per level| P[per_level_rule]
+  P --> L
+  B -->|any other value| D[resolved_stat_text]
   D --> C[describe]
   C --> L
   L -->|sorted by decreasing descpriority| R[card]
 ```
 
-1. `describe_stats` (`stats.rs`):
+1. `described_lines` (`stats.rs`), for `describe_stats` (a saved item), `describe_rows` and `describe_reference` (a row of the tables, with ranges):
    1. merges the stats of identical identifier and layer;
    2. builds the special lines first:
-      - enhanced damage when minimum and maximum are equal;
+      - enhanced damage when minimum and maximum are always equal;
       - primary / secondary damage ranges;
       - the four elemental pairs;
       - poison spread over its length;
@@ -1267,8 +1380,9 @@ flowchart LR
    4. sorts the lines by decreasing `descpriority` (stable sort). The priorities are those of the kind of game of the save.
 2. `stat_text` (`stat.rs`):
    1. drops a stat without row or with `descfunc` 0;
-   2. applies the per-level value;
-   3. calls `resolved_stat_text`.
+   2. for a stat per level of a row of the tables, returns the text of `per_level_rule`. The next steps do not run;
+   3. for a stat per level of a saved item, computes the value at the level of the character;
+   4. calls `resolved_stat_text`.
 3. `resolved_stat_text` (`stat.rs`):
    1. chooses `descstrneg` for a negative value and `descstrpos` otherwise;
    2. calls `describe(func, key, str2, layer, value, language)`.

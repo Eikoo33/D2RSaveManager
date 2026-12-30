@@ -14,6 +14,8 @@ groma:
       file: frontend/src/components/settings/SettingsDialog.vue
     - scanner: vue
       file: frontend/src/components/settings/LogPanel.vue
+    - scanner: vue
+      file: frontend/src/components/settings/LogList.vue
   technology: Vue
 description: Edits the application settings
 ---

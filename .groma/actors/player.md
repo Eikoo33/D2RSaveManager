@@ -15,3 +15,4 @@ A Diablo II: Resurrected player on Windows who keeps many characters and mules. 
 | [Player](player.md "player") | [frontend/src/App.vue](../../frontend/src/App.vue) | Browses and manages saves | Web browser |
 | [Player](player.md "player") | [backend/crates/d2r-server/src/tray.rs](../../backend/crates/d2r-server/src/tray.rs) | Opens, rescans, backs up | Windows notification area |
 | [Player](player.md "player") | [Diablo II: Resurrected](../externals/diablo-ii-resurrected.md "diablo-ii-resurrected") | Plays characters | Game |
+| [Player](player.md "player") | [backend/crates/d2r-overlay/src/shortcut.rs](../../backend/crates/d2r-overlay/src/shortcut.rs) | Opens the overlay | Global shortcut |

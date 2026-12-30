@@ -45,7 +45,10 @@ The application opens in your browser, at http://127.0.0.1:8080/.
   - a click on a card opens the sheet of the character on the right. The cards then become a narrow list, with one row per character. ✕ closes the sheet and brings the cards back.
 - **Items tab:** the **Search** window on the left, with its filters, and the results on the right. The card of the item you click is at the right of the rows.
 - **Collection tab:** what you have found among the uniques, set items, runes and runewords of the game. The collections are on the left, the wall of every entry in the middle, the statistics on the right (see [Collection](#collection)).
-- **Transfer tab:** two sub-tabs, **Move** (two owners side by side, the move buffer between them, the favourites under them) and **Favourites** (your favourite lists of items).
+- **Transfer tab:** three sub-tabs:
+  - **Move**: two owners side by side, the move buffer between them, the favourites under them;
+  - **Favourites**: your favourite lists of items;
+  - **Sort out**: the copies that take up room for nothing, and the upgrades for what you wear (see [Sort out](#sort-out)).
 - **Backups tab:** one screen with four windows: the state of the backups, **Restore**, **History** and **Settings**.
 - **Scans tab:** the state of the scans and their history on the left, their settings on the right.
 - **Size:** the windows fill the height of the browser window. Each list scrolls inside its own window. On a large window, the whole interface is enlarged.
@@ -406,14 +409,22 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Full-text search** with filters (saves, quality, type, ethereal, in the move buffer, sockets, owner) and sorting. Copies of the same unique or set item are grouped on one row. So are the copies of a runeword made in the same kind of base: weapon, body armour, helm or shield.
 - **Full export of the inventory** from the Items tab, as CSV files (in a zip), JSON or an Excel workbook: every item of every character and stash, archived ones included, sorted into sheets by type.
 - **Status icons in the lists:** ethereal, sockets, resistances, damage, speeds, life, mana, gold and magic find… They let you compare charms and jewellery without opening their card. Each icon shows its number. Its meaning is written beside it when the row is wide enough, and always shows when you hover it. These words are in the item language.
-- **Card of an item:** its header shows the portrait of the owner. Beside it are the name of the item, its owner, its location and its size in the inventory. An archived owner also has the name of the archive folder. For an item of the shared stash, a chest replaces the portrait. The description comes under the header. The favourite lists that hold the item come next, then its set or its copies.
-- **Sets, uniques and runewords:** under a set item's card, every item of the set and who owns it. Under a unique, all its copies and where they are. Under a runeword, all its copies made in the same kind of base: a Phoenix made in a shield lists the other Phoenix shields, not a Phoenix made in a weapon.
+- **Card of an item:** its header shows the portrait of the owner. Beside it are the name of the item, its owner, its location and its size in the inventory. An archived owner also has the name of the archive folder. For an item of the shared stash, a chest replaces the portrait. The description comes under the header. The favourite lists that hold the item come next. The last part shows its copies, its rolls or its set. When the item has several of them, each one has its tab: **Copies**, **Rolls** and **Set**. When the item has only one, there is no tab. Its box shows directly. The tab you choose stays open for the next item that has it. In the **Transfer** tab, the card shows the rolls only. It shows neither the copies nor the set.
+- **Rolls:** some values of a unique, of a set item or of a runeword are not fixed. The game picks each one in a range. The box **Rolls** of the card lists them. A bar shows where each value stands. A full bar is the best value. The value and its range are beside the bar. Two words can take the place of the bar:
+  - **out of range**: the value is outside the current range of the game. The value and the range stay beside the word;
+  - **missing**: the item does not have the property. Only the range is beside the word.
+- **Sets, uniques and runewords:** two parts of the card concern them. In both, a mule has the badge **Mule** after its name.
+  - **Set**, for a set item, lists every item of the set and who owns it.
+  - **Copies** lists the copies of the item, and where they are:
+    - for a unique, all its copies;
+    - for a set item, all its copies, when you own it several times;
+    - for a runeword, all its copies made in the same kind of base. A Phoenix made in a shield lists the other Phoenix shields. It does not list a Phoenix made in a weapon.
 - **Navigation:** the underlined name of a character or of a stash is a link. It opens the sheet on the item concerned.
 
 
 ![The Items tab](images/user-guide/items.png)
 
-*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of the row of an item, the buffer button and the star of the favourite lists. The row of a group has neither, and a stack of runes or gems has no buffer button. The star is gold when the item is in a list. Aldur's Advance is in one: a small ★ also follows its name. The group of Andariel's Visage shows ★×2, because both copies are in a list. The menu of the lists is open on the star of Aldur's Advance.*
+*The Items tab: every item of every save, the filters on the left and the status icons in the rows. At the end of the row of an item, the buffer button and the star of the favourite lists. The row of a group has neither, and a stack of runes or gems has no buffer button. The star is gold when the item is in a list. Aldur's Stony Gaze is in one: a small ★ also follows its name. The group of Andariel's Visage shows ★×2, because both copies are in a list. The menu of the lists is open on the star of Aldur's Stony Gaze.*
 
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
@@ -440,6 +451,12 @@ The full, numbered list of requirements is in the [functional specification](fun
   - **Add to a list…** in the selection bar;
   - a box on the item card, which names its lists;
   - the Favourites panel of the Transfer tab.
+
+**Sort out**
+- **Not as good or the same:** you may own the same unique, set item or runeword several times. The application finds the copies that you do not need. You keep another one, as good or better.
+- **Upgrades:** it also finds the stored copies that are better than the one a character or a mercenary wears.
+- **Two cards side by side:** they show the two copies and highlight the lines that differ.
+- **Nothing moves by itself:** you choose what to do with each copy.
 
 **Collection**
 - **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one global collection per game mode.
@@ -558,7 +575,7 @@ Classic, the game without its expansions, is not supported: the application exis
 
 1. Read the mode shown in the header, written in full: for example **Reign of the Warlock · Softcore**.
 2. To see another mode, choose the kind of game and **Softcore** or **Hardcore** in the two selectors under it.
-3. Press **Switch**. Every tab then shows that mode: characters, shared stash, items, search, transfer, buffer, favourite lists.
+3. Press **Switch**. Every tab then shows that mode: characters, shared stash, items, search, transfer, buffer, favourite lists, copies to sort out.
 
 | What | Rule |
 |---|---|
@@ -592,6 +609,7 @@ Classic, the game without its expansions, is not supported: the application exis
 Every search ignores the accents and the capitals:
 - this search, in the Items tab;
 - **Add items**, in the favourite lists of the Transfer tab;
+- the search field of the **Sort out** sub-tab;
 - the filter of the characters;
 - the filter of the sheet of a character or of the shared stash;
 - **Find by name** in the Collection tab.
@@ -633,7 +651,7 @@ The search field is at the top of the **Search** window. Under it, the buttons o
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the four copies of the unique are grouped on one row. The header of the card shows the portrait of the owner. It also gives the item, its owner, its location and its size in the inventory. The description follows. The box **Favourite lists** names the two lists that hold the item: For Ilda and Magic find. The box **Copies** lists where each copy is.*
+*A search for "harlequin": the five copies of the unique are grouped on one row. The header of the card shows the portrait of the owner. It also gives the item, its owner, its location and its size in the inventory. The description follows. The box **Favourite lists** names the two lists that hold the item: For Valhara and Magic find. The box **Copies** lists where each copy is.*
 
 ### Exporting the inventory
 
@@ -662,12 +680,13 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
 - **Refusal:** the item stays where it was. The reason is written at the top of the window of the owner that refused, and **refused here** stands beside the title of the grid. The message stays until you close it with ✕, drop another item, or choose another owner on that side. When the game is running, the reason comes in an alert window instead.
-- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. For an item of the Favourites panel, it opens above the panel. So the other items stay in reach. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 0.5 second after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open.
+- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. For an item of the Favourites panel, it opens above the panel. So the other items stay in reach. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 0.5 second after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open. In a low window, the card may not have enough room. Its header then hides the portrait, the owner and the place, so that you can still read the item. They come back when there is room.
 - **Moving to the other side:** pick items of one owner only. A button then shows **Move to** and the name of the other owner. It opens **Move to…** on that other owner.
 
 **Buffer.** It keeps items aside to drop them later.
 
-- **Putting an item in it:** the buffer button at the end of the row of an item (sheets and Items tab) puts it in the buffer, or takes it out. In the Transfer tab, you can also drop an item on the buffer.
+- **Putting an item in it:** the buffer button at the end of the row of an item puts it in the buffer, or takes it out. In the Transfer tab, you can also drop an item on the buffer.
+- **Putting several items in it at once:** two buttons do it. **Put in the buffer** is for a [favourite list](#favourite-lists). **Put all in the buffer** is for the copies of the [Sort out](#sort-out) sub-tab.
 - **The item stays in its save** until you drag it from the buffer onto a grid.
 - **Taking out:** ✕ takes an item out of the buffer. **Empty the buffer** takes them all out, after a confirmation.
 - Runes, gems, potions and the other compact items have no buffer button: they only move inside their own save.
@@ -685,7 +704,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 ![The Transfer tab](images/user-guide/transfer.png)
 
-*The **Move** sub-tab of the Transfer tab: Eikar on the left, the mule MuleItemV on the right, and three items in the buffer between them. Magefist is picked: the selection bar is at the top. The Favourites panel, at the bottom, is open on the list "For Ilda", with the owner and the place of each item under its name. Two of its items are ticked for the buffer. The card of the hovered favourite floats over the windows, with the box of its lists. The items in a favourite list carry a small gold ★ on their image.*
+*The **Move** sub-tab of the Transfer tab: Eikar on the left, the mule MuleItemV on the right, and three items in the buffer between them. Magefist is picked: the selection bar is at the top. The Favourites panel, at the bottom, is open on the list "For Ilda", with the owner and the place of each item under its name. Two of its items are ticked for the buffer. The card of the hovered favourite floats over the windows, with the box of its lists and the box of its rolls. The items in a favourite list carry a small gold ★ on their image.*
 
 ![The Undo button after a move](images/user-guide/transfer-undo.png)
 
@@ -763,6 +782,87 @@ What happens then:
 
 *The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". Two items are ticked, and the button **Put in the buffer** gives their number. The card of the hovered Harlequin Crest of shared stash tab 5 floats beside its row.*
 
+### Sort out
+
+You may own the same item several times. Each copy takes up room. The **Sort out** sub-tab of the Transfer tab helps you choose which copies to keep.
+
+A **spare copy** is a copy that you do not need. You keep another copy of the same item. The copy you keep is as good or better on every value.
+
+The sub-tab looks at every character, mule and shared stash of the game mode shown. It looks in the archive folders too.
+
+**Nothing moves nor disappears by itself.** The application only shows the copies. You decide what to do with them.
+
+**Which copies are compared.** Only the uniques, the set items and the runewords are compared. Two copies are compared only when they are alike:
+
+- they have the same base;
+- they have the same number of sockets;
+- they are both ethereal, or neither is;
+- they differ only by their variable values. For example, two Hellfire Torches of different classes are not compared.
+
+**Which copies are never spare.**
+
+| Copy | Why |
+|---|---|
+| an item worn by a character that is not a mule, or by its mercenary, on either weapon set | it is in use |
+| a charm in the inventory of a character that is not a mule | it is in use |
+| a copy that is better than the other one on at least one value | you would lose that value |
+| a copy shown in the other window, **Upgrades** | you may want to wear it |
+| a copy with a rune, a gem or a jewel in a socket | it is worth more than its own values |
+| an item that is not identified | its values are not known yet |
+| a unique used by a quest, like the Horadric Staff | you need it for the quest |
+| an item on a corpse or on the mouse pointer | it is not stored |
+
+The runes of a runeword do not count as runes in a socket.
+
+What a mule or its mercenary wears counts as stored. So it can be spare. It takes no cell.
+
+An old copy of a character in an archive folder holds the same items as the character itself. Such an item counts once.
+
+**Searching.** Type in the field above the two windows. Both windows then show only the items found. The search is the one of the [Items tab](#searching-for-an-item). It looks at the copy of the row, not at the one it is compared with. Empty the field to see every row again.
+
+**The two windows.**
+
+- **Upgrades**, on the left: the stored copies that are better than the copy worn by a character or a mercenary.
+  - What a mule wears does not count as worn here.
+  - Each copy is better on at least one value and worse on none. When several copies are better, only the best ones are shown.
+  - The sockets do not count here. So look at what the worn item has in its sockets before you change it.
+- **Not as good or the same**, on the right: the spare copies. The title gives the number of cells to free. It counts only the cells of the rows shown.
+
+**A row.**
+
+- It gives the name of the copy, its owner and its place. A click on an owner opens the owner on the item.
+- Under them, two lines compare the copy with the other one: **Worn** and **This one** on the left, **This one** and **Kept** on the right. They show only the values that differ. The worse copy is in amber. The better one is in green. Two equal copies have one line, with **same values**.
+- A spare copy also gives the cells it takes in a grid.
+- The buffer button puts the copy in the buffer, or takes it out.
+
+**The two cards.** Hover a row to open the cards of its two copies, side by side. A band above each card names its copy:
+
+| Window | Card in amber | Card in green |
+|---|---|---|
+| **Upgrades** | **Worn** | **This one**, better |
+| **Not as good or the same** | **This one**, not as good | **Kept**, the best one |
+| **Not as good or the same**, when the values are equal | **This one**, the same | **Kept**, same values |
+
+- The lines that differ are highlighted. Each one gives the gap between the two copies: **▼ 5** on the amber card, **▲ 5** on the green one.
+- The same lines face each other on both cards.
+- Each card gives the owner and the place of its copy. The favourite lists and the rolls of the copy are under it.
+- The two cards act as one. They move, fold, close and are pinned together.
+- In a narrow window, one card is under the other.
+
+**Freeing the cells.**
+
+1. Click **Put all in the buffer**, under the right window. Every spare copy goes into the move buffer.
+   - With a search, only the rows shown go into the buffer. The button gives their number, for example **Put these 12 in the buffer**. For one row, it says **Put 1 copy in the buffer**.
+   - To take only some copies, use the buffer button of their rows.
+2. Read the result above the button. It gives the number of items put in the buffer, and the number of those already there. It also names the items left out, with the reason. It stays until you close it with ✕ or use the button again.
+3. Open the **Move** sub-tab and choose an owner, for example a mule. Drag the items from the buffer onto its grids. Their old cells are then free.
+
+The first two steps write nothing to the saves. So they work while the game is running. Quit the game before the third one.
+
+![The Sort out sub-tab](images/user-guide/spare-copies.png)
+
+*The **Sort out** sub-tab, with a Demon Limb of Mule-OneHand hovered. Its two cards are open. The amber card is the copy of the row. The green card is the copy to keep, in the personal stash of Valhara. Three lines differ. The largest gap is on the enhanced damage, 181% against 216%. On the left, Valhara stores an Andariel's Visage that is better than the one worn by the mercenary of Ilda. On the right, the Dwarf Star has the same values as the one that Picsou wears.*
+
 ### Collection
 
 The **Collection** tab follows what you have found among everything the game can drop or make: its uniques, set items, runes and runewords. Each game mode has its own global collection. The tab shows the one of the game mode shown (see [Game modes](#game-modes)). Each game mode can also have a [dated collection](#dated-collections), which counts only what you find after its start.
@@ -837,7 +937,9 @@ Click a found entry: its card opens beside its picture, over the wall.
 - **Its copies:** each copy in your saves, with its owner and where it lies; a copy set in a socket names the item that holds it. A click on a line opens the sheet of its owner on the item.
 - **No longer owned:** the card says that no copy is left in the saves.
 
-Drag the card by its top band to move it. Pin it to keep it open while you click another entry. ✕, Escape or a click elsewhere closes it. A click elsewhere leaves a pinned card open. A missing entry has no card.
+Drag the card by its top band to move it. Pin it to keep it open while you click another entry. ✕, Escape or a click elsewhere closes it. A click elsewhere leaves a pinned card open.
+
+A missing unique or set item has a card too. The card describes the item. A missing rune or runeword has no card.
 
 ![The detail of a found entry](images/user-guide/collection-entry.png)
 
@@ -1192,6 +1294,7 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `settings.json` | the settings |
 | `history/scans.json`, `history/backups.json` | scan history and backup history |
 | `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 older files kept), see [Logs](#logs) |
+| `logs/d2r-overlay.log` | log of the overlay, rolled the same way |
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer-<mode>.json` | the move buffer of a game mode (references to the items, never their content), one file per mode |
@@ -1239,8 +1342,9 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 |---|---|
 | the settings | the move buffer |
 | the collection, the dated collection and the trophies of each game mode | the versions set aside by the restores and the deletions |
-| the favourite lists | the logs |
+| the favourite lists | the log of the application |
 | the scan history and the backup history | your saves: they are covered by the backups |
+| the log of the overlay | |
 
 **To export:** click **Export the data…**. The browser downloads `d2r-save-manager-data-<date>-<time>.zip`.
 
@@ -1263,6 +1367,7 @@ The dated collections and the trophies of the file follow the rules of a [restor
 The message of the result gives what was written. For each game mode, it then gives what became of its dated collections and how many trophies were added. It stays on screen until you close it with ✕.
 
 - **No copy of what is replaced:** the files of the zip replace yours for good. Export your current data first if you may want them back. One exception: a dated collection in progress that the import replaces or ends is set aside in the `set-aside` folder of the data folder.
+- **The log of the overlay is only there to be read:** the import does not write it.
 - **What the zip does not hold is kept:** a list or a collection that is not in the file stays as it is.
 - **The setting Dated collections off:** the window and the message say nothing of the dated collections, nor of the trophies. The window still asks which ones you keep when needed.
 - **No restart:** the application reads the imported data at once, then scans the saves.
@@ -1284,12 +1389,19 @@ The application writes what it does to a log file: the scans, the backups, each 
 
 ![The Log tab of the Settings window](images/user-guide/log.png)
 
-*The Log tab of the Settings window: the last events, filtered by level and by category.*
+*The Log tab of the Settings window, on the log of the application: the last events, filtered by level and by category.*
+
+There are two logs, each in its sub-tab: **Application** and **Overlay**. The overlay is the window that the application shows above the game. Its log differs on two points:
+
+- its events have no category;
+- **Log level** has no effect on it. The overlay always writes the events from the level Information up.
+
+The points below describe the log of the application.
 
 - **Reading it.** Open ⚙ Settings, then the **Log** tab. It shows the last 200 events, the most recent on top, under the date of their day. Each row gives the time, the level, the category (scan, backup, git, move…) and the message. Errors are red and warnings yellow. A line above the table gives the number of events, errors and warnings shown. **Show more events**, under the oldest one, adds 200 events, up to 1,000. **Details** unfolds the rest of a long message, such as the error text of git.
 - **Filtering.** Choose a **Minimum level** or a **Category** above the table. **Refresh** reads the log again. The level filter shows the level chosen and the more serious ones, in the order Error > Warning > Information > Debug: "Warning and more serious" shows the warnings and the errors. It opens on the level written at present.
 - **Level written.** Under the filters, "Level written at present" recalls the log level of the General tab. **General** is a link to this setting. A filter entry marked "(not written at present)" is below it. Nothing new is written at that level: the filter only shows older lines, if any.
-- **Opening the files.** **Open the logs folder** opens the folder in the Explorer. The same button is in the **Data** tab, and the same entry in the menu of the notification-area icon.
+- **Opening the files.** **Open the logs folder** opens the folder in the Explorer. The folder holds both logs. The same button is in the **Data** tab, and the same entry in the menu of the notification-area icon.
 - **Choosing what is written.** **Log level** in the **General** tab: Error, Warning, Information (the default) or Debug. Debug also writes each request of the interface: keep it for a diagnosis. The change applies as soon as you save.
 - **Privacy.** The log stays on your machine. Your Windows user folder is written `%USERPROFILE%`, and the user name, password or token of a git address is never written. The names of your characters are written: check a log before sharing it.
 

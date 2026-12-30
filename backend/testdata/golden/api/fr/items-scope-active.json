@@ -19,6 +19,7 @@
       "entries": [
         {
           "key": "unique:82",
+          "catalogueKey": "unique:82",
           "items": [
             {
               "id": "35f5907b",
@@ -83,6 +84,7 @@
         },
         {
           "key": "item:73cc39c4",
+          "catalogueKey": null,
           "items": [
             {
               "id": "73cc39c4",
@@ -176,6 +178,7 @@
         },
         {
           "key": "item:39b77677",
+          "catalogueKey": null,
           "items": [
             {
               "id": "39b77677",
@@ -258,6 +261,7 @@
         },
         {
           "key": "item:234a10b6",
+          "catalogueKey": null,
           "items": [
             {
               "id": "234a10b6",
@@ -344,6 +348,7 @@
         },
         {
           "key": "set:65",
+          "catalogueKey": "set:65",
           "items": [
             {
               "id": "64efc75c",
@@ -375,6 +380,32 @@
                   "Regain d’endurance augmenté de 0% (Selon niv. du perso.)",
                   "Résistance au Froid : +20%",
                   "Résistance à la Foudre : +24%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": 115,
+                    "min": 75,
+                    "max": 125,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 20,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 4,
+                    "value": 24,
+                    "min": 15,
+                    "max": 25,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

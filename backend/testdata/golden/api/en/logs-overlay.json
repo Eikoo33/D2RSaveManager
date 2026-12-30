@@ -1,0 +1,44 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/logs",
+    "params": {
+      "level": "warn",
+      "source": "overlay"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "entries": [
+        {
+          "time": "2026-11-30 20:15:42.431",
+          "level": "WARN",
+          "category": "overlay",
+          "message": "Shortcut refused: taken",
+          "details": [
+            "by another program"
+          ]
+        }
+      ],
+      "categories": [
+        "app",
+        "archive",
+        "backup",
+        "collection",
+        "data",
+        "favourites",
+        "git",
+        "history",
+        "http",
+        "move",
+        "overlay",
+        "scan",
+        "server",
+        "settings"
+      ]
+    }
+  }
+}

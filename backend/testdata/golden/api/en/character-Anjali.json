@@ -71,6 +71,16 @@
               "Magic Damage Reduced by 1",
               "-1 to Light Radius"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 59,
+                "min": 50,
+                "max": 60,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -293,6 +303,24 @@
                 "value": 29
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 71,
+                "min": 50,
+                "max": 75,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 29,
+                "min": 15,
+                "max": 30,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -356,6 +384,24 @@
                 "stat": "magicFind",
                 "property": 3,
                 "value": 28
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 55,
+                "min": 50,
+                "max": 75,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 28,
+                "min": 15,
+                "max": 30,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -423,6 +469,24 @@
               "9% Life stolen per hit",
               "+20 to Strength",
               "+20 to Dexterity"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 192,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 9,
+                "min": 5,
+                "max": 9,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -659,6 +723,40 @@
               "Poison Resist +42%",
               "Repairs 1 durability in 20 seconds"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 170,
+                "min": 140,
+                "max": 170,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 42,
+                "min": 40,
+                "max": 70,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 15,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -831,6 +929,24 @@
               "9% Life stolen per hit",
               "+20 to Strength",
               "+20 to Dexterity"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 198,
+                "min": 150,
+                "max": 200,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 9,
+                "min": 5,
+                "max": 9,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1034,6 +1150,24 @@
                 "value": 40
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 15,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 185,
+                "min": 150,
+                "max": 250,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1154,6 +1288,16 @@
                 "stat": "allResist",
                 "property": 2,
                 "value": 29
+              }
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 29,
+                "min": 20,
+                "max": 30,
+                "inRange": true
               }
             ],
             "setBonuses": [],
@@ -1367,6 +1511,40 @@
               "+10 to Strength",
               "+6 Life after each Kill"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 120,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 9,
+                "min": 7,
+                "max": 10,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 6,
+                "min": 5,
+                "max": 10,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 10,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1428,6 +1606,16 @@
               "+20 to Vitality",
               "+10% to Maximum Lightning Resist",
               "+20 Lightning Absorb"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 183,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1600,6 +1788,24 @@
                 "value": 15
               }
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 12,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 15,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1653,6 +1859,16 @@
               "Monster Cold Immunity is Sundered",
               "Cold Resist -70%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": -70,
+                "min": -90,
+                "max": -70,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1705,6 +1921,16 @@
             "properties": [
               "Monster Lightning Immunity is Sundered",
               "Lightning Resist -70%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": -70,
+                "min": -90,
+                "max": -70,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -2840,6 +3066,16 @@
               "Increase Maximum Mana 5%",
               "Level 3 Venom (5/11 Charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 103,
+                "min": 90,
+                "max": 120,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -3419,6 +3655,40 @@
               "+3 to Blades of Ice (Assassin Only)",
               "Prevent Monster Heal"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 223,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 10,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 12,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 15,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [
               {
@@ -3589,6 +3859,40 @@
               "+2 to Cloak of Shadows (Assassin Only)",
               "+2 to Claws of Thunder (Assassin Only)",
               "Prevent Monster Heal"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 230,
+                "min": 200,
+                "max": 250,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 14,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 7,
+                "value": 8,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 6,
+                "value": 14,
+                "min": 8,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [

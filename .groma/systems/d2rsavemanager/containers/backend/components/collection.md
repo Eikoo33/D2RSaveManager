@@ -22,6 +22,14 @@ groma:
       file: backend/crates/d2r-app/src/collection/collection_dto.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/collection/collection_error_reports.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/catalogue_dto.rs
+      symbol: of
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/catalogue_search.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/collection/reference_item.rs
+      symbol: reference_item
   technology: Rust, crate d2r-app
 description: What the player has found among the uniques, set items, runes and runewords
 ---
@@ -37,3 +45,4 @@ Keeps one collection per game mode through the CollectionStore port: when it was
 | [backend/crates/d2r-app/src/collection/collection_service.rs](../../../../../../backend/crates/d2r-app/src/collection/collection_service.rs) | [backend/crates/d2r-save/src/chronicle.rs](../../../../../../backend/crates/d2r-save/src/chronicle.rs) | Takes the Chronicle finds | Rust |
 | [backend/crates/d2r-app/src/collection/collection_view.rs](../../../../../../backend/crates/d2r-app/src/collection/collection_view.rs) | [backend/crates/d2r-core/src/chronicle_sources.rs](../../../../../../backend/crates/d2r-core/src/chronicle_sources.rs) | Names what dropped a find | Rust |
 | [backend/crates/d2r-app/src/collection/collection_view.rs](../../../../../../backend/crates/d2r-app/src/collection/collection_view.rs) | [backend/crates/d2r-core/src/codec_tables.rs](../../../../../../backend/crates/d2r-core/src/codec_tables.rs) | Sorts entries by type | Rust |
+| [backend/crates/d2r-app/src/collection/reference_item.rs](../../../../../../backend/crates/d2r-app/src/collection/reference_item.rs) | [backend/crates/d2r-core/src/describe/reference.rs](../../../../../../backend/crates/d2r-core/src/describe/reference.rs) | Describes an unowned item | Rust |

@@ -14,7 +14,7 @@ use tokio::net::windows::named_pipe::ServerOptions;
 use crate::single_instance;
 
 /// The error of a pipe whose instances are all taken.
-const ERROR_PIPE_BUSY: i32 = 231;
+pub(crate) const ERROR_PIPE_BUSY: i32 = 231;
 
 /// Start of the names of the pipes of the backends.
 const PIPE_PREFIX: &str = r"\\.\pipe\d2r-save-manager-";
@@ -27,6 +27,12 @@ pub fn pipe_name(data_dir: &Path) -> io::Result<String> {
 
 /// The name of the pipe of the folder whose canonical path is `canonical`.
 fn name_of(canonical: &Path) -> String {
+    format!("{PIPE_PREFIX}{}", hash_of(canonical))
+}
+
+/// What tells the pipes of the folder whose canonical path is `canonical` from those of the
+/// other folders, at the end of their names.
+pub(crate) fn hash_of(canonical: &Path) -> String {
     // FNV-1a rather than the hasher of the standard library, whose result may change with
     // the compiler: an executable must find the pipe of a backend of another build
     let hash = canonical
@@ -36,7 +42,7 @@ fn name_of(canonical: &Path) -> String {
         .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
             (hash ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3)
         });
-    format!("{PIPE_PREFIX}{hash:016x}")
+    format!("{hash:016x}")
 }
 
 /// Completes when `--quit` connects to the pipe of `data_dir`, which the backend running on

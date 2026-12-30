@@ -263,6 +263,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 30,
+          "min": 20,
+          "place": "properties",
+          "value": 24
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1143,6 +1153,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 3,
+          "max": 120,
+          "min": 90,
+          "place": "properties",
+          "value": 101
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,
@@ -1190,6 +1210,16 @@
       "qualityLabel": "Unique",
       "quantity": null,
       "requiredClass": null,
+      "rolls": [
+        {
+          "inRange": true,
+          "line": 0,
+          "max": 200,
+          "min": 160,
+          "place": "properties",
+          "value": 171
+        }
+      ],
       "runeword": false,
       "setBonuses": [],
       "setItemId": null,

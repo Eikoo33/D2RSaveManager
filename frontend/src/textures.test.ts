@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import ViewSelector from './components/common/ViewSelector.vue'
 import main from './main.ts?raw'
+import overlay from './overlay.ts?raw'
 import base from './style.css?raw'
 import css from './textures.css?raw'
 
@@ -34,10 +35,12 @@ const rules = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, bod
 /** rules that draw a background on an element, hovered or pressed included */
 const painting = rules.filter(({ body }) => /(?:^|[;\s])background(?:-image)?:/.test(body))
 
-/** texts of the backgrounds that the layer gives to an element */
-const paint = (element: Element) =>
+/** texts of the backgrounds that the layer gives to an element, or to its layer `::before` */
+const paint = (element: Element, pseudo: '' | '::before' = '') =>
   painting
-    .filter(({ selector }) => element.matches(selector.replace(/:hover|:active|:not\(:disabled\)/g, '')))
+    .filter(({ selector }) => (selector.match(/::[\w-]+$/)?.[0] ?? '') === pseudo)
+    .map(({ selector, body }) => ({ selector: selector.replace(/::[\w-]+$|:hover|:active|:not\(:disabled\)/g, ''), body }))
+    .filter(({ selector }) => element.matches(selector))
     .map(({ body }) => body)
     .join('\n')
 
@@ -64,8 +67,11 @@ describe('tiles of the texture layer', () => {
     expect([...new Set(used)].sort()).toEqual(tiles.map((tile) => `./assets/textures/${tile}`).sort())
   })
 
-  it('is read right after the shared style sheet, whose rules it completes', () => {
-    expect(main).toMatch(/import '\.\/style\.css'\nimport '\.\/textures\.css'\n/)
+  it.each([
+    ['the application', main],
+    ['the overlay', overlay],
+  ])('is read by %s right after the shared style sheet, whose rules it completes', (_name, entry) => {
+    expect(entry).toMatch(/import '\.\/style\.css'\nimport '\.\/textures\.css'\n/)
   })
 
   it('never follows the size of the window', () => {
@@ -132,6 +138,12 @@ describe('textured elements', () => {
     ],
     ['the top edge of a block of the character sheet', '<div class="panel" data-it></div>', 'gold-trim'],
     ['a floating collection entry', '<div class="entry-detail floats" data-it></div>', 'stone-page'],
+    ['a row of "Sort out"', '<div class="spare-view"><ul><li class="entry" data-it></li></ul></div>', 'stone-button'],
+    ['the band and the head of the overlay', '<div class="overlay-texture metal" data-it></div>', 'metal-worn'],
+    ['their bottom edge', '<div class="overlay-texture metal" data-it></div>', 'gold-trim'],
+    ['the panel of the overlay', '<div class="overlay-texture stone" data-it></div>', 'stone-window'],
+    ['the head of a card of the overlay', '<div class="overlay-texture ornament" data-it></div>', 'band-ornament'],
+    ['a card of the overlay', '<div class="overlay-texture dark-stone" data-it></div>', 'stone-page'],
     ['an item of the buffer', '<ul class="tile-grid"><li data-it></li></ul>', 'stone-button'],
     ['an item of "Move to…"', '<label class="item-frame" data-it></label>', 'stone-button'],
     [
@@ -184,9 +196,11 @@ describe('textured elements', () => {
       'a ticked item, in the open favourite list',
       '<div class="favourites-view"><ul class="entries"><li class="picked" data-it></li></ul></div>',
     ],
+    ['the row shown in "Sort out"', '<div class="spare-view"><ul><li class="entry shown" data-it></li></ul></div>'],
     ['a result of "Add items"', '<div class="favourites-view"><ul><li class="result" data-it></li></ul></div>'],
     ['a field', '<input type="text" data-it>'],
     ['a list to choose from', '<select data-it></select>'],
+    ['the band of the overlay itself, under its texture', '<button class="overlay-band" data-it></button>'],
   ])('leaves %s without texture', (_name, html) => {
     expect(paint(sample(html))).toBe('')
   })
@@ -223,6 +237,72 @@ describe('textured elements', () => {
 
 /** declarations of the rule of the layer whose selector is exactly `selector` */
 const rule = (selector: string) => rules.find((r) => r.selector === selector)?.body ?? ''
+
+// the texture of a surface of the overlay is on a layer of its own, which alone takes the opacity: a background of the
+// surface itself would hide the game
+describe('surfaces of the overlay', () => {
+  it('leaves the surface itself without a background, whatever its look', () => {
+    expect(rule('#app .overlay-surface')).toContain('background: none;')
+  })
+
+  it('leaves every icon button of a head without a plate, hovered too, the cross of a card included', () => {
+    expect(files['./components/overlay/OverlaySurface.vue']).toMatch(
+      /\n\.overlay-head :deep\(button\.ghost:hover:not\(:disabled\)\) \{\s*border-color: transparent;\s*background: none;/,
+    )
+  })
+
+  it('reads one opacity: on the layer of a texture, on the plate of a button and in the veil', () => {
+    const uses = Object.entries(files).filter(([, text]) => text.includes('var(--overlay-opacity)'))
+    expect(uses.map(([path]) => path)).toEqual(['./components/overlay/OverlayTexture.vue'])
+    expect(files['./components/overlay/OverlayTexture.vue']).toContain('\n  opacity: var(--overlay-opacity);')
+    expect(base).not.toContain('--overlay-opacity')
+    const reading = rules.filter(({ body }) => body.includes('var(--overlay-opacity)'))
+    expect(reading.map(({ selector }) => selector.replace(/:not\((?!\.views).*\)/, ''))).toEqual([
+      '#app .overlay-surface',
+      '#app .overlay-surface :not(.views) > :is(button, a.button)::before',
+      '#app .overlay-pair .card-block::before',
+    ])
+    expect(reading[0].body).toContain(
+      '--overlay-veil: color-mix(in srgb, var(--well) calc(var(--overlay-opacity) * 70%), transparent);',
+    )
+    for (const { body } of reading.slice(1)) expect(body).toMatch(/\sopacity: var\(--overlay-opacity\);/)
+  })
+
+  it('lays the dark stone of a pair on a layer of each block, under its texts; its title bands have none', () => {
+    const block = rule('#app .overlay-pair .card-block')
+    for (const line of ['position: relative;', 'isolation: isolate;', 'background: none;', 'box-shadow: none;'])
+      expect(block).toContain(line)
+    expect(rule('#app .overlay-pair .card-block::before')).toContain('textures/stone-page.webp')
+    const band = rule('#app .overlay-pair :is(.card-band, .description > .where)')
+    expect(band).toMatch(/background: none;\s*box-shadow: none;\s*text-shadow: inherit;/)
+    // their lower edge is no longer the gold strip
+    expect(rule('#app .overlay-pair .card-band')).toContain('border-bottom: 1px solid var(--gold-deep);')
+    expect(files['./components/overlay/OverlayCardActions.vue']).toMatch(
+      /:deep\(\.card-band\) \{\s*border-bottom: 1px solid var\(--gold-deep\);\s*background: none;\s*box-shadow: none;\s*text-shadow: inherit;/,
+    )
+  })
+
+  const surface = (html: string) => sample(`<section class="overlay-surface"><div>${html}</div></section>`)
+
+  it.each(['<button data-it></button>', '<button class="small" data-it></button>', '<a class="button" data-it></a>'])(
+    'lays the plate of %s on a layer of its own, that takes the opacity',
+    (html) => {
+      const button = surface(html)
+      // the last rule wins: it has the weight of the one of the application, and comes after it
+      expect(paint(button)).toMatch(/background: none;\s*$/)
+      expect(paint(button, '::before')).toContain('textures/stone-button.')
+      expect(paint(sample(html), '::before')).toBe('')
+    },
+  )
+
+  it('leaves flat, in the overlay too, the buttons without a plate in the application', () => {
+    const lists = rules
+      .filter(({ selector }) => selector.includes(':is(button, a.button):not([role'))
+      .map(({ selector }) => selector.match(/:not\((\[role[^)]*)\)/)![1])
+    expect(lists).toHaveLength(3)
+    expect(new Set(lists).size).toBe(1)
+  })
+})
 
 describe('states and sizes of the textured elements', () => {
   it('sinks a pressed button: darker stone, a shade instead of the light of its edges', () => {
@@ -263,7 +343,7 @@ describe('states and sizes of the textured elements', () => {
 
 describe('tiles of the items of the Transfer tab', () => {
   const TILES =
-    '#app .tile-grid > li:not(.shown, .picked), #app .item-frame, #app .favourites-view .entries > li:not(.shown, .picked)'
+    '#app .tile-grid > li:not(.shown, .picked), #app .item-frame, #app .favourites-view .entries > li:not(.shown, .picked), #app .spare-view .entry:not(.shown)'
 
 
   it('darkens the stone of the buttons under the texts, more towards the bottom', () => {

@@ -11,6 +11,8 @@ import { stubResizeObserver } from './resizeObserver.fixture'
 let origin: Element | null = null
 /** window above which the cards open, none by default */
 let above: Element | undefined
+/** the page never scrolls as a whole */
+let still: boolean
 
 /**
  * page of buttons that open a card each, without a bar above the cards; its cards are plain boxes with the buttons and
@@ -25,6 +27,7 @@ const Page = defineComponent({
       opener,
       above: () => above,
       keep: '.opener',
+      still,
     })
     return { ...floating, ids: Array.from({ length: 12 }, (_, i) => `i${i + 1}`) }
   },
@@ -51,6 +54,7 @@ beforeEach(() => {
   config.settings = null
   origin = null
   above = undefined
+  still = false
 })
 afterEach(() => {
   config.settings = null
@@ -544,6 +548,8 @@ describe('floating cards: place', () => {
     it('opens on the floor, and grows upwards only', async () => {
       await page(['i1'])
       expect(placeAbove('i1')).toEqual(['100px', '300px', '500px'])
+      // for the shared rules that share this height out among the blocks of the card
+      expect(card('i1').style.getPropertyValue('--card-limit')).toBe('500px')
       await grow('i1', 350, resized)
       expect(placeAbove('i1')).toEqual(['100px', '150px', '500px'])
     })
@@ -576,6 +582,90 @@ describe('floating cards: place', () => {
       expect(placeAbove('i1')).toEqual(['100px', '350px', '500px'])
       await grow('i1', 200, resized)
       expect(place('i1')).toEqual(['100px', '300px'])
+    })
+  })
+
+  describe('in a low space of a page that never scrolls', () => {
+    let resized: (el: Element) => void
+    let windowTop: number
+    const short = (id: string) => card(id).getAttribute('short') === 'true'
+
+    /** the cards open above a window, in a space of 300 px, less than the one that a band with its lines asks for */
+    beforeEach(() => {
+      resized = stubResizeObserver().resized
+      still = true
+      openerTop = 400
+      windowTop = 310
+      above = document.createElement('div')
+      above.getBoundingClientRect = () => new DOMRect(0, windowTop, 1000, 150)
+    })
+    /** the space above the window changes, and the height of the card with it */
+    async function space(w: Awaited<ReturnType<typeof page>>, to: number, cardHeight = to) {
+      windowTop = to + 10
+      w.vm.follow()
+      await flushPromises()
+      await grow('i1', cardHeight, resized)
+    }
+
+    it('shortens the band of a card that does not fit, and leaves it to a card that fits', async () => {
+      await page(['i1'])
+      expect(short('i1')).toBe(false)
+      await grow('i1', 300, resized)
+      expect(short('i1')).toBe(true)
+    })
+
+    it('is short at its opening', async () => {
+      height = 300
+      await page(['i1'])
+      expect(short('i1')).toBe(true)
+    })
+
+    it('stays short when its band leaves it lower, and comes down to the window', async () => {
+      await page(['i1'])
+      vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+        if (this.matches('.card-column')) return new DOMRect(0, 0, 300, this.hasAttribute('short') ? 220 : height)
+        return this.matches('.opener') ? new DOMRect(openerLeft, openerTop, 40, 40) : new DOMRect()
+      })
+      await grow('i1', 300, resized)
+      expect(place('i1')).toEqual(['100px', '80px'])
+      resized(card('i1'))
+      await flushPromises()
+      expect(short('i1')).toBe(true)
+      expect(place('i1')).toEqual(['100px', '80px'])
+    })
+
+    it('has its whole band again from 420 px', async () => {
+      height = 300
+      const w = await page(['i1'])
+      await space(w, 419)
+      expect(short('i1')).toBe(true)
+      await space(w, 420)
+      expect(short('i1')).toBe(false)
+      await space(w, 250)
+      expect(short('i1')).toBe(true)
+    })
+
+    it('counts the space of the page for a card beside its item, moved or not', async () => {
+      above = undefined
+      vi.stubGlobal('innerHeight', 350)
+      const w = await page(['i1'])
+      w.vm.cards[0].offset.value = { x: 5, y: 5 }
+      await grow('i1', 350, resized)
+      expect(short('i1')).toBe(true)
+    })
+
+    it('does not count the height of 0 of a tab that goes away', async () => {
+      await page(['i1'])
+      windowTop = 0
+      await grow('i1', 0, resized)
+      expect(short('i1')).toBe(false)
+    })
+
+    it('leaves the band whole on a page that scrolls', async () => {
+      still = false
+      height = 300
+      await page(['i1'])
+      expect(short('i1')).toBe(false)
     })
   })
 

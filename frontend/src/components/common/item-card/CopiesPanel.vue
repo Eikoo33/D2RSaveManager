@@ -5,15 +5,16 @@ import BandCount from './BandCount.vue'
 import CopyList from './CopyList.vue'
 
 /**
- * Block of the copies of an item (unique, runeword) under its card: the header (its title, the number of copies,
- * `count` for a screen reader), the sentence `only` when it is the only one, then the copies (`CopyList`). `note` goes
- * before the number. `info` is null as long as the answer is not there.
+ * Block of the copies of an item (unique, runeword, piece of a set) under its card: the header (its title, the number
+ * of copies, `count` for a screen reader), the sentence `only` when it is the only one, then the copies (`CopyList`).
+ * `note` goes before the number. `info` is null as long as the answer is not there.
  */
 defineProps<{
   loading: boolean
   info: { owners: SetOwner[] } | null
   count: string
-  only: string
+  /** nothing for a piece of a set, whose single copy has no block */
+  only?: string
   note?: string
   itemId?: string
   readOnly?: boolean

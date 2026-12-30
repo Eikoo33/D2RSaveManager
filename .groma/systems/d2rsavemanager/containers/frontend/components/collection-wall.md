@@ -20,6 +20,8 @@ groma:
       file: frontend/src/components/collection/NotOwnedMark.vue
     - scanner: vue
       file: frontend/src/components/common/item-list/CollectionPicture.vue
+    - scanner: vue
+      file: frontend/src/components/collection/CollectionReferenceCard.vue
   technology: Vue
 description: Every entry of the collection as a tile, found or missing, and where a found item is
 ---
@@ -34,3 +36,4 @@ Draws the tree of the collection, category, family, type and tier, each group wi
 | [frontend/src/components/CollectionTile.vue](../../../../../../frontend/src/components/CollectionTile.vue) | [frontend/src/itemTypeIcons.ts](../../../../../../frontend/src/itemTypeIcons.ts) | Draws the picture of an entry | TypeScript |
 | [frontend/src/components/collection/CollectionEntryDetail.vue](../../../../../../frontend/src/components/collection/CollectionEntryDetail.vue) | [frontend/src/components/common/owner/OwnerLink.vue](../../../../../../frontend/src/components/common/owner/OwnerLink.vue) | Opens the owner of a copy | Vue |
 | [frontend/src/components/collection/CollectionTile.vue](../../../../../../frontend/src/components/collection/CollectionTile.vue) | [frontend/src/itemTypeIcons.ts](../../../../../../frontend/src/itemTypeIcons.ts) | Draws the picture of an entry | TypeScript |
+| [frontend/src/components/collection/CollectionReferenceCard.vue](../../../../../../frontend/src/components/collection/CollectionReferenceCard.vue) | [frontend/src/components/common/item-card/ReferenceItemText.vue](../../../../../../frontend/src/components/common/item-card/ReferenceItemText.vue) | Shows the reference text | Vue |

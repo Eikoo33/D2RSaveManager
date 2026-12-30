@@ -1,0 +1,88 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reference",
+    "params": {
+      "key": "unique:281"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "unique:281",
+      "name": "Revanche du Titan",
+      "baseName": "Javelot de cérémonie",
+      "code": "ama",
+      "category": "weap",
+      "categoryLabel": "Armes",
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "tier": "exceptional",
+      "uniqueId": 281,
+      "setItemId": null,
+      "setKey": null,
+      "invWidth": 1,
+      "invHeight": 3,
+      "requiredClass": {
+        "id": 0,
+        "name": "Amazone"
+      },
+      "levelReq": 42,
+      "strengthReq": 25,
+      "dexterityReq": 109,
+      "defense": null,
+      "oneHandDamage": {
+        "min": 18,
+        "max": 35
+      },
+      "twoHandDamage": null,
+      "throwDamage": {
+        "min": 18,
+        "max": 54
+      },
+      "maxDurability": 6,
+      "sockets": null,
+      "ethereal": false,
+      "properties": [
+        {
+          "text": "+2 au javelot et à la lance (Amazone uniquement)"
+        },
+        {
+          "text": "+2 aux niv. de compétence de l’Amazone"
+        },
+        {
+          "text": "+30% à la Marche/Course"
+        },
+        {
+          "text": "+(150-200)% de dégâts supplémentaires",
+          "min": 150,
+          "max": 200
+        },
+        {
+          "text": "Ajoute 25 à 50 pts de dégâts"
+        },
+        {
+          "text": "(5-9)% de vie volée à chaque coup",
+          "min": 5,
+          "max": 9
+        },
+        {
+          "text": "+20 à la Force"
+        },
+        {
+          "text": "+20 à la Dextérité"
+        },
+        {
+          "text": "Quantité maximale augmentée"
+        },
+        {
+          "text": "Auto-approvisionnement"
+        }
+      ],
+      "setBonuses": [],
+      "undescribed": 0
+    }
+  }
+}

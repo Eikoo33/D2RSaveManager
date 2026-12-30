@@ -10,6 +10,28 @@ use crate::settings::log_level::LogLevel;
 /// Number of entries asked for: from 1 to 1000, 200 when none is asked for.
 pub type LogLineCount = PageSize<1000, 200>;
 
+/// The process whose logs are read, each one writing its own files.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum LogSource {
+    /// The backend.
+    #[default]
+    Application,
+    /// The overlay above the game.
+    Overlay,
+}
+
+impl LogSource {
+    /// The source whose key in the API is exactly `key` (`application` or `overlay`), none for
+    /// any other text.
+    pub fn from_key(key: &str) -> Option<LogSource> {
+        match key {
+            "application" => Some(LogSource::Application),
+            "overlay" => Some(LogSource::Overlay),
+            _ => None,
+        }
+    }
+}
+
 /// The entries asked for.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LogQuery {
@@ -19,6 +41,8 @@ pub struct LogQuery {
     pub level: Option<LogLevel>,
     /// The only category kept, exactly; none = every category.
     pub category: Option<String>,
+    /// The process whose logs are read.
+    pub source: LogSource,
 }
 
 impl LogQuery {
@@ -35,11 +59,14 @@ impl LogQuery {
 /// The last `query.lines` entries of `files` that pass the filters of `query`, from the oldest
 /// to the most recent, and every category of the logs. An entry is a dated line and its
 /// further lines; a further line at the start of a file, before any dated line, is left out.
+/// The current file can be missing; the rolled ones are read up to the first missing number.
 pub fn recent_logs(files: &impl LogFiles, query: &LogQuery) -> RecentLogs {
     let wanted = query.lines.get() as usize;
     // the most recent first
     let mut kept: Vec<LogEntry> = Vec::new();
-    for lines in (0..).map_while(|number| files.lines(number)) {
+    // the current file is missing for an instant, while its process renames it `.1`
+    let rolled = (1..).map_while(|number| files.lines(number));
+    for lines in files.lines(0).into_iter().chain(rolled) {
         let missing = wanted - kept.len();
         kept.extend(
             entries_of(&lines)
@@ -79,7 +106,7 @@ fn entries_of(lines: &[String]) -> Vec<LogEntry> {
 mod tests {
     use d2r_test_tag::tag;
 
-    use super::{LogLineCount, LogQuery, recent_logs};
+    use super::{LogLineCount, LogQuery, LogSource, recent_logs};
     use crate::logs::log_line::categories;
     use crate::logs::logs_dto::LogEntry;
     use crate::settings::log_level::LogLevel;
@@ -125,6 +152,19 @@ mod tests {
             lines: LogLineCount::new(count).expect("a count"),
             ..LogQuery::default()
         }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_source_is_read_from_its_exact_key() {
+        assert_eq!(
+            LogSource::from_key("application"),
+            Some(LogSource::Application)
+        );
+        assert_eq!(LogSource::from_key("overlay"), Some(LogSource::Overlay));
+        assert_eq!(LogSource::from_key("Overlay"), None);
+        assert_eq!(LogSource::from_key(""), None);
+        assert_eq!(LogSource::default(), LogSource::Application);
     }
 
     #[tag(unit)]
@@ -194,6 +234,21 @@ mod tests {
             messages(&files, &last(10)),
             ["oldest", "old", "first rolled", "rolled", "current"]
         );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_rolled_files_are_read_up_to_the_first_missing_one_while_the_current_one_is_renamed() {
+        struct Renamed;
+        impl crate::logs::log_files::LogFiles for Renamed {
+            fn lines(&self, number: usize) -> Option<Vec<String>> {
+                let exists = [1, 2, 4].contains(&number);
+                exists.then(|| vec![dated(1, "INFO", "scan", &format!("file {number}"))])
+            }
+        }
+        let read = recent_logs(&Renamed, &LogQuery::default());
+        let messages: Vec<String> = read.entries.into_iter().map(|e| e.message).collect();
+        assert_eq!(messages, ["file 2", "file 1"]);
     }
 
     #[tag(unit)]

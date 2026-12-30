@@ -104,6 +104,8 @@ describe('errors', { tags: ['unit'] }, () => {
 describe('routes', { tags: ['unit'] }, () => {
   it.each([
     ['status', () => api.status(), 'GET', '/api/status', undefined],
+    ['spare', () => api.spare(), 'GET', '/api/spare', undefined],
+    ['itemIds', () => api.itemIds('ber|jah é'), 'GET', '/api/items/ids?q=ber%7Cjah%20%C3%A9', undefined],
     ['rescan', () => api.rescan(), 'POST', '/api/rescan', undefined],
     ['settings', () => api.settings(), 'GET', '/api/settings', undefined],
     ['saveSettings', () => api.saveSettings({ muleRegex: '^M' }), 'PUT', '/api/settings', { muleRegex: '^M' }],
@@ -314,7 +316,7 @@ describe('routes', { tags: ['unit'] }, () => {
       },
     ],
     [
-      'previewItemMoveSeries (emplacements)',
+      'previewItemMoveSeries (slots)',
       () => api.previewItemMoveSeries({ owner: '/Bob', place: 'equipped', slot: 4 }, [{ itemId: '/Azula#3', slot: 1 }]),
       'POST',
       '/api/items/move/preview-series',
@@ -343,10 +345,17 @@ describe('routes', { tags: ['unit'] }, () => {
     ['clearBuffer', () => api.clearBuffer(), 'DELETE', '/api/buffer', undefined],
     ['logs', () => api.logs(), 'GET', '/api/logs', undefined],
     [
-      'logs (filtres)',
+      'logs (filters)',
       () => api.logs({ level: 'warn', category: 'git & co', lines: 400 }),
       'GET',
       '/api/logs?level=warn&category=git%20%26%20co&lines=400',
+      undefined,
+    ],
+    [
+      'logs (of the overlay)',
+      () => api.logs({ source: 'overlay', level: 'info', lines: 200 }),
+      'GET',
+      '/api/logs?source=overlay&level=info&lines=200',
       undefined,
     ],
     ['openLogFolder', () => api.openLogFolder(), 'POST', '/api/logs/open-folder', undefined],
@@ -402,6 +411,8 @@ describe('routes', { tags: ['unit'] }, () => {
     ['startDatedCollection', () => api.startDatedCollection(), 'POST', '/api/collection/dated', undefined],
     ['deleteDatedCollection', () => api.deleteDatedCollection(), 'DELETE', '/api/collection/dated', undefined],
     ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
+    ['catalogue', () => api.catalogue('jah|"mal rune"'), 'GET', '/api/catalogue?q=jah%7C%22mal%20rune%22', undefined],
+    ['reference', () => api.reference('unique:7'), 'GET', '/api/reference?key=unique%3A7', undefined],
     ['collectionCopies', () => api.collectionCopies(), 'GET', '/api/collection/copies', undefined],
     [
       'restoreCollection',

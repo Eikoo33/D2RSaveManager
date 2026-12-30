@@ -18,6 +18,7 @@
       "entries": [
         {
           "key": "set:45",
+          "catalogueKey": "set:45",
           "items": [
             {
               "id": "92bc330d",
@@ -80,6 +81,7 @@
         },
         {
           "key": "runeword:eternity:weap",
+          "catalogueKey": "runeword:eternity",
           "items": [
             {
               "id": "00000000",
@@ -124,6 +126,16 @@
                   "Regenerate Mana 16%",
                   "Cannot Be Frozen",
                   "30% Better Chance of Getting Magic Items"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 386,
+                    "min": 300,
+                    "max": 390,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -325,6 +337,7 @@
         },
         {
           "key": "runeword:ice:weap",
+          "catalogueKey": "runeword:ice",
           "items": [
             {
               "id": "/Lydia#86b96c3e",
@@ -366,6 +379,24 @@
                   "7% Life stolen per hit",
                   "+20% Deadly Strike",
                   "293% Extra Gold from Monsters (Based on Character Level)"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 192,
+                    "min": 140,
+                    "max": 210,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 28,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [
@@ -571,6 +602,24 @@
                   "+20% Deadly Strike",
                   "293% Extra Gold from Monsters (Based on Character Level)"
                 ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 5,
+                    "value": 192,
+                    "min": 140,
+                    "max": 210,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 7,
+                    "value": 28,
+                    "min": 25,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [
                   {
@@ -738,6 +787,7 @@
         },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#114",
+          "catalogueKey": "rune:r31",
           "items": [
             {
               "id": "/ModernSharedStashSoftCoreV2.d2i#114",

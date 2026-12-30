@@ -1,0 +1,69 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/reference",
+    "params": {
+      "key": "unique:251"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "key": "unique:251",
+      "name": "Bravoure d’Arkaine",
+      "baseName": "Peau de Balrog",
+      "code": "upl",
+      "category": "tors",
+      "categoryLabel": "Armures de corps",
+      "quality": "unique",
+      "qualityLabel": "Unique",
+      "tier": "elite",
+      "uniqueId": 251,
+      "setItemId": null,
+      "setKey": null,
+      "invWidth": 2,
+      "invHeight": 3,
+      "requiredClass": null,
+      "levelReq": 85,
+      "strengthReq": 165,
+      "dexterityReq": null,
+      "defense": {
+        "min": 410,
+        "max": 517
+      },
+      "oneHandDamage": null,
+      "twoHandDamage": null,
+      "throwDamage": null,
+      "maxDurability": 30,
+      "sockets": null,
+      "ethereal": false,
+      "properties": [
+        {
+          "text": "+(1-2) à toutes les compétences",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "text": "Récupération très rapide après un coup : +30%"
+        },
+        {
+          "text": "Défense augmentée de +(150-180)%",
+          "min": 150,
+          "max": 180
+        },
+        {
+          "text": "+0,5 à la Vitalité par niveau"
+        },
+        {
+          "text": "Dégâts réduits de (10-15)",
+          "min": 10,
+          "max": 15
+        }
+      ],
+      "setBonuses": [],
+      "undescribed": 0
+    }
+  }
+}

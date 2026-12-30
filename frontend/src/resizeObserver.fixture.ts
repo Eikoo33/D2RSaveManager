@@ -18,6 +18,10 @@ export function stubResizeObserver() {
         const elements = observed.get(this as unknown as ResizeObserver)?.elements ?? []
         observed.set(this as unknown as ResizeObserver, { elements: [...elements, el], tell: this.tell })
       }
+      unobserve(el: Element) {
+        const own = observed.get(this as unknown as ResizeObserver)!
+        own.elements = own.elements.filter((other) => other !== el)
+      }
       disconnect() {
         observed.delete(this as unknown as ResizeObserver)
       }

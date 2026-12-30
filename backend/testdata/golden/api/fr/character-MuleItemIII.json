@@ -70,6 +70,24 @@
               "Dégâts magiques réduits de 11",
               "Répare 1 pts de durabilité en 5 s"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 7,
+                "max": 12,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 131,
+                "min": 100,
+                "max": 150,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -129,6 +147,16 @@
               "Immobilise l’adversaire +3",
               "Résistance au Froid : +50%",
               "+2 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 80,
+                "min": 70,
+                "max": 90,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -193,6 +221,16 @@
               "Résistance à la Foudre : +25%",
               "Niveau 15 Nova (14/80 charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 192,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -253,6 +291,16 @@
               "+35% de chances d’attaque perforante",
               "+87% de dégâts supplémentaires",
               "+15 aux points de vie"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 87,
+                "min": 60,
+                "max": 100,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -319,6 +367,16 @@
               "Niveau 10 Trait sacré (36/100 charges)",
               "Niveau 12 Tempête de feu (37/60 charges)",
               "Conditions requises : -60%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 13,
+                "min": 12,
+                "max": 15,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -438,6 +496,16 @@
               "+24 d’Endurance maximale",
               "Diminue de moitié la durée d’Immobilisation"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 24,
+                "min": 15,
+                "max": 25,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": "The Disciple",
@@ -496,6 +564,16 @@
               "Dégâts contre les démons : +200%",
               "+200 au score d’attaque contre les démons",
               "+15 points de vie après chaque démon tué"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 25,
+                "min": 20,
+                "max": 25,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -562,6 +640,48 @@
               "15% de mana volé à chaque coup",
               "+46 à toutes les résistances"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 213,
+                "min": 190,
+                "max": 240,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 15,
+                "min": 10,
+                "max": 15,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 5,
+                "value": 46,
+                "min": 40,
+                "max": 50,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 1,
+                "min": 1,
+                "max": 2,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -623,6 +743,16 @@
               "Résistance au Froid : +15%",
               "Ne peut pas être gelé"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 83,
+                "min": 80,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -680,6 +810,32 @@
               "+25 aux points de vie",
               "Dégâts réduits de 17",
               "Dégâts magiques réduits de 12"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 4,
+                "value": 12,
+                "min": 10,
+                "max": 16,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 17,
+                "min": 15,
+                "max": 20,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 88,
+                "min": 50,
+                "max": 100,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -739,6 +895,16 @@
               "+10 à toutes les résistances",
               "Dégâts réduits de 2",
               "+50% des dégâts subis sont soustraits au mana"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 47,
+                "min": 30,
+                "max": 50,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -800,6 +966,16 @@
               "+15 à toutes les résistances",
               "Dégâts réduits de 3",
               "+3 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 75,
+                "min": 60,
+                "max": 100,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -864,6 +1040,32 @@
               "+12 à la Dextérité",
               "+8 à la Vitalité"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 207,
+                "min": 250,
+                "max": 300,
+                "inRange": false
+              },
+              {
+                "place": "properties",
+                "value": null,
+                "min": 2,
+                "max": 5,
+                "inRange": false,
+                "text": "+2 à Zèle (Paladin uniquement)"
+              },
+              {
+                "place": "properties",
+                "value": null,
+                "min": 100,
+                "max": 125,
+                "inRange": false,
+                "text": "+100 au score d’attaque"
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -925,6 +1127,16 @@
               "+30% de chances de blessures ouvertes",
               "+5 à l’Énergie",
               "+20 à toutes les résistances"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 88,
+                "min": 50,
+                "max": 90,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1111,6 +1323,16 @@
               "+10 à toutes les résistances",
               "+3 à la portée lumineuse"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 88,
+                "min": 70,
+                "max": 100,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1170,6 +1392,16 @@
               "+10 à la Dextérité",
               "Dégâts réduits de 3",
               "L’adversaire subit des dégâts de 8"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 96,
+                "min": 80,
+                "max": 100,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1288,6 +1520,16 @@
               "Résistance au Froid : +35%",
               "Niveau 5 Explosion macabre (17/40 charges)"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 2,
+                "value": 179,
+                "min": 150,
+                "max": 180,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1346,6 +1588,24 @@
               "11% de mana volé à chaque coup",
               "+25 au Mana",
               "+4 à la portée lumineuse"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 10,
+                "max": 13,
+                "inRange": true
+              },
+              {
+                "place": "properties",
+                "line": 0,
+                "value": 60,
+                "min": 50,
+                "max": 80,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1410,6 +1670,16 @@
               "+15% au max. de résistance au Froid",
               "Résistance au Froid : +15%"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 160,
+                "min": 160,
+                "max": 200,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1470,6 +1740,16 @@
               "+50 au score d’attaque",
               "+38 pts de dégâts de Poison en 3 s",
               "Résistance au Poison : +50%"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 133,
+                "min": 75,
+                "max": 150,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1533,6 +1813,16 @@
               "+10 à la défense",
               "+40 aux points de vie"
             ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 3,
+                "value": 11,
+                "min": 10,
+                "max": 20,
+                "inRange": true
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1590,6 +1880,16 @@
               "50% de bonus au score d’attaque",
               "+3 à la Force",
               "+3 à la Dextérité"
+            ],
+            "rolls": [
+              {
+                "place": "properties",
+                "line": 1,
+                "value": 62,
+                "min": 60,
+                "max": 70,
+                "inRange": true
+              }
             ],
             "setBonuses": [],
             "socketed": [],

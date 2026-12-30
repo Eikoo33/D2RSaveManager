@@ -6,6 +6,7 @@ import {
   api,
   type DescribedItem,
   type GameMode,
+  type ItemGroup,
   type ItemPage,
   type ItemRecord,
   type Status,
@@ -14,12 +15,14 @@ import { store } from '../../../store'
 import ButtonIcon from '../../common/ButtonIcon.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 
-const page = (over: Partial<ItemPage> = {}): ItemPage => ({
+/** the picker does not use the entry of the catalogue of a group: `entries` leave it out */
+type Entries = { entries?: Omit<ItemGroup, 'catalogueKey'>[] }
+const page = ({ entries = [], ...over }: Omit<Partial<ItemPage>, 'entries'> & Entries = {}): ItemPage => ({
   total: 0,
   entryTotal: 0,
   page: 0,
   size: 20,
-  entries: [],
+  entries: entries.map((group) => ({ catalogueKey: null, ...group })),
   categories: [],
   qualities: [],
   owners: [],

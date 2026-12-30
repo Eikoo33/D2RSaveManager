@@ -30,6 +30,8 @@ use d2r_app::scan::search_index::{IndexedItem, ItemPageSize, ItemQuery, Scope, S
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::TimeOfDay;
+use d2r_app::settings::overlay_place::OverlayPlace;
+use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
@@ -302,6 +304,10 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.dated_collections = false;
     app.settings.game_mode_locked = true;
     app.settings.max_floating_cards = 6;
+    app.settings.overlay_opacity = 80;
+    app.settings.overlay_start_with_game = false;
+    app.settings.overlay_place = OverlayPlace::Left;
+    app.settings.overlay_shortcut = OverlayShortcut::parse("Ctrl+Tab").unwrap();
     app.settings_version = 3;
     app.saves_dir_imposed = true;
     let answer = get(&Arc::new(app), "/api/settings").await;
@@ -309,7 +315,7 @@ async fn the_settings_are_served_as_they_are() {
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"maxFloatingCards":6,"settingsVersion":3}"#
+        r#"{"savesDir":"C:/saves","savesDirImposed":true,"language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"datedCollections":false,"logLevel":"info","gameKind":"rotw","hardcore":false,"gameModeLocked":true,"maxFloatingCards":6,"overlayOpacity":80,"overlayStartWithGame":false,"overlayPlace":"left","overlayShortcut":"Ctrl+Tab","settingsVersion":3}"#
     );
 }
 
@@ -585,6 +591,38 @@ async fn a_unique_is_found_by_its_number() {
 
 #[tag(unit)]
 #[tokio::test]
+async fn the_spare_items_are_read_with_the_mules_of_the_settings() {
+    let mut snapshot = snapshot_in(Language::En);
+    let copy = |owner: &str, number| {
+        let mut copy = item(owner, number);
+        copy.record.item.unique_id = Some(275);
+        copy.record.item.identified = true;
+        copy.record.item.category = Category::Charm;
+        copy.record.location = Location::Inventory;
+        copy
+    };
+    snapshot.items = vec![
+        copy("/Lydia", 0),
+        copy("/MuleItemV", 0),
+        copy("/MuleItemV", 1),
+    ];
+    let answer = get(&app_with(Language::En, snapshot), "/api/spare").await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.body["better"], json!([]));
+    assert_eq!(answer.body["spare"][0]["copy"]["id"], "/MuleItemV#0");
+    assert_eq!(answer.body["spare"][0]["kept"]["id"], "/Lydia#0");
+    assert_eq!(answer.body["spare"][1]["copy"]["id"], "/MuleItemV#1");
+    assert_eq!(answer.body["cells"], 2);
+    let empty = app_with(Language::En, snapshot_in(Language::En));
+    assert_eq!(
+        get(&empty, "/api/spare").await.text(),
+        r#"{"better":[],"spare":[],"cells":0}"#
+    );
+}
+
+#[tag(unit)]
+#[tokio::test]
 async fn an_unknown_unique_is_not_found_in_the_interface_language() {
     // goldens `api/en|fr/error-unique-unknown.json`
     for (language, message) in [
@@ -785,7 +823,6 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
     let mut snapshot = snapshot_in(Language::En);
     snapshot.items = searched_items();
     let app = app_with(Language::En, snapshot);
-    let items = searched_items();
     let default = ItemQuery {
         page: 0,
         size: item_page_size(100),
@@ -819,6 +856,14 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
             "quality=unique",
             ItemQuery {
                 quality: text("unique"),
+                ..default.clone()
+            },
+        ),
+        (
+            "category=ring,char&quality=unique,normal",
+            ItemQuery {
+                category: text("ring,char"),
+                quality: text("unique,normal"),
                 ..default.clone()
             },
         ),
@@ -858,6 +903,13 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
             },
         ),
         (
+            "key=item:/Aaron%231",
+            ItemQuery {
+                key: text("item:/Aaron#1"),
+                ..default.clone()
+            },
+        ),
+        (
             "sort=owner",
             ItemQuery {
                 sort: Sort::Owner,
@@ -887,23 +939,47 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
             },
         ),
     ];
-    let unfiltered = serde_json::to_value(search_items(&items, &default)).unwrap();
+    let unfiltered = serde_json::to_value(search_items(&app.snapshot, &default)).unwrap();
     assert_eq!(get(&app, "/api/items").await.body, unfiltered);
     for (query, expected) in cases {
         let answer = get(&app, &format!("/api/items?{query}")).await;
         assert_eq!(answer.status, 200, "{query}");
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
-        let expected = serde_json::to_value(search_items(&items, &expected)).unwrap();
+        let expected = serde_json::to_value(search_items(&app.snapshot, &expected)).unwrap();
         assert_eq!(answer.body, expected, "{query}");
         assert_ne!(answer.body, unfiltered, "{query} changes nothing");
     }
-    // unknown scope and sort: all the items, by name; empty page and size: their defaults
-    let lenient = "/api/items?scope=nope&sort=nope&page=&size=";
+    // unknown scope and sort: all the items, by name; empty key, page and size: their defaults
+    let lenient = "/api/items?scope=nope&sort=nope&key=&page=&size=";
     assert_eq!(get(&app, lenient).await.body, unfiltered);
     // a negative minimum of sockets keeps every item, like none
     for min in ["-2", "0"] {
         let answer = get(&app, &format!("/api/items?minSockets={min}")).await;
         assert_eq!(answer.body, unfiltered, "minSockets={min}");
+    }
+}
+
+#[tag(unit)]
+#[tokio::test]
+async fn the_ids_of_the_items_found_by_a_text_are_read_in_the_order_of_the_scan() {
+    let mut snapshot = snapshot_in(Language::En);
+    snapshot.items = searched_items();
+    let app = app_with(Language::En, snapshot);
+    let everything = r#"["/Aaron#0","/Aaron#1","/Zoe#0","Archive/Zoe#0"]"#;
+    for (query, ids) in [
+        ("", everything),
+        ("?q=", everything),
+        ("?q=%20%20", everything),
+        ("?q=zoe", r#"["/Zoe#0","Archive/Zoe#0"]"#),
+        ("?q=zoe%20-ethereal", r#"["Archive/Zoe#0"]"#),
+        ("?q=zzzzzz", "[]"),
+        // the text is the only parameter: neither a filter nor a page
+        ("?ethereal=maybe&page=1&size=1", everything),
+    ] {
+        let answer = get(&app, &format!("/api/items/ids{query}")).await;
+        assert_eq!(answer.status, 200, "{query}");
+        assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+        assert_eq!(answer.text(), ids, "{query}");
     }
 }
 
@@ -970,7 +1046,6 @@ fn app_with_buffer(buffer: BufferListing) -> Arc<FakeApp> {
 #[tokio::test]
 async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_them() {
     let app = app_with_buffer(buffer_of(&["/Aaron#1", "Archive/Zoe#0", "/Nobody#3"]));
-    let items = searched_items();
     let buffered = |q: Option<&str>| ItemQuery {
         q: q.map(str::to_owned),
         ids: Some(
@@ -984,11 +1059,12 @@ async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_th
     };
     let answer = get(&app, "/api/items?buffered=true").await;
     assert_eq!(answer.status, 200);
-    let expected = serde_json::to_value(search_items(&items, &buffered(None))).unwrap();
+    let expected = serde_json::to_value(search_items(&app.snapshot, &buffered(None))).unwrap();
     assert_eq!(answer.body, expected);
     assert_eq!(answer.body["total"], 2);
     let answer = get(&app, "/api/items?q=r09&buffered=true").await;
-    let expected = serde_json::to_value(search_items(&items, &buffered(Some("r09")))).unwrap();
+    let expected =
+        serde_json::to_value(search_items(&app.snapshot, &buffered(Some("r09")))).unwrap();
     assert_eq!(answer.body, expected);
     assert_eq!(answer.body["total"], 1);
     assert_eq!(
@@ -1002,7 +1078,7 @@ async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_th
 async fn without_buffered_the_buffer_is_neither_read_nor_used() {
     let app = app_with_buffer(buffer_of(&["/Aaron#1"]));
     let all = serde_json::to_value(search_items(
-        &searched_items(),
+        &app.snapshot,
         &ItemQuery {
             page: 0,
             size: item_page_size(100),
@@ -1570,7 +1646,7 @@ type ContractRequest = (
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = filled_app();
-    let requests: [ContractRequest; 30] = [
+    let requests: [ContractRequest; 33] = [
         ("GET", "/api/status", &[]),
         ("GET", "/api/settings", &[]),
         ("GET", "/api/scans", &[("page", "-1"), ("size", "500")]),
@@ -1608,8 +1684,11 @@ async fn the_answers_respect_the_contract() {
         ("GET", "/api/unique", &[("id", "abc")]),
         ("GET", "/api/set", &[("key", "Immortal King")]),
         ("GET", "/api/set", &[("key", "Nope")]),
+        ("GET", "/api/spare", &[]),
         ("GET", "/api/items", &[("q", "rune"), ("size", "2")]),
         ("GET", "/api/items", &[("ethereal", "maybe")]),
+        ("GET", "/api/items/ids", &[("q", "rune")]),
+        ("GET", "/api/items/ids", &[]),
         ("GET", "/api/nope", &[]),
         ("DELETE", "/api/characters", &[]),
         ("GET", "/api/stash", &[]),

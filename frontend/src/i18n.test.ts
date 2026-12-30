@@ -7,6 +7,7 @@ import {
   formatDay,
   formatDays,
   formatDayOf,
+  formatHour,
   formatTime,
   formatDuration,
   formatNumber,
@@ -118,6 +119,19 @@ describe('translations', () => {
   })
 })
 
+// the player is offline: nobody receives a copy
+describe('texts about the copies', () => {
+  it.each([
+    ['en', /give away|\btrad(e|ed|ing)\b|\bsell|\bsold\b|part with/i],
+    ['fr', /\bdonner|échang|\bvend/i],
+    // `exchange`: the two weapons that the character sheet swaps, no item leaves
+  ])('never speak of giving, selling nor trading them: %s', (language, words) => {
+    settings(language)
+    const keys = Object.keys(LANGUAGES.en.messages) as Key[]
+    expect(keys.filter((key) => !key.startsWith('exchange.') && words.test(t(key)))).toEqual([])
+  })
+})
+
 /** `{name}` parameters of a text, sorted */
 const params = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
@@ -189,9 +203,11 @@ describe('formats', () => {
     const ms = new Date(2026, 11, 7, 15, 4, 9).getTime()
     settings('fr')
     expect(formatTime(ms)).toBe('15:04:09')
+    expect(formatHour(ms)).toBe('15:04')
     expect(formatDayOf(ms)).toBe('07/12/2026')
     settings('en')
     expect(formatTime(ms)).toBe('03:04:09 PM')
+    expect(formatHour(ms)).toBe('03:04 PM')
     expect(formatDayOf(ms)).toBe('12/07/2026')
   })
 

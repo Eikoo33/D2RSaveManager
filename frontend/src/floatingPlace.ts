@@ -41,9 +41,13 @@ const highest = ({ room, ceiling }: Pick<FloatingMeasures, 'room' | 'ceiling'>) 
 const lowest = ({ room, floor }: Pick<FloatingMeasures, 'room' | 'floor'>) =>
   Math.min(room.bottom, floor ?? room.bottom)
 
+/** height of the space where a card can be, whatever its own height */
+export const freeHeight = (measures: Pick<FloatingMeasures, 'room' | 'ceiling' | 'floor'>) =>
+  lowest(measures) - highest(measures)
+
 /** height limit of a card that has a floor: the whole space above it; none for the others */
 const heightLimit = (measures: Pick<FloatingMeasures, 'room' | 'ceiling' | 'floor'>) =>
-  measures.floor === undefined ? {} : { maxHeight: `${lowest(measures) - highest(measures)}px` }
+  measures.floor === undefined ? {} : { maxHeight: `${freeHeight(measures)}px` }
 
 /**
  * Opening place of a floating card, as the style of the card: on the right of its anchor and level with its top, on the

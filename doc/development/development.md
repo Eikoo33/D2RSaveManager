@@ -35,9 +35,10 @@ Each new feature is developed on its own branch `feature/<short-name>`, created 
 The licence notice is generated from `backend/`:
 
 ```bash
-cargo.exe about generate --manifest-path crates/d2r-server/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
+cargo.exe about generate --manifest-path crates/d2r-overlay/Cargo.toml --locked --fail about.hbs -o THIRD-PARTY-LICENSES.html
 ```
 
+- The command starts from the crate `d2r-overlay`. This crate depends on `d2r-server`. The notice therefore covers both delivered executables.
 - `THIRD-PARTY-LICENSES.html` is a generated file, not versioned.
 - The accepted licences of `backend/about.toml` are exactly the `allow` list of `backend/deny.toml`.
 
@@ -47,6 +48,7 @@ cargo.exe about generate --manifest-path crates/d2r-server/Cargo.toml --locked -
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
 cd /mnt/c/dev/D2RSaveManager/backend
 cargo.exe build --release -p d2r-server   # target/release/d2r-server.exe and d2r-save-manager.exe
+cargo.exe build --release -p d2r-overlay  # target/release/d2r-overlay.exe
 cargo.exe test --workspace            # tests
 cargo.exe test -p xtask ledger        # one crate, one filter
 cargo.exe xtask verify                # all the gates, slow (coverage and mutations): what counts (see testing.md)
@@ -57,7 +59,7 @@ cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledg
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://127.0.0.1:18192
-                                      # the 135 GET of the golden files sent to two servers, first gap per request
+                                      # the 156 GET of the golden files sent to two servers, first gap per request
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
@@ -67,7 +69,7 @@ cargo.exe test --workspace __unit     # the tests of one type: __unit, __integra
 cd frontend && npm test               # Vitest tests
 cd frontend && npx vitest run --tagsFilter unit   # the tests of one type: unit, component or integration
 cd frontend && npm run test:coverage  # + coverage and gate (coverage-ledger.txt)
-cd frontend && npm run build          # vue-tsc --noEmit then vite build (frontend/dist/)
+cd frontend && npm run build          # vue-tsc --noEmit, then vite build of the application and of the overlay page (frontend/dist/)
 ```
 
 Validation reference ([`ENF-08`](../functional/functional-specification.md#enf-08)): in the real saves, 89 characters and 3,412 items are read without error. This measurement is not the one of the reference figures in [Measuring a real scan](#measuring-a-real-scan).
@@ -124,12 +126,12 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 240 of the index (135 GET and 105 writes), in the order of the index.
+1. **The golden requests**: the 261 of the index (156 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
-   - None of these eleven is a GET. So 229 requests are sent: the 135 GET and 94 writes.
+   - None of these eleven is a GET. So 250 requests are sent: the 156 GET and 94 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
    - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
    - Among the requests sent, the start and the deletion of a dated collection write in the data folder of each server. The deletion sets the file aside there.
@@ -139,7 +141,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 135 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
+3. **The 156 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 
@@ -215,16 +217,17 @@ Reference figures, on a copy of real saves (99 save files, characters and shared
 
 ### Lints
 
-The lints are those of the workspace (`backend/Cargo.toml`), inherited by every crate through `lints.workspace = true`. The clippy gate turns every warning into an error (`-D warnings`).
+The lints are those of the workspace (`backend/Cargo.toml`). Every crate inherits them through `lints.workspace = true`, except `d2r-overlay`. The clippy gate turns every warning into an error (`-D warnings`).
 
 | Lint | What it requires |
 |---|---|
-| `unsafe_code = "forbid"` | no `unsafe` code |
+| `unsafe_code = "forbid"` | no `unsafe` code. `d2r-overlay` has `"deny"` instead |
 | `clippy::all` | the default clippy lints |
 | `unreachable_pub` (a lint of rustc) | an item that is not reachable from outside its crate is written `pub(crate)` or `pub(super)` |
 | `clippy::cast_possible_truncation` | no `as` that may truncate |
 
 - `cargo.exe clippy --fix --allow-no-vcs --workspace --all-targets` rewrites the `unreachable_pub` findings. `--allow-no-vcs` is needed in a git worktree, which cargo does not recognise as a repository.
+- `d2r-overlay` writes the same lints in its own `Cargo.toml`. A module cannot lower `forbid`, but it can lower `deny`. The module `win32` lowers it with `#![allow(unsafe_code)]`. When you add a lint to the workspace, add it there too.
 - Instead of a truncating `as`:
   - a number of bits read from a save goes through `BitReader::read_bits_u8::<N>` or `read_bits_u16::<N>` of `d2r-save`. `BitReader` is the bit reader of the save format. The bound of these reads is checked at compile time;
   - elsewhere, `From` / `try_from`.
@@ -248,9 +251,13 @@ What they do, in order:
 | `D2R_PORT` | the port, 8080 by default |
 | `D2R_SAVES_DIR` | the saves folder |
 | extra arguments | passed to the server |
+| `D2R_OVERLAY=1` | `start.sh` only: it also builds `d2r-overlay.exe` and copies it into `.run/` |
 
 - To run it on a copy: `./start.sh --d2r.settings-file='C:\tmp\settings.json' --d2r.tray=false`, with `D2R_PORT` and `D2R_SAVES_DIR`.
 - Ctrl+C stops it.
+- `start-overlay.sh` (from WSL) runs `start.sh` with `D2R_OVERLAY=1`. The server then finds the overlay beside it and starts it with the game. It takes the same variables and arguments.
+- `start.sh` alone removes the `d2r-overlay.exe` left in `.run/`. The server then runs without the overlay.
+- With `--d2r.tray=false`, the server never starts the overlay, even with `start-overlay.sh`.
 - If the application already runs on the same data folder, its interface opens instead.
 - `start.sh` finds Node.js in `~/.local/opt/node-v*` and `cargo.exe` in the Windows profile.
 - `node_modules` is platform-specific: Linux from WSL, Windows from `start.cmd`.
@@ -289,26 +296,119 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 ### Size of the JavaScript files
 
-`npm run build` lists `index.html` and every file of `frontend/dist/assets/`. It gives the size of each file. For the JavaScript files, the style sheets and `index.html`, it also gives the size once compressed (`gzip`). It gives no compressed size for the images and the fonts.
+`npm run build` runs [two builds](../technical/frontend.md#build-of-the-overlay-page). The first one builds the application. The second one builds the overlay. Each build lists its page (`index.html` or `overlay.html`) and its files of `frontend/dist/assets/`. It gives the size of each file. It also gives the compressed size (`gzip`) of the JavaScript files, the style sheets and the page. It gives no compressed size for the images and the fonts.
 
 - Each tab and the character sheet have a file of their own (see [Views loaded on demand](../technical/frontend.md#views-loaded-on-demand)).
-- Vite warns when a JavaScript file is over 500 kB: `Some chunks are larger than 500 kB after minification`. The build must not print this warning.
+- Vite warns when a JavaScript file is over 500 kB: `Some chunks are larger than 500 kB after minification`. Neither build may print this warning.
 - Do not raise the limit (`build.chunkSizeWarningLimit`). Load the new view on demand instead. To do so, add it to `frontend/src/views.ts`.
 - When a file loaded at the start imports a view directly, the view is loaded at the start again. Vite then warns that the dynamic import of the view has no effect.
 
-The page loads two JavaScript files at the start: `index-*.js` and `ButtonIcon-*.js`. The others are loaded with the views.
+The page of the application loads two JavaScript files at the start: `index-*.js` and `ButtonIcon-*.js`. The browser loads the others with the views.
 
-A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `itemTypeIcons-*.js` mostly holds the addresses of the item images.
+A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `ItemPicture-*.js` mostly holds the addresses of the item images.
 
 The main files, for reference:
 
 | File | Holds | Size |
 |---|---|---|
-| `ButtonIcon-*.js` | Vue, the texts of the interface, the code shared by the whole application | 213 kB |
-| `CharacterDetail-*.js` | the character sheet | 93 kB |
+| `ButtonIcon-*.js` | Vue, the texts of the interface, the code shared by the whole application | 229 kB |
+| `CharacterDetail-*.js` | the character sheet | 92 kB |
+| `TransferView-*.js` | the largest tab | 53 kB |
 | `index-*.js` | the header, the settings, the dialogs | 52 kB |
-| `itemTypeIcons-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 51 kB |
-| `TransferView-*.js` | the largest tab | 37 kB |
+| `ItemPicture-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder, the drag and the buttons of the cards | 49 kB |
+
+The page of the overlay loads one JavaScript file, `overlay-*.js`. This file holds Vue, the texts and all the views of the overlay. Its size is 351 kB.
+
+### Page of the overlay in a browser
+
+The overlay has its own page, `overlay.html`. `npm run build` writes it in `frontend/dist/`, beside `index.html`. The backend serves it without a route of its own.
+
+Open it in an ordinary browser:
+
+| Server | Address |
+|---|---|
+| the backend, with `--d2r.web-dir` | `http://127.0.0.1:<port>/overlay.html` |
+| the Vite development server | `http://localhost:5173/overlay.html` |
+
+An ordinary browser does not have the windows of the overlay. The [fake shell](../technical/frontend.md#fake-shell) replaces them. The page shows the band until the command `/quit`. The search or the settings open under the band. The cards open beside the search or the settings.
+
+| Action | What happens |
+|---|---|
+| a click on the band | the panel opens on its last view: the search or the settings |
+| a click on a result, or Enter on the chosen result | its card opens beside the panel |
+| a click on another result | its card takes the place of the last card that is not pinned. When every card is pinned, one more card opens |
+| the pin of a card | the card is pinned, or no longer pinned |
+| the ✕ of a card | this card closes. Its row in the search is no longer chosen |
+| a drag of the head of a card | nothing. Only the real window moves |
+| the command `/close` | the cards that are not pinned close |
+| the command `/quit` | everything disappears, the band included. Reload the page to start again |
+| a second click on the band | the panel folds. The cards that are not pinned close. The arrow of the band points down again |
+| a change in the settings of the overlay | it is saved. The fake shell takes the new shortcut at once. It never refuses it |
+| Escape | the same as a second click on the band |
+
+While the panel is folded, a pinned card stays in view, without its buttons. The mouse does not reach it.
+
+The backend gives the real state of the game. The dot of the band follows it.
+
+A card is never higher than the page. To see it scroll, make the browser window lower. The copies scroll first, then the description.
+
+These addresses open the page on a view: `overlay.html#/panel`, `#/settings`, `#/card/<key>`, `#/card/<key>/pinned`, `#/card/<key>/copy/<id>`, `#/card/<key>/copy/<id>/pinned`, `#/card/<key>/copy/<id>/with/spare%3A<id of the other copy>` and `#/copies/<key>`. They are useful to take a screenshot.
+
+The page has no background of its own. The browser shows its default colour behind the surfaces.
+
+### Running the overlay
+
+`d2r-overlay.exe` opens the overlay above the other windows. Its panel takes the keyboard. If someone plays on the machine, start it only with their agreement.
+
+1. Build it: `cargo.exe build --release -p d2r-overlay`.
+2. Start a backend with a compiled front end (`--d2r.web-dir`), on a copy of the saves (see [Running without touching the real saves](#running-without-touching-the-real-saves)).
+3. Start the overlay with the same settings file and the same port:
+
+   ```bash
+   target/release/d2r-overlay.exe --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192
+   ```
+
+4. Stop it: `taskkill.exe /IM d2r-overlay.exe`. This asks its windows to close, and the overlay then stops.
+
+The application can also start and stop it, with the game or from the menu of its icon (see [When the overlay runs](../design/overlay-study.md#when-the-overlay-runs)). The application takes the `d2r-overlay.exe` of its own folder. For a local build, this folder is `target/release/`. The application looks for this program once, when it starts. Build the overlay before you start the application.
+
+A backend started with `--d2r.tray=false` never starts the overlay. Without this property, a test server opens it with the game when both conditions are met:
+
+- [`overlayStartWithGame`](../technical/configuration.md#overlaystartwithgame) is `true`, its default value;
+- `d2r-overlay.exe` is beside the executable of the server.
+
+The end of the backend also ends the overlay:
+
+- an overlay started by the application ends at once, with the application;
+- an overlay started by hand stops by itself, about 20 s later.
+
+Without any backend, an overlay started by hand stops about 20 s after its start. It shows nothing in that case, because its band waits for the settings.
+
+The overlay reads these properties, or their variables, as the backend does:
+
+- `--d2r.address`
+- `--d2r.port`
+- `--d2r.settings-file`
+- `--d2r.log.max-size-mb`
+- `--d2r.log.max-files`
+
+An invalid value of another property of the backend also stops the overlay.
+
+| Point | Detail |
+|---|---|
+| log | `logs/d2r-overlay.log`, in the folder of the settings file |
+| second start | a second overlay on the same data folder ends at once. The log says so |
+| shortcut | the one of the settings, Ctrl + Space by default. No other program receives it while the overlay runs. Without a backend, the overlay has no shortcut |
+| need | WebView2. Windows 11 has it |
+| folding | the panel folds by itself when the game takes the foreground. It stays open when another application takes it, a terminal for example (see [Automatic folding](../design/overlay-study.md#automatic-folding)). A pinned card stays on the screen |
+| place | the one of the settings, the centre of the top edge by default. The band shows only once the overlay has read it (see [Place on the top edge](../design/overlay-study.md#place-on-the-top-edge)) |
+| screen | the overlay goes to the screen of the game when it starts, just before its band shows for the first time and when its panel opens. Without the game, it uses the main screen. A pinned card goes with it, at the same place (see [Screen of the overlay](../design/overlay-study.md#screen-of-the-overlay)) |
+
+**The test of the real windows** is ignored by default. It creates hidden windows and starts WebView2. It never shows a window. It takes neither the keyboard nor a shortcut. Run it only with the agreement of whoever uses the machine:
+
+```bash
+cargo.exe test -p d2r-overlay --test native_windows -- --ignored
+```
 
 ### The two executables
 
@@ -333,7 +433,7 @@ The crate `d2r-server` builds **two executables**. Both run the same code, `star
 
 ## Front-end tests from WSL
 
-The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. The whole suite takes about 5 minutes there. It takes about 15 seconds on the Linux disk. Several runs of Vitest at the same time on this disk overload the machine:
+The folder `/mnt/c` is the Windows disk. This disk is slow from WSL. The whole suite takes about 5 minutes there. It takes 15 to 30 seconds on the Linux disk. Several runs of Vitest at the same time on this disk overload the machine:
 
 - a run stops with `Failed to start forks worker`;
 - the other runs become very slow.
@@ -420,7 +520,7 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 42 screenshots weigh about 28 MB as palette PNG. As Edge writes them, they would weigh much more.
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 43 screenshots weigh about 28 MB as palette PNG. As Edge writes them, they would weigh much more.
    - Convert each file with the Node library `sharp`:
      ```js
      await sharp(file).png({ palette: true, quality: 90, effort: 10 }).toFile(output)
@@ -473,7 +573,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 75 pages, 37 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 78 pages, 39 MB.
 
 ## Updating the game data after a D2R patch
 
@@ -548,7 +648,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
    - A tag `X.Y.Z` must be on the patch branch `X.Y.x`.
 3. The `version` job refuses a tag without the release note `doc/versions/release-notes/<tag>.md` (new features and bug fixes), unless the release already exists.
 4. It reruns the full CI: `ci.yml` called as `workflow_call`, with `mutations: false`. No full mutation run until further notice.
-5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
+5. It builds the setup of the application and of its overlay on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
 6. It publishes the GitHub release, whose note is the file `doc/versions/release-notes/<tag>.md`.
 
 The installer it builds: [windows-installer.md](../installation/windows-installer.md). How to test it by hand: [installer-manual-test.md](../procedures/installer-manual-test.md). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.

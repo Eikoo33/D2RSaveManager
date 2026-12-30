@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/items/ids",
+    "params": {
+      "q": "shako"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      "a157f237",
+      "2f252ade",
+      "8fb545ff",
+      "ba22ab4f",
+      "8ad894b5"
+    ]
+  }
+}

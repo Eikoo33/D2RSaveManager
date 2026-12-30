@@ -87,6 +87,9 @@ Columns of the game tables read in this procedure:
 | same | `invwidth`, `invheight` | its size in inventory cells |
 | `misc.txt` | `stackable` | whether it stacks |
 | `weapons.txt` / `armor.txt` / `misc.txt` | `quest` | whether it is a quest item (the number of its quest, 0 otherwise) |
+| `armor.txt` | `minac`, `maxac` | the lowest and the highest defense of the base |
+| `weapons.txt` / `armor.txt` | `durability` | the maximum durability of the base |
+| `weapons.txt` | `minmisdam`, `maxmisdam` | the damage of the base when thrown |
 | `weapons.txt` / `armor.txt` | `normcode` / `ubercode` / `ultracode` | the codes of the normal, exceptional and elite versions (they give the tier) |
 | `gems.txt` | weapon / shield / armour columns | the properties a rune or gem gives in each kind of item |
 
@@ -171,9 +174,14 @@ flowchart TD
 | [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`, `label()`) | the categories, their order, their API code and their text key |
 | same | `ItemBase.category`, `charm`, `throwing_potion` | the category and the families of a base |
 | same | `ItemBase.misc_item` (`MISC_ITEM_TYPES`, `REAL_QUEST_ITEMS`) | whether the base is a hidden miscellaneous item |
+| same | `ItemBase.max_sockets` (column `gemsockets`) | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
+| same | `ItemBase.defense` (columns `minac`, `maxac`) | the defense range of an armour. None for any other base |
+| same | `ItemBase.durability` (column `durability`) | the maximum durability of a weapon or an armour |
+| same | `ItemBase.throw_damage` (columns `minmisdam`, `maxmisdam`) | the damage of a thrown weapon. None for any other base |
 | same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item. The collection leaves out a unique or a set item on it (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
 | same | `ItemBase.ui_category` (`UICategory` of the type) | the type of a unique weapon or armour in the collection, and the key of its label |
+| `describe/reference_base.rs` | `ItemDescriber::reference_base` | the base part of a unique or set item described from the tables. It shows a damage for the category `Weapon` only. `describe/reference.rs` uses it for the whole description |
 | [`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs) | slots (`BodyLoc1` / `BodyLoc2`), class (`Class`) | where a type can be equipped, and by which class |
 | same | `weap` / `h2h` / `grim` families, quiver pairs | two-weapon rules, two-handed weapon with a grimoire, ammunition with its launcher |
 | same | `MERCENARY_FAMILIES` and `mercenary_slots` | what a mercenary can hold |
@@ -214,14 +222,14 @@ flowchart TD
 | Crate | What it does with the category |
 |---|---|
 | `d2r-infra` | the favourites JSON store writes `category` as a free string ([`json_favourites_store.rs`](../../backend/crates/d2r-infra/src/json_favourites_store.rs)) |
-| `d2r-http` | `GET /api/items?category=` passes the string through ([`router.rs`](../../backend/crates/d2r-http/src/router.rs)). The contract test validates the golden files against `openapi.yaml` |
+| `d2r-http` | `GET /api/items?category=` passes the string through, one category or several separated by commas ([`router.rs`](../../backend/crates/d2r-http/src/router.rs)). The contract test validates the golden files against `openapi.yaml` |
 | `d2r-server` | nothing |
 
 ### Front / back interface
 
 | Element | Today | Changes when |
 |---|---|---|
-| `DescribedItem.category` / `categoryLabel` (`ItemRecord.item`), `SetMember.category`, `FavouriteItem.category`, `ItemPage.categories` (facet), `ItemPage.codes` (base types of the chosen category), query parameter `category` | `category` is the root type code, serialized by `impl Serialize for Category`. `categoryLabel` is the backend text in the **item language** | C: one more enum value in `openapi.yaml` (`Category`) and `data-model.md` |
+| `DescribedItem.category` / `categoryLabel` (`ItemRecord.item`), `SetMember.category`, `FavouriteItem.category`, `ReferenceItem.category`, `ItemPage.categories` (facet), `ItemPage.codes` (base types of the chosen categories), query parameter `category` | `category` is the root type code, serialized by `impl Serialize for Category`. `categoryLabel` is the backend text in the **item language** | C: one more enum value in `openapi.yaml` (`Category`) and `data-model.md` |
 | `DescribedItem.equipSlots`, `invWidth`, `invHeight`, `requiredClass`, `tier` | from the tables | never (values only) |
 | `hiddenItems`, `hiddenCells` of `CharacterDetail` / `StashDetail` | from `ItemBase.misc_item` | B: values only |
 | Golden files | `backend/testdata/golden/describe/*` and `api/*` hold the category of each item of the reference saves | when a reference item changes category, or a new category appears in a response |
@@ -287,7 +295,7 @@ Found by reading the code (2026-12-17).
 |---|---|---|
 | export | category `Misc` | normal quality → sheet "Runes, gems and materials"; other qualities → the sheet of the quality (`Sheet::of`, [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs)) |
 | collection | a weapon or armour type without `UICategory`, or whose `UICategory` has no string | its uniques go to a type group of the collection (table below). The test `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` of `d2r-core` `codec_tables.rs` fails first. Decide the type with the user |
-| search | `category=` value that is no category | no item matches (`category == item.category.code()`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search_items`). The answer is an empty page, without error |
+| search | `category=` value that is no category | the value keeps no item (`keeps(&categories, item.category.code())`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search`, called by `search_items`). Given alone, it answers an empty page, without error. In a list, the other values still keep their items |
 | facet order | category key not in `Category::PRIORITY` | it comes last (`ordered`, `unwrap_or(usize::MAX)`). This cannot happen with the enum |
 
 The type group of a unique in the collection, for a weapon or armour type:
@@ -336,7 +344,11 @@ Steps:
    - its roots (`Equiv1` / `Equiv2` chain);
    - `BodyLoc1` / `BodyLoc2`, `Class`;
    - `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`, `UICategory` (for a weapon or armour type, with its label in `item-names.json`).
-4. For each new base, write down: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`.
+4. For each new base, write down:
+   - for every base: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`;
+   - for an armour, also `minac`, `maxac`;
+   - for a weapon, also `minmisdam`, `maxmisdam`;
+   - for an armour or a weapon, also `durability`.
 
 Tests to write or update:
 
@@ -344,6 +356,9 @@ Tests to write or update:
 |---|---|---|
 | `d2r-save` | [`codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs) `reads_the_item_bases_of_the_game_tables` | one new base code and its flags (`armor`, `weapon`, `charm`…). This proves that the new type reaches its root |
 | `d2r-core` | [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) `reads_the_items_of_the_game_tables` | the `ItemBase` of one new base: category, `type_code`, size, tier, `misc_item` |
+| `d2r-core` | same file, `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the new number of armours. A new category of armour goes in `is_armour`, a function of the tests |
+| `d2r-core` | same file, `the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade` | a new weapon with a durability of 0 |
+| `d2r-core` | same file, `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | a new thrown weapon type |
 | `d2r-save` | `d2r-save/tests/reference_saves.rs` | reads a reference save holding the new item, if the user provides one. It is a copy of a real save, added to `backend/testdata/saves/` only with the user's approval; the golden files then cover it (step 6) |
 
 ### 2. Check every hard-coded family (cases A and D)
@@ -492,7 +507,7 @@ Only when a response changes: case C, or a reference item changes category, size
    - `useReferenceValues`, in the same file, reads the base types with one search inside this category. Make it run one search per category. Keep the base types of each category apart.
    - `values` of [`ItemFilters.vue`](../../frontend/src/components/items/ItemFilters.vue) compares the chosen category with `SUB_TYPE_CATEGORY`. Make it accept the new category. Make it take the base types of the chosen category. `sizesToCome`, in the same function, also tests `SUB_TYPE_CATEGORY`: it waits for the base types of the next answer. Make it test the chosen category too.
    - The chip icons need no change: they take the selected category.
-   - The backend needs no change: it already returns `codes` for any category asked.
+   - The backend needs no change: it already returns `codes` for any categories asked.
    - Extend the tests of `components/items/ItemFilters.test.ts`: values at 0, sizes of the charms.
    - Extend the tests of `components/items/ItemsView.test.ts`, around the `.sub-types` tests. The chips appear for the category, not for another. The click sets `code`.
 2. **Status icons**: the backend chooses them by code, with `STAT_CODES` of [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) and its tests. Nothing to do on the front end, unless a new statistic needs a drawing (`STAT_BADGES` of `itemBadges.ts`).

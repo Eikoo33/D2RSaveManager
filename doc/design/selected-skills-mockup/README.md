@@ -1,16 +1,18 @@
 # Mockup of the two selected skills
 
-This mockup is the reference of the Skills block of the character sheet (Backlog task TASK-220). The user chose it among three variants.
+Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
 
-**The levels and the values of the skills on the pictures are invented.** They only show the layout. The rest of the sheet comes from the reference saves.
+```bash
+git restore --source=1.10 -- doc/design/selected-skills-mockup ':!doc/design/selected-skills-mockup/README.md'
+```
 
-## Pictures
+This mockup is the reference of the Skills block of the character sheet (Backlog task TASK-220). It was one of three variants.
 
-| Picture | What it shows |
-|---|---|
-| `character.png` | the Character tab: the Skills block, under the equipment |
-| `skill-menu.png` | the menu that opens on a click on a skill |
-| `mercenary.png` | the Mercenary tab: the same block, with the skills of the mercenary |
+## What it shows
+
+- the Character tab, with the Skills block under the equipment;
+- the menu that opens on a click on a skill;
+- the Mercenary tab, with the same block for the skills of the mercenary.
 
 ## What it decides
 
@@ -20,7 +22,3 @@ This mockup is the reference of the Skills block of the character sheet (Backlog
 - **Aura**: the aura chosen as a skill is the active aura of the character. It counts in the column "With skills". The radio buttons "Active aura of the character" go away.
 - **Menu**: the icons of the skills the character can use, by tree, with their levels. The skills given by the items come last. The passive skills are not in it.
 - **Way back**: a link under the cards takes the skills of the game again.
-
-## Source
-
-`src/zz-shot.html` draws the block over the built application. To take the pictures again, follow the section [Screenshots of the user guide](../../development/development.md#screenshots-of-the-user-guide). The page reads the icons of the skills in a folder `mock/` of the copy of `dist/`: copy `frontend/src/assets/skills/*.png` there. Its parameters are `v=b`, `n=<character>`, `tab=Mercenaire` and `pick`.

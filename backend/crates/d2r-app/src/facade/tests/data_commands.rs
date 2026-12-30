@@ -95,7 +95,8 @@ fn importing(mut fixture: Fixture) -> Fixture {
             }
             DataFile::FavouriteList { .. }
             | DataFile::DatedCollection(_)
-            | DataFile::Trophies(_) => {}
+            | DataFile::Trophies(_)
+            | DataFile::OverlayLog(_) => {}
         });
     fixture
 }
@@ -108,6 +109,7 @@ fn every_file() -> Vec<u8> {
         ("favourites/rotw/Runes.json", "{}"),
         ("history/scans.json", "{}"),
         ("history/backups.json", "{}"),
+        ("logs/d2r-overlay.log", "left out"),
     ])
 }
 

@@ -23,6 +23,10 @@
       "hardcore": false,
       "gameModeLocked": false,
       "maxFloatingCards": 10,
+      "overlayOpacity": 50,
+      "overlayStartWithGame": true,
+      "overlayPlace": "centre",
+      "overlayShortcut": "Ctrl+Space",
       "settingsVersion": 1
     }
   }
