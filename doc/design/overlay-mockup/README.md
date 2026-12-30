@@ -83,13 +83,13 @@ The script deletes the old screenshot first. It keeps the Edge profile in `C:\Us
 
 ## Fonts
 
-The folder has no fonts of its own. The pages load the fonts of [`../characters-tab-mockup/fonts/`](../characters-tab-mockup/README.md#fonts). The README of the Characters mockup lists the fonts and their licences.
+The folder has no fonts of its own. The pages load the fonts of [`../common/fonts/`](../common/README.md#fonts). The README of the shared base lists the fonts and their licences.
 
-The build script writes this path into the pages. The pages lose their fonts when the folder of the Characters mockup moves.
+The build script writes this path into the pages. The pages lose their fonts when the shared base moves.
 
 ## Style layers
 
-The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css` and `svgs.py`. The build script reads them there and writes them into each page, as the other mockups do. This folder keeps only the style sheet of the overlay.
+The shared style layers are in [`../common/`](../common/README.md): `base.css`, `b.css`, `d.css`, `d2.css`, `e.css`, `components.css` and `svgs.py`. The build script reads them there and writes them into each page. This folder keeps only the style sheet of the overlay.
 
 The pages do not load `screen.css`. That layer enlarges the whole page, and it would enlarge the fake game screen too.
 

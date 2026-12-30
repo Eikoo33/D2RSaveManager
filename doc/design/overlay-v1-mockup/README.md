@@ -124,12 +124,12 @@ The background is a placeholder. No page holds an image of the game screen.
 
 `overlay.html` is written by hand. There is no build.
 
-Two parts come from other folders. The mockup loses them if these folders move.
+Two parts come from the [shared base](../common/README.md). The mockup loses them if this folder moves.
 
 | Part | Folder | Licences |
 |---|---|---|
-| Fonts | `../characters-tab-mockup/fonts/` | [README of the Characters mockup](../characters-tab-mockup/README.md#fonts) |
-| Textures | `../textured-mockup/img/` | [README of the textured mockup](../textured-mockup/README.md) |
+| Fonts | `../common/fonts/` | [README of the shared base](../common/README.md#fonts) |
+| Textures | `../common/img/` | [README of the textured mockup](../textured-mockup/README.md#textures-used) |
 
 ## Retake the screenshots
 

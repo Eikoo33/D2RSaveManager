@@ -1,15 +1,17 @@
 # Mockup of the cards and of the rows of the characters
 
+Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
+
+```bash
+git restore --source=1.10 -- doc/design/character-card-mockup
+```
+
 This mockup is the reference of the card and of the row of a character (Backlog task TASK-236). The user chose it among three designs.
 
-The characters come from the reference saves. The interface is in French.
+## What it shows
 
-## Pictures
-
-| Picture | What it shows |
-|---|---|
-| `cards.png` | the Characters tab without an open sheet: the cards, one of them ticked |
-| `list.png` | the narrow list beside an open sheet: the rows, one of them ticked and another one open |
+- the Characters tab without an open sheet: the cards, one of them ticked;
+- the narrow list beside an open sheet: the rows, one of them ticked and another one open.
 
 ## What it decides
 
@@ -31,14 +33,3 @@ The characters come from the reference saves. The interface is in French.
 | veil under the level of a card | a gradient up to 80 % black at the bottom edge | 70 % black behind the whole level |
 
 The values of the application are in [ui-design.md](../../technical/ui-design.md#columns-of-the-characters-tab).
-
-## Source
-
-`src/zz-shot.html` opens the Characters tab of the application, then lays `src/b2.css` over it. It rewrites the cards and the rows that the application had before this task. So it needs a front end built from a commit before the task.
-
-To take the pictures again, follow the section [Screenshots of the user guide](../../development/development.md#screenshots-of-the-user-guide). Copy the two files and `frontend/src/assets/textures/metal-worn.webp` at the root of the copy of `dist/`.
-
-| Picture | Parameters of the page |
-|---|---|
-| `cards.png` | `v=b2&states` |
-| `list.png` | `v=b2&states&open&row=2` |

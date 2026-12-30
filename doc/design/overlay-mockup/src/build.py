@@ -123,9 +123,9 @@ STATES = [
 def build(name, title, body, cls=''):
     css = '\n'.join(open(os.path.join(HERE, f), encoding='utf-8').read() for f in LAYERS)
     css = css.replace('{{FLOURISH}}', svgs.corners(svgs.FLOURISH, 24))
-    # the fonts are shared with the mockup of the Characters tab: the pages load them from its folder
+    # the fonts are in the shared base: the pages load them from there
     assert css.count('url(fonts/') == 3
-    css = css.replace('url(fonts/', 'url(../characters-tab-mockup/fonts/')
+    css = css.replace('url(fonts/', 'url(../common/fonts/')
     doc = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>TASK-148 mockup overlay, {title}</title>\n'
            f'<style>\n{css}\n</style></head>\n<body class="dir-b dir-d dir-d2 dir-e overlay{cls}">\n{body}</body></html>\n')
     with open(os.path.join(HERE, '..', name), 'w', encoding='utf-8', newline='\n') as out:

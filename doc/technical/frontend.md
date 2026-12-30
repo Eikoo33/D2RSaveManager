@@ -3316,7 +3316,7 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `move` | `MoveSelectionBar`: "Move to…" and "Move to {owner}" |
 | `addToList` | `MoveSelectionBar`: "Add to a list…" |
 | `unfold`, `fold` | `CollectionWall`: "Expand all" and "Collapse all" |
-| `buffer` | `FavouritesPanel` and `FavouriteEntries`: "Put in the buffer" |
+| `buffer` | `FavouritesPanel` and `FavouriteEntries`: "Put in the buffer". `SpareView`: "Put all in the buffer" |
 | `emptyBuffer` | `BufferPanel`: "Empty the buffer" |
 | `backUp` | `BackupState`: "Back up now" |
 | `restore` | `CollectionSelector`: "Restore a backup…". `CollectionRestoreDialog` and `BackupSheet`: "Restore" |
@@ -3331,8 +3331,8 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `remove` | `FavouriteEntries`: "Remove from the list", the text button of an item not found. `BufferPanel`: "Remove from the buffer", the text button of an unverified reference |
 | `add` | `ItemSearchPicker`: "Add". `FavouriteLists` and `FavouriteListMenu`: "Create" |
 | `defaultText` | `BackupSettings`: "Default message" |
-| `refresh` | `ScanState`: "Scan now". `LogPanel`: "Refresh". `ItemsView`: "Retry". `ViewFailed`: "Reload the page" |
-| `openFolder` | `BackupState`: "Open the backup folder". `LogPanel` and `DataPanel`: "Open the logs folder" |
+| `refresh` | `ScanState`: "Scan now". `LogList`: "Refresh". `ItemsView`: "Retry". `ViewFailed`: "Reload the page" |
+| `openFolder` | `BackupState`: "Open the backup folder". `LogList` and `DataPanel`: "Open the logs folder" |
 | `back` | `BackButton` |
 
 - The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
@@ -3754,14 +3754,15 @@ The favourite lists keep their height.
 
 - When the blocks are higher than this limit, they shrink in this order. Each block has two lowest heights. The smaller one applies:
 
-  | Order | Block | Lowest height in px | Lowest height in % of the limit |
+  | Order | Block | Lowest height in px | Lowest height in % of `--shared` |
   |---|---|---|---|
-  | 1 | the rolls | 93 px: the band and one roll | 25 % |
-  | 2 | the description | 160 px | 40 % |
+  | 1 | the rolls | 93 px: the band and one roll | 24 % |
+  | 2 | the description | 210 px: the band with the portrait, and some lines of the text | 50 % |
   | 3 | the favourite lists | 78 px: the band and one line of lists | 20 % |
 
 - The description of a folded card has no lowest height.
-- The three percentages leave room for the gaps. So the card fits in a very low window too.
+- `--shared` is a variable of the card. It is the limit less 60 px. These 60 px are for the tabs and the gaps. So the card fits in a very low window too.
+- The tab bar (`.card-tabs`) keeps its height. It has nothing to scroll.
 - Each block scrolls under its band. The element that scrolls is `.tooltip` in the description, and `ul` in the other blocks.
 - The band of the description (`.where`) stays in view, with the owner, the grip and the buttons.
 - The name of the item is in `ItemTooltip`. So it scrolls with the description.

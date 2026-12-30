@@ -825,7 +825,7 @@ A table, a list or a text without a background of its own stands on the stone or
 | `band-ornament.webp` | [Floral Jacquard, Poly Haven](https://polyhaven.com/a/floral_jacquard) | colormass (photography), Rico Cilliers (processing) | CC0 1.0 | colour map at 2048 × 3106 px reduced to 256 px of width, one row of motifs of 96 rows kept, grey levels darkened to 5-62, warm tint |
 | `cell-slot.png` | [RPG Inventory, OpenGameArt](https://opengameart.org/content/rpg-inventory), file `BlankSlot.png` | itsmars | CC0 1.0 | none: 64 × 64 px, as downloaded |
 
-The files are those of the folder `img/` of the mockup. Its document tells how to rebuild them.
+The same files are in the folder `img/` of the [shared base of the mockups](../design/common/README.md#textures). The document of the [textured mockup](../design/textured-mockup/README.md) tells how to get back the script that made them.
 
 ### Size variables
 
@@ -1478,7 +1478,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   | the outline of a star | add to a favourite list | "Add to a list…" |
   | an arrow down between two lines | unfold every group | "Expand all" |
   | an arrow up between two lines | fold every group | "Collapse all" |
-  | the tray of the buffer, with its arrow | put in the buffer | "Put in the buffer" (favourites panel, Favourites sub-tab) |
+  | the tray of the buffer, with its arrow | put in the buffer | "Put in the buffer" (favourites panel, Favourites sub-tab), "Put all in the buffer" (Sort out sub-tab) |
   | the tray of the buffer, with a cross | empty the buffer | "Empty the buffer" |
   | a floppy disk | back up the saves | "Back up now" |
   | a clock with an arrow that goes back | restore a backup | "Restore a backup…" (Collection tab), "Restore" (sheet of a backup character, choice between two dated collections) |
@@ -1741,7 +1741,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
 | `ItemPairCard` | the two cards of a row of the Sort out sub-tab, side by side |
 | `ComparedCards`, `CardBand`, `ComparedLine` | the parts of these two cards: the grid of both, a band, a line that differs. The overlay uses them too |
-| `CardPlace` | the band above the description of an item: its owner, its name, its place and its size |
+| `CardPlace` | the band above the description of an item: the portrait of its owner, then its lines (item, owner, place, size, folder) |
 | `OwnerPortrait` | the portrait of the owner in the band of a card: a class, or a chest for a shared stash |
 | `ItemTooltip` | the description of an item, the first block of its card |
 | `ReferenceItemText` | the text of a unique or of a set item described from the game tables |
