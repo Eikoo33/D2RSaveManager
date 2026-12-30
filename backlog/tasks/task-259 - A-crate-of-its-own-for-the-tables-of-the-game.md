@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T22:51:22Z'
+updated_date: '2026-12-30T23:45:16Z'
 labels:
   - backend
   - game-data
@@ -88,24 +88,24 @@ The widths depend on the version of the save. An old save is read with the table
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 The open points of the description are asked to the user through the question dialog before any code
-- [ ] #2 Every file taken from the game is in one folder, that of the new crate, with its licences. The other crates embed none, except in tests
-- [ ] #3 The new crate depends on no other crate of the application, apart from the crate of the test tags
-- [ ] #4 No value changes: the golden files and the contract openapi.yaml have no difference
-- [ ] #5 No test is lost: the number of tests of each type is the same before and after, except the tests added
-- [ ] #6 tools/game-data/extract.sh compares with the files at their new place
-- [ ] #7 The notice of the licences shipped with the installer still holds those of the game data
+- [x] #2 Every file taken from the game is in one folder, that of the new crate, with its licences. The other crates embed none, except in tests
+- [x] #3 The new crate depends on no other crate of the application, apart from the crate of the test tags
+- [x] #4 No value changes: the golden files and the contract openapi.yaml have no difference
+- [x] #5 No test is lost: the number of tests of each type is the same before and after, except the tests added
+- [x] #6 tools/game-data/extract.sh compares with the files at their new place
+- [x] #7 The notice of the licences shipped with the installer still holds those of the game data
 - [ ] #8 The time of a build after a change of the tables and after a change of the engine is measured before and after, and written in the notes
-- [ ] #9 The gates of cargo xtask verify, the coverage, the mutations and the shards of the CI cover the new crate
+- [x] #9 The gates of cargo xtask verify, the coverage, the mutations and the shards of the CI cover the new crate
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
-- [ ] #6 architecture.md, rules-implementation.md, testing.md, CLAUDE.md, .gitattributes and the procedures of doc/procedures that name the files or the modules are up to date
+- [x] #6 architecture.md, rules-implementation.md, testing.md, CLAUDE.md, .gitattributes and the procedures of doc/procedures that name the files or the modules are up to date
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -127,11 +127,10 @@ The content of each increment is in `doc/design/tables-and-engine-crates-study.m
 | 4 | B2b | rust-developer | Tables of the skills moved | `2f8825ce3`, `c3d298a95` / `48abb95fd` | 4857 passed, 3 ignored, GATES OK | Merged |
 | 5 | B2c | rust-developer | Properties, gems, runewords, uniques, mercenaries moved. One test added | `a1e7eaa8b`, `1c5bb9d31` / `530e3c0ad` | 4858 passed, 3 ignored, GATES OK | Merged |
 | 6 | B3 | rust-developer | Raw texts closed, two tests added | `85c82d38b` / `a39b06e63` | 4860 passed, 3 ignored, GATES OK | Merged |
-| 7 | O1, O2, O3 | rust-developer | One address in every crate, by one agent instead of three | | | In progress |
-| 7 | O4 | rust-developer | Temporary re-exports removed | | | In progress |
-| 7 | B4 | rust-developer | Tools, documents, Groma | | | In progress |
-| 7 | B5 | rust-developer | Mutants of the new crate, tests added for the survivors | | | In progress |
-| 8 | Control | new Fable agent | Control at stop point 1 | none | | To do |
+| 7 | O1, O2, O3, O4 | rust-developer | One address in every crate, by one agent instead of three. Temporary re-exports removed | `0b1fd9189`, `fe7cf7163`, `b1ab243d0`, `24306973c` / `3a1d89a69` | 4860 passed, 3 ignored, GATES OK | Merged |
+| 7 | B5 | rust-developer | Mutants of the new crate: 767, 666 killed, 101 not compilable, no survivor (26 before the tests added) | `a5db979d4` / `0aa7cce4b` | 4870 passed, 3 ignored, GATES OK, on the whole at `aa17346a9` | Merged |
+| 7 | B4 | rust-developer | Tools and documents. Groma by the orchestrator (`92e46fe64`, `36fc38601`, `b5b25218c`) | `b56fa3dd0`, `7cf6fd5b4`, `5a0372cc2`, `4dd02569a` / `459da1314` | same run as B5 | Merged |
+| 8 | Control | new Fable agent | Control at stop point 1, on `aa17346a9`: no fault of behaviour, no test lost, no hole in the boundary. Corrections of documents | `f3ca9fe02`, `f48666a22` | none, documents only | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -211,4 +210,20 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-30 | O1 to O4 are done by one agent: the same replacement of an address in every crate. B4 and B5 run beside it | orchestrator, told to the user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | Groma: three components for the tables, `known-items` and `mercenary-identity` described each in the backend, three accepted findings moved to their new paths | user |
+| 2026-12-31 | The times of a build are not measured again. The criterion 8 is given up | user |
+
+**Times of a build.** The measure that alternates the old and the new code was stopped after one pass. One pass gives an order of size, not a proof.
+
+| First build | Before (`6de2f9a87`) | After (`aa17346a9`) |
+|---|---|---|
+| Workspace with its tests | 57.1 s | 55.9 s |
+| Server | 21.1 s | 19.7 s |
+
+The times after a change of the tables or of the engine were not compared in the same conditions.
+
+**Left by the control.** The full mutation run of `d2r-core` and `d2r-save` was not done, only the 27 mutants of B3. Three functions of `Missile` are called by their tests only (`physical_damage`, `elemental_length`, `elemental_damage`), already before this task.
 <!-- SECTION:NOTES:END -->
