@@ -2575,6 +2575,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Shared controls | `ViewFailed` | `common/` | error in place of a view whose file could not be loaded. Its button reloads the page |
 | Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `BackButton` | `common/` | button that goes back to what was shown before: an arrow, then its text. Used by FavouriteLists, BackupRestore, QuestDetails and SkillDetails |
+| Shared controls | `ButtonIcon` | `common/` | icon of an action, before the text of a button: one drawing per name. Used by BackButton, MoveSelectionBar, CollectionWall, FavouritesPanel, FavouriteEntries, BufferPanel, BackupState, LogPanel and DataPanel |
 | Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView and MoveSelectionBar |
 | Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel, ImportRule and FavouriteLists |

@@ -7,6 +7,7 @@ import { t } from '../../../i18n'
 import { ownerLabel } from '../../../ownerLabel'
 import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../../../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../../../moveBuffer'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import ItemTile from '../../common/item-move/ItemTile.vue'
 
 /**
@@ -156,6 +157,7 @@ function dragEnd() {
       :title="t('buffer.clearHint')"
       @click="clear"
     >
+      <ButtonIcon name="emptyBuffer" />
       {{ t('buffer.clear') }}
     </button>
   </section>

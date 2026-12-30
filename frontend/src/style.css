@@ -410,6 +410,14 @@ a.button.small {
   font-size: 12.5px;
 }
 
+/* text button with an icon (ButtonIcon) before its text, on one line */
+button:has(> .button-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 /* button shown as a link (name of a clickable item in the column of the Skills tab): the text alone, in its colour,
    gold and underlined on hover and focus, like an owner name (OwnerLink) */
 button.link {

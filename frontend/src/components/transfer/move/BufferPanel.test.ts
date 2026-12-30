@@ -17,6 +17,7 @@ import { endItemDrag } from '../../../itemDrag'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
 import BufferPanel from './BufferPanel.vue'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import EquipmentDoll from '../../common/item-layout/EquipmentDoll.vue'
 import { DOLL_COLS, DOLL_ROWS, SLOTS } from '../../../dollSlots'
 import ItemGrid from '../../common/item-layout/ItemGrid.vue'
@@ -207,6 +208,9 @@ describe('buffer panel: reading', () => {
     expect(blocks(w)).toEqual(['note', 'window-body', 'drop-hint', 'clear'])
     expect(panel(w).get('.window-body').find('ul.entries').exists()).toBe(true)
     expect(panel(w).element.lastElementChild).toBe(clearButton(w).element)
+    const icon = w.getComponent(ButtonIcon)
+    expect(icon.props('name')).toBe('emptyBuffer')
+    expect(icon.element.parentElement).toBe(clearButton(w).element)
   })
 
   it('keeps its note and its invitation when it is empty, without the button that empties it', async () => {

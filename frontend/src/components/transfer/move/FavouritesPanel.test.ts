@@ -15,6 +15,7 @@ import {
 import { favourites } from '../../../favourites'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import FavouritesPanel from './FavouritesPanel.vue'
 
 enableAutoUnmount(afterEach)
@@ -245,6 +246,9 @@ describe('favourites panel: put in the buffer', () => {
     const button = w.get('button.to-buffer')
     expect(button.text()).toBe('Put in the buffer')
     expect(button.classes()).toEqual(expect.arrayContaining(['small']))
+    const icon = w.getComponent(ButtonIcon)
+    expect(icon.props('name')).toBe('buffer')
+    expect(icon.element.parentElement).toBe(button.element)
     expect(button.classes()).not.toContain('ghost')
     expect(button.attributes('title')).toBe(
       'Add the items of this list found in the saves to the buffer; the list is unchanged',

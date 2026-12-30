@@ -5,6 +5,7 @@ import { t } from '../../i18n'
 import { toastError } from '../../store'
 import DataImportDialog from './DataImportDialog.vue'
 import ImportRule from './ImportRule.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import SlottedText from '../common/SlottedText.vue'
 
 // Data tab of the settings, in three blocks: the export of the data of the application, their import, and where the
@@ -89,7 +90,10 @@ const openFolder = () => api.openLogFolder().catch(toastError)
         </SlottedText>
       </p>
       <div class="action">
-        <button type="button" @click="openFolder">{{ t('log.openFolder') }}</button>
+        <button type="button" @click="openFolder">
+          <ButtonIcon name="openFolder" />
+          {{ t('log.openFolder') }}
+        </button>
       </div>
     </section>
     <DataImportDialog v-if="chosen" :file="chosen.file" :inspection="chosen.inspection" @close="chosen = null" />

@@ -1965,6 +1965,33 @@ describe('page with a settings column', { tags: ['integration'] }, () => {
   })
 })
 
+describe('text buttons with an icon', { tags: ['integration'] }, () => {
+  it('put the icon first in the button, before its text', () => {
+    const uses = Object.values(byName).flatMap((text) => [...text.matchAll(/(\S+)\s*<ButtonIcon /g)])
+    expect(uses.length).toBeGreaterThan(9)
+    for (const [use, before] of uses) expect(before, use).toMatch(/>$/)
+    const first = Object.values(byName).flatMap((text) => [
+      ...text.matchAll(/<button\b(?:[^>"]|"[^"]*")*>\s*<ButtonIcon /g),
+    ])
+    expect(first).toHaveLength(uses.length)
+  })
+
+  it('set the icon and the text on one line, 8 px apart, centred in a button wider than them', () => {
+    const line = rule(css, 'button:has(> .button-icon)')!
+    expect(line.split(';').map((text) => text.trim()).filter(Boolean)).toEqual([
+      'display: inline-flex',
+      'align-items: center',
+      'justify-content: center',
+      'gap: 8px',
+    ])
+  })
+
+  it('keep the size of the arrow of a back button', () => {
+    expect(rule(scoped('BackButton'), '.back')).toContain('gap: 7px;')
+    expect(rule(scoped('BackButton'), '.back .button-icon')).toMatch(/width: 15px;\s*height: 15px;/)
+  })
+})
+
 describe('checkboxes shown on hover', { tags: ['integration'] }, () => {
   it('shows a box when its row is hovered, when Tab reaches the box, and while a box of the list is ticked', () => {
     const shown = withoutComments(css)

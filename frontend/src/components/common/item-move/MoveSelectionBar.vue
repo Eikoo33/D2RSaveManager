@@ -6,6 +6,7 @@ import { addToFavouriteList, favourites, followFavourites } from '../../../favou
 import { t, tCount } from '../../../i18n'
 import { clearPicks, pickCount, pickedItems } from '../../../selection'
 import FavouriteListMenu from '../item-list/FavouriteListMenu.vue'
+import ButtonIcon from '../ButtonIcon.vue'
 import SelectAllButton from '../SelectAllButton.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 
@@ -62,6 +63,7 @@ function addTo(list: string, create = false) {
       :title="t('pick.moveHint')"
       @click="moving = { items: pickedItems(), owner: '' }"
     >
+      <ButtonIcon name="move" />
       {{ t('move.to') }}
     </button>
     <button
@@ -71,6 +73,7 @@ function addTo(list: string, create = false) {
       :title="t('pick.moveToOwnerHint', { owner: otherOwner.name })"
       @click="moving = { items: pickedItems(), owner: otherOwner.id }"
     >
+      <ButtonIcon name="move" />
       {{ t('pick.moveToOwner', { owner: otherOwner.name }) }}
     </button>
     <div class="add-to-list-place">
@@ -84,6 +87,7 @@ function addTo(list: string, create = false) {
           :aria-expanded="dropdown.open.value"
           @click="dropdown.open.value ? dropdown.close() : dropdown.show()"
         >
+          <ButtonIcon name="addToList" />
           {{ t('favourite.addSelection') }}
         </button>
         <FavouriteListMenu

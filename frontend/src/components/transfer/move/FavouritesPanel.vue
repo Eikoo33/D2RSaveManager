@@ -5,6 +5,7 @@ import { favourites, favouritesToBuffer, followFavourites, outcomeParts } from '
 import { t } from '../../../i18n'
 import { locationLabel, recordOwner } from '../../../ownerLabel'
 import { toast } from '../../../store'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import ItemTile from '../../common/item-move/ItemTile.vue'
 
 /**
@@ -98,6 +99,7 @@ async function toBuffer() {
           :title="t('favourites.toBufferHint')"
           @click="toBuffer"
         >
+          <ButtonIcon name="buffer" />
           {{ t('buffer.put') }}
         </button>
       </template>

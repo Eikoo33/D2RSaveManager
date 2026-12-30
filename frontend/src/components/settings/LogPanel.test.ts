@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type LogEntry, type LogLevel, type LogView, type Settings, type Status } from '../../api'
 import { store } from '../../store'
 import { config } from '../../config'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import LogPanel from './LogPanel.vue'
 
 /** log of the backend, from the oldest event to the most recent */
@@ -152,6 +153,9 @@ describe('log', () => {
     const button = buttonNamed(w, 'Open the logs folder')
     expect(button.classes()).not.toContain('ghost')
     expect(button.classes()).not.toContain('small')
+    const icon = w.getComponent(ButtonIcon)
+    expect(icon.props('name')).toBe('openFolder')
+    expect(icon.element.parentElement).toBe(button.element)
     await button.trigger('click')
     await flushPromises()
     expect(openFolder).toHaveBeenCalledOnce()
