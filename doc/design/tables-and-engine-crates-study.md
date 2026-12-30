@@ -191,7 +191,7 @@ O1 to O3 can run in parallel: each touches one crate, and the old address still 
 
 ### What a script can do, what needs an eye
 
-Every reference to these modules is a one-line `use`. There is no path in a doc link, in a macro or in a `serde` attribute.
+Almost every reference to these modules is a one-line `use`. Four paths `item::ItemStat` in the tests of `statistics/auras.rs` are not, and the message of a test of `translations.rs` names the file `language.rs`. Only the build without the re-exports finds the four paths.
 
 | Edit | Lines | How |
 |---|---|---|
@@ -498,7 +498,7 @@ Each increment has its own worktree and two commits: the `git mv` alone, then th
 - The runner's green on `cargo xtask verify --without-mutants`.
 - `git status --porcelain backend/testdata doc/technical/openapi.yaml` empty after the tests. `D2R_GOLDEN_UPDATE` is never set.
 - `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-- The number of tests of each type equal to the baseline, plus the tests added: 1 in A3, 1 in B2c, 2 in B3, those of B5 and C3, those of D1.
+- The number of tests of each type equal to the baseline, plus the tests added: 1 in A3, 1 in B2c, 2 in B3, 10 in B5, those of C3, those of D1.
 - The sorted names of the tests equal, apart from the crate prefix.
 - The blob hashes of the data files equal.
 
