@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T21:36:22Z'
+updated_date: '2026-12-30T22:30:23Z'
 labels:
   - backend
   - game-data
@@ -124,9 +124,9 @@ The content of each increment is in `doc/design/tables-and-engine-crates-study.m
 | 1 | A6 | rust-developer | 9 tests of `properties` that read described lines go to `tests/described_properties.rs` | `3da5e5ad5`, `d1cd1f748` / `2c282d2ce` | 4857 passed, 3 ignored, GATES OK, on A1 to A6 together | Merged |
 | 2 | B1 | rust-developer | New crate `d2r-game-data`, tables of the save codec | `25cc0746d`, `69f840ebd` / `ac336e556` | 4857 passed, 3 ignored, GATES OK, 77 data files identical | Merged |
 | 3 | B2a | rust-developer | Base tables moved | `61d68cc15`, `b8f970918` / `2a3816cb6` | 4857 passed, 3 ignored, GATES OK, data files identical | Merged |
-| 4 | B2b | rust-developer | Tables of the skills moved | | | In progress |
-| 5 | B2c | rust-developer | Properties, gems, runewords, uniques, mercenaries moved | | | To do |
-| 6 | B3 | rust-developer | Raw texts closed | | | To do |
+| 4 | B2b | rust-developer | Tables of the skills moved | `2f8825ce3`, `c3d298a95` / `48abb95fd` | 4857 passed, 3 ignored, GATES OK | Merged |
+| 5 | B2c | rust-developer | Properties, gems, runewords, uniques, mercenaries moved. One test added | `a1e7eaa8b`, `1c5bb9d31` / `530e3c0ad` | 4858 passed, 3 ignored, GATES OK | Merged |
+| 6 | B3 | rust-developer | Raw texts closed | | | In progress |
 | 7 | O1, O2, O3 | rust-developer | One address in every crate | | | To do |
 | 8 | O4 | rust-developer | Temporary re-exports removed | | | To do |
 | 9 | B4 | rust-developer | Tools, documents, Groma | | | To do |
@@ -203,4 +203,8 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-30 | From B2a to B2c, `PerKind` is public and `d2r-core/src/per_kind.rs` relays the macro `excel!`, because tables still in `d2r-core` need them. B2c deletes the relay and closes `PerKind`. The final control checks it | developer, accepted by the orchestrator |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-31 | One test added in B2c, required by the coverage of the workspace: a monster that the strings do not name is not described | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
