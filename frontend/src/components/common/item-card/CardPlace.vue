@@ -11,19 +11,28 @@ import ItemSize from './ItemSize.vue'
 /**
  * Top band of the text of a card (`ItemCardColumn`, `ItemPairCard`): the portrait of the owner, unless `portrait` is
  * false, then one line each for the item, its owner, its place, its size and the folder of an archived owner. With
- * `readOnly`, the owner is not a link. `folded` leaves only the slot, which holds the buttons of the card. `--tools`:
- * room of these buttons at the end of the first line.
+ * `readOnly`, the owner is not a link. `folded` and `short` leave only the slot, which holds the buttons of the card.
+ * `--tools`: room of these buttons at the end of the first line.
  */
 withDefaults(
-  defineProps<{ place: ItemPlace; item: DescribedItem; readOnly?: boolean; portrait?: boolean; folded?: boolean }>(),
+  defineProps<{
+    place: ItemPlace
+    item: DescribedItem
+    readOnly?: boolean
+    portrait?: boolean
+    /** the whole card is reduced to what tells its item */
+    folded?: boolean
+    /** the card has too little height for the lines of its band */
+    short?: boolean
+  }>(),
   { portrait: true },
 )
 </script>
 
 <template>
-  <div class="where" :class="{ folded }">
+  <div class="where" :class="{ folded, short }">
     <slot />
-    <template v-if="!folded">
+    <template v-if="!folded && !short">
       <OwnerPortrait
         v-if="portrait"
         :stash="place.ownerType === 'stash'"
@@ -85,8 +94,8 @@ withDefaults(
   width: var(--tools, 0);
   height: 20px;
 }
-/* folded: the band has no line of text left, and keeps the height of its buttons */
-.where.folded {
+/* the band has no line of text left, and keeps the height of its buttons */
+.where:is(.folded, .short) {
   min-height: 35px;
   padding-block: 0;
 }

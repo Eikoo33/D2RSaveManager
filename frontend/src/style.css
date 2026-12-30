@@ -940,6 +940,11 @@ input::placeholder {
   flex-shrink: 1;
   min-height: min(78px, 0.2 * var(--shared));
 }
+/* the band is short to leave its height to the text of the item (floatingCards.ts): so do the favourite lists */
+.card-column.in-view > .description:has(> .short) ~ .card-block:not(.card-tabs) {
+  flex-shrink: 1000000;
+  min-height: min(78px, 0.24 * var(--shared));
+}
 /* each part scrolls under its band: the owner and the buttons of the card stay in view */
 .card-column.in-view > .card-block > :is(.where, .card-band) {
   flex: none;

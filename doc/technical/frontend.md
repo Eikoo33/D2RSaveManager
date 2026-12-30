@@ -805,7 +805,7 @@ The block itself is `CopiesPanel`, a presentational component. It is a `section.
 | `only` | `string`, optional | the sentence shown when there is one copy. A piece of a set gives none: its single copy has no block |
 | `itemId`, `readOnly` | optional | given to `CopyList` |
 
-- `BandCount` is the count on the right of a header. It shows the number alone (`n`), after `note`. This visible part is `aria-hidden`. A screen reader reads the whole text (`label`) instead, in a `.sr-only`. `ItemFavouriteLists` uses it too.
+- `BandCount` is the count on the right of a header. It shows the number alone (`n`), after `note`. This visible part is `aria-hidden`. A screen reader reads the whole text (`label`) instead, in a `.sr-only`. `ItemFavouriteLists`, `RollsPanel` and the tab "Rolls" of `OverlayCard` use it too.
 - The global class `card-band` of `style.css` gives the header the display font.
 - `UniquePanel` and `RunewordPanel` use `CopiesPanel`. `ItemCardColumn` uses it too, for a piece of a set with several copies.
 
@@ -3718,6 +3718,36 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 - The card does not hold its own fold state. `useFloatingCards` holds `folded` with the other fields of the card (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 - A docked card has no fold button. Its page never gives `folded`.
 
+#### Short band (`short`)
+
+A floating card of the Transfer tab can have very little height. Its band is then short: it loses the portrait and the lines, and the text of the item takes their room.
+
+| Part | With `short` |
+|---|---|
+| the band of `ItemCardColumn` | keeps `CardTools`, the grip and the metal plate. It has the class `short` and a minimum height of 35 px |
+| the pair `ItemPairCard` | both cards lose the slot `place` together. Their colour bands stay, with the buttons and the grips |
+| the other blocks | stay |
+
+`chooseBand` of `floatingCards.ts` decides, on a page with `still` only:
+
+```mermaid
+flowchart TD
+  size["the card is drawn, its size changes, or the page calls follow"] --> low{"free height under 420 px?"}
+  low -- no --> whole["whole band"]
+  low -- yes --> already{"band already short?"}
+  already -- yes --> short["short band"]
+  already -- no --> full{"does the card fill the free height?"}
+  full -- yes --> short
+  full -- no --> whole
+```
+
+- The free height (`freeHeight` of `floatingPlace.ts`) is the space between the ceiling and the floor. Without a floor, it goes down to the bottom of the window. The height of the card does not count in it.
+- So a card made lower by its short band does not take its whole band back. The two states cannot alternate.
+- 420 px is the constant `SHORT_BAND`. Under it, the whole band would leave less than three lines to the text, beside the favourite lists and the rolls.
+- The choice is made before the browser draws the card.
+- When the short card is lower than the space above its floor, `putOnFloor` puts it back on this floor.
+- The overlay does not use `short`. The place of a copy has two lines there, without a portrait.
+
 #### Card beside a list (`.card-beside`)
 
 `.card-beside` of `style.css` puts a docked card at the right of a list. Its first child is the list. Its second child is the `ItemCardColumn`. Two components use it: `ItemsView`, and `SheetItems` for the Items tab of the character sheet.
@@ -3761,10 +3791,11 @@ The favourite lists keep their height.
   | 3 | the favourite lists | 78 px: the band and one line of lists | 20 % |
 
 - The description of a folded card has no lowest height.
+- Under a [short band](#short-band-short), the favourite lists shrink with the rolls, before the description. The lowest height of both is 78 px or 24 % of `--shared`.
 - `--shared` is a variable of the card. It is the limit less 60 px. These 60 px are for the tabs and the gaps. So the card fits in a very low window too.
 - The tab bar (`.card-tabs`) keeps its height. It has nothing to scroll.
 - Each block scrolls under its band. The element that scrolls is `.tooltip` in the description, and `ul` in the other blocks.
-- The band of the description (`.where`) stays in view, with the owner, the grip and the buttons.
+- The band of the description (`.where`) stays in view, with the owner, the grip and the buttons. A short band has no owner.
 - The name of the item is in `ItemTooltip`. So it scrolls with the description.
 - `useHoverCards` keeps the card inside the window, with the option `still` (see [Several floating cards](#several-floating-cards-usefloatingcards)).
 
@@ -3840,7 +3871,7 @@ A line without a match gets a row of its own. So the next lines stay level.
 | `folded?` | shows only the bands and what `compact` leaves of `ItemTooltip`, on the rows `FOLDED_ROWS` |
 | `press` | the pointer is down on a band. The page starts the move |
 | slot `tools` | the buttons, in the top right corner |
-| slot `place` | where the copy is, in a root with the class `where`. It has five lines at most: the children of the root, or those of its element `lines` beside a portrait |
+| slot `place` | optional: where the copy is, in a root with the class `where`. It has five lines at most: the children of the root, or those of its element `lines` beside a portrait |
 | slot `lists` | the block between the description and the rolls. Its root has the class `item-favourite-lists` or `card-actions` |
 | `cards` (exposed) | the element that holds both cards, whole |
 
@@ -3870,7 +3901,7 @@ A roll is a value that the game picked in a range when it made a unique, a set i
 |---|---|---|
 | `rollLines(item)` | `rolls.ts` | gives the content of each line |
 | `RollsList` | `components/common/item-card/` | draws the lines, in a `ul.rolls` |
-| `RollsPanel` | `components/common/item-card/` | the tab "Rolls" of the [item card](#tabs-of-the-item-card): a `section.card-block`, a header with `rolls.title` and `rolls.count`, then `RollsList` |
+| `RollsPanel` | `components/common/item-card/` | the tab "Rolls" of the [item card](#tabs-of-the-item-card): a `section.card-block`, a header with `rolls.title` and the number of rolls (`BandCount`, read as `rolls.count`), then `RollsList` |
 | `OverlayCard` | `components/overlay/` | the tab "Rolls" of the [card of the overlay](#tabs-of-the-card): the count, then `RollsList` |
 
 What `rollLines` gives for each roll, in the order of the backend:
@@ -4207,7 +4238,7 @@ The cards of each page:
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the closest element that matches `anchor`. Without any, `root` |
 | `above` | optional: the window above which the card of an item opens. The top of this window gives the floor | none | none | `above` of the view |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the tiles that open a card and the names of the last finds | `keep` of the view |
-| `still` | optional: the page never scrolls as a whole. `follow` then keeps the cards in the window | left out | left out | `true` |
+| `still` | optional: the page never scrolls as a whole. `follow` then keeps the cards in the window, and their band can be [short](#short-band-short) | left out | left out | `true` |
 | `onEscape` | optional: what Escape closes instead of the front card. It returns true when it has closed something | `closeOpened` | none | none |
 
 The values of `MoveView`, `FavouritesView` and `SpareView` are in [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards).
@@ -4233,6 +4264,7 @@ The values of `MoveView`, `FavouritesView` and `SpareView` are in [Cards of the 
 | `item` | the item shown |
 | `pinned` | the card is pinned |
 | `folded` | the card is folded. False when it opens |
+| `short` | its band is [short](#short-band-short), for lack of height |
 | `rank` | the higher it is, the more recently the card had the focus |
 | `place` | the place of the card, as its style |
 | `offset` | its move by its band |
@@ -5991,7 +6023,7 @@ The card ignores the answer of an older reading.
 - Only a click changes the tab. No tab listens to a key. In an ordinary browser, a tab is a button like any other. The Tab key reaches it and the Enter key opens it.
 - The bar has the role `tablist`, and its buttons the role `tab`. The content has the role `tabpanel` only when there is a bar.
 
-**Tab "Rolls".** Its title is the number of rolls (`rolls.count`). [`RollsList`](#rolls-of-an-item-rollslist) follows.
+**Tab "Rolls".** Its title is `rolls.title`, then the number of rolls alone (`BandCount`). A screen reader reads `rolls.count` ("2 rolls"). [`RollsList`](#rolls-of-an-item-rollslist) follows.
 
 **Tab "Set".** `OverlayCardSet` shows the set that `useSetInfo` gives to `OverlayCard` (see [Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)):
 

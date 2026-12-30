@@ -968,7 +968,7 @@ The card has up to five parts, from top to bottom:
    - A tab exists only when it has something to show.
    - A single tab has no bar. A `--gold-deep` line then separates the buttons from its content.
 5. The content of the open tab comes last.
-   - **Rolls**: this tab exists only for an item that has rolls. Their number is in `--gold`, in the display font. The [lines of the rolls](#rollslist) follow.
+   - **Rolls**: this tab exists only for an item that has rolls. Its title is "Rolls" / "Tirages", in `--gold`, then their number alone, in the body font and in `--muted`. The [lines of the rolls](#rollslist) follow.
    - **Set**: this tab exists only for an item of a set.
      - When the pieces cannot be read again, the reason is a red line above the pieces already there.
      - The name of the set is in the green of the sets, in the display font. The number of pieces owned follows it, in `--muted`.
@@ -3378,6 +3378,13 @@ The description is never cut and has no scroll bar of its own, except on two kin
 - The bands never scroll. So the owner, the place, the size, the grip and the buttons of the card stay in view.
 - The name of the item scrolls with the description.
 
+**The short band of the Transfer tab.** With less than 420 px of free height, a card that does not fit loses the portrait and the lines of its band.
+
+- The band keeps its metal plate, its grip and its buttons. It is 35 px high, like the band of a folded card.
+- The text of the item takes this room. The favourite lists then shrink before the description.
+- In Sort out, both cards lose their portrait and their lines together. Their lines stay level. Their colour bands stay, with the buttons.
+- The whole band comes back from 420 px. A card that fits in less keeps it.
+
 **The band of the description** tells what the item is and where it is. It is the plate of the other headers: worn metal closed by a gold strip (section 3, [Textures](#textures)). Its text is 13.5 px. Its padding is 9 × 14 × 11.
 
 - **On the left**, the portrait of the owner: 64 × 84 px, 11 px from the lines. It is 52 × 68 px in a card of 306 px or less.
@@ -3502,7 +3509,7 @@ The name of a list is a link (`button.link`), with the permanent thin underline 
 
 #### `RollsList`
 
-The rolls of a unique, of a set item or of a runeword: the values that the game picked in a range. They are in the tab "Rolls" of the card. On the card of the application, a header is above them. It has "Rolls" / "Tirages" on the left and their number on the right.
+The rolls of a unique, of a set item or of a runeword: the values that the game picked in a range. They are in the tab "Rolls" of the card. On the card of the application, a header is above them. It has "Rolls" / "Tirages" on the left and their number alone on the right, like the header of the favourite lists.
 
 Each roll has two lines. A `--border` hairline separates two rolls.
 
@@ -4293,7 +4300,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer, the card opens beside its tile;
 - for an item of the Favourites panel, the card opens 10 px above the panel, level with the left side of its tile. It does not cover the panel, unless the user moves it. So a click reaches the next tile and the buttons of the strip;
-- the card of a favourite is never taller than the space above the panel. When it needs more, its description scrolls under its band. The band and the favourite lists stay whole;
+- the card of a favourite is never taller than the space above the panel. When it needs more, its blocks shrink and scroll. With very little space, its band is short (section 7.9);
 - the start of a drag closes the card without a pin. It does not come back;
 - an item just moved does not open its card the first time the pointer is on it. This also holds when the item arrives beside the pointer. The card opens again once the pointer has left the item and come back, or has been on another item;
 - the cards of the sub-tab are counted apart.

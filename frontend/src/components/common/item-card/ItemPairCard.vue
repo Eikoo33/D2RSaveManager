@@ -17,6 +17,8 @@ const props = defineProps<{
   pair: CardPair
   pinned?: boolean
   folded?: boolean
+  /** nothing tells where the copies are: the pair has little height (`floatingCards.ts`) */
+  short?: boolean
   /** move of the card, kept by a page that shows it again later */
   offset?: Ref<Offset>
 }>()
@@ -43,7 +45,7 @@ watch(() => props.pair, keepInside, { flush: 'post' })
           @close="emit('close')"
         />
       </template>
-      <template #place="{ copy }"><CardPlace :place="copy" :item="copy.item" /></template>
+      <template v-if="!short" #place="{ copy }"><CardPlace :place="copy" :item="copy.item" /></template>
       <template #lists="{ copy }"><ItemFavouriteLists :item-id="copy.id" :item="copy.item" /></template>
     </ComparedCards>
   </div>

@@ -1,5 +1,6 @@
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -12,7 +13,21 @@ import {
 import { config } from './config'
 import type { Offset } from './draggableCard'
 import { emptiesSearch, floatingAround, openWindows } from './escape'
-import { floatingPlace, GAP, measureFloating, raisedPlace, type FloatingMeasures, type Place } from './floatingPlace'
+import {
+  floatingPlace,
+  freeHeight,
+  GAP,
+  measureFloating,
+  raisedPlace,
+  type FloatingMeasures,
+  type Place,
+} from './floatingPlace'
+
+/**
+ * Free height under which a card that does not fit has a short band, in px: with the lines of the band, the text of the
+ * item would have less than three lines beside the favourite lists and the rolls.
+ */
+const SHORT_BAND = 420
 
 /** card open on a page: its item, whatever the page shows, told apart by its id */
 export interface FloatingCard<T> {
@@ -21,6 +36,8 @@ export interface FloatingCard<T> {
   pinned: boolean
   /** reduced to what tells its item */
   folded: boolean
+  /** its band leaves out the portrait and the lines, for lack of height (`SHORT_BAND`) */
+  short: boolean
   /** the higher, the more recently the card had the focus */
   rank: number
   /** place where the card has opened, or higher since its content has grown */
@@ -49,7 +66,7 @@ export interface CardsPage {
   above?: (id: string) => Element | undefined
   /** selector of what can be clicked outside the cards without closing them: what opens a card, at least */
   keep: string
-  /** the page does not scroll: a card that follows its anchor stays in the window */
+  /** the page does not scroll: a card that follows its anchor stays in the window, and its band can be short */
   still?: boolean
   /** what Escape closes, instead of the front card; tells whether it has closed something */
   onEscape?: () => boolean
@@ -104,6 +121,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       item,
       pinned: false,
       folded: false,
+      short: false,
       rank: ++lastRank,
       place: { left: '0px', top: '0px' },
       height: 0,
@@ -147,12 +165,34 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   }
 
   /**
+   * Chooses the band of a card on a `still` page. It becomes short when the card fills a low space, and whole when the
+   * space is higher again. Only the space decides to come back: a card made lower by its short band keeps it. This card
+   * then comes down to its floor.
+   */
+  function chooseBand(card: FloatingCard<T>, measures: FloatingMeasures) {
+    // no height: its tab is going away
+    if (!page.still || !measures.card.height) return
+    const space = freeHeight(measures)
+    const before = card.short
+    // less than a pixel is the rounding of the browser
+    card.short = space < SHORT_BAND && (before || measures.card.height > space - 1)
+    if (card.short && !before && measures.floor !== undefined) void nextTick(() => putOnFloor(card))
+  }
+  function putOnFloor(card: FloatingCard<T>) {
+    const el = drawn.get(card)!
+    const measures = measure(card, el, el)
+    card.place = raisedPlace({ ...card.place, top: `${measures.floor}px` }, measures)
+    card.height = measures.card.height
+  }
+
+  /**
    * The size of a card has changed: higher than before, it goes up to stay in the window. A tab left then shown again
    * changes the size too, without a higher card: it stays beside its item. A card that has been moved comes back inside
    * by itself (`useDraggableCard`).
    */
   function keepInside(card: FloatingCard<T>, el: HTMLElement) {
     const measures = measure(card, el, el)
+    chooseBand(card, measures)
     // less than a pixel is the rounding of the browser
     if (card.offset.value || measures.card.height < card.height + 1) return
     card.place = raisedPlace(card.place, measures)
@@ -179,6 +219,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       }
       if (!page.still && measures.floor === undefined) continue
       card.place = raisedPlace(card.place, measures)
+      chooseBand(card, measures)
       // with more space than before, the card grows, then goes up
       card.height = measures.card.height
     }
@@ -197,6 +238,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       card.place = floatingPlace({ ...measures, gap: GAP, taken })
       card.height = measures.card.height
       card.level = levelOf(measures)
+      chooseBand(card, measures)
     }
     card.held = false
     drawn.set(card, el)
@@ -223,6 +265,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       },
       // no attribute on the card of a page without a fold
       folded: card.folded || undefined,
+      short: card.short || undefined,
       onFold: () => {
         card.folded = !card.folded
         // its next height counts as a growth: the room may have changed while the card was folded

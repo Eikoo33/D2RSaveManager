@@ -874,7 +874,7 @@ What a hover does (`hover` of `useHoverCards`):
 - The bottom of the card is 10 px above the panel. The box of the favourite lists is part of the card.
 - The card stays inside the window on the left and on the right.
 - When the card grows, it goes up.
-- The card may be taller than the space above the panel. It then takes this whole space, and its description scrolls. The band and the favourite lists stay in view.
+- The card may be taller than the space above the panel. It then takes this whole space, and its blocks shrink and scroll. With very little space, its band loses the portrait and the lines: see [Short band](frontend.md#short-band-short).
 
 **What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile. It goes up when it would pass the bottom of the window. The card of a favourite stays above the panel.
 
@@ -907,7 +907,7 @@ The band holds the portrait of the owner (`OwnerPortrait`) on the left. On its r
 4. the inventory size of the item (`ItemSize`), when it has one;
 5. a `FolderBadge` with the name of the folder, for an archived owner.
 
-Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its portrait nor its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
+Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its portrait nor its lines (see [frontend.md, Folded card](frontend.md#folded-card)). So does a card with very little height ([Short band](frontend.md#short-band-short)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
 
 #### Mark of the item shown
 

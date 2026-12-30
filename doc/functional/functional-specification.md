@@ -1481,7 +1481,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **Unidentified item**: its rolls show, like its properties.
   - **Tall card**: many rolls can make a floating card taller than the window. The user scrolls to see its end:
     - on the sheet of a character or of a shared stash, the card keeps its height and the sheet scrolls;
-    - in the Transfer tab, the card stays inside the window and scrolls inside itself. The rolls give their height first, then the description, then the favourite lists. The owner, the place, the size and the buttons of the card always stay in view.
+    - in the Transfer tab, the card stays inside the window and scrolls inside itself. The rolls give their height first, then the description, then the favourite lists. The owner, the place, the size and the buttons of the card stay in view;
+    - in the Transfer tab, a card can have very little height. When it does not fit in less than 420 px, its band loses the portrait, the name of the item, the owner, the place, the size and the folder. The text of the item takes their room. The buttons stay, and the card can still be moved. The favourite lists then give their height before the description. The two cards of Sort out change together. The whole band comes back as soon as there is room.
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
   - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
 
@@ -2409,7 +2410,7 @@ Moving items between saves, and inside one save.
     - **Content**: the band, the description, the favourite lists that hold the item, then its rolls ([EF-OBJ-07](#ef-obj-07)). The card shows no copies.
     - **Band**: it shows the portrait of the owner, or a chest for a shared stash. It gives the name of the item, its owner, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
     - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer, it opens beside its tile.
-    - **Card of a favourite**: for an item of the Favourites panel, the card opens just above the panel, level with its tile. It does not cover the tiles nor the buttons of the panel, unless the user moves it. When the card is taller than the space above the panel, its description scrolls. The band and the favourite lists stay visible.
+    - **Card of a favourite**: for an item of the Favourites panel, the card opens just above the panel, level with its tile. It does not cover the tiles nor the buttons of the panel, unless the user moves it. When the card is taller than the space above the panel, its parts scroll ([EF-OBJ-07](#ef-obj-07)).
     - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it, inside the window. The card of a favourite stays above the panel. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. The card goes up only when the window becomes too low for it. The card still closes by itself, like any other card. If the tab opens again before the card closes, the card is beside its grid.
     - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one in front, focused or opened last. Without an open card, no item has this mark. When a card closes, the mark depends on the case:

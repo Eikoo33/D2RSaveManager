@@ -176,7 +176,7 @@ describe('tabs of the card of an item', () => {
     await click(w, 1)
     expect(tabs(w).map(([, selected]) => selected)).toEqual(['false', 'true'])
     expect(blocks(w).slice(2)).toEqual([['card-tabs'], ['rolls-panel']])
-    expect(w.get('.rolls-panel .card-band').findAll('h4, .faint').map((e) => e.text())).toEqual(['Rolls', '1 roll'])
+    expect(w.get('.rolls-panel .card-band').findAll('h4, .faint').map((e) => e.text())).toEqual(['Rolls', '11 roll'])
     expect(w.findAll('.rolls-panel > .rolls > li')).toHaveLength(1)
     expect(api.unique).toHaveBeenCalledOnce()
   })
@@ -629,7 +629,7 @@ describe('card without comparison', () => {
         <!--v-if-->
         <section class="card-block rolls-panel">
           <div class="card-band">
-            <h4 class="title">Rolls</h4><span class="faint">1 roll</span>
+            <h4 class="title">Rolls</h4><span class="faint"><span aria-hidden="true"><!--v-if-->1</span><span class="sr-only">1 roll</span></span>
           </div>
           <ul class="rolls">
             <li class="">
@@ -641,5 +641,22 @@ describe('card without comparison', () => {
         <!--v-if-->
       </div>"
     `)
+  })
+})
+
+describe('short band, where there is little height', () => {
+  it('leaves the buttons and the grip, without the portrait nor the lines; the blocks stay', () => {
+    const item = described({ rolls: [{ place: 'sockets', value: 98, min: 98, max: 141, inRange: true }] })
+    const nothing = () => {}
+    const buttons = { onClose: nothing, onFold: nothing }
+    const w = mount(ItemCardColumn, {
+      props: { item, itemId: 'i', place: record(), floating: true, short: true, ...buttons },
+    })
+    const band = w.get('.where.grip.short')
+    expect(band.find('.owner-portrait, .lines').exists()).toBe(false)
+    expect(band.findAll('.tools button').map((b) => b.attributes('aria-label'))).toEqual(['Fold the card', 'Close'])
+    expect(band.get('.fold-card').attributes('aria-expanded')).toBe('true')
+    expect(w.get('.tooltip .name').text()).toBe(item.name)
+    expect(w.find('.rolls-panel').exists()).toBe(true)
   })
 })

@@ -112,6 +112,14 @@ describe('tools of two cards side by side', () => {
     expect(w.get('.tools button').attributes('aria-expanded')).toBe('false')
   })
 
+  it('leave the lines of both places where there is little height, and nothing else', () => {
+    const w = open({ short: true })
+    expect(w.find('.where').exists()).toBe(false)
+    expect([0, 1].map((i) => parts(w, i))).toEqual(Array(2).fill(['band', 'description', 'rolls-panel']))
+    expect(card(w, 0).find('.props').exists()).toBe(true)
+    expect(w.findAll('.tools')).toHaveLength(1)
+  })
+
   it.each([0, 1])('move both cards together by the band of the card %i', async (i) => {
     vi.stubGlobal('innerWidth', 1000)
     vi.stubGlobal('innerHeight', 800)

@@ -28,7 +28,8 @@ import UniquePanel from './UniquePanel.vue'
  * floats, and its band becomes the grip that moves the card. A floating card is a dialog. The band has a ✕ when the
  * page listens to `close`, docked or floating, and a floating card has a pin when the page listens to `pin` (several
  * cards at once: `floatingCards.ts`). In the same way, a floating card has a fold button when the page listens to
- * `fold`. `folded` leaves the band with its buttons, then what `compact` leaves of the description.
+ * `fold`. `folded` leaves the band with its buttons, then what `compact` leaves of the description. `short` leaves the
+ * band with its buttons, and the rest whole.
  * The page places the column and gives its width, or puts it beside a list with `.card-beside` (style.css).
  */
 const props = withDefaults(
@@ -50,6 +51,8 @@ const props = withDefaults(
     onPin?: () => void
     /** card reduced to what tells its item */
     folded?: boolean
+    /** its band has no portrait nor lines: the card has little height (`floatingCards.ts`) */
+    short?: boolean
     /** listener of `fold`, declared as a prop to know whether the page can fold the card */
     onFold?: () => void
     /** move of the card, kept by a page that shows it again later */
@@ -98,6 +101,7 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
         :read-only="readOnly"
         :portrait="portrait"
         :folded="folded"
+        :short="short"
         :class="{
           grip: floating,
           closable: onClose,

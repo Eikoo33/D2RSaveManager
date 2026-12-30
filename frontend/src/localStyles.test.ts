@@ -663,6 +663,13 @@ describe('floating card kept inside a page that never scrolls as a whole', () =>
     expect(card('.item-favourite-lists')).toMatch(/flex-shrink: 1;\s*min-height: min\(78px, 0\.2 \* var\(--shared\)\);/)
   })
 
+  it('takes the height of the favourite lists before the one of the description under a short band', () => {
+    expect(card('.description:has(> .short) ~ .card-block:not(.card-tabs)')).toMatch(
+      /flex-shrink: 1000000;\s*min-height: min\(78px, 0\.24 \* var\(--shared\)\);/,
+    )
+    expect(rule('CardPlace', '.where:is(.folded, .short)')).toContain('min-height: 35px;')
+  })
+
   it('shares out its height less the tabs and the gaps: the lowest card fits too', () => {
     const column = css.split('\n.card-column.in-view {')[1].split('}')[0]
     expect(column).toContain('--shared: calc(var(--card-limit, 100cqh) - 60px);')

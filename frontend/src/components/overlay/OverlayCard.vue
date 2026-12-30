@@ -13,6 +13,7 @@ import { comparisonOf } from '../../overlayViews'
 import { useSetInfo } from '../../setInfo'
 import { qualityClass, store } from '../../store'
 import CardTabs from '../common/item-card/CardTabs.vue'
+import BandCount from '../common/item-card/BandCount.vue'
 import CardTools from '../common/item-card/CardTools.vue'
 import ItemTooltip from '../common/item-card/ItemTooltip.vue'
 import OverlayCardActions from './OverlayCardActions.vue'
@@ -146,7 +147,10 @@ usePostedHeight(
       <OverlayCardActions ref="actions" :item="described" />
       <CardTabs v-if="!folded" v-model="tab" :tabs="tabs" />
       <section v-if="tab === 'rolls'" :role="partRole" class="card-part">
-        <h3 class="sub-title">{{ tCount('rolls.count', rollCount, { n: rollCount }) }}</h3>
+        <h3 class="sub-title">
+          {{ t('rolls.title') }}{{ ' ' }}
+          <BandCount class="count" :n="rollCount" :label="tCount('rolls.count', rollCount, { n: rollCount })" />
+        </h3>
         <div class="scroll"><RollsList ref="rolls" :item="described.item" /></div>
       </section>
       <OverlayCardSet
@@ -166,6 +170,11 @@ usePostedHeight(
 /* the window has the width of a pair: an empty part would take the clicks of the game */
 .overlay-surface.floats.wide {
   width: 618px;
+}
+.count {
+  font: 600 13px var(--body);
+  letter-spacing: normal;
+  color: var(--muted);
 }
 /* room for the pin and the ✕, in the corner of the head */
 .described {
