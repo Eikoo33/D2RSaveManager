@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T22:30:23Z'
+updated_date: '2026-12-30T22:31:05Z'
 labels:
   - backend
   - game-data
@@ -206,5 +206,5 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 
 | Date | Decision | By |
 |---|---|---|
-| 2026-12-31 | One test added in B2c, required by the coverage of the workspace: a monster that the strings do not name is not described | developer, accepted by the orchestrator |
+| 2026-12-30 | One test added in B2c, required by the coverage of the workspace: a monster that the strings do not name is not described | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
