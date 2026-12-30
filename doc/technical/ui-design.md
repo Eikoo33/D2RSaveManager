@@ -2787,7 +2787,7 @@ The two tool buttons:
 1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then a muted sentence that gives the order. "Select all" and "Unselect all" are at the right of this line. They go under it when there is no room;
 2. one line per item (below);
 3. the outcome of "Put in the buffer", between the items and the foot (below);
-4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled. The button gives the number of ticked items. When the sub-tab is 1050 px wide or less, the sentence is above the button, which takes the whole width.
+4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled. The button gives the number of ticked items. When the sub-tab is 1050 px wide or less, the sentence is above the button. The button then takes the whole width.
 
 **The look of an item line** is the one of a tile of the [buffer](#buffer-panel):
 
@@ -2809,7 +2809,7 @@ An item **not found** differs:
 
 - its image is dimmed (section 4);
 - "Not found — last seen: owner · place" is in `--warn`. Under it, a muted line says why;
-- a small text button "Remove from the list" takes the place of the two buttons. When the sub-tab is 1050 px wide or less, it goes under the texts, at the right. This removal cannot be undone. So its button is in words, and the application asks for a confirmation.
+- a small text button "Remove from the list" takes the place of the two buttons. This removal cannot be undone. So its button is in words, and the application asks for a confirmation. When the sub-tab is 1050 px wide or less, this button goes under the texts, at the right, if there is no room beside them.
 
 Each state of a line has its own look:
 
