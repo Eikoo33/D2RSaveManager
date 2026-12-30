@@ -274,17 +274,36 @@ describe('favourites panel: ticks', () => {
     expect(ticked(w)).toEqual([])
   })
 
-  it('unticks everything in another list, and when the panel is folded', async () => {
+  it('unticks everything in another list', async () => {
     const w = await opened()
     await tick(w, 0).trigger('click')
     await choose(w, 'Lost')
     expect(disabled(w)).toEqual([true, true, true])
     await choose(w, 'Build')
     expect(ticked(w)).toEqual([])
-    await tick(w, 0).trigger('click')
+  })
+
+  it('keeps the ticks while the panel is folded', async () => {
+    const w = await opened()
+    await all(w)[0].trigger('click')
     await w.get('button.fold').trigger('click')
     await w.get('button.fold').trigger('click')
-    expect(ticked(w)).toEqual([])
+    expect(ticked(w)).toEqual(['Venom Grip', 'Harlequin Crest'])
+    expect(w.get('button.to-buffer').text()).toBe('Put in the buffer (2)')
+  })
+
+  it.each([
+    ['has left the list', [SHAKO]],
+    ['is no longer found', [{ ...GRIP, copies: [] }, SHAKO]],
+  ])('takes the tick of an item that %s while the panel is folded', async (_, after) => {
+    const w = await opened()
+    await all(w)[0].trigger('click')
+    await w.get('button.fold').trigger('click')
+    favourites.lists = [list('Build', ...after)]
+    await flushPromises()
+    await w.get('button.fold').trigger('click')
+    expect(ticked(w)).toEqual(['Harlequin Crest'])
+    expect(w.get('button.to-buffer').text()).toBe('Put in the buffer (1)')
   })
 })
 

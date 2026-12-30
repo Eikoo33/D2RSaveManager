@@ -730,7 +730,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 **Putting favourites in the buffer.** You choose the items, in the Favourites sub-tab or in the Favourites panel.
 
-1. Click each item to put in the buffer. A ticked item turns gold, with a small tick. A second click unticks it. **Select all** ticks every item found, and **Unselect all** unticks everything. An item not found cannot be ticked.
+1. Click each item to put in the buffer. A ticked item turns gold, with a small tick. A second click unticks it. **Select all** ticks every item found, and **Unselect all** unticks everything. An item not found cannot be ticked. The ticks stay when you fold the panel.
 2. Click **Put in the buffer**. The button gives the number of ticked items. The items go after what the buffer already holds, and everything is unticked.
 
 What happens then:

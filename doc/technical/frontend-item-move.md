@@ -1345,7 +1345,7 @@ flowchart TD
 ```
 
 - The name tells whether the list is the same, since each reading replaces the objects of the lists.
-- `FavouritesPanel` also unticks everything when it is collapsed or opened.
+- `FavouritesPanel` keeps its ticks while it is collapsed. The list is still followed then, so an item gone or without a copy loses its tick.
 - The sub-tabs stay alive in the `KeepAlive` of `TransferView`. So the ticks are found again with their sub-tab, like the ticked characters of `CharactersView` with their tab.
 
 `FavouriteTick` is the button that ticks an item. An entry without a copy does not have it.

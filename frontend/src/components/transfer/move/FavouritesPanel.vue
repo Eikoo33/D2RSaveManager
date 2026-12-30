@@ -12,16 +12,16 @@ import ItemTile from '../../common/item-move/ItemTile.vue'
 import FavouriteTick from '../FavouriteTick.vue'
 
 /**
- * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered).
- * Open, its title holds the choice of a list (the last one chosen is remembered; the first one when it does not
- * exist or no longer does), "Select all", "Unselect all" and "Put in the buffer". The items of the list are on one
- * row, which scrolls sideways, as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several
- * copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is greyed and
- * says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an item
- * found is signalled, to show the card of its first copy. A click on an item found ticks it, or unticks it
- * (`favouriteTicks.ts`); folding the panel unticks everything. The ticked items go to the buffer. A brief toast sums up
- * what became of them, a success if at least one entered it, an information otherwise. A refusal stays shown until
- * another list is chosen or the next try.
+ * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered). Open,
+ * its title holds the choice of a list (the last one chosen is remembered; the first one when it does not exist or no
+ * longer does), "Select all", "Unselect all" and "Put in the buffer". The items of the list are on one row, which
+ * scrolls sideways, as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it
+ * has several copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is
+ * greyed and says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an
+ * item found is signalled, to show the card of its first copy. A click on an item found ticks it, or unticks it
+ * (`favouriteTicks.ts`); the ticks stay while the panel is folded. The ticked items go to the buffer. A brief toast
+ * sums up what became of them, a success if at least one entered it, an information otherwise. A refusal stays shown
+ * until another list is chosen or the next try.
  */
 /** `shownId`: API id of the item whose card was shown last, the favourite that has this copy is marked in gold */
 const props = defineProps<{ shownId?: string }>()
@@ -39,7 +39,6 @@ const LIST_KEY = 'favouritesPanelList'
 const open = ref(localStorage.getItem(OPEN_KEY) === 'open')
 function fold() {
   open.value = !open.value
-  untickAll()
   localStorage.setItem(OPEN_KEY, open.value ? 'open' : 'closed')
 }
 

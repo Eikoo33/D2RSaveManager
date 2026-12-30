@@ -3143,12 +3143,13 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
     | Event | Ticks |
     |---|---|
-    | the application starts, or the panel is opened | nothing is ticked |
+    | the application starts | nothing is ticked |
     | another list opens, or the open list is renamed | all go |
     | an item leaves the list, or is no longer found | its tick goes, and does not come back with the item |
     | "Put in the buffer" succeeds | all go |
     | "Put in the buffer" is refused | all stay |
     | another tab or sub-tab is shown, then this one again | all stay |
+    | the panel is collapsed, then opened again | all stay |
 
   - The sub-tab and the panel each have their own ticks. These ticks are not the picks of an item move ([EF-DEP-02](#ef-dep-02)): the pick bar does not count them.
 
