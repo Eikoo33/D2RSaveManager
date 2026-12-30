@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use d2r_save::txt_table::TxtTable;
 use serde::Serialize;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::language::Language;
 use crate::per_kind::{PerKind, excel};
 use crate::skill_buttons::AcceptedButtons;
@@ -439,7 +439,7 @@ mod tests {
         ClassDef, SkillDef, SkillElement, SkillTreeCell, SkillsAndClasses, class_name,
         element_skills_name, tree_name,
     };
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::language::Language::{self, En, Fr};
     use crate::string_table::StringTable;
 

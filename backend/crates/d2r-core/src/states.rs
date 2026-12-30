@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use d2r_save::txt_table::TxtTable;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
 
 /// Table of each kind of game, parsed on first use.
@@ -51,7 +51,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::States;
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
 
     #[tag(unit)]
     #[test]

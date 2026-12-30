@@ -189,10 +189,11 @@ What it is: a layout change of `.d2s` / `.d2i`.
 
 What it is: a group of characters that never meets the others, like Reign of the Warlock after the Expansion. It adds two game modes: its softcore and its hardcore.
 
-How to recognise it: the new characters carry a game version of 4 or more. `GameKind::of_game_version` (`d2r-core` `game_mode.rs`) gives the kind of a character from its game version, and it knows only 2 (Expansion) and 3 (Reign of the Warlock). So these characters are listed in every mode, without a kind of game. The other symptoms are in [new-game-mode.md](new-game-mode.md).
+How to recognise it: the new characters carry a game version of 4 or more. `GameKind::of_game_version` (`d2r-core` `game_kind.rs`) gives the kind of a character from its game version, and it knows only 2 (Expansion) and 3 (Reign of the Warlock). So these characters are listed in every mode, without a kind of game. The other symptoms are in [new-game-mode.md](new-game-mode.md).
 
 - **Backend internal**:
-  - `d2r-core` `game_mode.rs`: `GameKind` (the kinds of game) and `GameMode` (the modes: their order, their shared stash files, their backup suffix);
+  - `d2r-core` `game_kind.rs`: `GameKind` (the kinds of game);
+  - `d2r-core` `game_mode.rs`: `GameMode` (the modes: their order, their shared stash files, their backup suffix);
   - `d2r-core` texts, `scan_labels.rs` and the catalogue of the collection of the new kind;
   - `d2r-app` `mode_label` (the name of a mode in a refusal).
 - **Front / back interface**: the enum `GameKind` of `openapi.yaml` ×2, golden files.
@@ -242,7 +243,7 @@ What the code reads:
 - The kind of a shared stash comes from its file name (`Modern…` for Reign of the Warlock).
 - The table modules are `CodecTables`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `Missiles`, `States` and `SkillsAndClasses`. Each one loads its two sets on first use. `<Table>::game(kind)` gives the set of a kind. `ItemDescriber::game(kind)` gathers them. The loader is `PerKind` of `d2r-core` `per_kind.rs`.
 - A row of Reign of the Warlock only is an unknown row in the Expansion. For example, the Expansion describes a unique of `*ID` 426 to 437 as an item of its quality, without its unique name. Nothing panics.
-- A base of Reign of the Warlock only (`cs2`) is unknown to the Expansion. The codec still reads such an item, so the items after it stay in place. The scan then ignores it (`scan::is_ignored`, from `CodecTables::knows`). The scan only keeps the cells of the item, at its size in Reign of the Warlock ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)). A new base of Reign of the Warlock only needs no code. Check it with `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion`.
+- A base of Reign of the Warlock only (`cs2`) is unknown to the Expansion. The codec still reads such an item, so the items after it stay in place. The scan then ignores it (`scan::is_ignored`, from `known_items::knows`). The scan only keeps the cells of the item, at its size in Reign of the Warlock ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)). A new base of Reign of the Warlock only needs no code. Check it with `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion`.
 - The collection of the Expansion leaves out what the Chronicle of Reign of the Warlock leaves out. The Expansion tables have no `disableChronicle` column. So both catalogues are built from the tables of Reign of the Warlock. The catalogue of the Expansion then leaves out the content of Reign of the Warlock only ([Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)).
 
 **One set of tables reads both kinds of game.** The codec reads a save with the tables of its version, never of its kind. The Expansion gives every field of a save the same width as Reign of the Warlock. The test `codec_tables_per_kind.rs` (`backend/crates/d2r-save/tests/`) checks it:

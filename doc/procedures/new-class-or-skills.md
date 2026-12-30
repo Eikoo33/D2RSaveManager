@@ -195,7 +195,8 @@ What the files of `d2r-core` do:
 | `src/statistics/button_choice.rs` | the skill that each button holds, and the aura of the character |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
-| `src/mercenaries.rs` | the mercenary types and identity |
+| `src/mercenaries.rs` | the mercenary types |
+| `src/mercenary_identity.rs` | the name, the kind and the variant of the mercenary of a character |
 | `src/statistics/skills.rs` | the skill levels of a character with its items |
 | `src/statistics/passives.rs` | what its passive skills give to its statistics |
 | `src/statistics/passive_lines.rs` | the passive skills whose effect no value of the sheet shows. A new statistic to show is a row of `LINES`. The test `the_skills_listed_are_these_in_both_kinds_of_game` lists the skills |
@@ -776,15 +777,16 @@ What to change, by place:
 
 **A new monster class.** Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt`) is new:
 
-1. **Kind**, in `mercenaries.rs`:
-   - `MercenaryKind`: a new variant;
-   - `kind()`: its monster class code(s);
-   - `kind_name()`: its name, a string of the game if `ui.json` has it;
+1. **Kind**, in `mercenaries.rs` and `mercenary_identity.rs`:
+   - `MercenaryKind` (`mercenaries.rs`): a new variant;
+   - `kind()` (`mercenaries.rs`): its monster class code(s);
+   - `kind_name()` (`mercenary_identity.rs`): its name, a string of the game if `ui.json` has it;
    - otherwise a backend text `mercenary.kind.<name>` in `backend/crates/d2r-core/translations/en.json` **and** `fr.json`, with sorted keys and the same parameters. The tests of `d2r_core::translations` check it.
 2. **Slots**, in `equipment.rs`: `mercenary_slots()`, its slots and families, and `MERCENARY_FAMILIES` if it takes a new family.
 3. **Names**: `NameFirst` / `NameLast` keys in `donnees/strings/mercenaries.json`.
 4. **Tests first**:
-   - `mercenaries.rs` `tests`: parse of the new rows, `identity`, `level`, `attributes`;
+   - `mercenaries.rs` `tests`: parse of the new rows, `level`, `attributes`;
+   - `mercenary_identity.rs` `tests`: `identity`;
    - `equipment.rs` `tests`: what it takes on each slot, `MercenaryCannotUse` otherwise;
    - `statistics/mercenary_skills.rs` and `statistics/attacker.rs` `tests`: its skills, its default skill and their values;
    - `backend/crates/d2r-core/tests/mercenary_level_reference_saves.rs`, if a reference save has one.

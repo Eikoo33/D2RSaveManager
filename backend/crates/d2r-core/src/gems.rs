@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use d2r_save::txt_table::TxtTable;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
 use crate::properties::Property;
 
@@ -84,7 +84,7 @@ mod tests {
 
     use super::Gems;
     use super::Socketed::{InArmor, InShield, InWeapon};
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::properties::Property;
 
     /// Property `code` of parameter `param` and of value `value`.

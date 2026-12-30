@@ -1,7 +1,7 @@
-//! Labels of the scan, without input-output: where
-//! an item lies (key of the API and label), tab of the materials tab, name of the game version
-//! and name of a shared stash. The language is an argument, the texts are in the translation
-//! files ([`crate::translations`]).
+//! Labels of the scan, without input-output: where an item lies (key of the API and label), tab
+//! of the materials tab, label of an item category, name of the game version and name of a
+//! shared stash. The language is an argument, the texts are in the translation files
+//! ([`crate::translations`]).
 
 use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
@@ -151,6 +151,28 @@ pub fn materials_location(category: Category) -> Location {
     }
 }
 
+/// Label of the item category `category` in `language`.
+pub fn category_label(category: Category, language: Language) -> &'static str {
+    let key = match category {
+        Category::Rune => "category.rune",
+        Category::Gem => "category.gem",
+        Category::Jewel => "category.jewel",
+        Category::Charm => "category.charm",
+        Category::Ring => "category.ring",
+        Category::Amulet => "category.amulet",
+        Category::Helm => "category.helm",
+        Category::BodyArmor => "category.bodyArmor",
+        Category::Shield => "category.shield",
+        Category::Gloves => "category.gloves",
+        Category::Boots => "category.boots",
+        Category::Belt => "category.belt",
+        Category::Weapon => "category.weapon",
+        Category::Potion => "category.potion",
+        Category::Misc => "category.misc",
+    };
+    text(language, key)
+}
+
 /// Name of the game version of a character (2 Lord of Destruction, 3 Reign of the Warlock),
 /// empty otherwise: a Classic character (1) is left out by the scan.
 pub fn game_version_label(version: u8, language: Language) -> &'static str {
@@ -178,7 +200,10 @@ mod tests {
     use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
-    use super::{Location, character_location, game_version_label, materials_location, stash_name};
+    use super::{
+        Location, category_label, character_location, game_version_label, materials_location,
+        stash_name,
+    };
     use crate::codec_tables::Category;
     use crate::language::Language;
 
@@ -431,6 +456,40 @@ mod tests {
         for category in [Category::Misc, Category::Jewel, Category::Charm] {
             assert_eq!(materials_location(category), Location::StashMaterials);
         }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn labels_of_the_categories_in_french_and_in_english() {
+        let labels: Vec<_> = Category::PRIORITY
+            .iter()
+            .map(|category| {
+                (
+                    category_label(*category, Language::Fr),
+                    category_label(*category, Language::En),
+                )
+            })
+            .collect();
+        assert_eq!(
+            labels,
+            [
+                ("Runes", "Runes"),
+                ("Gemmes", "Gems"),
+                ("Joyaux", "Jewels"),
+                ("Charmes", "Charms"),
+                ("Anneaux", "Rings"),
+                ("Amulettes", "Amulets"),
+                ("Casques", "Helms"),
+                ("Armures de corps", "Body armor"),
+                ("Boucliers", "Shields"),
+                ("Gants", "Gloves"),
+                ("Bottes", "Boots"),
+                ("Ceintures", "Belts"),
+                ("Armes", "Weapons"),
+                ("Potions", "Potions"),
+                ("Divers", "Misc"),
+            ]
+        );
     }
 
     #[tag(unit)]

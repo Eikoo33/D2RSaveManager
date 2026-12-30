@@ -14,6 +14,7 @@ use super::text_format::plain;
 use crate::codec_tables::{Category, ItemBase, Tier, ethereal_value};
 use crate::language::Language;
 use crate::properties::Property;
+use crate::scan_labels::category_label;
 use crate::uniques_and_sets::{SetItemDef, UniquesAndSets};
 
 /// Base part of a unique or a set item described from the tables. A field of the name of one of
@@ -234,7 +235,7 @@ impl<'a> ItemDescriber<'a> {
             base_name: plain(self.text(&base.name_key, language)),
             code: base.code.clone(),
             category: base.category,
-            category_label: base.category.label(language),
+            category_label: category_label(base.category, language),
             quality,
             quality_label,
             tier: base.tier,

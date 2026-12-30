@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use d2r_save::txt_table::TxtTable;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
 use crate::properties::Property;
 use crate::properties::columns::{PropertyColumns, numbered_properties, property};
@@ -297,7 +297,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{OwnBonusCondition, SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::per_kind::excel;
     use crate::properties::Property;
     use crate::skills_and_classes::SkillsAndClasses;

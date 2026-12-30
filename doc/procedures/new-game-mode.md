@@ -62,10 +62,10 @@ Decisions to ask the user:
 
 | Layer | File | Name | What it does |
 |---|---|---|---|
-| `d2r-core` | `src/game_mode.rs` | `GameKind` | the kinds, with `ALL`, `key` (the API key), `from_key`, `accepted_keys` (the keys named in a refusal) |
+| `d2r-core` | `src/game_kind.rs` | `GameKind` | the kinds, with `ALL`, `key` (the API key), `from_key`, `accepted_keys` (the keys named in a refusal) |
 | | | `GameKind::of_game_version` | the kind of a character from its game version |
 | | | `GameKind::describing` | the kind whose tables describe a character: its kind, or Reign of the Warlock for an unknown game version |
-| | | `GameMode::ALL` | the four modes, in the order of the lists of modes |
+| | `src/game_mode.rs` | `GameMode::ALL` | the four modes, in the order of the lists of modes |
 | | | `GameMode::of_shared_stash` | the mode of a shared stash from its file name |
 | | | `GameMode::default` | the mode chosen when the settings name none |
 | | | `Display` of `GameMode` | the mode in English, for the logs |
@@ -96,12 +96,12 @@ Each step is a feature increment: test first, then the code, as in [testing.md](
 
 ### 2. `d2r-core`: the kind
 
-The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests of the same file first:
+The changes of `GameKind` go into `backend/crates/d2r-core/src/game_kind.rs`. The other changes go into `game_mode.rs`, in the same folder. Write the tests first, in the file of each change. One test on `GameKind` is in `game_mode.rs`: `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag`.
 
 | Change | Test to extend |
 |---|---|
 | a variant `<Kind>` of `GameKind`, added to `ALL`, with its key in `key` | `the_key_of_a_kind_is_its_short_lower_case_name_and_reads_back` |
-| its game version in `of_game_version` | `the_kind_of_a_character_is_its_game_version`, `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag` |
+| its game version in `of_game_version` | `the_kind_of_a_character_is_its_game_version_and_classic_is_none`, `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag` |
 | its two modes in `GameMode::ALL`, at the place decided | `the_modes_are_listed_warlock_first_and_softcore_before_hardcore`, `the_modes_found_are_listed_once_in_the_order_of_all_the_modes` |
 | the name of its shared stash files in `of_shared_stash` | `the_mode_of_a_shared_stash_is_read_from_its_file_name` |
 | its English name in `Display` | `a_mode_is_written_in_english_for_the_logs` |
@@ -121,7 +121,7 @@ The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests 
    1. Add the folder `donnees/excel/<kind>/` with every description table, and its codec copy `d2r-save/donnees/codec/105-<kind>/` ([Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)).
    2. Each table module passes its loader to `PerKind::new`: `codec_tables.rs`, `uniques_and_sets.rs`, `runewords.rs`, `affixes.rs`, `properties.rs`, `gems.rs`, `experience.rs`, `mercenaries.rs`, `skills_and_classes.rs`.
    3. Extend the test `each_kind_of_game_has_its_own_…` of each of these modules with a value of the new kind.
-   4. `game_mode.rs` `GameKind::describing`: the new game version gives the new kind by `of_game_version`. Change the fallback only if the new kind becomes the latest.
+   4. `game_kind.rs` `GameKind::describing`: the new game version gives the new kind by `of_game_version`. Change the fallback only if the new kind becomes the latest.
    5. A base the tables of the new kind lack is ignored in its saves, with no code to add (`scan::is_ignored`). Its cells take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
 6. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. Today the size is one constant, `Grid::PERSONAL_STASH`, written again in the front end. It must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
 

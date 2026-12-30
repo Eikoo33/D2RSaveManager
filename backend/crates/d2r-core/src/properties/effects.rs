@@ -161,7 +161,7 @@ mod tests {
 
     use super::Effect;
     use crate::codec_tables::CodecTables;
-    use crate::game_mode::GameKind::{self, Expansion, Warlock};
+    use crate::game_kind::GameKind::{self, Expansion, Warlock};
     use crate::properties::{Properties, Property};
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::uniques_and_sets::UniquesAndSets;

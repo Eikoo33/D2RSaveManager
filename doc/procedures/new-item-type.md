@@ -171,7 +171,7 @@ flowchart TD
 
 | File | Function / type | What it does with the type or category |
 |---|---|---|
-| [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`, `label()`) | the categories, their order, their API code and their text key |
+| [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`) | the categories, their order and their API code |
 | same | `ItemBase.category`, `charm`, `throwing_potion` | the category and the families of a base |
 | same | `ItemBase.misc_item` (`MISC_ITEM_TYPES`, `REAL_QUEST_ITEMS`) | whether the base is a hidden miscellaneous item |
 | same | `ItemBase.max_sockets` (column `gemsockets`) | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
@@ -189,6 +189,7 @@ flowchart TD
 | same | `charm_of_the_inventory` | whether a charm in the inventory is active |
 | [`statistics/damage.rs`](../../backend/crates/d2r-core/src/statistics/damage.rs) | mercenary weapon | recognised by `Category::Weapon` |
 | [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs) | `materials_location` | the tab of a materials stack |
+| same | `category_label` | the text key of a category and its label |
 | [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs) | `category`, `category_label`, `equip_slots`, `required_class`, `inv_width`, `inv_height` | the fields of the described item |
 | [`translations/en.json`, `fr.json`](../../backend/crates/d2r-core/translations/en.json) | `category.*` | the category labels |
 | [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs) | `UniqueFamily::of`, `EntryKind::Unique.item_type`, `CodecTables::items_of(Category::Rune)` | the family of a unique in the collection (weapons, armour, jewellery and charms) and its sub-group by type; the runes of the collection |
@@ -429,10 +430,10 @@ The 14 codes of `REAL_QUEST_ITEMS` (base codes of `misc.txt`, all of type `ques`
 
 Example: a new root `talm` (Talismans). Everything happens in [`backend/crates/d2r-core/src/codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) unless named otherwise.
 
-1. **Tests first**, in the same file:
+1. **Tests first**, in the same file unless named otherwise:
    - `a_category_is_written_as_its_key_of_the_game`: the expected JSON list gets `"talm"` at its place in `PRIORITY`;
    - `takes_the_first_category_containing_the_type`: add to the inline `types` the root with its parent (e.g. `talm\tmisc\t\n`) and a descendant. Add the case `("<descendant>", Category::Talisman)`. If the new type also descends from another category root, add a case that proves which one wins;
-   - a label test: the existing tests of `label` / translations check that every key exists in both languages.
+   - `labels_of_the_categories_in_french_and_in_english`, in [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs): the French and English labels at the place of the category in `PRIORITY`. The tests of the translations check that every key exists in both languages.
 2. **Enum**: add the variant to `Category`, with its doc comment (`/// \`talm\`.`).
 3. **Priority**: insert it in `Category::PRIORITY` and bump the length (`[Category; 15]` → `16`).
    - The position is a decision.
@@ -440,10 +441,10 @@ Example: a new root `talm` (Talismans). Everything happens in [`backend/crates/d
    - It is also the order of the chips in the Type facet (`Facets::sorted` in `item_search.rs`).
    - Put it before any category whose root it also descends from.
 4. **`code()`**: `Category::Talisman => "talm",`. This is the root type code of `itemtypes.txt`. It is also the API value.
-5. **`label()`**: `Category::Talisman => "category.talisman",`.
+5. **`category_label`**, in [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs): `Category::Talisman => "category.talisman",`.
    - Add the key to **both** [`translations/en.json`](../../backend/crates/d2r-core/translations/en.json) and `fr.json`, in alphabetical place (`"category.talisman": "Talismans"` / `"Talismans"`).
    - The tests of `d2r_core::translations` check the same keys in both files, sorted, each used as a literal.
-6. **Other `match` on `Category`.** The `match` of `code()` and `label()` name every variant and have no wildcard. Until steps 4 and 5 are done, the build fails on them with a "non-exhaustive patterns" error that names the missing variant. Every other `match` has a wildcard, so the compiler says nothing about it. For each one, decide whether the wildcard is right. If it is not, add an arm with its test:
+6. **Other `match` on `Category`.** The `match` of `code()` and `category_label` name every variant and have no wildcard. Until steps 4 and 5 are done, the build fails on them with a "non-exhaustive patterns" error that names the missing variant. Every other `match` has a wildcard, so the compiler says nothing about it. For each one, decide whether the wildcard is right. If it is not, add an arm with its test:
 
    | `match` | File | Its test |
    |---|---|---|
@@ -586,7 +587,7 @@ Only when a response changes: case C, or a reference item changes category, size
 - [ ] Codec tables (`itemtypes.txt`, `armor.txt`, `weapons.txt`, `misc.txt`) and `item-names.json` refreshed after reporting the differences to the user
 - [ ] Every hard-coded list of step 2 reread; the changed ones have a test first
 - [ ] Case B: `MISC_ITEM_TYPES` / `REAL_QUEST_ITEMS` and their tests; [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01) and `CLAUDE.md`
-- [ ] Case C: `Category` variant, `PRIORITY` (length and place), `code()`, `label()`, `category.*` in `en.json` and `fr.json`; every wildcard `match` on `Category` reviewed
+- [ ] Case C: `Category` variant, `PRIORITY` (length and place), `code()`, `category_label`, `category.*` in `en.json` and `fr.json`; every wildcard `match` on `Category` reviewed
 - [ ] Case E: handled as a format change ([new-save-format.md](new-save-format.md))
 - [ ] `openapi.yaml` ×2 identical (`cmp`), golden files regenerated and reviewed
 - [ ] Front: `CATEGORY_PATHS`, images and `index.json`, `VARIANTS`, `SUB_TYPE_CATEGORY`, the `'char'` test of `charmTones.ts`, badges

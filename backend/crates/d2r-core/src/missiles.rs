@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use d2r_save::txt_table::TxtTable;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
 use crate::skill_effects::{by_level, formula};
 use crate::skill_formulas::{DamageByLevel, ElementalDamage};
@@ -168,7 +168,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{Missile, MissileDamage, Missiles};
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::per_kind::excel;
 
     #[tag(unit)]

@@ -8,6 +8,7 @@ use d2r_save::item::{Item, QualityData};
 
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
+use crate::known_items::knows;
 use crate::scan_labels::{Location, character_location};
 use crate::uniques_and_sets::UniquesAndSets;
 
@@ -34,7 +35,7 @@ fn inventory_limited(
         .iter()
         .enumerate()
         .filter(move |(_, held)| {
-            character_location(held) == Location::Inventory && CodecTables::game(kind).knows(held)
+            character_location(held) == Location::Inventory && knows(CodecTables::game(kind), held)
         })
         .filter_map(move |(index, held)| Some((index, limited_unique(kind, held)?)))
 }

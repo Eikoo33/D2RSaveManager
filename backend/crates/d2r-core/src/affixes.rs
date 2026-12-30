@@ -3,7 +3,7 @@
 
 use d2r_save::txt_table::TxtTable;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
 
 /// The affix files of the folder `$kind` of `donnees/excel/`.
@@ -153,7 +153,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{AffixSources, Affixes};
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
 
     const NAMES: &str = "Name\nZero\nOne\nTwo\n";
 

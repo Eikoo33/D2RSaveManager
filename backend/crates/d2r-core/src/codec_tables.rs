@@ -10,14 +10,11 @@ use std::collections::HashMap;
 use d2r_save::codec_tables::{
     CodecSources, ItemTypes, SOURCES_105, SOURCES_105_EXPANSION, STAT_COUNT, stat_id,
 };
-use d2r_save::item::Item;
 use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
-use crate::game_mode::GameKind;
-use crate::language::Language;
+use crate::game_kind::GameKind;
 use crate::per_kind::PerKind;
-use crate::translations;
 
 /// Tables of the game files of version 105 of each kind of game, shared with `d2r-save`.
 /// The bases of Reign of the Warlock only (`cs2`) are unknown to the Expansion: the scan
@@ -152,28 +149,6 @@ impl Category {
             Category::Misc => "misc",
         }
     }
-
-    /// Label of the category in `language`.
-    pub fn label(self, language: Language) -> &'static str {
-        let key = match self {
-            Category::Rune => "category.rune",
-            Category::Gem => "category.gem",
-            Category::Jewel => "category.jewel",
-            Category::Charm => "category.charm",
-            Category::Ring => "category.ring",
-            Category::Amulet => "category.amulet",
-            Category::Helm => "category.helm",
-            Category::BodyArmor => "category.bodyArmor",
-            Category::Shield => "category.shield",
-            Category::Gloves => "category.gloves",
-            Category::Boots => "category.boots",
-            Category::Belt => "category.belt",
-            Category::Weapon => "category.weapon",
-            Category::Potion => "category.potion",
-            Category::Misc => "category.misc",
-        };
-        translations::text(language, key)
-    }
 }
 
 /// A category is written as its key of the game (`char`, `poti`…).
@@ -294,11 +269,6 @@ impl CodecTables {
             items: parse_items(sources),
             types: ItemTypes::parse(sources.itemtypes),
         }
-    }
-
-    /// Whether these tables know the base of `item` and those of the items socketed in it.
-    pub fn knows(&self, item: &Item) -> bool {
-        self.items.contains_key(&item.code) && item.socketed.iter().all(|child| self.knows(child))
     }
 
     /// Stat `id`, `None` if no row defines it.
@@ -503,10 +473,9 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
 #[cfg(test)]
 mod tests {
     use super::{Category, CodecTables, ItemBase, StatDef, Tier, ethereal_value};
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
-    use d2r_save::item::Item;
     use d2r_test_tag::tag;
     use std::ptr;
 
@@ -1430,35 +1399,6 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn labels_of_the_categories_in_french_and_in_english() {
-        let labels: Vec<_> = Category::PRIORITY
-            .iter()
-            .map(|category| (category.label(Language::Fr), category.label(Language::En)))
-            .collect();
-        assert_eq!(
-            labels,
-            [
-                ("Runes", "Runes"),
-                ("Gemmes", "Gems"),
-                ("Joyaux", "Jewels"),
-                ("Charmes", "Charms"),
-                ("Anneaux", "Rings"),
-                ("Amulettes", "Amulets"),
-                ("Casques", "Helms"),
-                ("Armures de corps", "Body armor"),
-                ("Boucliers", "Shields"),
-                ("Gants", "Gloves"),
-                ("Bottes", "Boots"),
-                ("Ceintures", "Belts"),
-                ("Armes", "Weapons"),
-                ("Potions", "Potions"),
-                ("Divers", "Misc"),
-            ]
-        );
-    }
-
-    #[tag(unit)]
-    #[test]
     fn each_kind_of_game_has_its_own_description_of_the_stats() {
         // "x% chance to cast…" (`item_skillonhit`) comes after "Indestructible" (160) in Reign
         // of the Warlock only
@@ -1478,22 +1418,9 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion() {
-        // the Crafted Sunder Charm is only in the tables of Reign of the Warlock
-        let expansion = CodecTables::game(GameKind::Expansion);
-        let warlock = CodecTables::game(GameKind::Warlock);
-        let item = |code: &str, socketed: Vec<Item>| Item {
-            code: code.to_owned(),
-            socketed,
-            ..Item::new(0)
-        };
-        let charm = item("cs2", Vec::new());
-        let sword_with = |child: &Item| item("lsd", vec![item("r01", Vec::new()), child.clone()]);
-        assert!(!expansion.knows(&charm));
-        assert!(warlock.knows(&charm));
-        // an item socketed with it is unknown too
-        assert!(!expansion.knows(&sword_with(&charm)));
-        assert!(warlock.knows(&sword_with(&charm)));
-        assert!(expansion.knows(&sword_with(&item("r02", Vec::new()))));
+    fn the_crafted_sunder_charm_is_only_in_the_tables_of_reign_of_the_warlock() {
+        let has_charm = |kind| CodecTables::game(kind).item("cs2").is_some();
+        assert!(!has_charm(GameKind::Expansion));
+        assert!(has_charm(GameKind::Warlock));
     }
 }
