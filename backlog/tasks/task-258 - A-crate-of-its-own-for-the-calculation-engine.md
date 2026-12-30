@@ -4,7 +4,7 @@ title: A crate of its own for the calculation engine
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:34:07Z'
-updated_date: '2026-12-30T19:52:54Z'
+updated_date: '2026-12-30T20:22:16Z'
 labels:
   - backend
 dependencies:
@@ -136,4 +136,8 @@ The decisions common to the two crates are in the notes of TASK-259.
 | 2026-12-30 | The single entry of the engine is written in this work, as the last step. TASK-250 does not need it | user |
 | 2026-12-30 | Trial of a way to refactor: Fable studies the impact and defines the steps, Opus does the work, Fable controls. An agent type is created at the end if the trial is conclusive | user |
 | 2026-12-30 | The control is made by a new Fable agent, not the one that designed, at each stop point | orchestrator, told to the user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | The work stops after the first crate, TASK-259. This task starts only when the user asks for it | user |
 <!-- SECTION:NOTES:END -->

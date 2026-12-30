@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T20:00:00Z'
+updated_date: '2026-12-30T20:22:15Z'
 labels:
   - backend
   - game-data
@@ -108,6 +108,32 @@ The widths depend on the version of the save. An old save is read with the table
 - [ ] #6 architecture.md, rules-implementation.md, testing.md, CLAUDE.md, .gitattributes and the procedures of doc/procedures that name the files or the modules are up to date
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+The content of each increment is in `doc/design/tables-and-engine-crates-study.md`, section "Increments". Each developer is an Opus agent in its own worktree, each check a Haiku runner (`cargo xtask verify --without-mutants`, types and names of the tests compared with the baseline).
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 0 | 0 | rust-test-runner | Baseline at `bb2d26d62` | none | 4859 tests (4856 passed, 3 ignored), GATES OK | Done |
+| 1 | A5 | rust-developer | `GameKind` in `game_kind.rs` | `eb6dfbe95` / `25aca042e` | 4856 passed, 3 ignored, GATES OK | Merged |
+| 1 | A1 | rust-developer | `Elements` in `elements.rs` | `842b49e4d` / `8983f3840` | 4856 passed, 3 ignored, GATES OK | Merged |
+| 1 | A4 | rust-developer | `mercenary_identity` | `d28251de4` / `8983f3840` | same run as A1 | Merged |
+| 1 | A2 | rust-developer | `scan_labels::category_label` | `75accb2d2` / | | In check |
+| 1 | A3 | rust-developer | `known_items::knows`, one test added in `codec_tables` | `9a0f50086`, `6ca90c06d` / | | In check |
+| 1 | A6 | rust-developer | Tests of `properties` without `describe` | | | In progress |
+| 2 | B1 | rust-developer | New crate `d2r-game-data`, tables of the save codec | | | To do |
+| 3 | B2a | rust-developer | Base tables moved | | | To do |
+| 4 | B2b | rust-developer | Tables of the skills moved | | | To do |
+| 5 | B2c | rust-developer | Properties, gems, runewords, uniques, mercenaries moved | | | To do |
+| 6 | B3 | rust-developer | Raw texts closed | | | To do |
+| 7 | O1, O2, O3 | rust-developer | One address in every crate | | | To do |
+| 8 | O4 | rust-developer | Temporary re-exports removed | | | To do |
+| 9 | B4 | rust-developer | Tools, documents, Groma | | | To do |
+| 9 | B5 | rust-developer | Mutants of the new crate, tests added for the survivors | | | To do |
+| 10 | Control | new Fable agent | Control at stop point 1 | none | | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -160,4 +186,9 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 | Build of the server after a change of the engine | 4.7 s |
 | Run of the tests of `d2r-core`, once built | 22.6 s |
 | `xtask verify --without-mutants` | 5 min 15 s, GATES OK |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | The work stops after this crate (stop point 1 of the study). The crate of the engine, TASK-258, starts only when the user asks for it. This replaces "both crates are done" above | user |
+| 2026-12-30 | A test is added in `codec_tables` in A3: the tables themselves say that `cs2` is only in Reign of the Warlock. The baseline becomes 4860 tests, 3970 of them `unit` | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
