@@ -44,6 +44,8 @@ export interface HoverPage<S, T extends HoveredItem<S>> {
   openers: (source: S) => Iterable<HTMLElement>
   /** selector of the element beside which the card opens: the one that opens it, or one around it */
   anchor: string
+  /** window above which the card of this source opens, without ever covering it; none: beside its anchor */
+  above?: (source: S) => Element | undefined
   /** selector of what can be clicked outside the cards without closing them: what opens a card, at least */
   keep: string
   /** id of the item read at this spot, undefined when there is none; left out by a page without moves */
@@ -70,6 +72,7 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
     // only where the item was hovered: the page can draw it elsewhere too
     opener: (id) => [...page.openers(cardOf(id)!.item.source)].find((el) => el.dataset.itemId === id),
     anchor: (opener) => opener?.closest(page.anchor) ?? page.root(),
+    above: (id) => page.above?.(cardOf(id)!.item.source),
     keep: page.keep,
   })
 

@@ -334,7 +334,8 @@ frontend/src/
                     The move takes the zoom of the page into account. Shared by ItemCardColumn and CollectionEntryDetail.
                     visibleRoom(): the part of the page where a card can be seen. cssZoom(): the zoom of the page.
                     Both are shared with floatingPlace.ts
-  floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
+  floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor or above a window, off
+                    the places taken.
                     raisedPlace(): higher place of an open card that grows. measureFloating(): reads in the page the
                     measures that these two functions need
   floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit

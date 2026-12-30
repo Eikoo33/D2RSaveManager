@@ -809,6 +809,20 @@ input::placeholder {
   background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
   box-shadow: var(--shadow-float);
 }
+/* only a card limited in height by its place (`maxHeight` of floatingPlace.ts) scrolls: its description, under the
+   band, whose buttons stay in view. The favourite lists stay whole */
+.card-column.floating > .description {
+  flex-shrink: 1;
+  overflow-y: auto;
+}
+.card-column.floating > .item-favourite-lists {
+  flex: none;
+}
+.card-column.floating > .description > .where {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
 /* list and, at its right, the docked card of the chosen item: .card-beside holds the list, then ItemCardColumn. It takes
    the height left in its window; the list and the card scroll apart, and without a card the list has the whole width.
    The threshold is the room of the list and the card together, so the zoom of the page does not matter: 1002 px in the
