@@ -10,7 +10,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 | Zone | Crates | What it holds |
 |---|---|---|
-| the domain | `d2r-save`, `d2r-core` | computations, no input / output |
+| the domain | `d2r-game-data`, `d2r-save`, `d2r-core` | computations, no input / output |
 | the application | `d2r-app` | the use cases, and the **ports** (traits) through which they reach the outside world |
 | inbound adapters | `d2r-http`, and in `d2r-server` the timers and the notification-area icon | the requests from outside |
 | outbound adapters | `d2r-infra` | the implementations of the ports |
@@ -62,8 +62,13 @@ The domain knows neither HTTP, nor the files, nor the system.
         │ .d2s / .d2i saves        │     single instance, clean stop, --quit / --open,
         │ (reading; writing        │     two executables (d2r-server.exe, d2r-save-manager.exe)
         │ designed, not written)   │
-        └──────────────────────────┘     d2r-overlay: a separate process (d2r-overlay.exe), above the game
-                                         tooling: d2r-replay (golden files), xtask (gates, measure, compare)
+        └───────────┬──────────────┘     d2r-overlay: a separate process (d2r-overlay.exe), above the game
+                    ▼                    tooling: d2r-replay (golden files), xtask (gates, measure, compare)
+        ┌──────────────────────────┐
+        │ d2r-game-data: tables of │
+        │ the game that reading a  │
+        │ save needs               │
+        └──────────────────────────┘
 ```
 
 Dependencies between the crates of the workspace (the "Depends on" column of the table below):
@@ -81,6 +86,7 @@ graph TD
   app --> core
   app --> save["d2r-save"]
   core --> save
+  save --> data["d2r-game-data"]
   replay["d2r-replay"] --> http
   xtask["xtask"] --> replay
   overlay["d2r-overlay"] --> server
@@ -94,7 +100,8 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
+| `d2r-game-data` | domain | game tables that the reading of a save needs, embedded in the binary: the texts of the codec tables, their parsing, the stat of an item. Modules: [d2r-game-data modules](#d2r-game-data-modules) | — | — |
+| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | `d2r-game-data` | `serde`, `thiserror` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
@@ -200,9 +207,10 @@ backend/
   .cargo/mutants.toml       mutation scope of cargo-mutants
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
-    d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
+    d2r-game-data/ tables of the game that the reading of a save needs             → d2r-game-data modules
       donnees/codec/          embedded tables: <97|99|105>/ read the saves (105/ is Reign of the Warlock),
                               105-expansion/ the same five tables of the Expansion
+    d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
     d2r-core/     pure domain: game tables, item description, search, labels,
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
@@ -584,6 +592,18 @@ tools/              groma_lint.py: groma lint without the accepted findings (gro
                     game-data/: extract.sh takes the tables and texts out of the installed game (casc_extract.cpp, built with CascLib), compare.sh lists what changed against the embedded ones (compare.py); tests in test_game_data.py (see game-data-extraction.md)
 ```
 
+### d2r-game-data modules
+
+The tables of the game that the reading of a save needs, embedded in the binary. This crate depends on no other crate of the application.
+
+| Module | What it does |
+|---|---|
+| `codec_sources` | the texts of the codec tables: `CodecSources` and the constants `SOURCES_*`. `ItemTypes` is the tree of item types: `descendants` lists the types under a root, `descends_from` climbs from one type. `stat_id` gives the identifier of a row of `itemstatcost.txt`. `STAT_COUNT` is the number of possible identifiers. Also used by `d2r-core` |
+| `save_codec` | what the reading of a save needs: stat widths, and item families per version 97 / 99 / 105. `CodecTables::for_version` gives the tables of a save version. `stat` and `item` give a row, or nothing when it is absent |
+| `item_stat` | `ItemStat`: a stat of an item (identifier, layer, value) |
+| `txt_table` | reading of a tab-separated `.txt` game table |
+| `donnees/codec/` | embedded tables. `97/`, `99/` and `105/` read the saves, one folder per save version. `105/` is Reign of the Warlock. `105-expansion/` holds the same five tables for the Expansion. They describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
+
 ### d2r-save modules
 
 The save format, without input / output: bytes in, model out.
@@ -592,8 +612,7 @@ The save format, without input / output: bytes in, model out.
 |---|---|
 | `bit_reader` | `BitReader`: reads the bits of a save, least significant bit first |
 | `huffman` | Huffman decoding of the item codes |
-| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types (`descendants` lists the types under a root, `descends_from` climbs from one type); `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
-| `txt_table` | reading of a tab-separated `.txt` game table |
+| `codec_tables` | `stat_of` and `base_of`: a row of the tables of `save_codec` of `d2r-game-data`. An absent row is a `ReadError`. The module also gives `d2r-core` the names of `codec_sources` |
 | `item` | the items of a save and the reading of an item |
 | `weapon_set` | `WeaponSet`: the weapon set I or II, a tab of the game. It exchanges the slots of the hands between the file and the tabs |
 | `character` | `read_d2s`, v97 to v105: the character, its weapon set in hand, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
@@ -604,7 +623,6 @@ The save format, without input / output: bytes in, model out.
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
 | `error` | `ReadError` |
 | `bit_writer` | bit writer that only serves the tests |
-| `donnees/codec/` | embedded tables. `97/`, `99/` and `105/` read the saves, one folder per save version. `105/` is Reign of the Warlock. `105-expansion/` holds the same five tables for the Expansion. They describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
 
 A full writer (re-encoding items) is designed, not implemented. The item move only grafts bytes (`item_position`, `graft`, `stash_graft`).
 
@@ -706,7 +724,7 @@ The pure domain.
 | Module | What it does |
 |---|---|
 | `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties`, `mercenaries` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
-| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-save`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
+| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-game-data`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
 | `known_items` | `knows(tables, item)`: whether the codec tables of a kind of game know the base of an item and those of its socketed items |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |

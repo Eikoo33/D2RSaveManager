@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 CORE = "backend/crates/d2r-core/donnees"
-CODEC = "backend/crates/d2r-save/donnees/codec"
+CODEC = "backend/crates/d2r-game-data/donnees/codec"
 # embedded folder, its name in the report, folder of the extraction
 TABLES = [
     (f"{CORE}/excel/reign-of-the-warlock", "excel/reign-of-the-warlock", "excel"),

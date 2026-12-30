@@ -564,6 +564,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "d2r-game-data"
+version = "2.0.0-beta"
+dependencies = [
+ "d2r-test-tag",
+]
+
+[[package]]
 name = "d2r-http"
 version = "2.0.0-beta"
 dependencies = [
@@ -644,6 +651,7 @@ dependencies = [
 name = "d2r-save"
 version = "2.0.0-beta"
 dependencies = [
+ "d2r-game-data",
  "d2r-test-tag",
  "serde",
  "serde_json",

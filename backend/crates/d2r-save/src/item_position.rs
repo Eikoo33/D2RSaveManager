@@ -7,10 +7,10 @@
 //! page + 1 (3 bits), up to bit 53. On the ground, the column and the row take 16 bits
 //! each: the position has another length.
 
+use d2r_game_data::save_codec::CodecTables;
 use thiserror::Error;
 
 use crate::bit_reader::BitReader;
-use crate::codec_tables::CodecTables;
 use crate::error::ReadError;
 use crate::item::{Item, Mode, read_item};
 use crate::weapon_set::WeaponSet;
@@ -175,12 +175,12 @@ fn write_bits(data: &mut [u8], start: usize, value: u8, width: usize) {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::save_codec::CodecTables;
     use d2r_test_tag::tag;
 
     use super::{MoveError, Placement, PositionField, StoragePage, place_item};
     use crate::bit_reader::BitReader;
     use crate::bit_writer::BitWriter;
-    use crate::codec_tables::CodecTables;
     use crate::item::tests::{complete_item, rune, stored};
     use crate::item::{FLAG_COMPACT, FLAG_EAR, FLAG_IDENTIFIED, Item, Mode, read_item};
     use crate::weapon_set::WeaponSet;

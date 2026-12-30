@@ -2,10 +2,11 @@
 
 use std::ops::Range;
 
+use d2r_game_data::save_codec::CodecTables;
+
 use crate::bit_reader::BitReader;
 use crate::character::SIGNATURE;
 use crate::chronicle::{Chronicle, read_chronicle};
-use crate::codec_tables::CodecTables;
 use crate::error::ReadError;
 use crate::item::{Item, ItemListSpan, read_item_list};
 

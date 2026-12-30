@@ -980,12 +980,12 @@ Where the rules come from, in the repository:
 
 | Origin | Folder |
 |---|---|
-| the data tables of the game, embedded in the binary | `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/` |
+| the data tables of the game, embedded in the binary | `backend/crates/d2r-game-data/donnees/` and `backend/crates/d2r-core/donnees/` |
 | the reference saves on which the save format was established | `backend/testdata/saves/` |
 
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core`, `d2r-game-data` | `codec_tables` of `d2r-core`, `save_codec` of `d2r-game-data` | read the tables of the bases and of the types |
 | Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
 | Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
 | Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
@@ -1247,13 +1247,13 @@ Two types are named `CodecTables`:
 
 | Type | Crate | Use | How it is reached |
 |---|---|---|---|
-| `d2r_save::codec_tables::CodecTables` | `d2r-save` | reading a save | `CodecTables::for_version(version)`: the tables of a save version, the same for both kinds |
+| `d2r_game_data::save_codec::CodecTables` | `d2r-game-data` | reading a save | `CodecTables::for_version(version)`: the tables of a save version, the same for both kinds |
 | `d2r_core::codec_tables::CodecTables` | `d2r-core` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `known_items::knows` tells whether they know the base of an item |
 
 | Part | Crate | Module, function or type | What it does |
 |---|---|---|---|
-| Reading | `d2r-save` | `CodecTables::for_version` of `d2r-save` | the codec of the save version reads both kinds |
-| Codec tables of the Expansion | `d2r-save`, `d2r-core` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. `d2r-save` defines the constant, but no code of `d2r-save` reads it. Only `CodecTables::game(GameKind::Expansion)` of `d2r-core` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-save` reads the files on its own |
+| Reading | `d2r-game-data` | `CodecTables::for_version` of `save_codec` | the codec of the save version reads both kinds |
+| Codec tables of the Expansion | `d2r-game-data`, `d2r-core` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. `d2r-game-data` defines the constant, but the reading of a save never uses it. Only `CodecTables::game(GameKind::Expansion)` of `d2r-core` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-game-data` reads the files on its own |
 | Loader | `d2r-core` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
 | Loader | `d2r-core` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
 | Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `d2r-core`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
@@ -1271,7 +1271,7 @@ Tables kept once, for both kinds:
 
 | Table | Module | Why one copy | Can a save of the Expansion read a value that differs? |
 |---|---|---|---|
-| reading tables of version 105 | `d2r-save` `codec_tables` (`TABLES_105`) | both kinds write their items with the same fields and widths | no |
+| reading tables of version 105 | `d2r-game-data` `save_codec` (`TABLES_105`) | both kinds write their items with the same fields and widths | no |
 | game texts (`donnees/strings/`) | `d2r-core` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
 | item types of the equipment | `d2r-core` `EquipmentTypes` of `placement::equipment` | the two kinds differ only for `csch` (the type of `cs2`, Reign of the Warlock only) and the column `Class` of `warl` and `grim` (empty in the Expansion) | no: no base of the Expansion has these types |
 | collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So the base catalogue is built once, from the tables of Reign of the Warlock. The Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference. Each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |

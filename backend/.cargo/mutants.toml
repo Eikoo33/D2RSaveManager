@@ -3,6 +3,7 @@
 # (d2r-core: game tables, localized strings, item description) and the use cases (d2r-app:
 # save files through the ports).
 examine_globs = [
+    "crates/d2r-game-data/src/**/*.rs",
     "crates/d2r-save/src/**/*.rs",
     "crates/d2r-core/src/**/*.rs",
     "crates/d2r-app/src/**/*.rs",
