@@ -3,9 +3,10 @@ id: TASK-264
 title: >-
   Icons on the other action buttons: restore, collection, folder, filters,
   export, scan
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-30T08:50:57Z'
+updated_date: '2026-12-30T11:59:41Z'
 labels:
   - frontend
 milestone: m-15
@@ -36,8 +37,8 @@ The other buttons. The user chose column A, except "Open Move", which takes colu
 |---|---|---|---|
 | Restore a backup… | Collection | clock that goes back | chosen |
 | Restore | windows that restore a character or a collection | the same | chosen |
-| New dated collection | Collection | proposed: calendar with a plus, or a plus alone, or none | **to ask** |
-| Delete the dated collection | Collection | proposed: the bin of BinIcon, or none | **to ask** |
+| New dated collection | Collection | calendar with a plus | chosen |
+| Delete the dated collection | Collection | the bin of BinIcon | chosen |
 | New folder | Characters | folder with a plus | chosen |
 | Back to the active characters | sheet of an archived character | the crossed arrows of the active characters, as in the column of the folders | chosen |
 | Full export | Items | file with an arrow down | chosen |
@@ -56,7 +57,7 @@ The buttons of the dialogs keep no icon: Cancel, Close, Save, Create, Move.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The icons of the buttons New dated collection and Delete the dated collection are asked to the user before the development
+- [x] #1 The icons of the buttons New dated collection and Delete the dated collection are asked to the user before the development
 - [ ] #2 Each button of the table has its icon on the left of its text, drawn by ButtonIcon, and the same action has the same icon everywhere
 - [ ] #3 The + written in New folder and in Add is replaced by the icon
 - [ ] #4 The tooltips and the actions of these buttons do not change, and a screen reader ignores the icons
@@ -73,6 +74,18 @@ The buttons of the dialogs keep no icon: Cancel, Close, Save, Create, Move.
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | frontend-developer | The icons in ButtonIcon, the fifteen buttons, tests, documents, pictures to show | | | in progress |
+| 2 | 2 | frontend-test-runner | Full run on the branch | | | to do |
+| 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, test figures | | | to do |
+| 2 | 4 | orchestrator | Pictures of the guide and its PDF | | | to do |
+| 3 | 5 | orchestrator | Merge on the agreement of the user, both runners on the merged result, Groma | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -82,4 +95,9 @@ The buttons of the dialogs keep no icon: Cancel, Close, Save, Create, Move.
 | 2026-12-30 | Every action button without an icon, in release 1.10 | user |
 | 2026-12-30 | Column A for the other buttons, column B for Open Move | user |
 | 2026-12-30 | The task is noted with its mockups and taken up later. The two other buttons of the Collection stay to be chosen | user |
+
+| 2026-12-30 | New dated collection: the calendar with a plus, as on the mockup | user |
+| 2026-12-30 | Delete the dated collection: the bin | user |
+| 2026-12-30 | Open Move keeps column B, every other button column A: confirmed | user |
+| 2026-12-30 | The choice "+ New folder…" of the menu Move to keeps its +: a list of choices cannot hold an icon | orchestrator |
 <!-- SECTION:NOTES:END -->
