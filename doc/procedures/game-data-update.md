@@ -84,7 +84,7 @@ What it is:
 - a stat whose display function (`descfunc` of `itemstatcost.txt`) is new.
 
 - **Backend internal**:
-  - the codec tables `backend/crates/d2r-save/donnees/codec/105/` (data);
+  - the codec tables `backend/crates/d2r-game-data/donnees/codec/105/` (data);
   - for a new `descfunc`: an arm in `d2r-core` `describe/stat.rs` (the text of one stat);
   - for a `descfunc` whose text does not show the saved number: `shown_value` of `describe/stat.rs`, which the advanced statistics use too. Today it converts the functions 5 and 10, percentages saved in 128ths;
   - for a `descfunc` whose text shows the opposite sign of the saved number: `shown_sign` of `describe/stat.rs`, for the advanced statistics. A string that writes the minus itself (`-%d`) needs nothing;
@@ -105,7 +105,7 @@ What it is: a new family of weapons, armour or misc items.
   - `d2r-game-data` `codec_tables.rs`: `Category` (category of an item, from its type) and `Category::PRIORITY` (the categories in detection priority order);
   - equipment slots, hands and class rules of `placement` (where an item can go);
   - `MISC_ITEM_TYPES` (the types of the hidden misc items);
-  - `d2r-save` families, if the type changes the bits read.
+  - the families of `ItemBase` in `d2r-game-data` `save_codec.rs`, and their reading in `d2r-save` `item.rs`, if the type changes the bits read.
 - **Front / back interface**:
   - `category` values of `ItemRecord` / `DescribedItem` (enum in `openapi.yaml`);
   - category filter of `/api/items`;
@@ -167,9 +167,9 @@ What it is: more stash tabs, a bigger stash, a new equipment slot, a new save se
 What it is: a layout change of `.d2s` / `.d2i`.
 
 - **Backend internal**:
-  - `d2r-save` `CodecTables::for_version` (picks the codec tables of a save version);
-  - a new `donnees/codec/<version>/` folder;
-  - `character.rs` / `stash.rs`;
+  - `d2r-game-data` `save_codec.rs`: `CodecTables::for_version` (picks the codec tables of a save version);
+  - a new `donnees/codec/<version>/` folder of `d2r-game-data`, embedded by `codec_sources.rs`;
+  - `d2r-save` `character.rs` / `stash.rs`;
   - the item move (byte grafting).
 - **Front / back interface**:
   - supported versions in the docs;
@@ -226,8 +226,8 @@ The Expansion and Reign of the Warlock each have their own game tables. In the g
 |---|---|---|
 | `backend/crates/d2r-game-data/donnees/excel/reign-of-the-warlock/` | Reign of the Warlock | the 19 description tables |
 | `backend/crates/d2r-game-data/donnees/excel/expansion/` | Expansion | the same 19 tables |
-| `backend/crates/d2r-save/donnees/codec/105/` | Reign of the Warlock | `itemstatcost`, `itemtypes`, `weapons`, `armor`, `misc`. They read every save of version 104 and later, of both kinds. They also describe the items |
-| `backend/crates/d2r-save/donnees/codec/105-expansion/` | Expansion | the same five tables, for the description only |
+| `backend/crates/d2r-game-data/donnees/codec/105/` | Reign of the Warlock | `itemstatcost`, `itemtypes`, `weapons`, `armor`, `misc`. They read every save of version 104 and later, of both kinds. They also describe the items |
+| `backend/crates/d2r-game-data/donnees/codec/105-expansion/` | Expansion | the same five tables, for the description only |
 
 What the code reads:
 
@@ -246,14 +246,14 @@ What the code reads:
 - A base of Reign of the Warlock only (`cs2`) is unknown to the Expansion. The codec still reads such an item, so the items after it stay in place. The scan then ignores it (`scan::is_ignored`, from `known_items::knows`). The scan only keeps the cells of the item, at its size in Reign of the Warlock ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)). A new base of Reign of the Warlock only needs no code. Check it with `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion`.
 - The collection of the Expansion leaves out what the Chronicle of Reign of the Warlock leaves out. The Expansion tables have no `disableChronicle` column. So both catalogues are built from the tables of Reign of the Warlock. The catalogue of the Expansion then leaves out the content of Reign of the Warlock only ([Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)).
 
-**One set of tables reads both kinds of game.** The codec reads a save with the tables of its version, never of its kind. The Expansion gives every field of a save the same width as Reign of the Warlock. The test `codec_tables_per_kind.rs` (`backend/crates/d2r-save/tests/`) checks it:
+**One set of tables reads both kinds of game.** The codec reads a save with the tables of its version, never of its kind. The Expansion gives every field of a save the same width as Reign of the Warlock. The test `codec_tables_per_kind.rs` (`backend/crates/d2r-game-data/tests/`) checks it:
 
 | Test | What it checks |
 |---|---|
 | `every_stat_of_the_expansion_is_saved_with_the_widths_of_reign_of_the_warlock` | the 368 rows of `itemstatcost.txt`: same `*ID`, `Stat`, `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` |
 | `every_base_of_the_expansion_is_read_like_in_reign_of_the_warlock` | `type`, `stackable`, `quest`, `questdiffcheck` of every base the Expansion has. A base of Reign of the Warlock only keeps its code in the Expansion, with no type (the grimoires `wa1`…`waf`, the fragments and materials) |
 | `every_item_type_of_the_expansion_has_the_parents_of_reign_of_the_warlock` | `Equiv1`, `Equiv2` of every type |
-| `every_column_read_is_in_both_kinds_of_game_or_in_neither` | the columns read by `d2r-game-data` and `d2r-core` |
+| `every_column_read_is_in_both_kinds_of_game_or_in_neither` | the columns that `d2r-game-data` reads |
 | `indestructible_comes_before_chance_to_cast_in_reign_of_the_warlock_only` | the `descpriority` of `item_indesctructible`, `item_skillonhit`, `item_skillonattack` (below) |
 
 **Both sets keep the same rows.** A save records identifiers: the row of a unique or a set item (`*ID`), the row of an affix (its position), the string of a runeword. A row of the Expansion must name the same thing in Reign of the Warlock. The test `game_tables_per_kind.rs` (`backend/crates/d2r-game-data/tests/`) checks it:
@@ -445,28 +445,28 @@ Every embedded file, the code that reads it, the columns it reads and how rows a
 - "Key" is what an item of a save points to.
 - When the key is a **row position**, the order of the rows matters, and a row must never be removed or moved.
 
-### Codec tables (`backend/crates/d2r-save/donnees/codec/<version>/`)
+### Codec tables (`backend/crates/d2r-game-data/donnees/codec/<version>/`)
 
 The codec tables tell the reader how many bits each field of an item takes.
 
 - **Folders**: `97/` (versions up to 98), `99/` (99 to 103) and `105/` (104 and later).
-- **Choice**: `CodecTables::for_version` (`backend/crates/d2r-save/src/codec_tables.rs`) chooses the folder. It returns the tables of a save version.
-- **Format**: the five files are **whole game files** (every column, tab-separated, CRLF), embedded by the `sources!` macro.
-- **Shared with the description**: the files of `105/` are also the **description tables** (`SOURCES_105`, read again by `backend/crates/d2r-game-data/src/codec_tables.rs`). One copy serves both the reading and the description.
+- **Choice**: `CodecTables::for_version` (`backend/crates/d2r-game-data/src/save_codec.rs`) chooses the folder. It returns the tables of a save version.
+- **Format**: the five files are **whole game files** (every column, tab-separated, CRLF), embedded by the `sources!` macro of `codec_sources.rs`.
+- **Shared with the description**: the files of `105/` are also the **description tables** (`SOURCES_105`, read again by `codec_tables.rs` of the same crate). One copy serves both the reading and the description.
 - **The Expansion**: `105-expansion/` holds the same five tables of the Expansion. They are never used to read a save ([Tables of each kind of game](#tables-of-each-kind-of-game)).
 
 | File | Read by | Columns read | Key |
 |---|---|---|---|
-| `itemstatcost.txt` | `d2r-save` `parse_stats` (reading) | `*ID` (else `ID`, else the row number: `stat_id`), `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` | stat identifier (9 bits in the save, 0 to 511; 511 ends a list) |
+| `itemstatcost.txt` | `d2r-game-data` `save_codec.rs` `parse_stats` (reading) | `*ID` (else `ID`, else the row number: `stat_id`), `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` | stat identifier (9 bits in the save, 0 to 511; 511 ends a list) |
 | `itemstatcost.txt` | `d2r-game-data` `codec_tables.rs` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay`, `damagerelated` | same identifier; the last row of an identifier wins |
 | `itemtypes.txt` | `ItemTypes::parse` of `d2r-game-data` `codec_sources.rs` | `Code`, `Equiv1`, `Equiv2` | type code |
 | same | `d2r-game-data` `codec_tables.rs` `parse_type_rows` (`CodecTables::item_type`, used by `d2r-core` `placement/equipment.rs`) | `Code`, `BodyLoc1`, `BodyLoc2`, `Class` | same; the last row of a code wins |
-| `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
-| same | `d2r-game-data` `codec_tables.rs` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
+| `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-game-data` `save_codec.rs` `parse_items` (reading) | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
+| same | `d2r-game-data` `codec_tables.rs` `parse_items` (description) | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
 
 **Not read** in `itemstatcost.txt`: `descval`, `dgrpval`, `dgrpstrneg` (see [Description functions](#description-functions-descfunc)).
 
-The families of `d2r-save` `parse_items` (armour, weapon, gold, charm, body part, ear, scroll or book) come from the descendants of these types in `itemtypes.txt`:
+The families of `parse_items` of `save_codec.rs` (armour, weapon, gold, charm, body part, ear, scroll or book) come from the descendants of these types in `itemtypes.txt`:
 
 | Type code | Name in `itemtypes.txt` | Family |
 |---|---|---|
@@ -625,7 +625,7 @@ What the columns are:
 ### Format of the `.txt` files
 
 - All `.txt` files are tab-separated, with CRLF line endings.
-- They are read by `TxtTable` (`backend/crates/d2r-save/src/txt_table.rs`):
+- They are read by `TxtTable` (`backend/crates/d2r-game-data/src/txt_table.rs`):
   - BOM and `\r` removed;
   - header case-insensitive;
   - **blank lines ignored**;
@@ -691,7 +691,7 @@ When a codec table is missing a base or a stat:
 - in a shared stash, only that tab's list is lost: `read_d2i` reads each tab on its own;
 - updating `donnees/codec/` is enough, with no code change, unless the new stat is saved with paired stats (see [Case 2](#case-2-new-base-or-new-stat-of-a-known-kind)).
 
-The format is the version at offset 4 of the file (97 to 105). It changes only when Blizzard changes the layout. That comes with major patches rather than content additions. Such a change needs code (`CodecTables::for_version`, `character.rs` / `stash.rs`).
+The format is the version at offset 4 of the file (97 to 105). It changes only when Blizzard changes the layout. That comes with major patches rather than content additions. Such a change needs code (`CodecTables::for_version` of `d2r-game-data`, `character.rs` / `stash.rs` of `d2r-save`).
 
 The width of a stat in an **item** is `Save Bits` (with `Save Add` and `Save Param Bits`). `CSvBits` is its width in a different place: the **character's statistics** section of a `.d2s`. `read_stats` of `character.rs` reads that section.
 
@@ -733,14 +733,15 @@ How each case shows today (read from the code):
 
 **New item base**:
 
-- `CodecTables::item` (`d2r-save/src/codec_tables.rs`) gives the base of a code. It returns `UnknownItem`.
-- `read_compact` of `item.rs` calls it. `read_compact` reads the rest of an item after its flags.
+- `CodecTables::item` (`d2r-game-data/src/save_codec.rs`) gives the base of a code, or nothing when the tables do not have it.
+- `base_of` (`d2r-save/src/codec_tables.rs`) calls it. It turns a missing base into `UnknownItem`.
+- `read_compact` of `item.rs` calls `base_of`. `read_compact` reads the rest of an item after its flags.
 - The reader cannot align the bits of the following items either. So the item list that holds it fails, with the lists after it.
 - `character.rs` reads these lists with `read_item_list` (one list) and `read_items` (every list of a character). The order is: inventory, then corpses, mercenary, golem.
 - The lists read before are kept. In a shared stash, only that tab's list is lost.
 - The message is `error.read.unknownItem` wrapped in `error.read.unreadableItem` (keys of the backend translations).
 
-**New stat**: `codec_tables.rs` returns `UnknownStat`. The caller is `read_stats` of `item.rs`, which reads the stat list of an item.
+**New stat**: `stat_of` (`d2r-save/src/codec_tables.rs`) returns `UnknownStat`. The caller is `read_stats` of `item.rs`, which reads the stat list of an item.
 
 **New unique, set item, set or runeword**:
 
@@ -1014,7 +1015,7 @@ The script stops in two cases:
    ```bash
    R=backend/crates/d2r-game-data/donnees/excel/reign-of-the-warlock
    python3 -I apply_d2data.py $R/uniqueitems.txt json/uniqueitems.json new/uniqueitems.txt
-   python3 -I apply_d2data.py backend/crates/d2r-save/donnees/codec/105/weapons.txt json/weapons.json new/weapons.txt
+   python3 -I apply_d2data.py backend/crates/d2r-game-data/donnees/codec/105/weapons.txt json/weapons.json new/weapons.txt
    ```
 
 4. Read the output.
@@ -1266,9 +1267,9 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 A base whose `type` is an existing code of `itemtypes.txt`, or a new type code whose `Equiv1` / `Equiv2` (its parent types) lead to an existing one. Otherwise: [new-item-type.md](new-item-type.md).
 
 1. **Test first**:
-   - in `backend/crates/d2r-save/src/codec_tables.rs`: extend `reads_the_item_bases_of_the_game_tables` with the new code and its expected `ItemBase` families (`ItemBase`: what reading must know about a base). Or extend `picks_the_tables_by_version`, which already checks that `wa1` (Old Book) exists only in 105;
+   - in `backend/crates/d2r-game-data/src/save_codec.rs`: extend `reads_the_item_bases_of_the_game_tables` with the new code and its expected `ItemBase` families (`ItemBase`: what reading must know about a base). Or extend `picks_the_tables_by_version`, which already checks that `wa1` (Old Book) exists only in 105;
    - in `backend/crates/d2r-game-data/src/codec_tables.rs`: a test on `CodecTables::game(<kind>).item("<code>")`, checking category, tier, `inv_width` / `inv_height`, `misc_item`;
-   - in the same file: the tests of the defense, the durability and the throw damage.
+   - in the same `codec_tables.rs`: the tests of the defense, the durability and the throw damage.
 
      | New base | Test | What it holds |
      |---|---|---|
@@ -1279,7 +1280,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
      | a weapon | `reads_the_throw_damage_of_the_game_tables` | its damage when thrown |
      | a weapon | `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | the list of the thrown weapons |
 
-2. **Replace** `weapons.txt`, `armor.txt`, `misc.txt` and `itemtypes.txt` of `backend/crates/d2r-save/donnees/codec/105/` (whole files).
+2. **Replace** `weapons.txt`, `armor.txt`, `misc.txt` and `itemtypes.txt` of `backend/crates/d2r-game-data/donnees/codec/105/` (whole files).
    - The `105/` folder serves every version from 104 on.
    - If the patch changed a width an older save of the same version relies on, it needs a new folder and a version split ([new-save-format.md](new-save-format.md)).
 3. **Name**: the `namestr` key of the base goes into `strings/item-names.json`. Otherwise the card shows the key.
@@ -1324,7 +1325,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
 A stat read like the existing ones (an identifier, a layer, a value), and described by a description function the describer already handles: 5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23, 24, 27, 28, 29 (`describe/stat.rs`, `describe`).
 
 1. **Test first**:
-   - reading: in `backend/crates/d2r-save/src/codec_tables.rs`, extend `reads_the_stat_definitions_of_the_game_tables` with the new identifier and its `StatDefinition`.
+   - reading: in `backend/crates/d2r-game-data/src/save_codec.rs`, extend `reads_the_stat_definitions_of_the_game_tables` with the new identifier and its `StatDefinition`.
      - This test already checks that 367 `heraldtier` exists in 105.
      - `StatDefinition` is what reading must know about a stat: `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits`;
    - description: in `backend/crates/d2r-core/src/describe/stat.rs` `mod tests`:
@@ -1561,7 +1562,7 @@ These steps are common to every procedure of this folder. The other procedures l
    ```
 
 2. While working, one crate or one test is enough:
-   - from `backend/`: `cargo.exe test -p d2r-core <part of the test name>`;
+   - from `backend/`: `cargo.exe test -p d2r-core <part of the test name>`, or `-p d2r-game-data` for a test of the tables;
    - from `frontend/`: `npx vitest run src/<module>.test.ts`.
 
 ### Running on a copy of the saves
@@ -1606,10 +1607,10 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 | Document | When | What to write |
 |---|---|---|
 | `README.md` | always | "Sources and licences": the source commits and dates; the game version the tables come from |
-| `backend/crates/*/donnees/LICENSE-*.txt` | the source's notice names a commit | the commit |
+| `backend/crates/d2r-game-data/donnees/LICENSE-*.txt` | the source's notice names a commit | the commit |
 | `doc/functional/business-rules.md`, or `doc/functional/calculation-engine.md` for a rule of calculation | a table source or commit changed; a rule taken from a table changed or was added (new `descfunc`, new hidden item, new paired stat) | the rule with its source (table and column, or "D2R behaviour") |
 | `doc/functional/functional-specification.md` | a visible behaviour changed (a new kind of hidden item, [`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | the requirement |
-| `doc/technical/architecture.md` | a module or a file added to `d2r-core` / `d2r-save` | the tree and the table |
+| `doc/technical/architecture.md` | a module or a file added to `d2r-game-data`, `d2r-core` or `d2r-save` | the tree and the table |
 | `doc/development/testing.md` | tests added or changed (once the checks are green) | "Current state" |
 | `doc/functional/user-guide.md` (and its PDF) | a supported version or a known limitation changed | "Limitations"; regenerate `frontend/public/user-guide.pdf` |
 | This file | a source, a commit, a table, a function or a step changed | the section concerned |

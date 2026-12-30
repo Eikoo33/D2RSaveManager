@@ -40,7 +40,7 @@ Arrête-toi après chaque étape et rends compte à l'orchestrateur : étape, fi
 
 ## Règles
 
-- Architecture hexagonale (voir `doc/technical/architecture.md`) : domaine pur dans `d2r-core`, cas d'usage et ports (traits) dans `d2r-app`, adaptateurs dans `d2r-infra` / `d2r-http`, assemblage dans `d2r-server`. Les dépendances vont vers l'intérieur.
+- Architecture hexagonale (voir `doc/technical/architecture.md`) : domaine pur dans `d2r-game-data` (tables et textes du jeu), `d2r-save` (format des sauvegardes) et `d2r-core`, cas d'usage et ports (traits) dans `d2r-app`, adaptateurs dans `d2r-infra` / `d2r-http`, assemblage dans `d2r-server`. Les dépendances vont vers l'intérieur.
 - Type de chaque test : `#[tag(unit)]` (ou `integration`, `golden`, `measure` ; crate `d2r-test-tag`) au-dessus de chaque `#[test]`, un seul par test (`doc/development/testing.md`, « Types of the tests »). La barrière `tags` de `cargo xtask verify` refuse un test sans tag.
 - Tests : `#[cfg(test)] mod tests` dans le fichier, ou `tests/` du crate pour un test d'intégration. **Pas de bibliothèque de simulation** : de faux ports écrits à la main. Fichiers dans un dossier temporaire propre au test (crate `tempfile` en `dev-dependencies`), jamais dans le dépôt.
 - Couverture : 100 % des lignes et des branches de chaque fichier (`cargo llvm-cov --branch`, nightly épinglée de `rust-toolchain-coverage.toml`). N'ajoute jamais un fichier au registre `backend/quality/coverage-ledger.txt` pour faire passer la barrière.

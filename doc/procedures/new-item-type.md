@@ -31,7 +31,7 @@ This file covers only what is specific to types and categories.
 |---|---|---|
 | **base code** | the 3–4 letter code of an item saved in the file (`cap`, `amu`, `cm3`) | `code` column of `weapons.txt` / `armor.txt` / `misc.txt` |
 | **item type** | the `type` column of a base (`helm`, `swor`, `scha`…), a row of `itemtypes.txt` | `ItemBase.type_code` (`d2r-game-data`) |
-| **type tree** | each type of `itemtypes.txt` has up to two parents (`Equiv1`, `Equiv2`). A type "descends from" a root when a chain of parents reaches it | `ItemTypes::descendants` ([`d2r-save/src/codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs)), which lists the types under a root. `ItemTypes::descends_from` answers for one type and one root |
+| **type tree** | each type of `itemtypes.txt` has up to two parents (`Equiv1`, `Equiv2`). A type "descends from" a root when a chain of parents reaches it | `ItemTypes::descendants` ([`d2r-game-data/src/codec_sources.rs`](../../backend/crates/d2r-game-data/src/codec_sources.rs)), which lists the types under a root. `ItemTypes::descends_from` answers for one type and one root |
 | **family** | the set of types descending from a root type (`weap`, `h2h`, `bowq`…), used by a rule | computed when the tables are parsed |
 | **category** | the grouping the application shows. 15 values: `rune`, `gem`, `jewl`, `char`, `ring`, `amul`, `helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `weap`, `poti`, `misc` | `Category` enum ([`d2r-game-data/src/codec_tables.rs`](../../backend/crates/d2r-game-data/src/codec_tables.rs)), serialized as its root type code |
 
@@ -112,7 +112,7 @@ Open the new `itemtypes.txt` (from the sources of [game-data-update.md](game-dat
 | **B. New miscellaneous kind to hide** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | a new consumable under `misc` that should behave like potions or scrolls; a new real quest item | tables, then `MISC_ITEM_TYPES` or `REAL_QUEST_ITEMS` (step 3) |
 | **C. New category** (a chip of its own in the Type facet) | a new root type `talm` "Talismans" under `misc` that users should filter on | tables; a new `Category` variant (step 4); contract (step 6); front pictogram and filters (steps 7–8) |
 | **D. New family with game rules** | a new launcher / ammunition pair; a new weapon family mercenaries can hold; a new two-weapon rule | tables; the rule's hard-coded families (step 2); `business-rules.md` |
-| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | not a table change: see [new-save-format.md](new-save-format.md); `d2r-save` flags (step 5) |
+| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | not a table change: see [new-save-format.md](new-save-format.md); the flags of `save_codec.rs` (step 5) |
 
 Most patches are case A:
 
@@ -139,22 +139,23 @@ flowchart TD
 
 | Crate | Changes when |
 |---|---|
-| `d2r-save` | always: the tables (`donnees/codec/105/`); code only for case E |
-| `d2r-core` | case A: nothing, unless a hard-coded list must include it; B, C, D: code |
+| `d2r-game-data` | always: the tables (`donnees/codec/105/`); B, C, E: code |
+| `d2r-save` | case E only: code |
+| `d2r-core` | case A: nothing, unless a hard-coded list must include it; C, D: code |
 | `d2r-app` | C (new variant: the facet order is automatic, `Sheet::of` and `materials_location` need a decision), B (hidden), D |
 | `d2r-infra` | never: the format is unchanged, an old snapshot is refreshed after the next scan |
 | `d2r-http` | C: the contract enum |
 | `d2r-server` | never: it uses nothing of the type or category |
 
-#### `d2r-save`
+#### The reading: `d2r-game-data` `save_codec.rs` and `d2r-save`
 
 | File / function | What it does with the type |
 |---|---|
-| [`codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs) `parse_items` | sets the flags of `ItemBase` from the descendants of eight roots (table below) |
+| [`save_codec.rs`](../../backend/crates/d2r-game-data/src/save_codec.rs) `parse_items` (`d2r-game-data`) | sets the flags of `ItemBase` from the descendants of eight roots (table below) |
 | [`item.rs`](../../backend/crates/d2r-save/src/item.rs) | reads defense and durability for `armor`, durability for `weapon` |
 | `item.rs` `read_normal_data` | reads a charm affix, or skips 10 or 5 bits, in normal quality |
 
-| Flag of `ItemBase` | Root type |
+| Flag of `ItemBase` of `save_codec.rs` | Root type |
 |---|---|
 | `armor` | `armo` |
 | `weapon` | `weap` |
@@ -167,7 +168,7 @@ flowchart TD
 | `quest` | from the `quest` column |
 | `quest_difficulty` | from the `questdiffcheck` column |
 
-#### `d2r-game-data` and `d2r-core`
+#### The description: `d2r-game-data` `codec_tables.rs` and `d2r-core`
 
 | File | Function / type | What it does with the type or category |
 |---|---|---|
@@ -267,7 +268,8 @@ Found by reading the code (2026-12-17).
 
 **Base code missing** from `weapons.txt` / `armor.txt` / `misc.txt` of the codec:
 
-- `CodecTables::item` returns `ReadError::UnknownItem` ([`d2r-save/src/codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs)).
+- `CodecTables::item` ([`d2r-game-data/src/save_codec.rs`](../../backend/crates/d2r-game-data/src/save_codec.rs)) finds nothing.
+- `base_of` ([`d2r-save/src/codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs)) then returns `ReadError::UnknownItem`.
 - The item list that holds it fails, with the lists after it. For a shared stash, only that tab's list fails.
 - The file shows in the Scans tab with "Item '{code}' unreadable (bit …): Unknown item: '{code}'" (`error.read.unreadableItem` wrapping `error.read.unknownItem`).
 
@@ -276,7 +278,7 @@ Found by reading the code (2026-12-17).
 - Every flag is false. The reading expects no defense, no durability and no charm affix, and skips nothing in normal quality.
 - This is correct only if the game saves the item the same way. Otherwise it is case E: the reading gets misaligned, then hits `UnknownStat` or garbage a little further.
 
-### Domain (`d2r-core`)
+### Domain (`d2r-game-data`, `d2r-core`)
 
 | Where | Unknown value | What happens |
 |---|---|---|
@@ -330,12 +332,12 @@ Files to replace:
 
 | File | What it holds |
 |---|---|
-| `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt` | the item types and their tree |
+| `backend/crates/d2r-game-data/donnees/codec/105/itemtypes.txt` | the item types and their tree |
 | `armor.txt`, `weapons.txt`, `misc.txt` (same folder) | the bases |
 | `backend/crates/d2r-game-data/donnees/strings/item-names.json` | the strings of the new bases (`Key` = `namestr` of the base, `enUS`, `frFR`) |
 
 - The `.txt` files are tab-separated. Keep the same columns and the same line endings. These files are `-text` (see `backend/.gitattributes`).
-- The description (`d2r-core`) and the equipment rules read **the same files** (`SOURCES_105`). So there is a single copy to update.
+- The reading of a save, the description and the equipment rules use **the same files** (`SOURCES_105`). So there is a single copy to update.
 
 Steps:
 
@@ -355,7 +357,7 @@ Tests to write or update:
 
 | Crate | Test | What to add |
 |---|---|---|
-| `d2r-save` | [`codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs) `reads_the_item_bases_of_the_game_tables` | one new base code and its flags (`armor`, `weapon`, `charm`…). This proves that the new type reaches its root |
+| `d2r-game-data` | [`save_codec.rs`](../../backend/crates/d2r-game-data/src/save_codec.rs) `reads_the_item_bases_of_the_game_tables` | one new base code and its flags (`armor`, `weapon`, `charm`…). This proves that the new type reaches its root |
 | `d2r-game-data` | [`codec_tables.rs`](../../backend/crates/d2r-game-data/src/codec_tables.rs) `reads_the_items_of_the_game_tables` | the `ItemBase` of one new base: category, `type_code`, size, tier, `misc_item` |
 | `d2r-game-data` | same file, `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the new number of armours. A new category of armour goes in `is_armour`, a function of the tests |
 | `d2r-game-data` | same file, `the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade` | a new weapon with a durability of 0 |
@@ -368,11 +370,11 @@ These lists are **not** derived from the tables. Reread each one against the new
 
 | List | File | Meaning | Add the new type when |
 |---|---|---|---|
-| roots of the codec flags `["armo", "weap", "gold", "char", "body", "play", "scro", "book"]` | `d2r-save/src/codec_tables.rs` `parse_items` | which bits follow in the save | never for a table update (case E) |
+| roots of the codec flags `["armo", "weap", "gold", "char", "body", "play", "scro", "book"]` | `d2r-game-data/src/save_codec.rs` `parse_items` | which bits follow in the save | never for a table update (case E) |
 | `Category::PRIORITY` and `Category::code()` | `d2r-game-data/src/codec_tables.rs` | categories | case C |
 | `MISC_ITEM_TYPES` (`poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot`, `play`) | `d2r-game-data/src/codec_tables.rs` | hidden items ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | case B, a new root of consumables |
 | `REAL_QUEST_ITEMS` (14 codes, table below) | same file | quest items that are hidden | case B, a new quest item that is a real quest item (others of type `ques` stay listed) |
-| `["char", "tpot"]` | same file, `parse_items` | `charm`, `throwing_potion` (never exported) | a new throwing consumable outside `tpot` |
+| `["char", "tpot"]` | `d2r-game-data/src/codec_tables.rs` `parse_items` | `charm`, `throwing_potion` (never exported) | a new throwing consumable outside `tpot` |
 | `family("weap")`, `family("h2h")` | `d2r-core/src/placement/equipment.rs` `EquipmentTypes::of` | two weapons (barbarian), two claws (assassin) | a new claw-like family |
 | quiver pairs `(bowq, bow)`, `(xboq, xbow)` | same, `quivers` | ammunition only with its launcher | a new launcher / ammunition pair |
 | `MERCENARY_FAMILIES` and `mercenary_slots` | same | what each mercenary holds | a new type a mercenary can hold |
@@ -458,10 +460,10 @@ Example: a new root `talm` (Talismans). Everything happens in [`backend/crates/d
 
 ### 5. A type that changes the bits (case E)
 
-The game may read the new root with its own bits: defense, durability, an extra field in normal quality. Then `d2r-save` must learn to read them:
+The game may read the new root with its own bits: defense, durability, an extra field in normal quality. Then the reading must learn them:
 
-1. a new flag of `ItemBase` in `d2r-save/src/codec_tables.rs`, its root added to the list of `parse_items`;
-2. the flag read in `read_complete` / `read_normal_data` of [`item.rs`](../../backend/crates/d2r-save/src/item.rs);
+1. a new flag of `ItemBase` in `d2r-game-data/src/save_codec.rs`, its root added to the list of `parse_items`;
+2. the flag read in `read_complete` / `read_normal_data` of `d2r-save` [`item.rs`](../../backend/crates/d2r-save/src/item.rs);
 3. a test on a save that holds such an item. `skips_the_bits_specific_to_body_parts_scrolls_and_books` is the model.
 
 This is a format change:

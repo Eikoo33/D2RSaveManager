@@ -134,11 +134,11 @@ The item statistics of a class:
 | What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`, `descmissile1`, `desctexta1`–`6`, `desccalca1`–`6`, `dsc2texta1`–`5`, `dsc2calca1`–`5`) | `backend/crates/d2r-game-data/src/skill_screen.rs`, `SkillScreen::read` |
 | How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam`, `MinLevDam1`–`5`, `MaxDam`, `MaxLevDam1`–`5`, `DmgSymPerCalc`) | `backend/crates/d2r-game-data/src/skill_use.rs`, `SkillUse::read` |
 | Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-game-data/src/skill_buttons.rs`, `AcceptedButtons::read` |
-| Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-game-data/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it. The base damage that the attributes give to a kick is in no table: `kick_base` of `statistics/damage.rs` holds its numbers |
+| Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-game-data/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-game-data/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it. The base damage that the attributes give to a kick is in no table: `kick_base` of `statistics/damage.rs` holds its numbers |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-game-data/src/properties.rs` |
-| Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
-| Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (table above) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |
+| Class-only item types | `backend/crates/d2r-game-data/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
+| Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (table above) | `backend/crates/d2r-save/src/item.rs`, through `CodecTables` of `d2r-game-data` `save_codec.rs` |
 | Mercenary types | `donnees/excel/reign-of-the-warlock/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-game-data/src/mercenaries.rs` |
 | Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterRow.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
@@ -168,7 +168,7 @@ A new class is always appended at the end.
 |---|---|---|
 | `d2r-save` | nothing for a class: the identifier is a byte, any value is kept | — |
 | `d2r-save` | a class with **more than 30 skills**: `CLASS_SKILL_COUNT` | `src/character.rs` |
-| `d2r-save` | the codec tables, when the patch widens the class parameter of stat 83 or adds stats | `donnees/codec/105/itemstatcost.txt`, `itemtypes.txt` |
+| `d2r-game-data` | the codec tables, when the patch widens the class parameter of stat 83 or adds stats | `donnees/codec/105/itemstatcost.txt`, `itemtypes.txt` |
 | `d2r-game-data` | class arrays, game tables, tree mapping, mercenary kinds | `src/skills_and_classes.rs`, `src/mercenaries.rs`, `donnees/excel/<kind of game>/*.txt`, `donnees/strings/*.json` |
 | `d2r-core` | description of class modifiers, class-specific hand rules, names of the mercenary kinds | `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenary_identity.rs`, `src/statistics/skills.rs` |
 | `d2r-app` | nothing for a new class or new skills of a 3-tree class: the DTOs carry the identifier, names and lists built by `d2r-core` | — |
@@ -376,7 +376,7 @@ Files to replace:
 |---|---|---|
 | `backend/crates/d2r-game-data/donnees/excel/reign-of-the-warlock/`, and `excel/expansion/` when the class also comes to the Expansion | `skills.txt`, `skilldesc.txt`, `missiles.txt`, `states.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`). Both folders keep the same rows: [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game) |
 | `backend/crates/d2r-game-data/donnees/strings/` | `skills.json`, `ui.json`, `item-modifiers.json` | the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there (see below) |
-| `backend/crates/d2r-save/donnees/codec/105/` | `itemtypes.txt`, `itemstatcost.txt` | class-only types, wider parameters |
+| `backend/crates/d2r-game-data/donnees/codec/105/` | `itemtypes.txt`, `itemstatcost.txt` | class-only types, wider parameters |
 
 A missing string shows as its key. When a key is missing, `StringTable::get` (`d2r-game-data` `string_table.rs`) returns the **key itself**. The card then shows `StrSklTabItem25`.
 

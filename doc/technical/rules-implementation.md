@@ -1258,7 +1258,7 @@ Two types are named `CodecTables`:
 | Loader | `d2r-game-data` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
 | Tables | `d2r-game-data` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `codec_tables`, `Affixes`, `Experience`, `States`, `UniquesAndSets`, `Runewords`, `Properties`, `Gems`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
 | Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
-| Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
+| Kind of a character | `d2r-game-data` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
 | Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
 | Equipment slots | `d2r-core` | `EquipmentTypes` of `placement::equipment` | one set, taken from `CodecTables::game(GameKind::Warlock)` of `codec_tables` (see the tables kept once, below) |
 | Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | each save takes the tables of its kind. `MiscItems::hides` and `is_hidden` take the kind |

@@ -124,7 +124,7 @@ Read from the code (2026-12-17).
 
 **Settings file.** Source: `settings.json` ([`language`](../technical/configuration.md#language), [`itemLanguage`](../technical/configuration.md#itemlanguage)), read at start-up.
 
-- `settings::start_up_language` (`d2r-app`) calls `Language::parse` (`d2r-core`).
+- `settings::start_up_language` (`d2r-app`) calls `Language::parse` (`d2r-game-data`).
 - `Language::parse` accepts a key regardless of case, surrounding spaces and region (`FR`, `fr-CA`, `fr_FR`), and nothing else.
 - A blank value keeps the configured language.
 - Result for `"de"`: **English, with a warning in the log** (`Unknown language 'de' for the setting language of the settings file, English used`).

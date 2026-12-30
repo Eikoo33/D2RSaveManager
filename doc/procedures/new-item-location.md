@@ -390,11 +390,11 @@ Before any case:
 1. Work on a branch `feature/<short-name>` (`CLAUDE.md`, "One branch per feature").
 2. Use a test copy of a save made by the new game version. It goes into `backend/testdata/saves/` only with the user's approval.
 3. Start each step with its failing test (red → green → refactor, 100 % line and branch coverage).
-4. Do the steps of a case in this order: `d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http` and the contract, then the front end, then the documents.
+4. Do the steps of a case in this order: `d2r-game-data` when a game table changes, `d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http` and the contract, then the front end, then the documents.
 
 ```mermaid
 flowchart LR
-  s[d2r-save] --> c[d2r-core] --> a[d2r-app] --> i[d2r-infra] --> h["d2r-http + contract"] --> f[front end] --> d[documents]
+  t["d2r-game-data, if a table changes"] --> s[d2r-save] --> c[d2r-core] --> a[d2r-app] --> i[d2r-infra] --> h["d2r-http + contract"] --> f[front end] --> d[documents]
 ```
 
 ### 0. Identify the change on a copy
@@ -579,7 +579,7 @@ First ask the user:
 - how it is shown: where on the doll, its name in both languages;
 - what it takes: the code the game uses in `BodyLoc1` / `BodyLoc2` of `itemtypes.txt` (see [the body location codes](#d2r-core-locations-grids-slots)).
 
-1. **Game tables**: if the patch adds a body location code, update `itemtypes.txt` of the codec tables (`backend/crates/d2r-save/donnees/codec/105/`). `d2r-core` reads it through `CodecTables::item_type` of `d2r-game-data` (`placement/equipment.rs`). Procedure: [game-data-update.md](game-data-update.md).
+1. **Game tables**: if the patch adds a body location code, update `itemtypes.txt` of the codec tables (`backend/crates/d2r-game-data/donnees/codec/105/`). `d2r-core` reads it through `CodecTables::item_type` of `d2r-game-data` (`placement/equipment.rs`). Procedure: [game-data-update.md](game-data-update.md).
 2. **`d2r-save`** (`backend/crates/d2r-save/src/item_position.rs`): widen `SLOTS` (`1..=12`). Test first, in its `tests` module:
    - add the new slot to `PLACEMENTS`, the list of positions each test item is moved to. The test checks that bits 35 to 52 are written and that nothing else changed;
    - add it to the out-of-range test.
@@ -800,6 +800,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 
 - [ ] Case identified on a copy (tab type byte, mode / slot / page / column / row of the item). Bit widths still fit, otherwise [new-save-format.md](new-save-format.md)
 - [ ] Decisions asked to the user and written in `business-rules.md` (listed, counted, movable, destination, active, shown where)
+- [ ] `d2r-game-data`: `itemtypes.txt`, if the patch adds a body location code
 - [ ] `d2r-save`: `TabKind` / `StoragePage` / `SLOTS` / sections / `ListKind`, tests first
 - [ ] `d2r-core`: `Location` (key, label, `character_location` / `materials_location`), translations en + fr, `Grid`, occupancy, `Slot`, `worn_in_use`, `ItemList`
 - [ ] `d2r-app`: scan (`character_scan`, `stash_scan`, `is_grid`, hidden items, counters, `StashInfo`), `numbered_items` (same numbering, `Origin`, `listed`), `save_items` `movable`, `move_request` `place_kind`, `move_service` (`Target`, `check_target`, `grid_location`, `Save::place`, `lists_of`), `reference_key`, error messages
