@@ -1460,7 +1460,7 @@ The parameter of the function 17 can be empty. Each function of the code then ta
 
 The function 17 of `dmg-cold` comes last: its value stays 0.
 
-Two tests check the number of properties of each effect, in both kinds of game:
+Two tests of `tests/described_properties.rs` check the number of properties of each effect, in both kinds of game:
 
 | Test | Table |
 |---|---|

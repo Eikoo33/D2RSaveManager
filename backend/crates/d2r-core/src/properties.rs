@@ -196,9 +196,7 @@ mod tests {
 
     use super::{Properties, Property};
     use crate::codec_tables::CodecTables;
-    use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
-    use crate::language::Language;
 
     /// The stats of the property `code` of parameter `param` and of value `value`, by
     /// `properties`.
@@ -346,36 +344,6 @@ mod tests {
                 assert_eq!(stats, [expected], "{kind:?}");
             }
         }
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn a_chance_to_cast_gives_its_stat_with_the_skill_and_its_level() {
-        // Cow King's Leathers complete: 25 % chance to cast level 5 of the skill 42 when struck,
-        // the skill in the parameter, the chance in the minimum and the level in the maximum
-        let property = Property {
-            code: "gethit-skill".to_owned(),
-            param: 42,
-            value: 25,
-            max: 5,
-        };
-        let layer = 42 * 64 + 5;
-        assert_eq!(
-            Properties::game(GameKind::Warlock)
-                .stats(CodecTables::game(GameKind::Warlock), &property),
-            [ItemStat {
-                id: 201,
-                layer,
-                value: 25
-            }]
-        );
-        let text = ItemDescriber::game(GameKind::Warlock)
-            .summed_stat_text(201, layer, 25, Language::En)
-            .map(|summed| summed.text);
-        assert_eq!(
-            text.as_deref(),
-            Some("25% Chance to cast level 5 Static Field when struck")
-        );
     }
 
     #[tag(unit)]
