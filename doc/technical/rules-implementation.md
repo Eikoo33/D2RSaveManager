@@ -737,7 +737,7 @@ The lines logged, category `data`:
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
 | Required strength and dexterity | `d2r-core` | `placement::attributes::given_stats` | lists the statistics an item gives |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
-| Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
+| Required class | `d2r-game-data` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
 
 `given_stats` lists the statistics in this order:
 
@@ -990,7 +990,7 @@ Where the rules come from, in the repository:
 | Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
 | Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
-| Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
+| Item types | `d2r-game-data` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
 | Grids | | [`UNKNOWN_SIZE`](api.md#unknown-size) | the API code of the refusal to move an item of unknown size |
 | Where an item lies | `d2r-save` | `item` | reads the mode, the page, the body slot and the cell of an item |
@@ -1285,7 +1285,7 @@ Tests:
 
 | Test | File | What it checks |
 |---|---|---|
-| `each_kind_of_game_has_its_own_…` | each table module of `d2r-core` | one value per kind, e.g. `lvl req` of The Battlebranch 25 / 17 |
+| `each_kind_of_game_has_its_own_…` | each table module of `d2r-game-data` and of `d2r-core` | one value per kind, e.g. `lvl req` of The Battlebranch 25 / 17 |
 | `the_required_level_of_a_unique_is_that_of_the_tables_of_its_kind_of_game` | `describe/described_item.rs` | The Battlebranch 25 / 17, The Atlantean 42 / 35 |
 | `a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion` | `describe/described_item.rs` | unique 430 in the Expansion: no unique, no panic |
 | `the_lines_are_ordered_by_the_priorities_of_the_kind_of_game` | `describe/stats.rs` | "Indestructible" and "chance to cast" in both orders |
@@ -2068,12 +2068,12 @@ Names of the bits in the code:
 
 | Rule | Crate | Function, type or field | What it does |
 |---|---|---|---|
-| Layout of the skill trees | `d2r-core` | `skills_and_classes::class_skill_tree`, `SkillTreeCell` | the 30 skills of a class with their tree, row, column, prerequisites and required level |
-| Layout of the skill trees | `d2r-core` | `CLASS_CODES` | the 8 class codes, in the order of the column `charclass` |
-| Order of the skills in a save | `d2r-core` | `skills_and_classes::class_skill_ids` | the identifiers of the skills of a class, in the order of the save |
-| Names | `d2r-core` | `skills_and_classes::skill_name`, `tree_name` | the name of a skill, and the name of a tree |
+| Layout of the skill trees | `d2r-game-data` | `skills_and_classes::class_skill_tree`, `SkillTreeCell` | the 30 skills of a class with their tree, row, column, prerequisites and required level |
+| Layout of the skill trees | `d2r-game-data` | `CLASS_CODES` | the 8 class codes, in the order of the column `charclass` |
+| Order of the skills in a save | `d2r-game-data` | `skills_and_classes::class_skill_ids` | the identifiers of the skills of a class, in the order of the save |
+| Names | `d2r-game-data` | `skills_and_classes::skill_name`, `tree_name` | the name of a skill, and the name of a tree |
 | Icon of a skill | front end | `SkillTreeCell.icon`, files of `frontend/src/assets/skills/` | the name of the icon file, and the files |
-| Damage element of a skill | `d2r-core` | `skills_and_classes::SkillElement`, `skill_element` | the element of a skill. Served as `SkillCell.element` and `ItemSkillLine.element` |
+| Damage element of a skill | `d2r-game-data` | `skills_and_classes::SkillElement`, `skill_element` | the element of a skill. Served as `SkillCell.element` and `ItemSkillLine.element` |
 | Level of a skill of the class | `d2r-core` | `statistics::skills::character_skills` | the levels of the skills of a character. Served as `CharacterSkills.class`: one `CharacterSkill { skill_id, level: SkillLevel }` per skill, in the order of the save |
 | Level of a skill of the class | `d2r-core` | `SkillLevel` | `base` is the points invested (from `Character.skills`), `with_items` the level with the items, `detail` the lines of the detail |
 | Level of a skill of the class | `d2r-core` | `placement::attributes::character_source_stats` | the raw statistics of each source of the active items |
@@ -2081,8 +2081,8 @@ Names of the bits in the code:
 | Item auras | | `CharacterSkills.auras`, `ItemSkillLine.aura` | the auras of the items of the character |
 | Item auras of the mercenary | `d2r-core` | `statistics::skills::mercenary_item_auras` | the auras of the items of the mercenary. Served as `MercenaryInfo.auras` |
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
-| Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
-| Damage of a missile | `d2r-core` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
+| Formulas of a skill | `d2r-game-data` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
+| Damage of a missile | `d2r-game-data` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
 | Skills of the two buttons | `d2r-core` | `statistics::usable_skills::usable_skills`, `statistics::button_choice::ChosenButtons::of` | the skills that a character can put on a button, and those that its buttons hold ([below](#skills-of-the-two-buttons)) |
 | Skills of the mercenary | `d2r-core` | `statistics::mercenary_skills`, `statistics::selected_skill::mercenary_selected_skill` | the skills of a mercenary and their values ([below](#skills-of-the-mercenary)) |
 | Values of a selected skill | `d2r-core` | `statistics::selected_skill::character_selected_skill` | the attack rating and the damages of a selected skill, spells included ([below](#values-of-a-selected-skill)) |
@@ -2091,7 +2091,7 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ### Formulas of a skill
 
-The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill). The code is in three modules of `d2r-core`: `skill_effects`, `skill_formulas` and `skill_screen`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
+The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill). The code is in three modules of `d2r-game-data`: `skill_effects`, `skill_formulas` and `skill_screen`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -2168,7 +2168,7 @@ Rules: [Skills of the two buttons](../functional/calculation-engine.md#skills-of
 | Skills that a character can use | `UsableSkill.place` | its place in the skill trees (`SkillTreeCell`) |
 | Skills that a character can use | `UsableSkill.aura`, `UsableSkill.buttons` | whether it is an aura, and the buttons that accept it |
 | Skills that a character can use | `usable_skills::ATTACK` | the identifier of Attack |
-| Buttons that accept a skill | `skill_buttons::AcceptedButtons`, `SkillsAndClasses::accepted_buttons(id)` | the columns `leftskill` and `rightskill` |
+| Buttons that accept a skill | `d2r-game-data` `skill_buttons::AcceptedButtons`, `SkillsAndClasses::accepted_buttons(id)` | the columns `leftskill` and `rightskill` |
 | Skill that a button holds | `statistics::button_choice::ChosenButtons::of(usable, saved, asked)` | the two skills of a weapon set |
 | Skill that a button holds | `button_choice::AskedButtons` | the skills that the user asks for. `None` stands for the skill of the save |
 | Aura of the buttons | `ChosenButtons::own_aura(usable)` | the aura of the right button, for `AuraChoice.own` |
@@ -2188,7 +2188,7 @@ Rules: [Skills of the two buttons](../functional/calculation-engine.md#skills-of
 | Test | File | What it checks |
 |---|---|---|
 | the tests of `usable_skills.rs` | `src/statistics/usable_skills.rs` | the skills of the class and of the items, the thrown weapons, the skills left out |
-| the tests of `skill_buttons.rs` | `src/skill_buttons.rs` | the two columns. For every class skill of both kinds of game: no button for a passive skill, no left button for an aura |
+| the tests of `skill_buttons.rs` | `d2r-game-data` `src/skill_buttons.rs` | the two columns. For every class skill of both kinds of game: no button for a passive skill, no left button for an aura |
 | the tests of `button_choice.rs` | `src/statistics/button_choice.rs` | each branch of the diagram, and the own aura |
 | the four tests of the reference characters | `tests/button_choice_reference_saves.rs` | the examples of the rule. The aura of Baltazar counts in every value of his weapon set I, those of his mercenary included. It does not count with his weapon set II |
 
@@ -2217,8 +2217,8 @@ Rules: [Values of a selected skill](../functional/calculation-engine.md#values-o
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
 | `shapes::shape_bonuses` | what the active shape gives. Without an active shape that the skill accepts, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
-| `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
-| `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
+| `d2r-game-data` `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
+| `d2r-game-data` `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
 | `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
 | `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
@@ -2285,7 +2285,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `berserk_with_bare_hands_has_the_values_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the captures of Attack and of Berserk of Picsou with both hands empty |
 | `a_skill_that_asks_for_a_kind_of_weapon_does_not_work_with_bare_hands` | `src/statistics/selected_skill.rs` | the skills of four classes that work with bare hands, and a weapon that the character cannot use |
 | `the_synergies_only_raise_a_minimum_that_grows_with_the_level` | `tests/spell_damage_reference_saves.rs` | the captures of Lightning, of Charged Bolt and of Nova of Ilda |
-| `the_skills_whose_minimum_never_grows_have_a_minimum_of_one_point_of_lightning`, `the_missiles_with_a_synergy_and_a_minimum_that_never_grows_have_one_point_of_lightning` | `src/statistics/spell_damage.rs`, `src/missiles.rs` | the lists of the skills and of the missiles whose minimum never grows |
+| `the_skills_whose_minimum_never_grows_have_a_minimum_of_one_point_of_lightning`, `the_missiles_with_a_synergy_and_a_minimum_that_never_grows_have_one_point_of_lightning` | `src/statistics/spell_damage.rs`, `d2r-game-data` `src/missiles.rs` | the lists of the skills and of the missiles whose minimum never grows |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
 | `dragon_claw_and_tiger_strike_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | the captures of Dragon Claw and of Tiger Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
@@ -2296,7 +2296,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`. It is a weapon, a shield, boots, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `shapes.rs` | `src/statistics/shapes.rs` | every class skill that asks for a shape, with and without it, Fire Claws in each shape and without a choice, the skills of one shape, Shock Wave, the possible shapes |
-| the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
+| the tests of `skill_use.rs` | `d2r-game-data` `src/skill_use.rs` | the reading of the columns |
 
 #### Smite and the kicks
 
@@ -2418,7 +2418,7 @@ Rules: [Skills of the mercenary](../functional/calculation-engine.md#skills-of-t
 
 ### Damage of a missile
 
-The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. `statistics::spell_damage` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
+The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-game-data`. `statistics::spell_damage` of `d2r-core` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -2463,7 +2463,7 @@ Rules: [Passive skills in the statistics](../functional/calculation-engine.md#pa
 | `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
 | `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts, each with the level that counts. `passive_bonuses` and `weapon_mastery` read it too |
 | `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
-| `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` of `d2r-game-data` |
 | `d2r-app` `PassiveSkill::new` | the skill of the API, with its name. Served as `CharacterStats.passiveSkills`, one list per weapon set |
 
 A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such as `macr`. `skill_formulas` does not evaluate these symbols. So the value comes from the statistic of `skills.txt`, and the description only gives the text.

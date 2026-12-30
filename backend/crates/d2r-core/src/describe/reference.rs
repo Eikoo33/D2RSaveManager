@@ -259,6 +259,7 @@ impl ItemDescriber<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_test_tag::tag;
 
     use super::{ReferenceItem, ReferenceSetBonus};
@@ -266,7 +267,6 @@ mod tests {
     use crate::describe::reference_base::{BaseRange, ReferenceBaseError};
     use crate::game_mode::GameKind::{self, Expansion, Warlock};
     use crate::language::Language::{self, En, Fr};
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::uniques_and_sets::UniquesAndSets;
 
     fn described(kind: GameKind, key: &str, language: Language) -> ReferenceItem {

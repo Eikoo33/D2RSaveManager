@@ -3,6 +3,7 @@
 
 use d2r_game_data::affixes::Affixes;
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 
 use crate::game_mode::GameKind;
@@ -10,7 +11,6 @@ use crate::gems::Gems;
 use crate::language::Language;
 use crate::properties::Properties;
 use crate::runewords::Runewords;
-use crate::skills_and_classes::SkillsAndClasses;
 use crate::uniques_and_sets::UniquesAndSets;
 
 /// Tables used to describe an item.

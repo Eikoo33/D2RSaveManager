@@ -2,6 +2,7 @@
 //! set (`SetMemberDef`).
 
 use d2r_game_data::codec_tables::{Category, ItemBase, Tier};
+use d2r_game_data::skills_and_classes::class_name;
 use d2r_save::item::{Item, ItemStat, Quality, QualityData};
 
 use serde::Serialize;
@@ -16,7 +17,6 @@ use crate::language::Language;
 use crate::placement::attributes::given_stats;
 use crate::placement::equipment::{accepted_slot_numbers, required_class_id};
 use crate::scan_labels::category_label;
-use crate::skills_and_classes::class_name;
 use crate::translations;
 
 /// Item described, ready to be shown or searched.

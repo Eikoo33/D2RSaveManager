@@ -3,6 +3,7 @@
 //! and the own values of the wearer differ, and this module gives them.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::skill_formulas::FormulaLevel;
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
@@ -21,7 +22,6 @@ use crate::placement::attributes::{
     character_totals, mercenary_hit_totals, mercenary_items_detailed_totals,
     mercenary_items_totals,
 };
-use crate::skill_formulas::FormulaLevel;
 
 /// The wearer that uses a skill.
 pub(super) struct Attacker<'a> {

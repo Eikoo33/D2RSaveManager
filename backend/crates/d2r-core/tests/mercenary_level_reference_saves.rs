@@ -8,7 +8,7 @@ use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::mercenaries::Mercenaries;
 use d2r_core::mercenary_identity::{self, MercenaryIdentity};
-use d2r_core::skills_and_classes::SkillsAndClasses;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 use d2r_save::character::{Character, read_d2s};
 use d2r_test_tag::tag;

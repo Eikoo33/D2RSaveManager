@@ -4,9 +4,9 @@ use d2r_core::game_mode::GameKind;
 use d2r_core::mercenary_identity::MercenaryIdentity;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::scan_labels::Location;
-use d2r_core::skills_and_classes::SkillElement;
 use d2r_core::statistics::SkillLevel;
 use d2r_core::statistics::skills::CharacterSkill;
+use d2r_game_data::skills_and_classes::SkillElement;
 use serde::Serialize;
 
 use crate::save_store::SaveError;
@@ -352,9 +352,9 @@ mod tests {
     use d2r_core::language::Language;
     use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::scan_labels::Location;
-    use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses};
     use d2r_core::statistics::skills::CharacterSkill;
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
+    use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses};
     use d2r_game_data::string_table::StringTable;
     use d2r_save::error::ReadError;
     use d2r_test_tag::tag;

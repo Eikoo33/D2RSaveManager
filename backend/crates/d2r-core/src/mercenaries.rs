@@ -7,10 +7,10 @@ use std::collections::HashMap;
 use d2r_game_data::elements::Elements;
 use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::per_kind::PerKind;
+use d2r_game_data::skills_and_classes::CLASS_CODES;
 use d2r_save::txt_table::TxtTable;
 
 use crate::per_kind::excel;
-use crate::skills_and_classes::CLASS_CODES;
 
 /// Table of each kind of game, parsed on first use.
 static GAME_TABLE: PerKind<Mercenaries> = PerKind::new(

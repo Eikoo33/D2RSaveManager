@@ -8,6 +8,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses};
 use d2r_save::character::Character;
 use d2r_save::item::ItemStat;
 use serde::Serialize;
@@ -18,7 +19,6 @@ use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
 };
-use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
 /// Identifier of `item_addclassskills` (`itemstatcost.txt`), "+N to <class> Skill Levels",
 /// the class in its parameter.
@@ -420,6 +420,7 @@ pub(super) fn mercenary_skill(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::skills_and_classes::{SkillsAndClasses, tree_name};
     use d2r_game_data::string_table::StringTable;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
@@ -433,7 +434,6 @@ mod tests {
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::{SkillsAndClasses, tree_name};
     use crate::statistics::{Contribution, SkillLevel, Source};
 
     /// Identifier of the first skill of the Amazon, Magic Arrow (`skills.txt`).

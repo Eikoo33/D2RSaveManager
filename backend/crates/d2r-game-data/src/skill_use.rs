@@ -1,10 +1,9 @@
 //! How a skill uses the weapons of its wearer to hit (`skills.txt`): the weapons it asks for, the
 //! hand that holds them, the shape of its wearer, and its own damage.
 
-use d2r_save::txt_table::TxtTable;
-
 use crate::skill_effects::{damage, formula};
 use crate::skill_formulas::DamageByLevel;
+use crate::txt_table::TxtTable;
 
 /// How a skill uses the weapons, as the columns of the table give it.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -69,7 +68,7 @@ impl SkillUse {
     /// Whether the types that it asks for let a character without a weapon use it. Verified in the
     /// game: Attack (`weap`) and Berserk (`mele`) have their values with bare hands, Charged Strike
     /// (`spea`) has none.
-    pub(crate) fn accepts_bare_hands(&self) -> bool {
+    pub fn accepts_bare_hands(&self) -> bool {
         let allowed = &self.weapon_types[0].allowed;
         let stands_for = |asked: &String| TYPES_OF_BARE_HANDS.contains(&asked.as_str());
         allowed.is_empty() || allowed.iter().any(stands_for)
@@ -116,10 +115,10 @@ impl SkillUse {
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::{OwnDamage, SkillUse, WeaponChoice, WeaponTypes};
+    use crate::game_kind::GameKind;
     use crate::skill_formulas::DamageByLevel;
     use crate::skills_and_classes::SkillsAndClasses;
 

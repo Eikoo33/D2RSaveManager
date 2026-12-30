@@ -7,11 +7,11 @@ use std::collections::BTreeSet;
 
 use d2r_core::language::Language;
 use d2r_core::search::spell_ligatures;
-use d2r_core::skills_and_classes::{
-    SkillElement, SkillsAndClasses, element_skills_name, tree_name,
-};
 use d2r_core::statistics::skills::{
     CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
+};
+use d2r_game_data::skills_and_classes::{
+    SkillElement, SkillsAndClasses, element_skills_name, tree_name,
 };
 use d2r_game_data::string_table::StringTable;
 use serde::Serialize;
@@ -316,11 +316,11 @@ impl SkillNames<'_> {
 mod tests {
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
-    use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses, tree_name};
     use d2r_core::statistics::skills::{
         CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
     };
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
+    use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses, tree_name};
     use d2r_game_data::string_table::StringTable;
     use d2r_test_tag::tag;
 

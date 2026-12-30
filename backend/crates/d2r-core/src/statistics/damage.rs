@@ -921,6 +921,7 @@ pub(super) fn hands(weapon_set: WeaponSet) -> [u8; 2] {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
     use d2r_save::item::{FLAG_ETHEREAL, Item, ItemFlags, ItemStat, Mode, QualityData};
     use d2r_test_tag::tag;
@@ -928,7 +929,6 @@ mod tests {
     use super::{BARBARIAN, Damage, DamageKind, DamagePart, character_damage, mercenary_damage};
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
     use crate::statistics::attack::character_attack_rating;
 

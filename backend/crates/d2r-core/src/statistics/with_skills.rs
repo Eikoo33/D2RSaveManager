@@ -241,6 +241,7 @@ fn has_skill(detail: &Detail) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
@@ -251,7 +252,6 @@ mod tests {
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};
     use crate::statistics::timed_skills::TimedSkillId;
     use crate::statistics::{Contribution, Elements, Source};

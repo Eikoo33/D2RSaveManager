@@ -1,10 +1,10 @@
 //! The properties a row of a table gives: `uniqueitems.txt`, `setitems.txt`, `sets.txt`,
 //! `runes.txt`, each with its own names of columns.
 
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::txt_table::TxtTable;
 
 use super::Property;
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// Columns of a property, without their suffix: its code, its parameter, its minimum and its
 /// maximum.

@@ -103,9 +103,9 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-game-data` | domain | files of the game, embedded in the binary: the tables that the reading of a save needs, the tables of the bases, of the affixes, of the experience and of the states, the en / fr strings. Also the languages and the kinds of game. Modules: [d2r-game-data modules](#d2r-game-data-modules) | — | `serde`, `serde_json` |
+| `d2r-game-data` | domain | files of the game, embedded in the binary: the tables that the reading of a save needs, the tables of the bases, of the affixes, of the experience, of the states, of the skills and of the missiles, the en / fr strings. Also the languages and the kinds of game. Modules: [d2r-game-data modules](#d2r-game-data-modules) | — | `serde`, `serde_json` |
 | `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | `d2r-game-data` | `serde`, `thiserror` |
-| `d2r-core` | domain | tables of the skills, of the properties, of the uniques and sets, of the runewords and of the mercenaries, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-game-data`, `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-core` | domain | tables of the properties, of the uniques and sets, of the runewords and of the mercenaries, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-game-data`, `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-game-data`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
@@ -607,12 +607,20 @@ The tables and the texts of the game, embedded in the binary. This crate depends
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `game_kind` | the kinds of game, `GameKind` (Expansion, Reign of the Warlock): their keys (`key`, `from_key`); the kind of a character by its game version (`of_game_version`); the kind whose tables describe a character (`describing`) |
-| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `experience` and `states` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `experience`, `states`, `skills_and_classes` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
 | `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `codec_sources`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
 | `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
+| `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `skill_description` | the lines of the description of a skill (`skilldesc.txt`), their text and their formula: [below](#skill_effects-and-skill_formulas) |
+| `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
+| `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
+| `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
+| `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `elements` | `Elements<T>`: a value for each element of the resistances (fire, cold, lightning, poison) |
@@ -665,6 +673,73 @@ For each unique and set item found, the Chronicle of a shared stash saves a 16-b
 - The `name` module of `describe` calls `source_entry` for a word of a magic or rare name when the item texts do not have it ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
 - The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
 - Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
+
+#### skills_and_classes
+
+| Function or type | What it does |
+|---|---|
+| `class_name` | the name of a class in a language, read by the describer and by `d2r-app` |
+| `SkillsAndClasses::parse` | reads the skills. It leaves out a row of `skills.txt` without `*Id` (the skill identifier). The Expansion keeps the rows of the Warlock's skills, but without this identifier |
+| `class_skill_ids` | the 30 skills of a class in save order |
+| `class_skill_tree` | the layout of its skill trees, `SkillTreeCell` |
+| `tree_name`, `skill_name` | names of a tree and of a skill in a language |
+| `skill_icon` | the icon key of any skill, empty if unknown |
+| `element_skills_name` | the game's wording of an element skill bonus, without its value |
+| `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
+| `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
+| `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
+| `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, `DescriptionLine`. Empty for an unknown skill |
+| `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
+| `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
+
+#### skill_effects and skill_formulas
+
+Five modules read and calculate what a skill does:
+
+- `skill_effects` reads the columns of a skill.
+- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill).
+- `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
+- `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
+- `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
+
+These submodules of `statistics` of `d2r-core` use them:
+
+| Submodule | Modules it uses | For |
+|---|---|---|
+| `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
+| `statistics::passive_lines` | `skill_description`, `skill_use` | the lines of the passive skills |
+| `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
+| `statistics::timed_skills` | `skill_effects`, `skill_formulas`, `skill_use`, `states` | the skills with a duration |
+| `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
+| `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
+
+| Function or type | Module | What it does |
+|---|---|---|
+| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, the statistics of its aura, its physical damage, the length of its elemental damage and its share of the damage of the weapon. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
+| `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
+| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
+| `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
+| `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+| `evaluate_with_percent` | `skill_formulas` | the same with a percent of the element, that `enms` and `exms` count. |
+| `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters. |
+| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`), the first missile of the description, and whether the description shows the damage of this missile with the mastery of its element (`missile_with_mastery`). `evaluate` calculates these formulas |
+| `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
+
+A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
+
+#### missiles
+
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [calculation-engine.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` of `d2r-core` uses it for the damage per second of a spell.
+
+| Function or type | What it does |
+|---|---|
+| `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
+| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage, its parameters |
+| `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
+| `MissileDamage::whole_points` | the same damage in whole points |
+| `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
 
 ### d2r-save modules
 
@@ -783,7 +858,7 @@ The error of the Chronicle tab is not the error of the stash (`StashInfo.error`)
 
 The pure domain.
 
-The table modules `runewords`, `uniques_and_sets`, `skills_and_classes`, `gems`, `properties`, `mercenaries` and `missiles` read files of `d2r-game-data`. Each one gives the set of a kind of game with `::game(kind)`, held by a `PerKind`.
+The table modules `runewords`, `uniques_and_sets`, `gems`, `properties` and `mercenaries` read files of `d2r-game-data`. Each one gives the set of a kind of game with `::game(kind)`, held by a `PerKind`.
 
 | Module | What it does |
 |---|---|
@@ -795,13 +870,6 @@ The table modules `runewords`, `uniques_and_sets`, `skills_and_classes`, `gems`,
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `collection_catalogue/search` | the search of the catalogue by name, `search_names`. Its rules are under the table |
-| `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
-| `skill_description` | the lines of the description of a skill (`skilldesc.txt`), their text and their formula: [below](#skill_effects-and-skill_formulas) |
-| `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
-| `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
-| `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
-| `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
-| `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot; `category_label`, the label of an item category |
@@ -814,7 +882,6 @@ The table modules `runewords`, `uniques_and_sets`, `skills_and_classes`, `gems`,
 | `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
 | `mercenary_identity` | the name, the kind, the variant and the level of the mercenary of a character, in a language: [below](#mercenary_identity) |
-| `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
@@ -839,73 +906,6 @@ How `search_names` searches the catalogue by name:
 - It finds an entry whether the saves hold it or not.
 - A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base. A runeword has no name of a base.
 - The entries whose name has exactly the typed words come first. Accents and case do not count. The others follow in the order of the catalogue.
-
-#### skills_and_classes
-
-| Function or type | What it does |
-|---|---|
-| `class_name` | the name of a class in a language, read by the describer and by `d2r-app` |
-| `SkillsAndClasses::parse` | reads the skills. It leaves out a row of `skills.txt` without `*Id` (the skill identifier). The Expansion keeps the rows of the Warlock's skills, but without this identifier |
-| `class_skill_ids` | the 30 skills of a class in save order |
-| `class_skill_tree` | the layout of its skill trees, `SkillTreeCell` |
-| `tree_name`, `skill_name` | names of a tree and of a skill in a language |
-| `skill_icon` | the icon key of any skill, empty if unknown |
-| `element_skills_name` | the game's wording of an element skill bonus, without its value |
-| `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
-| `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
-| `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
-| `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
-| `SkillsAndClasses::skill_description` | the lines of the description of a skill, `DescriptionLine`. Empty for an unknown skill |
-| `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
-| `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
-
-#### skill_effects and skill_formulas
-
-Five modules read and calculate what a skill does:
-
-- `skill_effects` reads the columns of a skill.
-- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill).
-- `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
-- `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
-- `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
-
-These submodules of `statistics` use them:
-
-| Submodule | Modules it uses | For |
-|---|---|---|
-| `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
-| `statistics::passive_lines` | `skill_description`, `skill_use` | the lines of the passive skills |
-| `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
-| `statistics::timed_skills` | `skill_effects`, `skill_formulas`, `skill_use`, `states` | the skills with a duration |
-| `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
-| `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
-
-| Function or type | Module | What it does |
-|---|---|---|
-| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, the statistics of its aura, its physical damage, the length of its elemental damage and its share of the damage of the weapon. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
-| `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
-| `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
-| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
-| `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
-| `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
-| `evaluate_with_percent` | `skill_formulas` | the same with a percent of the element, that `enms` and `exms` count. It is internal to `d2r-core` |
-| `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters. It is internal to `d2r-core` |
-| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`), the first missile of the description, and whether the description shows the damage of this missile with the mastery of its element (`missile_with_mastery`). `evaluate` calculates these formulas |
-| `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
-
-A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
-
-#### missiles
-
-`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [calculation-engine.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
-
-| Function or type | What it does |
-|---|---|
-| `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
-| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage, its parameters |
-| `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
-| `MissileDamage::whole_points` | the same damage in whole points |
-| `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
 
 #### describe
 

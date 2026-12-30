@@ -9,6 +9,7 @@
 
 use d2r_game_data::codec_tables::CodecTables;
 pub use d2r_game_data::elements::Elements;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::{Character, FIXED_POINT};
 
 use crate::game_mode::GameKind;
@@ -16,7 +17,6 @@ use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, EIGHTHS, ItemSource, StatTotals, WeaponSet, mercenary_level,
 };
-use crate::skills_and_classes::SkillsAndClasses;
 use auras::AuraOrigin;
 use damage::{sheet_totals, sheet_totals_of_the_mercenary};
 use shares::{Steps, shared, shared_lines};
@@ -817,6 +817,7 @@ pub fn mercenary_variant_skill_level(
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::{Character, FIXED_POINT};
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
     use d2r_test_tag::tag;
@@ -828,7 +829,6 @@ mod tests {
     };
     use crate::game_mode::GameKind;
     use crate::placement::attributes::{WeaponSet, character_totals};
-    use crate::skills_and_classes::SkillsAndClasses;
 
     const STRENGTH: i32 = 0;
     const ENERGY: i32 = 1;

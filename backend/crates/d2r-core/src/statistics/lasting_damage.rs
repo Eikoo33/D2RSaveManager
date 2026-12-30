@@ -1,9 +1,10 @@
 //! The damage per second of the spells whose damage lasts, as the character screen of the game
 //! counts it. The tests also hold Rabies and Blood Boil, whose damage is their own alone.
 
+use d2r_game_data::skill_formulas::FormulaLevel;
+
 use super::damage::Damage;
 use super::spell_damage::Caster;
-use crate::skill_formulas::FormulaLevel;
 
 /// The number of `descdam` of a flame that its caster channels, and the hits per second of its
 /// description (`enms*12/256` in `skilldesc.txt`). `ddam calc1` and `ddam calc2` are empty.
@@ -71,6 +72,8 @@ impl Lasting {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::missiles::Missiles;
+    use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses};
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_save::txt_table::TxtTable;
@@ -78,9 +81,7 @@ mod tests {
 
     use super::LastingSpell;
     use crate::game_mode::GameKind;
-    use crate::missiles::Missiles;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
     use crate::statistics::Source;
     use crate::statistics::auras::AuraChoice;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};

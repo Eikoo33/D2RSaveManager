@@ -277,6 +277,7 @@ impl<'a> ItemDescriber<'a> {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::{Category, Tier};
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_test_tag::tag;
 
     use super::{BaseRange, ReferenceBase, ReferenceBaseError};
@@ -284,7 +285,6 @@ mod tests {
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;
     use crate::language::Language::{self, En, Fr};
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::uniques_and_sets::UniquesAndSets;
 
     /// The base part of the item of key `key` in the tables of `kind`, in `language`.

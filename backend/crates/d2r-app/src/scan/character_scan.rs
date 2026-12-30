@@ -13,7 +13,6 @@ use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
-use d2r_core::skills_and_classes::class_name;
 use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
@@ -37,6 +36,7 @@ use d2r_core::statistics::{
     mercenary_variant_skill_level,
 };
 use d2r_game_data::experience::Experience;
+use d2r_game_data::skills_and_classes::class_name;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
@@ -694,22 +694,20 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::codec_tables::Category;
-    use d2r_test_tag::tag;
-
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
     use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::quest_status::QuestState;
     use d2r_core::scan_labels::Location;
-    use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
     use d2r_core::statistics::{character_statistics, mercenary_statistics};
+    use d2r_game_data::codec_tables::Category;
+    use d2r_game_data::skills_and_classes::{SkillsAndClasses, tree_name};
     use d2r_game_data::string_table::StringTable;
-    use d2r_save::error::ReadError;
-
     use d2r_save::character::{Character, read_d2s};
+    use d2r_save::error::ReadError;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{Source, readable, scan_character, statistics_with};
     use crate::save_store::{SaveError, SaveStore, SaveStoreError};
