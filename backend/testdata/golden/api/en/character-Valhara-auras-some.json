@@ -111,6 +111,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -175,6 +176,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -233,6 +235,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -293,6 +296,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -358,6 +362,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -423,6 +428,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -482,6 +488,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -547,6 +554,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -611,6 +619,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -668,6 +677,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -727,6 +737,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -791,6 +802,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -879,6 +891,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -967,6 +980,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1036,6 +1050,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1096,6 +1111,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1160,6 +1176,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1224,6 +1241,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1289,6 +1307,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1359,6 +1378,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1425,6 +1445,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1489,6 +1510,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1547,6 +1569,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1628,6 +1651,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1685,6 +1709,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1850,6 +1875,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1920,6 +1946,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2127,6 +2154,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2213,6 +2241,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2289,6 +2318,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2357,6 +2387,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2443,6 +2474,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2511,6 +2543,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2683,10 +2716,11 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Right hand (swap)",
+          "locationLabel": "Equipped — Right hand (weapon set II)",
           "x": 11,
           "y": 0,
           "contentHash": "5e7113e5e6ccc291",
@@ -2732,6 +2766,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2981,6 +3016,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -3167,6 +3203,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "mercenary",
@@ -3384,6 +3421,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "mercenary",
@@ -3453,6 +3491,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -3502,6 +3541,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -3556,10 +3596,11 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Left hand (swap)",
+          "locationLabel": "Equipped — Left hand (weapon set II)",
           "x": 12,
           "y": 0,
           "contentHash": "2c0546117c60919b",
@@ -3610,6 +3651,7 @@
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -3627,6 +3669,7 @@
         "levelExperience": 1618470619,
         "nextLevelExperience": 1764543065
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -3966,7 +4009,7 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "value": 148
+                "value": 149
               },
               {
                 "kind": "item",
@@ -4002,13 +4045,6 @@
                 "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
-              },
-              {
-                "kind": "rounding",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 1
               }
             ],
             "stamina": [
@@ -5062,7 +5098,7 @@
                 "name": null,
                 "itemId": null,
                 "pieces": null,
-                "value": 148
+                "value": 149
               },
               {
                 "kind": "item",
@@ -5098,13 +5134,6 @@
                 "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
-              },
-              {
-                "kind": "rounding",
-                "name": null,
-                "itemId": null,
-                "pieces": null,
-                "value": 1
               }
             ],
             "stamina": [
@@ -6384,22 +6413,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+33% Deadly Strike",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "019aaf81",
-                  "pieces": null,
-                  "value": 33
-                }
-              ]
-            },
-            {
               "stat": "item_slow",
               "layer": 0,
               "text": "Slows Target by 33%",
@@ -6444,22 +6457,6 @@
                   "itemId": "934f13ad",
                   "pieces": null,
                   "value": 40
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "ae071192",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -6935,22 +6932,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+33% Deadly Strike",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "019aaf81",
-                  "pieces": null,
-                  "value": 33
-                }
-              ]
-            },
-            {
               "stat": "item_aura",
               "layer": 122,
               "text": "Level 1 Fanaticism Aura When Equipped",
@@ -6979,22 +6960,6 @@
                   "itemId": "934f13ad",
                   "pieces": null,
                   "value": 40
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "ae071192",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -7119,6 +7084,357 @@
             }
           ]
         ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 75,
+              "text": "75% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 63,
+                  "value": 63,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 15,
+                      "value": 63
+                    }
+                  ]
+                },
+                {
+                  "chance": 33,
+                  "value": 12,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "019aaf81",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 98,
+              "text": "98% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 98,
+                  "value": 98,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 65
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "ae071192",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 75,
+              "text": "75% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 63,
+                  "value": 63,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 15,
+                      "value": 63
+                    }
+                  ]
+                },
+                {
+                  "chance": 33,
+                  "value": 12,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "019aaf81",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 98,
+              "text": "98% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 98,
+                  "value": 98,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 8,
+                      "value": 65
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "ae071192",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 7,
+              "lines": [
+                "50% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 7,
+              "lines": [
+                "50% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 7,
+              "lines": [
+                "42% chance"
+              ]
+            }
+          ]
+        ],
+        "timedSkills": [
+          [
+            {
+              "id": "52i",
+              "skillId": 52,
+              "name": "Enchant",
+              "icon": "enchant",
+              "level": 10,
+              "weaponSet": 1,
+              "item": {
+                "name": "Lava Gout",
+                "trigger": "striking",
+                "chance": 2
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "60i",
+              "skillId": 60,
+              "name": "Chilling Armor",
+              "icon": "chillingarmor",
+              "level": 15,
+              "weaponSet": 1,
+              "item": {
+                "name": "Fortitude",
+                "trigger": "struck",
+                "chance": 20
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": 1,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "258i",
+              "skillId": 258,
+              "name": "Burst of Speed",
+              "icon": "quickness",
+              "level": 1,
+              "weaponSet": 2,
+              "item": {
+                "name": "Mania",
+                "trigger": "striking",
+                "chance": 5
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "267i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "267i",
+              "skillId": 267,
+              "name": "Fade",
+              "icon": "fade",
+              "level": 15,
+              "weaponSet": 1,
+              "item": {
+                "name": "Harlequin Crest",
+                "trigger": "struck",
+                "chance": 1
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "258i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ],
+          [
+            {
+              "id": "52i",
+              "skillId": 52,
+              "name": "Enchant",
+              "icon": "enchant",
+              "level": 10,
+              "weaponSet": 2,
+              "item": {
+                "name": "Lava Gout",
+                "trigger": "striking",
+                "chance": 2
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": null,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "60i",
+              "skillId": 60,
+              "name": "Chilling Armor",
+              "icon": "chillingarmor",
+              "level": 15,
+              "weaponSet": 2,
+              "item": {
+                "name": "Fortitude",
+                "trigger": "struck",
+                "chance": 20
+              },
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": 1,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "258i",
+              "skillId": 258,
+              "name": "Burst of Speed",
+              "icon": "quickness",
+              "level": 1,
+              "weaponSet": 2,
+              "item": {
+                "name": "Mania",
+                "trigger": "striking",
+                "chance": 5
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "267i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            },
+            {
+              "id": "267i",
+              "skillId": 267,
+              "name": "Fade",
+              "icon": "fade",
+              "level": 15,
+              "weaponSet": 2,
+              "item": {
+                "name": "Harlequin Crest",
+                "trigger": "struck",
+                "chance": 1
+              },
+              "reachesMercenary": false,
+              "excludes": [
+                "258i"
+              ],
+              "group": 2,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 96,
@@ -7747,6 +8063,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -7959,8 +8277,8 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 470,
-                    "max": 3243
+                    "min": 471,
+                    "max": 3244
                   },
                   {
                     "kind": "percent",
@@ -7979,14 +8297,6 @@
                     "origin": "mercenaryItem",
                     "min": 372,
                     "max": 2566
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
                   }
                 ]
               },
@@ -8042,6 +8352,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -8151,14 +8463,7 @@
                   "pieces": null,
                   "level": 1,
                   "origin": "item",
-                  "value": 1082
-                },
-                {
-                  "kind": "rounding",
-                  "name": null,
-                  "itemId": null,
-                  "pieces": null,
-                  "value": 1
+                  "value": 1083
                 }
               ]
             },
@@ -8298,16 +8603,8 @@
                     "pieces": null,
                     "level": 20,
                     "origin": "mercenaryItem",
-                    "min": 113,
+                    "min": 114,
                     "max": 469
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 0
                   }
                 ]
               },
@@ -8360,7 +8657,1640 @@
                 ]
               }
             ],
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "attackrate",
+                "layer": 0,
+                "text": "Attack Speed: +14%",
+                "value": 14,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Fanaticism",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 1,
+                    "origin": "item",
+                    "value": 14
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 6,
+                "name": "Magic Arrow",
+                "icon": "magicarrow",
+                "element": null,
+                "base": 1,
+                "level": 10,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 8,
+                "name": "Inner Sight",
+                "icon": "innersight",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 11,
+                "name": "Cold Arrow",
+                "icon": "coldarrow",
+                "element": "cold",
+                "base": 1,
+                "level": 10,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 12,
+                "name": "Multiple Shot",
+                "icon": "multipleshot",
+                "element": null,
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 17,
+                "name": "Slow Missiles",
+                "icon": "slowmissiles",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 22,
+                "name": "Guided Arrow",
+                "icon": "guidedarrow",
+                "element": null,
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 26,
+                "name": "Strafe",
+                "icon": "strafe",
+                "element": null,
+                "base": 20,
+                "level": 29,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 28,
+                "name": "Decoy",
+                "icon": "dopplezon",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 95,
+                "name": "Revive",
+                "icon": "revive",
+                "element": null,
+                "base": 0,
+                "level": 8,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Eternity",
+                    "itemId": "00000000",
+                    "attackRating": {
+                      "value": 5446,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Death Turn",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Doom Circle",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of the Glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Quality",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Greed",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Strength",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Fine Small Charm of Inertia",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 245
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Penetrate",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2789
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1275,
+                        "max": 8786,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Harlequin Crest",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Eternity",
+                            "itemId": "00000000",
+                            "pieces": null,
+                            "min": 77,
+                            "max": 619
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Death Turn",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Razortail",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "War Traveler",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Quality",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Greed",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Strength",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fine Small Charm of Inertia",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 471,
+                            "max": 3244
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 324,
+                            "max": 2232
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 372,
+                            "max": 2566
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Lava Gout",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Highlord's Wrath",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 26,
+              "savedSkillId": 26,
+              "level": 29,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Eternity",
+                    "itemId": "00000000",
+                    "attackRating": {
+                      "value": 12939,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Death Turn",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Doom Circle",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of the Glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Quality",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Greed",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Strength",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Fine Small Charm of Inertia",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 245
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Penetrate",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2790
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Strafe",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 29,
+                          "value": 7492
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1756,
+                        "max": 12097,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Harlequin Crest",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Eternity",
+                            "itemId": "00000000",
+                            "pieces": null,
+                            "min": 77,
+                            "max": 619
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Death Turn",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Razortail",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "War Traveler",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Quality",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Greed",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Strength",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fine Small Charm of Inertia",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 471,
+                            "max": 3244
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 324,
+                            "max": 2232
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 373,
+                            "max": 2567
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Strafe",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 29,
+                            "min": 480,
+                            "max": 3310
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Lava Gout",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Highlord's Wrath",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 6,
+                "name": "Magic Arrow",
+                "icon": "magicarrow",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 8,
+                "name": "Inner Sight",
+                "icon": "innersight",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 11,
+                "name": "Cold Arrow",
+                "icon": "coldarrow",
+                "element": "cold",
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 12,
+                "name": "Multiple Shot",
+                "icon": "multipleshot",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 17,
+                "name": "Slow Missiles",
+                "icon": "slowmissiles",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 22,
+                "name": "Guided Arrow",
+                "icon": "guidedarrow",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 26,
+                "name": "Strafe",
+                "icon": "strafe",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 28,
+                "name": "Decoy",
+                "icon": "dopplezon",
+                "element": null,
+                "base": 1,
+                "level": 7,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "element": null,
+                "base": 20,
+                "level": 26,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Mania",
+                    "itemId": "6926f596",
+                    "attackRating": {
+                      "value": 6632,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Death Turn",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Doom Circle",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of the Glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Quality",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Greed",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Strength",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Fine Small Charm of Inertia",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 295
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Penetrate",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2842
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Fanaticism",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 1,
+                          "origin": "item",
+                          "value": 1083
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 409,
+                        "max": 1687,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Harlequin Crest",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Death Turn",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Razortail",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "War Traveler",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Mania",
+                            "itemId": "6926f596",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 11
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Quality",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Greed",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Strength",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fine Small Charm of Inertia",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 147,
+                            "max": 606
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 99,
+                            "max": 408
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Fanaticism",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 1,
+                            "origin": "item",
+                            "min": 16,
+                            "max": 68
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 114,
+                            "max": 469
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Lava Gout",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Highlord's Wrath",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 26,
+              "savedSkillId": 26,
+              "level": 26,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Mania",
+                    "itemId": "6926f596",
+                    "attackRating": {
+                      "value": 13535,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 1905
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Death Turn",
+                          "itemId": "17c661fd",
+                          "pieces": null,
+                          "value": 63
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Doom Circle",
+                          "itemId": "584dcc74",
+                          "pieces": null,
+                          "value": 54
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of the Glacier",
+                          "itemId": "37555085",
+                          "pieces": null,
+                          "value": 57
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "37a6e21c",
+                          "pieces": null,
+                          "value": 76
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Sustenance",
+                          "itemId": "4444f456",
+                          "pieces": null,
+                          "value": 53
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Quality",
+                          "itemId": "a16a4e92",
+                          "pieces": null,
+                          "value": 69
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Greed",
+                          "itemId": "6399746f",
+                          "pieces": null,
+                          "value": 52
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Sharp Grand Charm of Strength",
+                          "itemId": "475e6f7f",
+                          "pieces": null,
+                          "value": 72
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Fine Small Charm of Inertia",
+                          "itemId": "addd29bd",
+                          "pieces": null,
+                          "value": 11
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 295
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Penetrate",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 8,
+                          "value": 2842
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Fanaticism",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 1,
+                          "origin": "item",
+                          "value": 1083
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Strafe",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 26,
+                          "value": 6903
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 551,
+                        "max": 2272,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Harlequin Crest",
+                            "itemId": "8ad894b5",
+                            "pieces": null,
+                            "min": 10,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Death Turn",
+                            "itemId": "17c661fd",
+                            "pieces": null,
+                            "min": 6,
+                            "max": 0
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Razortail",
+                            "itemId": "ae071192",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "War Traveler",
+                            "itemId": "934f13ad",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 25
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Mania",
+                            "itemId": "6926f596",
+                            "pieces": null,
+                            "min": 2,
+                            "max": 11
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "37a6e21c",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Sustenance",
+                            "itemId": "4444f456",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Quality",
+                            "itemId": "a16a4e92",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 12
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Greed",
+                            "itemId": "6399746f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 8
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of Strength",
+                            "itemId": "475e6f7f",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 9
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fine Small Charm of Inertia",
+                            "itemId": "addd29bd",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 2
+                          },
+                          {
+                            "kind": "dexterity",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 147,
+                            "max": 606
+                          },
+                          {
+                            "kind": "percent",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 99,
+                            "max": 408
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Fanaticism",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 1,
+                            "origin": "item",
+                            "min": 16,
+                            "max": 68
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 114,
+                            "max": 469
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Strafe",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 26,
+                            "min": 142,
+                            "max": 585
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 13,
+                        "max": 46,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Lava Gout",
+                            "itemId": "eec19569",
+                            "pieces": null,
+                            "min": 13,
+                            "max": 46
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Sharp Grand Charm of the Glacier",
+                            "itemId": "37555085",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 7
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 1,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Highlord's Wrath",
+                            "itemId": "019aaf81",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
           }
         ]
       },
@@ -9066,6 +10996,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -9109,8 +11041,8 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 244,
-                    "max": 479
+                    "min": 245,
+                    "max": 480
                   },
                   {
                     "kind": "skill",
@@ -9121,14 +11053,6 @@
                     "origin": "mercenaryItem",
                     "min": 424,
                     "max": 831
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
                   }
                 ]
               },
@@ -9152,6 +11076,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -9181,7 +11107,7 @@
                   "name": null,
                   "itemId": null,
                   "pieces": null,
-                  "value": 7492
+                  "value": 7493
                 },
                 {
                   "kind": "skill",
@@ -9191,13 +11117,6 @@
                   "level": 1,
                   "origin": "item",
                   "value": 1002
-                },
-                {
-                  "kind": "rounding",
-                  "name": null,
-                  "itemId": null,
-                  "pieces": null,
-                  "value": 1
                 }
               ]
             },
@@ -9229,8 +11148,8 @@
                     "name": null,
                     "itemId": null,
                     "pieces": null,
-                    "min": 244,
-                    "max": 479
+                    "min": 245,
+                    "max": 480
                   },
                   {
                     "kind": "skill",
@@ -9251,14 +11170,6 @@
                     "origin": "item",
                     "min": 30,
                     "max": 60
-                  },
-                  {
-                    "kind": "rounding",
-                    "name": null,
-                    "itemId": null,
-                    "pieces": null,
-                    "min": 1,
-                    "max": 1
                   }
                 ]
               },
@@ -9279,9 +11190,306 @@
                 ]
               }
             ],
-            "advanced": []
+            "advanced": [
+              {
+                "stat": "attackrate",
+                "layer": 0,
+                "text": "Attack Speed: +14%",
+                "value": 14,
+                "numbered": true,
+                "sources": [
+                  {
+                    "kind": "skill",
+                    "name": "Fanaticism",
+                    "itemId": null,
+                    "pieces": null,
+                    "level": 1,
+                    "origin": "item",
+                    "value": 14
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Jab",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
+            },
+            {
+              "id": 98,
+              "name": "Might",
+              "icon": "might",
+              "element": null,
+              "base": 18,
+              "level": 18,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "level": 23,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Pride",
+                    "itemId": "2a69cdb4",
+                    "attackRating": {
+                      "value": 15211,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 7493
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5212
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 854,
+                        "max": 1674,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Pride",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 60,
+                            "max": 171
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 245,
+                            "max": 479
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 424,
+                            "max": 831
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 62,
+                            "max": 123
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 50,
+                        "max": 280,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Pride",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 50,
+                            "max": 280
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Pride",
+                    "itemId": "2a69cdb4",
+                    "attackRating": {
+                      "value": 16213,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 7493
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Fanaticism",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 1,
+                          "origin": "item",
+                          "value": 1002
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5212
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 885,
+                        "max": 1735,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Pride",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 60,
+                            "max": 171
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 245,
+                            "max": 480
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Concentration",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 20,
+                            "origin": "mercenaryItem",
+                            "min": 424,
+                            "max": 831
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Fanaticism",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 1,
+                            "origin": "item",
+                            "min": 31,
+                            "max": 60
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 62,
+                            "max": 123
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 50,
+                        "max": 280,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Pride",
+                            "itemId": "2a69cdb4",
+                            "pieces": null,
+                            "min": 50,
+                            "max": 280
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 98,
+            "level": 18,
+            "values": {
+              "kind": "none",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Ilzan",
@@ -11860,6 +14068,8 @@
             null,
             1
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [
             {
               "name": "Mania",
@@ -11878,6 +14088,8 @@
             18,
             18
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         },
@@ -11890,6 +14102,8 @@
             20,
             20
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [
             {
               "name": "Pride",

@@ -194,10 +194,10 @@ describe('favourites in the overlay', () => {
   })
 
   it('open the list clicked, still open when the panel shows again; the first one when it is gone', async () => {
-    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [GRIP]), list('Trade', [SHAKO])] })
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Build', [GRIP]), list('Other', [SHAKO])] })
     const w = await open('favourites')
     await click(w, '.list-names button:last-child')
-    expect(pressed(w)).toEqual(['Favourites', 'Trade'])
+    expect(pressed(w)).toEqual(['Favourites', 'Other'])
     expect(names(w)).toEqual(['Harlequin Crest'])
     w.unmount()
     const again = await open('favourites')
@@ -624,10 +624,10 @@ describe('lists that follow what changes elsewhere', () => {
     const refusal = new ApiError(404, 'NOT_FOUND', 'Unknown list')
     vi.spyOn(api, 'removeFavourite').mockRejectedValue(refusal)
     const w = await open('favourites')
-    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Trade', [GRIP])] })
+    vi.mocked(api.favourites).mockResolvedValue({ lists: [list('Other', [GRIP])] })
     await click(w, 'button.remove')
     expect(errors(w)).toEqual(['Unknown list'])
-    expect(pressed(w)).toEqual(['Favourites', 'Trade'])
+    expect(pressed(w)).toEqual(['Favourites', 'Other'])
     await answerStatus()
     expect(errors(w)).toEqual(['Unknown list'])
     store.revision++

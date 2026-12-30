@@ -7,6 +7,7 @@ use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_dto::{BackupCopy, RestoreResult};
 use crate::backup::restore_error::RestoreError;
 use crate::scan::saves_dto::{CharacterDetail, CharacterInfo};
+use crate::scan::sheet_choice::SheetChoice;
 
 /// The dated backups and the restore of their characters, as the routes command them. Each
 /// reads the folder of the copies of the current settings, refused (`NoBackupFolder`) when
@@ -20,14 +21,14 @@ pub trait RestoreCommands {
     fn backup_characters(&self, day: &str) -> Result<Vec<CharacterInfo>, RestoreError>;
 
     /// The character `name` of the folder `folder` (empty for the top) of the backup `day`,
-    /// as the sheet of a character of the saves. Its values with the skills count the auras whose
-    /// keys `auras` holds, as `read_queries::character` does.
+    /// as the sheet of a character of the saves. Its values are those of the auras and of
+    /// the skills of `choice`, as `read_queries::character` gives them.
     fn backup_character(
         &self,
         day: &str,
         folder: &str,
         name: &str,
-        auras: Option<&str>,
+        choice: &SheetChoice,
     ) -> Result<CharacterDetail, RestoreError>;
 
     /// Restores the character `request` into the saves folder of the settings; refused while

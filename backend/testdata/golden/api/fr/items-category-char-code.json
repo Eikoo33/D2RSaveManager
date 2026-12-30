@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 62,
-      "entryTotal": 54,
+      "total": 67,
+      "entryTotal": 58,
       "page": 0,
       "size": 100,
       "entries": [
@@ -68,6 +68,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -139,6 +140,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -205,6 +207,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -270,6 +273,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -341,6 +345,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -412,6 +417,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -478,6 +484,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -542,6 +549,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -606,6 +614,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -670,6 +679,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -736,6 +746,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -802,6 +813,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -868,6 +880,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -934,6 +947,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "inventory",
@@ -1000,6 +1014,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "inventory",
@@ -1066,6 +1081,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "inventory",
@@ -1138,6 +1154,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1210,6 +1227,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "inventory",
@@ -1276,6 +1294,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1342,6 +1361,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1408,6 +1428,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1480,6 +1501,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1547,6 +1569,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1619,6 +1642,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1685,6 +1709,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1751,6 +1776,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1817,6 +1843,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1889,6 +1916,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1896,6 +1924,219 @@
               "x": 5,
               "y": 7,
               "contentHash": "cf50357b6c9bb45f",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:2e4d048a",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "2e4d048a",
+              "item": {
+                "name": "Charme majeur exotique",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 56,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 en arts martiaux (Assassin uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 en arts martiaux"
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 9,
+              "y": 0,
+              "contentHash": "cb36888d2b61e231",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:8ba7115e",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "8ba7115e",
+              "item": {
+                "name": "Charme majeur exotique d’équilibre",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 42,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 en arts martiaux (Assassin uniquement)",
+                  "Récupération très rapide après un coup : +12%"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 en arts martiaux"
+                  },
+                  {
+                    "stat": "hitRecovery",
+                    "property": 1,
+                    "value": 12
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 1,
+              "contentHash": "795b45191336fb1d",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:9efbff85",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "9efbff85",
+              "item": {
+                "name": "Charme majeur exotique de subsistance",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 53,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 en arts martiaux (Assassin uniquement)",
+                  "+33 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 6,
+                    "text": "+1 en arts martiaux"
+                  },
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 33
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 1,
+              "contentHash": "f9adf1e9082b41fa",
               "compact": false,
               "duplicateId": false
             }
@@ -1955,6 +2196,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2021,6 +2263,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2093,6 +2336,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2159,6 +2403,7 @@
               "ownerId": "/Baltazar",
               "ownerName": "Baltazar",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2225,6 +2470,7 @@
               "ownerId": "/Baltazar",
               "ownerName": "Baltazar",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2291,6 +2537,7 @@
               "ownerId": "/Baltazar",
               "ownerName": "Baltazar",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2357,6 +2604,7 @@
               "ownerId": "/Baltazar",
               "ownerName": "Baltazar",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2429,6 +2677,7 @@
               "ownerId": "/Baltazar",
               "ownerName": "Baltazar",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2493,6 +2742,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Démoniste",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2558,6 +2808,7 @@
               "ownerId": "/Ilda",
               "ownerName": "Ilda",
               "ownerClass": "Sorcière",
+              "ownerClassId": 1,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2624,6 +2875,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2696,6 +2948,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2768,6 +3021,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2835,6 +3089,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2907,6 +3162,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2979,6 +3235,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -3051,6 +3308,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3122,6 +3380,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3193,6 +3452,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3264,6 +3524,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3327,6 +3588,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-2",
@@ -3395,6 +3657,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-2",
@@ -3492,6 +3755,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -3583,6 +3847,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-5",
@@ -3674,6 +3939,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Démoniste",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -3765,6 +4031,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -3856,6 +4123,7 @@
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -3947,6 +4215,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -4038,6 +4307,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -4129,6 +4399,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "inventory",
@@ -4197,6 +4468,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Démoniste",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -4265,6 +4537,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -4278,9 +4551,141 @@
           ]
         },
         {
+          "key": "unique:403",
+          "catalogueKey": null,
+          "items": [
+            {
+              "id": "2141a620",
+              "item": {
+                "name": "La Fracture des Cieux",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "L’immunité à la foudre des monstres est brisée.",
+                  "Résistance à la Foudre : -70%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 403,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 4,
+              "y": 1,
+              "contentHash": "0bf223bd18186533",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
           "key": "unique:401",
           "catalogueKey": null,
           "items": [
+            {
+              "id": "ac52e23b",
+              "item": {
+                "name": "La Rupture glaciale",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "L’immunité au froid des monstres est brisée.",
+                  "Résistance au Froid : -70%"
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 1,
+                    "value": -70,
+                    "min": -90,
+                    "max": -70,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 401,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 3,
+              "y": 1,
+              "contentHash": "2008fa191f9d3ca5",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "/Lydia#caf0e5f6",
               "item": {
@@ -4333,6 +4738,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -4395,6 +4801,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "inventory",
@@ -4427,27 +4834,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -4457,39 +4864,39 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 21
+          "count": 24
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 121
+          "count": 140
         }
       ],
       "owners": [
@@ -4517,6 +4924,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 6
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 5
         },
         {
           "key": "/Baltazar",
@@ -4553,17 +4965,17 @@
         {
           "key": "cm1",
           "label": "Charme mineur",
-          "count": 74
+          "count": 90
         },
         {
           "key": "cm2",
           "label": "Grand charme",
-          "count": 6
+          "count": 7
         },
         {
           "key": "cm3,cs2",
           "label": "Charme majeur",
-          "count": 62
+          "count": 67
         }
       ]
     }

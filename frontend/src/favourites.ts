@@ -1,7 +1,7 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
 import { createAnswerOrder } from './answerOrder'
 import { api, type FavouriteList, type FavouritesBufferResult, type FavouritesView, type ItemRecord } from './api'
-import { t } from './i18n'
+import { t, tCount } from './i18n'
 import { showBuffer } from './moveBuffer'
 import { store, toast, toastError } from './store'
 
@@ -12,6 +12,7 @@ import { store, toast, toastError } from './store'
  *   once per change of the saves (`store.revision`) while a view is open, however many they are;
  * - `favourites.lists` (reactive), `listNames()`, `listsOf(id)`: what is read; `listsOf` also names, on the card of an
  *   item, the lists that hold it;
+ * - `itemCount(list)`: the text of its number of items, wherever a list is named;
  * - `toggleFavourite(list, item, ticked)`, `createFavouriteList(name, item?)`: what the rows change; each failure is an
  *   error toast that gives the message of the backend;
  * - `changeFavourite`: the change of `toggleFavourite`, for the card of the overlay; each refusal is thrown;
@@ -62,15 +63,15 @@ export const putBackInList = (list: string, itemId: string, position: number) =>
 /** removes from the list the item that has the game identifier `id` (`FavouriteItem.id`) */
 export const removeFromList = (list: string, id: string) => apply(api.removeFavourite(list, id))
 
-/** what became of the items of a list put in the buffer: their names, by outcome */
+/** what became of the chosen items of a list, put in the buffer: their names, by outcome */
 export type BufferOutcome = Pick<FavouritesBufferResult, 'added' | 'alreadyInBuffer' | 'notFound' | 'firstCopyOnly'>
 
 /**
- * Puts the items found of the list in the buffer (the list does not change): shows the new buffer, applies the lists
- * received, and gives what became of each item. A refusal is thrown.
+ * Puts the items of the list that have these game identifiers (`FavouriteItem.id`) in the buffer (the list does not
+ * change): shows the new buffer, applies the lists received, and gives what became of each item. A refusal is thrown.
  */
-export async function favouritesToBuffer(list: string): Promise<BufferOutcome> {
-  const r = await api.favouritesToBuffer(list)
+export async function favouritesToBuffer(list: string, ids: string[]): Promise<BufferOutcome> {
+  const r = await api.favouritesToBuffer(list, ids)
   showLists(r.favourites)
   showBuffer(r.buffer)
   return r
@@ -93,6 +94,11 @@ export function outcomeParts(outcome: BufferOutcome) {
 /** names of the lists, in the order of the backend (by name, whatever the case) */
 export function listNames(): string[] {
   return favourites.lists.map((l) => l.name)
+}
+
+/** number of items of a list, as the interface writes it: "6 items" */
+export function itemCount({ entries }: FavouriteList): string {
+  return tCount('count.items', entries.length, { n: entries.length })
 }
 
 /** names of the lists that hold the item: those with an item one copy of which has this id */

@@ -114,7 +114,7 @@ On the character sheet:
 The bar holds, in order:
 
 1. the count, `pick.count` or `pick.countOne`. `tCount` of `i18n.ts` chooses between them;
-2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
+2. the button "Unselect all" (`SelectAllButton`, see [frontend.md](frontend.md#selectallbutton)), which calls `clearPicks`. Its `title` is `pick.clearHint`;
 3. a framed `small` button "Move to…" (`move.to`), which opens `ItemMoveDialog` with the picked items;
 4. a framed `small` button "Move to {owner}" (`pick.moveToOwner`), in the case below. It opens `ItemMoveDialog` with the picked items and this owner already chosen;
 5. a framed `small` button "Add to a list…" (`favourite.addSelection`), for the favourite lists (TASK-26, [`EF-FAV-06`](../functional/functional-specification.md#ef-fav-06)). Its `title` is `favourite.addSelectionHint`. It has `aria-haspopup="menu"` and `aria-expanded`.
@@ -137,6 +137,13 @@ Otherwise the button is not rendered.
 - the selection stays.
 
 The bar calls `followFavourites()` to get the names of the lists.
+
+Layout of the bar:
+
+- The other buttons have the padding of `SelectAllButton`, so every button has the same height.
+- The bar wraps (`flex-wrap`) when it has no room for one line.
+- `.add-to-list-place` holds "Add to a list…" and its menu. It takes the rest of the line.
+- The menu is 264 px wide. It starts at the left edge of this place. When the place is narrower than the menu, the menu ends at the right edge of the place. So the menu stays inside the bar, even when the button wraps.
 
 ## "Move to…" window
 
@@ -186,9 +193,9 @@ Under the title, the window always shows one tile per picked item. The tiles sho
 - The tiles are `ul.series` / `li.member`. They form a CSS grid of `auto-fill` columns of 220 px at least (`--tile-width`), as in the buffer.
 - `ul.series` is not a `.tile-grid`. The rows of a `.tile-grid` have a fixed height. A reason under a tile would not fit in them.
 - Each tile is a `label.item-frame`. It wraps a checkbox and an `ItemTile`.
-- The class `.item-frame` of `style.css` gives the tile the frame, the background and the image size of a tile of the buffer. The component adds:
+- The class `.item-frame` of `style.css` gives the tile the frame, the stone and the image of a tile of the buffer. The component adds:
   - the minimum height of the tile (`--tile-height`) and the pointer cursor;
-  - the border: `--gold-dim` for an included tile, dashed for an excluded one;
+  - the dashed border of an excluded tile. An included tile keeps the frame of any tile;
   - the opacity of an excluded tile (0.45);
   - the greyed content of a refused or warned tile.
 - The `ItemTile` shows the reduced image, the name in its quality colour, the owner as in the owner list (`Bob (Mules)` for an archived one) and the container (`locationLabel`).
@@ -238,7 +245,15 @@ The layout preview (`.preview-layout`) is as wide as the columns of the place ×
 | Place | Drawn as |
 |---|---|
 | inventory, personal stash, cube, a tab | an `ItemGrid` (10×4, 10×10, 3×4, a tab 10×10), with the hidden cells of the place |
-| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary). It shows weapon set II when an arriving item's slot is 11 or 12. Its slots come from `dollSlots.ts` |
+| equipment, mercenary | an `EquipmentDoll` (8×7, 6×5 for the mercenary). It shows one weapon set, chosen as below. Its slots come from `dollSlots.ts` |
+
+The window has no I / II choice. `weaponSet` of `ItemMoveDialog` chooses the set shown. The first line that applies wins:
+
+| Case | Set shown |
+|---|---|
+| an item arrives in the slot 11 or 12 | II |
+| an item arrives in the slot 4 or 5 | I |
+| any other case | the set in hand at the last save (`weaponSetInHand`) |
 
 It draws:
 
@@ -366,8 +381,7 @@ The tab is `TransferView` (TASK-26), with three sub-tabs ([`EF-FAV-01`](../funct
 
 1. the bar of the sub-tabs, on every sub-tab;
 2. the help line (`p.help`): `moveView.help` on Move, `favourites.help` on Favourites, `spare.help` on Sort out;
-3. on Move only, the [`MoveSelectionBar`](#moveselectionbar), with `always`;
-4. on Favourites only, `.item-filter`, when the lists are filtered on an item (see [Navigation to the favourites](#navigation-to-the-favourites)).
+3. on Move only, the [`MoveSelectionBar`](#moveselectionbar), with `always`.
 
 `MoveView` emits `owners` at first, then at each change. This event holds the owners shown, each one once. `TransferView` gives them to the bar.
 
@@ -407,6 +421,21 @@ The window of an owner holds, in order:
    3. the read error (`.load-error.error-text`);
    4. for a character once it is read, its free room (`FreeSpacePanel`);
    5. the grids of the owner.
+
+#### Weapon set shown
+
+`OwnerPanel` holds the weapon set of the character shown. It binds this set to `CharacterLayout` (`v-model:weapon-set`). The sets I and II are the two weapon tabs of the game.
+
+| Case | Set shown |
+|---|---|
+| first reading of the character, or first one after a failed reading | the set in hand at the last save (`weaponSetInHand`) |
+| any other new reading of the same character | the set shown before |
+
+- The title of the equipment offers the choice I / II, even when the set II is empty. So the user can drop a first weapon in the hands of this set (slots 11 and 12).
+- `offersWeaponSets` hides the choice (`hideWeaponSets`) in two cases:
+  - the character is not read yet, so the set in hand is not known;
+  - the save could not be read (`classId` -1).
+- The panel shows no equipment for a mule, so it offers no choice. A mercenary has a single set.
 
 #### Choice of the owner (`OwnerPicker`)
 
@@ -492,7 +521,7 @@ The free cells come from `stashSpace` of `freeSpace.ts`. This function counts ea
 | `read` | the stash has been read. The free cells show only then |
 | `alone` | the key of the only tab shown (`stash-tab-N`). Without it, or empty, the overview is shown |
 | `refusedAt` | the tab that refused the last drop |
-| `selectedId` | the item of the front card. When this card has closed by itself, still its item |
+| `selectedId` | the item of the front card. None without an open card |
 | `dimmed` | the ids of the items that a filter leaves out. Their tiles are dimmed |
 | `movable` | the items can be dragged and dropped. `StashTabs` sets it. The shared stash sheet does not |
 
@@ -663,7 +692,12 @@ Each drop is checked by `api.previewItemMove`.
 
 - A drop without a dragged item, or after `dragend`, is ignored.
 
-**The message of a drop that moved nothing** is a `RefusedDrop` (`.drop-result`), with a ✕ (`toast.close`). Its place depends on what refused:
+**The message of a drop that moved nothing** is a `RefusedDrop` (`.drop-result`), with a ✕ (`toast.close`).
+
+- The frame is a flex row. It holds the text (`.message`), then the ✕ (`.close`). So the ✕ counts in the height of the frame. The text never goes under it.
+- The sign ✕ is in a `span.error-text`. The class is not on the button, because the colour of `button.ghost` would win over it.
+
+The place of the message depends on what refused:
 
 | What refused | Place of the message |
 |---|---|
@@ -818,23 +852,31 @@ What a hover does (`hover` of `useHoverCards`):
 | otherwise | the card opens. It replaces the last one without a pin |
 
 - `drop` and `putDragged` name the item just moved with `justMoved` ([frontend.md, Items just moved](frontend.md#items-just-moved-justmoved)). `ItemMoveDialog` does it for "Move to…".
-- Leaving the tile and its card closes the card after 1 second. A pinned card stays open. So does a card while the keyboard focus is on its tile or inside it ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
+- Leaving the tile and its card closes the card after 0.5 second. A pinned card stays open. So does a card while the keyboard focus is on its tile or inside it ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
 - The click still picks a layout tile, and does nothing special on a tile of the buffer or of the favourites.
 - `startDrag` closes the card without a pin. This card does not come back after the drag. The pinned cards stay.
 
 #### Place and size of a card
 
-| Item hovered | The card opens beside |
+| Item hovered | Where the card opens |
 |---|---|
-| a tile of an owner | its grid or its doll |
-| a tile of the buffer or of the favourites | this tile |
+| a tile of an owner | beside its grid or its doll |
+| a tile of the buffer | beside this tile |
+| a tile of the Favourites panel | above the panel (`.favourites-panel`), level with the left side of this tile |
 
 - The width of a card is 300 px, or 268 px when the sub-tab is 1300 px wide or less.
 - `.item-cards` has `z-index: 5`. So the cards are drawn above the frames of the windows.
 - The cards never pass the top of the sub-tab, nor the bottom of the window.
 - A card is never higher than the sub-tab: see [Card kept inside its page](frontend.md#card-kept-inside-its-page-in-view).
 
-**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile. It goes up when it would pass the bottom of the window.
+**The card of a favourite does not cover the panel**, unless the user moves it. So its tiles and the buttons of its strip can still be clicked. `MoveView` gives the panel in the field `above` of `useHoverCards`.
+
+- The bottom of the card is 10 px above the panel. The box of the favourite lists is part of the card.
+- The card stays inside the window on the left and on the right.
+- When the card grows, it goes up.
+- The card may be taller than the space above the panel. It then takes this whole space, and its description scrolls. The band and the favourite lists stay in view.
+
+**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile. It goes up when it would pass the bottom of the window. The card of a favourite stays above the panel.
 
 | What moves it | How `MoveView` knows |
 |---|---|
@@ -857,18 +899,19 @@ The top band shows the same lines for every item:
 | an entry of the buffer | those that `bufferPlace` gives: [Place of a buffer entry](#place-of-a-buffer-entry-bufferplacets) |
 | an entry of the favourites panel | those of its first copy |
 
-The band holds, in order:
+The band holds the portrait of the owner (`OwnerPortrait`) on the left. On its right, in order:
 
-1. the owner, a link to its sheet (`OwnerLink`), with its class in parentheses for a character;
-2. the place (`locationLabel`);
-3. the inventory size of the item (`ItemSize`), when it has one;
-4. a `FolderBadge`, for an archived owner.
+1. the name of the item;
+2. the owner, a link to its sheet (`OwnerLink`), with its class in parentheses for a character;
+3. the place (`locationLabel`);
+4. the inventory size of the item (`ItemSize`), when it has one;
+5. a `FolderBadge` with the name of the folder, for an archived owner.
 
-Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
+Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded card keeps the band without its portrait nor its lines (see [frontend.md, Folded card](frontend.md#folded-card)). The band is the grip that moves the card (see [frontend.md, Floating card moved by its band](frontend.md#floating-card-moved-by-its-band-usedraggablecard)).
 
 #### Mark of the item shown
 
-The item of the front card has the gold mark wherever the sub-tab draws it. When this card closes by itself, its item keeps the mark. A card that closes behind the front card leaves no mark. `useHoverCards` gives the API id of this item (`shownId`). `MoveView` passes it to the panels.
+The item of the front card has the gold mark wherever the sub-tab draws it. The mark goes away with the card. When another card is still open, the item of that card gets the mark. `useHoverCards` gives the API id of this item (`shownId`). `MoveView` passes it to the panels.
 
 | Panel | What is marked |
 |---|---|
@@ -1087,7 +1130,7 @@ The buffer gives only the id of the owner of an entry. `bufferPlace(entry, chara
 | `characters` | the characters read by the page (`CharacterInfo[]`) |
 | `stashes` | the shared stashes read by the page (`StashInfo[]`) |
 
-`ItemPlace` is a type of the same module. It holds eight fields of an `ItemRecord`. So an `ItemRecord` is an `ItemPlace` too.
+`ItemPlace` is a type of the same module. It holds nine fields of an `ItemRecord`. So an `ItemRecord` is an `ItemPlace` too.
 
 | Field of the result | Value for a buffer entry |
 |---|---|
@@ -1096,6 +1139,7 @@ The buffer gives only the id of the owner of an entry. `bufferPlace(entry, chara
 | `ownerId` | `entry.ownerId` |
 | `ownerName` | the name of the character or of the shared stash with that id. The id itself until the owners are read |
 | `ownerClass` | the `className` of the character. Null for a shared stash, and until the owners are read |
+| `ownerClassId` | the `classId` of the character, for its portrait. Null in the same cases |
 | `folder` | `entry.folder` |
 | `archived` | the `archived` of the character. False for a shared stash, and until the owners are read |
 | `locationLabel` | `entry.locationLabel` |
@@ -1141,8 +1185,8 @@ The image and three lines are the component `ItemTile`, shared with the item til
 | `duplicateId` (optional) | shows the `DuplicateMark` |
 | `times` (optional) | the ×N after the name |
 
-- The global `.tile-grid` of `style.css` gives the grid, the frame and the background of the tiles. Its sizes are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26). The tiles of "Move to…" share the frame and the background through the class `.item-frame`.
-- The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` sets the size of the image frame. Its `max-height` wins over the height that `ItemTypeIcon` gives to a tall item. The image therefore stays inside its tile.
+- The global `.tile-grid` of `style.css` gives the grid and the frame of the tiles. `textures.css` gives their stone. The sizes of the grid are `--tile-width`, `--tile-height` and `--tile-gap`, on `:root` (TASK-26). The tiles of "Move to…" share the frame and the stone through the class `.item-frame`.
+- The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` gives the image an area of 40 × 56 px, without the frame nor the background of `ItemTypeIcon`. Its `height` is `!important`. So it wins over the height that `ItemTypeIcon` writes on a tall item. The image therefore stays inside its tile.
 - The drag and the ✕ stay in `BufferPanel`.
 - [`GrowingRows`](#rows-drawn-little-by-little-growingrows) draws the tiles little by little. The title counts the whole buffer.
 - The panel has no card of its own. Hovering a tile emits `hover(entry)`. `MoveView` then opens its card.
@@ -1151,7 +1195,7 @@ The image and three lines are the component `ItemTile`, shared with the item til
 
 Other content:
 
-- an unverified reference has its message and a framed "Remove from the buffer" button;
+- an unverified reference has its message and a framed "Remove from the buffer" button, with the icon `remove`;
 - "Empty the buffer" asks a confirmation (`confirmDialog`). It is not `danger`, since the items stay in their saves. It is hidden when there is nothing to empty. It closes the messages of the unverified references only;
 - the panel reads the buffer at opening and when `store.revision` changes (`followBuffer`);
 - a read failure is a lasting `.load-error.error-text`;
@@ -1177,11 +1221,13 @@ An entry dropped on a cell or slot:
 
 ## Favourite lists
 
-(Backlog task TASK-26, [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08), [`RG-FAV-01`](../functional/functional-specification.md#rg-fav-01) to [`RG-FAV-07`](../functional/functional-specification.md#rg-fav-07))
+(Backlog task TASK-26, [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-09`](../functional/functional-specification.md#ef-fav-09), [`RG-FAV-01`](../functional/functional-specification.md#rg-fav-01) to [`RG-FAV-07`](../functional/functional-specification.md#rg-fav-07))
 
 | File or component | What it does |
 |---|---|
 | `favourites.ts` | shared module: the lists, their reading and their actions |
+| `favouriteTicks.ts` | the ticks of a favourite list, for the open list and for the panel |
+| `FavouriteTick` | the button that ticks an item of a list |
 | `TransferView` | the Transfer tab, with its Move, Favourites and Sort out sub-tabs |
 | `FavouritesView` | the Favourites sub-tab: its three windows, the chosen list, the filter on an item, the floating cards |
 | `FavouriteLists` | the window of the lists |
@@ -1233,6 +1279,7 @@ Each view that shows the lists calls `followFavourites()` in its `setup`:
 |---|---|
 | `listNames()` | the names, in the order of the backend: by name regardless of case |
 | `listsOf(itemId)` | the lists that hold an entry with a copy of that `ItemRecord.id` |
+| `itemCount(list)` | the text of the number of items of a list (`count.items`): "6 items". Every view that shows this number uses it |
 
 #### Actions
 
@@ -1255,7 +1302,7 @@ For the favourites views and the card of the overlay, each refusal is thrown, an
 | `addToList(list, itemId)` | adds an item at the end |
 | `putBackInList(list, itemId, position)` | adds an item at an index of the entries, for "Undo" |
 | `removeFromList(list, id)` | removes an entry by its game identifier |
-| `favouritesToBuffer(list)` | puts the found items in the buffer, see below |
+| `favouritesToBuffer(list, ids)` | puts the chosen items in the buffer, see below |
 
 `keepRefusal(refusal, action)` of `refusal.ts` runs such an action for a window. `FavouriteLists`, `FavouriteEntries` and `OverlayCardActions` use it.
 
@@ -1276,7 +1323,7 @@ For the favourites views and the card of the overlay, each refusal is thrown, an
 
 A refusal of the backend is an error toast and stops the series (no summary). The lists keep what was already added.
 
-`favouritesToBuffer(list)` (`api.favouritesToBuffer`):
+`favouritesToBuffer(list, ids)` (`api.favouritesToBuffer`) sends the game identifiers (`FavouriteItem.id`) of the chosen items. Then it:
 
 1. applies the lists received;
 2. shows the new buffer with `showBuffer` of `moveBuffer.ts`. `showBuffer` applies a `BufferView`, like the routes of the buffer;
@@ -1296,9 +1343,57 @@ Each view joins the names by ", ". Then it writes the parts its own way:
 - `FavouriteEntries` writes one line per part, in its window. It reads `favourites.notFoundNames` with `tCount`, by the number of names;
 - `FavouritesPanel` joins the parts by a space in a toast. The toast is a success when `added` is not empty, an information otherwise.
 
+#### Ticks
+
+(`favouriteTicks.ts`, [`EF-FAV-09`](../functional/functional-specification.md#ef-fav-09))
+
+`useFavouriteTicks(list)` holds the ticks of the list that a place shows. `list` is a function that gives this list. `FavouriteEntries` and `FavouritesPanel` each call it. So each one has its own ticks. The ticks are apart from `selection.ts`. So `MoveSelectionBar` does not see them.
+
+| What it returns | What it is |
+|---|---|
+| `isTicked(entry)`, `toggle(entry)` | the tick of an item, and its change |
+| `count` | the number of ticked items |
+| `allTicked` | every item found is ticked. It is also true when none is found |
+| `tickAll()`, `untickAll()` | tick every item found, untick everything |
+| `toBuffer()` | sends the ticked items with `favouritesToBuffer`, in the order of the list. It returns the `BufferOutcome`. A refusal is thrown |
+| `label` | the text of the button: `favourites.toBufferCount` ("Put in the buffer (2)"), or `buffer.put` without a tick |
+| `help` | what the button does, or why it is disabled |
+
+| Case | `help` |
+|---|---|
+| no item is found | `favourites.noneFound` |
+| nothing is ticked | `favourites.toBufferNone` |
+| otherwise | `favourites.toBufferHelp`, read with `tCount` |
+
+What takes the ticks away:
+
+```mermaid
+flowchart TD
+  read["the list shown changes"] --> same{"same name?"}
+  same -- no --> clear[everything is unticked]
+  same -- yes --> prune["the ticks of the items gone or without a copy are deleted"]
+  send["toBuffer()"] --> answer{accepted?}
+  answer -- no --> keep["the ticks stay, the refusal is thrown"]
+  answer -- yes --> open{"this list still shown?"}
+  open -- yes --> clear
+  open -- no --> other["the ticks of the other list stay"]
+```
+
+- The name tells whether the list is the same, since each reading replaces the objects of the lists.
+- `FavouritesPanel` keeps its ticks while it is collapsed. It still follows the list then. So an item gone or without a copy loses its tick.
+- The sub-tabs stay alive in the `KeepAlive` of `TransferView`. So the ticks are still there when their sub-tab is shown again. The ticked characters of `CharactersView` stay in the same way with their tab.
+
+`FavouriteTick` is the button that ticks an item. An entry without a copy does not have it.
+
+- Its props are `name` and `ticked`. `name` is its `aria-label`. `ticked` is its `aria-pressed`. The parent handles its click.
+- It is transparent, and stretched over the whole `li.entry`. A button cannot hold another one. So the links and the buttons of the row are outside it. They are drawn above it (`z-index`).
+- It holds the [`PickMark`](frontend.md#pick-mark-pickmark) of a ticked item, in the bottom left corner.
+- It has the class `pick`. `textures.css` leaves this class without a stone plate.
+- The entry of a ticked item has the class `picked`. See [Marks of the item shown and of the picked items](frontend.md#marks-of-the-item-shown-and-of-the-picked-items).
+
 #### Lists box under a card
 
-`ItemFavouriteLists` (TASK-26) has two props: `itemId` (`ItemRecord.id`) and `name`, the name of the item. `ItemCardColumn` gives both.
+`ItemFavouriteLists` (TASK-26) has two props: `itemId` (`ItemRecord.id`) and `item`, the described item (`DescribedItem`). `ItemCardColumn` gives both.
 
 It is the second block of the item card. `ItemCardColumn` mounts it right after the description, in every view that shows a card of a read item (see [frontend.md, Item card](frontend.md#item-card-itemcardcolumn)):
 
@@ -1316,13 +1411,15 @@ The [tabs of the item card](frontend.md#tabs-of-the-item-card) come after it. In
 Its content:
 
 - a `section.card-block.item-favourite-lists` (look: [ui-design.md, `ItemFavouriteLists`](ui-design.md#itemfavouritelists));
-- a title band (`.card-band`), which holds two elements:
-  - a `h4.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
-  - the number of lists, `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
-- under the band, a `ul.chip-list.lists`, which shows the lists as chips:
-  - one `li` per list of `listsOf(itemId)`, in the order of the lists. It holds a `button.link` with the name of the list. A click calls `openFavourites({ id: itemId, name }, list)`;
-  - a long name is cut with "…". The `title` of its chip gives the whole name;
-  - the chips take three lines at most. Beyond, they scroll.
+- a header (`.card-band`), which holds two elements:
+  - a `h4.title`: `t('favourite.listsTitle')`. The title is in the interface language, since the block is not part of the description;
+  - the number of lists (`BandCount`): the number alone. A screen reader reads `favourite.listCount` ("3 lists") or `favourite.listCountOne` ("1 list");
+- under the header, a `ul.lists`:
+  - one `li` per list of `listsOf(itemId)`, in the order of the lists;
+  - each `li` holds a `span.star` ★ (`aria-hidden`), a `button.link` with the name of the list, then a `span.size` with its number of items (`itemCount`);
+  - a click on the name calls `openFavourites({ id: itemId, item }, list)`;
+  - a long name is cut with "…". The `title` of its line gives the whole name;
+  - the block shows four lines at most. Beyond four, the lines scroll.
 
 The block changes no list. It shows nothing when the item is in no list. It appears when the item enters its first list, and disappears when the item leaves its last one.
 
@@ -1351,7 +1448,7 @@ It answers the events of `FavouriteButtons`:
 |---|---|
 | `toggle` | `toggleFavourite` |
 | `create` | `createFavouriteList(name, item)` |
-| `manage` | `openFavourites({ id, name })`, with the id and the name of the item |
+| `manage` | `openFavourites({ id, item })`, with the id and the description of the item (`DescribedItem`) |
 
 The view calls `followFavourites()` once for all its rows.
 
@@ -1393,10 +1490,10 @@ Pure: props `lists`, `checked?`, `unmanaged?`; events `toggle`, `add`, `create`,
 It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-label`. The menu floats under its button, aligned on the right edge of the button. In the card of the overlay, it is in the flow of the card, on its full width ([frontend.md](frontend.md#buttons-of-the-card)). It holds, in order:
 
 1. a title band (`.card-band`): a gold ★, then `favourite.listsTitle`;
-2. one line per list (`.lines`): the name of the list and its number of items (`count.items`). The lines scroll when there are many;
+2. one line per list (`.lines`): the name of the list and its number of items (`itemCount`). The lines scroll when there are many;
 3. without `unmanaged`, the form `.create-form`, which never scrolls away:
    - a field (`favourites.newPlaceholder`);
-   - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name;
+   - a `small` button "Create" (`favourite.create`) with the icon `add`, disabled while the field is blank. It emits `create` with the trimmed name;
 4. with `checked` and without `unmanaged`, `.foot`, with `button.link.manage` "Manage the lists" (`favourite.manage`). It emits `manage`.
 
 | Mode | One line per list | Emits |
@@ -1414,12 +1511,12 @@ The keyboard:
 
 ### Navigation to the favourites
 
-`openFavourites(item?, list?)` (`store.ts`) sets `store.openFavourites` to a new object `{ item, list }` on each request. `item` is an `AskedItem`: `{ id, name }`.
+`openFavourites(item?, list?)` (`store.ts`) sets `store.openFavourites` to a new object `{ item, list }` on each request. `item` is an `AskedItem`: `{ id, item }`, the id of the item and its description (`DescribedItem`).
 
 | Caller | Request |
 |---|---|
 | "Manage the lists" of the menu of the star (`ItemFavourites`) | the item |
-| a chip of the lists box of a card (`ItemFavouriteLists`) | the item and the list |
+| a name in the lists box of a card (`ItemFavouriteLists`) | the item and the list |
 
 Then:
 
@@ -1434,7 +1531,7 @@ The request is also the filter. It stays until it is set back to `null`. This ha
 - a click on "Show every list" (`favourites.itemFilterClear`);
 - the creation of a list, since a new list does not hold the item.
 
-The button "Show every list" is in `.item-filter`, in the strip of `TransferView`. The text before it, `favourites.itemFilter`, names the item.
+The button "Show every list" is at the top of the [window of the lists](#window-of-the-lists).
 
 ### Favourites sub-tab
 
@@ -1464,26 +1561,31 @@ It calls `followFavourites()` and `followBuffer()`, because the rows need the li
 |---|---|
 | `lists` | the lists shown |
 | `current` | the open list |
-| `filteredFrom?` | the number of all the lists, when they are filtered on an item |
+| `filter?` | `{ item, total }`, when the lists are filtered on an item: the described item, and the number of all the lists |
 | event `choose(name)` | a list was clicked |
 | event `follow(name)` | the list was created, or the open list was renamed: it must be the open one. The rename of another list emits nothing |
+| event `showAll` | "Show every list" was clicked. `FavouritesView` sets `store.openFavourites` back to `null` |
 
 From top to bottom:
 
 1. the title `favourites.title`;
-2. with a filter, `.holding` (`favourites.holding`): how many lists hold the item;
+2. with a `filter`, `.item-filter`, out of the part that scrolls:
+   - the `BackButton` "Show every list" (`favourites.itemFilterClear`);
+   - the box `.asked-item`, which holds two elements:
+     - the picture of the item, an `ItemTypeIcon` with the class `picture`. It is `aria-hidden`: the name is beside it. It comes from the request and not from the lists. So it stays when the item leaves its last list;
+     - `.asked-text`, two lines. The first one is `favourites.itemFilter`, written by a `SlottedText`. The name of the item is in a `<b>`. The second one, `.holding`, tells how many lists hold the item (`favourites.holding`). When no list holds it, this line is `favourites.itemInNoList`;
 3. `ul.lists`, one `li` per list. The open one has the class `on`, which gives it the gold bar (`--selection-bar`). Each `li` holds:
    - its name;
-   - its number of items (`count.items`), then `favourites.notFoundCount` when an item is not found;
+   - its number of items (`itemCount`), then `favourites.notFoundCount` when an item is not found;
    - ✎ (`ghost small rename`), which mounts `ListRename` in the row;
    - the bin (`ghost small delete`, `BinIcon`). It asks a `confirmDialog` (`favourites.deleteTitle`, `favourites.deleteText`, `danger`);
-4. without any list to show, one sentence:
-   - `favourites.itemInNoList` when a filter is on and lists exist;
-   - `favourites.empty` when no list exists, even with a filter;
+4. `favourites.empty` when no list exists, even with a filter;
 5. the refusal of the last action (`.refused.error-text`), out of the part that scrolls;
 6. the foot (`.window-foot`), with the form `.new-list`:
    - the field `favourites.newList`;
-   - the button `favourites.create`, disabled while the field is blank.
+   - the button `favourites.create` with the icon `add`, disabled while the field is blank.
+
+"Show every list" goes away with the filter. Before that, it gives its focus to the `.window-body` of the lists (`tabindex="-1"`). So the next Tab reaches the first button of the first list. With the keyboard, this part then has a gold outline on its inside.
 
 `ListRename` has the prop `name`. It holds, in order:
 
@@ -1514,7 +1616,7 @@ From top to bottom:
 |---|---|
 | `list?` | the open list. Without it, the window shows `favourites.noneOpen` |
 | `askedId?` | the item of the filter: its row has the class `target` |
-| `shownId?` | the item of the front card. When this card has closed by itself, still its item. Its row has the class `shown` and `aria-current` |
+| `shownId?` | the item of the front card. None without an open card. Its row has the class `shown` and `aria-current` |
 | model `refusal` | the refusal of the last action on the items, kept by `FavouritesView` |
 | event `hover(entry)` | a row is hovered, found or not |
 | event `openMove` | the Move sub-tab is asked |
@@ -1523,10 +1625,10 @@ From top to bottom:
 
 1. the title: the name of the list, or `favourites.panelList` without a list;
 2. the refusal (`.refused.error-text`);
-3. `.summary`: the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
+3. `.head`: `.summary`, then "Select all" and "Unselect all" ([`SelectAllButton`](frontend.md#selectallbutton)). In a narrow window, these two buttons wrap under `.summary`. `.summary` gives the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
 4. `ul.entries`, one `li.entry` per entry, in the order of the API. [`GrowingRows`](#rows-drawn-little-by-little-growingrows) draws them little by little;
 5. `.outcome` (`role="status"`), the outcome of "Put in the buffer": the lines of `outcomeParts`, then "Open Move" (`favourites.openMove`) and ✕;
-6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer` (`buffer.put`).
+6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer`. Their texts are `help` and `label` of [Ticks](#ticks). When the sub-tab is 1050 px wide or less, the help is above the button.
 
 The outcome disappears in four cases:
 
@@ -1535,20 +1637,16 @@ The outcome disappears in four cases:
 - the opening of another list;
 - the rename of the open list, since the component watches the name of the list.
 
-The foot depends on the entries:
-
-| Entries | Help | Button |
-|---|---|---|
-| one at least has a copy | `favourites.toBufferHelp` | enabled |
-| none has a copy | `favourites.noneFound` | disabled |
+The button is disabled while nothing is ticked.
 
 An entry holds:
 
-- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. So the frame of the image follows the height of the item. The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` limits the height of the frame;
+- with a copy, the button `FavouriteTick` (see [Ticks](#ticks)). With several copies, its `title` is `favourites.firstCopyGoes`;
+- `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` gives the image the same area as in a tile;
 - its name, with the global class `.item-name`;
 - with several copies:
   - `DuplicateMark` on its image;
-  - `×N` (`.times`), with `favourites.firstCopyGoes` as its `title`;
+  - `×N` (`.times`);
   - `.first-copy`, which writes `favourites.firstCopyGoes` in full;
 - one line per copy (`.copy`):
   - an `OwnerLink` with the place as `detail`;
@@ -1626,7 +1724,7 @@ What `FavouritesView` adds:
   | a search result | it keeps the same record |
 
 - The cards follow their rows (`followRows`) when `.layout` changes its size, when the open list changes, and when the refusal above the items shows or goes. A `ResizeObserver` watches `.layout` only, not each window.
-- A card closes by itself 1 second after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown` when the card was the front one.
+- A card closes by itself 0.5 second after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row loses the class `shown` at the same time.
 - The cards go when another sub-tab is shown, and come back with this one.
 
 ### Search of items to add
@@ -1637,7 +1735,7 @@ What `FavouritesView` adds:
 |---|---|---|
 | `marked?` | the reason to mark an item | none |
 | `disabled?` | the field takes nothing | false |
-| `shownId?` | the id of the item of the front card. When this card has closed by itself, still the id of its item. Its row has the class `shown` and `aria-current` | none |
+| `shownId?` | the id of the item of the front card. None without an open card. Its row has the class `shown` and `aria-current` | none |
 | event `pick(record)` | a result was chosen | |
 | event `hover(record)` | a result is hovered or focused | |
 
@@ -1659,7 +1757,7 @@ What `FavouritesView` adds:
 The row is an `li.result`. It holds two buttons side by side, since a button cannot hold another one:
 
 1. `button.pick`;
-2. `button.add` "+ Add" (`favourites.addItem`). A marked row does not have it.
+2. `button.add` "Add" (`favourites.addItem`), with the icon `add` of [`ButtonIcon`](frontend.md#icon-of-a-text-button-buttonicon). A marked row does not have it.
 
 `button.pick` holds:
 
@@ -1685,7 +1783,7 @@ The row is an `li.result`. It holds two buttons side by side, since a button can
 - The panel is a `section.favourites-panel.window`, a window of the page. It stands at the bottom of `MoveView`, over the whole width.
 - Its head is a title strip (`.head.title-strip`) with a `ghost` ▸ / ▾ button, then the `panel-title` `favourites.panelTitle`. The button is not `small`. It uses `favourites.panelShow` / `favourites.panelHide` and has `aria-expanded`.
 - Its state is in `localStorage`, key `favouritesPanel`. The value `open` opens it. Any other value collapses it, so it is collapsed by default.
-- When the panel is open and a list exists, the strip also holds the list selector and "Put in the buffer". When the panel is collapsed, only the strip is left.
+- When the panel is open and a list exists, the strip also holds the list selector, "Select all", "Unselect all" and "Put in the buffer". When the panel is collapsed, only the strip is left.
 
 #### Open panel
 
@@ -1696,11 +1794,12 @@ The row is an `li.result`. It holds two buttons side by side, since a button can
 | otherwise | the entries as tiles |
 
 - The list selector is a `select` of the lists (`title` `favourites.panelList`). The choice is kept in `localStorage`, key `favouritesPanelList`. When the kept list no longer exists, the panel takes the first list.
-- The `small` "Put in the buffer" (`buffer.put`, `favourites.toBufferHint`) is disabled when no entry has a copy. Its refusal (`.refused.error-text`) stays until another list is chosen or the next put. Its outcome is a toast (see [Actions](#actions)).
+- "Select all" and "Unselect all" are [`SelectAllButton`](frontend.md#selectallbutton).
+- The `small` "Put in the buffer" sends the ticked items. Its text and its `title` are `label` and `help` of [Ticks](#ticks). It is disabled while nothing is ticked. Its refusal (`.refused.error-text`) stays until another list is chosen or the next put. Its outcome is a toast (see [Actions](#actions)).
 
 The entries are tiles laid out like those of the buffer (TASK-26):
 
-- `ul.entries.tile-grid`, on one row. A long list scrolls sideways. [`GrowingRows`](#rows-drawn-little-by-little-growingrows) draws its tiles little by little. Another list starts from its beginning. Each `li.entry` holds an `ItemTile`, with the favourite snapshot as `item` and no ✕;
+- `ul.entries.tile-grid`, on one row. A long list scrolls sideways. [`GrowingRows`](#rows-drawn-little-by-little-growingrows) draws its tiles little by little. Another list starts from its beginning. Each `li.entry` holds an `ItemTile`, with the favourite snapshot as `item` and no ✕. With a copy, it also holds a `FavouriteTick`;
 - the name in its quality colour (UI font, no `.item-name`), followed by `×N` (`times`, from two copies on);
 - then `.owner` (`recordOwner` of the first copy) and `.place` (`locationLabel` of its location), on their own lines.
 

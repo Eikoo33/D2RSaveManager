@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 619,
-      "entryTotal": 514,
+      "total": 672,
+      "entryTotal": 552,
       "page": 1000,
       "size": 10,
       "entries": [],
@@ -36,27 +36,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -66,59 +66,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 221
+          "count": 236
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 66
+          "count": 68
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 39
+          "count": 47
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 12
+          "count": 13
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 155
+          "count": 178
         },
         {
           "key": "superior",
@@ -128,7 +128,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 101
+          "count": 102
         }
       ],
       "owners": [
@@ -141,6 +141,11 @@
           "key": "/Picsou",
           "label": "Picsou",
           "count": 61
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 53
         },
         {
           "key": "/Valhara",

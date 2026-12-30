@@ -4,6 +4,7 @@ import { instantMs } from '../../api'
 import { formatDate, t, tCount } from '../../i18n'
 import { contentRead, scanNow, scans, triggerLabel } from '../../scans'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 // Head of the main window of the Scans tab: the last scan with its result, the next one, the immediate scan, and what a
 // scan does.
@@ -46,6 +47,7 @@ const next = computed(() => {
       </div>
       <div class="action">
         <button type="button" class="scan-now primary" :disabled="scans.scanning" @click="scanNow">
+          <ButtonIcon name="refresh" />
           {{ t('scans.runNow') }}
         </button>
         <p class="field-hint">{{ t('scans.runNowHint') }}</p>

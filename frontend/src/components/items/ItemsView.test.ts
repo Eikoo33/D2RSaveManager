@@ -16,8 +16,10 @@ import {
 import { confirmDialog, dialog } from '../../dialogs'
 import { favourites } from '../../favourites'
 import { LANGUAGES } from '../../i18n'
+import { stubIntersectionObserver } from '../../intersectionObserver.fixture'
 import { moveBuffer } from '../../moveBuffer'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import DialogHost from '../common/DialogHost.vue'
 import FolderBadge from '../common/owner/FolderBadge.vue'
 import ItemsView from './ItemsView.vue'
@@ -170,6 +172,7 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
     ownerId: 'c1',
     ownerName: 'Lydia',
     ownerClass: null,
+    ownerClassId: null,
     folder: '',
     archived: false,
     location: 'inventory',
@@ -238,7 +241,8 @@ describe('search', () => {
   const rows = (w: W) => w.findAll('.list .row').map(names)
   /** owner and location (or number of copies and owners), separated by “|” */
   const owner = (row: ReturnType<W['get']>) => row.findAll('.col-owner > div').map((d) => text(d.text())).join(' | ')
-  const preview = (w: W) => w.findAll('.results .card-column .where > div').map((d) => text(d.text()))
+  /** lines of the band of the card, after the name of the item */
+  const preview = (w: W) => w.findAll('.results .card-column .where .lines > div + div').map((d) => text(d.text()))
 
   describe('when it opens', () => {
     it('runs the default search and puts the cursor in the search field', async () => {
@@ -614,6 +618,7 @@ describe('search', () => {
       await setAll(w)
       const reset = w.get('.filter-strip .active > button')
       expect(reset.text()).toBe('Reset filters')
+      expect(reset.getComponent(ButtonIcon).props('name')).toBe('resetFilters')
       await reset.trigger('click')
       await vi.advanceTimersByTimeAsync(220)
       expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
@@ -690,8 +695,8 @@ describe('search', () => {
         ['q-runeword', 'item-name'],
       ])
       expect(owner(r[2])).toBe('Shared | Tab 1')
-      expect(owner(r[3])).toBe('Lydia old | Inventory')
-      expect(r[3].getComponent(FolderBadge).text()).toBe('old')
+      expect(owner(r[3])).toBe('Lydia oldArchived in “old” | Inventory')
+      expect(r[3].getComponent(FolderBadge).attributes('title')).toBe('Archived in “old”')
       expect(r[0].find('.badge.archived').exists()).toBe(false)
       expect(w.find('.list .empty').exists()).toBe(false)
       expect(text(w.get('.toolbar > div').text())).toBe('5 items · 5 rows')
@@ -735,8 +740,13 @@ describe('search', () => {
       expect(preview(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Inventory'])
 
       await r[1].trigger('click')
-      expect(preview(w)).toEqual(['Owner: Lydia', 'Location: Cube', 'Inventory size: 1 × 1 cells', 'Archived in “old”'])
-      expect(w.get('.where').getComponent(FolderBadge).text()).toBe('Archived in “old”')
+      expect(preview(w)).toEqual([
+        'Owner: Lydia',
+        'Location: Cube',
+        'Inventory size: 1 × 1 cells',
+        'oldArchived in “old”',
+      ])
+      expect(w.get('.where').getComponent(FolderBadge).attributes('title')).toBe('Archived in “old”')
     })
 
     it('keeps the selected item after a new search if it is still found, otherwise clears it', async () => {
@@ -1450,6 +1460,267 @@ describe('search', () => {
     })
   })
 
+  describe('next pages loaded by themselves', () => {
+    /** rows that the list reaches, its scroll position and its margin included: the end is near when it has no more */
+    let reach: number
+    let height: number
+    let margin: string | undefined
+    let browser: ReturnType<typeof stubIntersectionObserver>
+
+    beforeEach(() => {
+      reach = 0
+      height = 600
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => height)
+      browser = stubIntersectionObserver((end, { root, rootMargin }) => {
+        margin = rootMargin
+        const list = root as Element
+        return list.isConnected && list.contains(end) && list.querySelectorAll('.result').length <= reach
+      })
+      results(6)
+    })
+    afterEach(() => void vi.unstubAllGlobals())
+
+    /** the searches find `total` rows, two per page: i0, i1… */
+    function results(total: number, prefix = 'i') {
+      items.mockImplementation(async ({ page: n }) => {
+        const first = Number(n) * 2
+        const found = Array.from({ length: total }, (_, i) => [rec(`${prefix}${i}`)]).slice(first, first + 2)
+        return page(found, { total, entryTotal: total })
+      })
+    }
+    /** scrolls the list, or gives it another height */
+    async function reaches(rows: number) {
+      reach = rows
+      browser.nextFrame()
+      await flushPromises()
+    }
+    const pages = () => items.mock.calls.map(([q]) => q.page)
+    const count = (w: W) => w.findAll('.list .result').length
+    const foot = (w: W) => text(w.get('.results-foot').text())
+    const more = (w: W) => w.get('.results-foot button')
+
+    it('loads the next page a list height before the end, until every row is shown; the foot follows', async () => {
+      const w = await view(document.body)
+      expect(foot(w)).toBe('2 of 6 rows shown Show more (4 remaining)')
+      await reaches(2)
+      expect(margin).toBe('0px 0px 100% 0px')
+      expect(foot(w)).toBe('4 of 6 rows shown Show more (2 remaining)')
+      await reaches(4)
+      expect(foot(w)).toBe('6 of 6 rows shown')
+      await reaches(6)
+      expect(pages()).toEqual([0, 1, 2])
+    })
+
+    it('loads several pages, one at a time, while the rows do not fill the list', async () => {
+      const answers = [deferred<ItemPage>(), deferred<ItemPage>()]
+      reach = 5
+      items.mockResolvedValueOnce(page([[rec('a')]], { total: 3, entryTotal: 3 }))
+      answers.forEach(({ promise }) => items.mockReturnValueOnce(promise))
+      const w = await view(document.body)
+      expect(pages()).toEqual([0, 1])
+      await reaches(0)
+      await reaches(5)
+      expect(pages()).toEqual([0, 1])
+      answers[0].resolve(page([[rec('b')]], { total: 3, entryTotal: 3 }))
+      await flushPromises()
+      expect(pages()).toEqual([0, 1, 2])
+      answers[1].resolve(page([[rec('c')]], { total: 3, entryTotal: 3 }))
+      await flushPromises()
+      expect(rows(w)).toEqual(['a | Normal', 'b | Normal', 'c | Normal'])
+      expect(pages()).toEqual([0, 1, 2])
+    })
+
+    describe('after a load that failed', () => {
+      const offline = () => items.mockRejectedValueOnce(new Error('backend unreachable'))
+      const errors = () => store.toasts.map((t) => t.text)
+      async function failedLoad() {
+        const w = await view(document.body)
+        offline()
+        await reaches(2)
+        await reaches(0)
+        await reaches(2)
+        expect(errors()).toEqual(['backend unreachable'])
+        expect(pages()).toEqual([0, 1])
+        items.mockClear()
+        return w
+      }
+
+      it('stops, and starts again once “Show more” has succeeded', async () => {
+        const w = await failedLoad()
+        offline()
+        await more(w).trigger('click')
+        await flushPromises()
+        expect(pages()).toEqual([1])
+        expect(errors()).toHaveLength(2)
+        reach = 4
+        await more(w).trigger('click')
+        await flushPromises()
+        expect(pages()).toEqual([1, 1, 2])
+        expect(count(w)).toBe(6)
+      })
+
+      it('starts again with a new search', async () => {
+        const w = await failedLoad()
+        await newSearch(w)
+        expect(pages()).toEqual([0, 1])
+        expect(count(w)).toBe(4)
+      })
+
+      it('starts again once the results have been read again after a scan, not when this read fails', async () => {
+        const w = await failedLoad()
+        offline()
+        store.revision++
+        await flushPromises()
+        expect(pages()).toEqual([0])
+        store.revision++
+        await flushPromises()
+        expect(pages()).toEqual([0, 0, 1])
+        expect(count(w)).toBe(4)
+      })
+    })
+
+    it('waits for the results that are read again after a scan', async () => {
+      const w = await view(document.body)
+      const reread = deferred<ItemPage>()
+      items.mockReturnValueOnce(reread.promise)
+      store.revision++
+      await flushPromises()
+      await reaches(2)
+      expect(pages()).toEqual([0, 0])
+      reread.resolve(page([[rec('i0')], [rec('i1')]], { total: 6, entryTotal: 6 }))
+      await flushPromises()
+      expect(pages()).toEqual([0, 0, 1])
+      expect(count(w)).toBe(4)
+    })
+
+    it('loads nothing between a keystroke and its search, even when a page asked before arrives', async () => {
+      vi.useFakeTimers()
+      try {
+        const w = await view(document.body)
+        const next = deferred<ItemPage>()
+        items.mockReturnValueOnce(next.promise)
+        await reaches(2)
+        await w.get('input[type=search]').setValue('sh')
+        next.resolve(page([[rec('i2')], [rec('i3')]], { total: 6, entryTotal: 6 }))
+        await flushPromises()
+        await reaches(4)
+        await w.get('input[type=search]').setValue('sha')
+        await reaches(0)
+        await reaches(4)
+        expect(pages()).toEqual([0, 1])
+        reach = 0
+        await vi.advanceTimersByTimeAsync(220)
+        expect(lastQuery()).toEqual({ ...DEFAULTS, q: 'sha' })
+        expect(pages()).toEqual([0, 1, 0])
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('a new search goes back to the top of the list, with its first page alone', async () => {
+      const w = await view(document.body)
+      await reaches(2)
+      const list = w.get('.list').element
+      list.scrollTop = 900
+      store.revision++
+      await flushPromises()
+      expect(list.scrollTop).toBe(900)
+      results(6, 'z')
+      const answer = deferred<ItemPage>()
+      items.mockReturnValueOnce(answer.promise)
+      await newSearch(w)
+      expect(list.scrollTop).toBe(900)
+      reach = 0
+      answer.resolve(page([[rec('z0')], [rec('z1')]], { total: 6, entryTotal: 6 }))
+      await flushPromises()
+      expect(list.scrollTop).toBe(0)
+      expect(rows(w)).toEqual(['z0 | Normal', 'z1 | Normal'])
+    })
+
+    it('loads nothing while the list has no height', async () => {
+      await view(document.body)
+      height = 0
+      await reaches(2)
+      expect(pages()).toEqual([0])
+      height = 600
+      await reaches(0)
+      await reaches(2)
+      expect(pages()).toEqual([0, 1])
+    })
+
+    it('keeps the rows, the scroll position, the open group and the chosen item', async () => {
+      const groups = [[rec('s1'), rec('s2')], [rec('b')]]
+      items.mockResolvedValueOnce(page(groups, { total: 9, entryTotal: 4 }))
+      const w = await view(document.body)
+      await w.get('.group-row').trigger('click')
+      await w.findAll('.row.child')[1].trigger('click')
+      const list = w.get('.list').element
+      list.scrollTop = 900
+      const before = w.findAll('.list .row').map((r) => r.element)
+      items.mockResolvedValueOnce(page([[rec('c')], [rec('d')]], { total: 9, entryTotal: 4 }))
+      await reaches(4)
+      expect(rows(w)).toEqual(['s1 | Normal', 's1 | Normal', 's2 | Normal', 'b | Normal', 'c | Normal', 'd | Normal'])
+      expect(before.every((el, i) => el === w.findAll('.list .row')[i].element)).toBe(true)
+      expect(list.scrollTop).toBe(900)
+      expect(w.get('.row.sel').element).toBe(before[2])
+      expect(w.find('.card-column').exists()).toBe(true)
+    })
+
+    it('closing a group brings the end of the list near, and loads the next page', async () => {
+      items.mockResolvedValueOnce(page([[rec('s1'), rec('s2')], [rec('b')]], { total: 9, entryTotal: 4 }))
+      const w = await view(document.body)
+      await w.get('.group-row').trigger('click')
+      await reaches(3)
+      expect(pages()).toEqual([0])
+      await w.get('.group-row').trigger('click')
+      browser.nextFrame()
+      expect(pages()).toEqual([0, 1])
+    })
+
+    it('↓ goes on with the rows loaded while the arrows come near the end', async () => {
+      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {
+        reach = 2
+        browser.nextFrame()
+      })
+      const w = await view(document.body)
+      const down = async () => {
+        await w.get('.layout').trigger('keydown', { key: 'ArrowDown' })
+        await flushPromises()
+      }
+      for (let i = 0; i < 3; i++) await down()
+      expect(pages()).toEqual([0, 1])
+      expect(names(w.get('.row.sel'))).toBe('i2 | Normal')
+    })
+
+    it('loads nothing behind another tab, and starts again on the way back', async () => {
+      const shown = ref(true)
+      const w = mount(() => h(KeepAlive, null, [shown.value ? h(ItemsView) : h('p')]), {
+        global: { stubs: STUBS },
+        attachTo: document.body,
+      })
+      await flushPromises()
+      shown.value = false
+      await flushPromises()
+      await reaches(2)
+      store.revision++
+      await flushPromises()
+      expect(pages()).toEqual([0, 0])
+      shown.value = true
+      await flushPromises()
+      await reaches(2)
+      expect(pages()).toEqual([0, 0, 1])
+      w.unmount()
+      expect(browser.observers()).toBe(0)
+    })
+
+    it('stops when a page brings no row, although the server counts more rows', async () => {
+      await view(document.body)
+      items.mockResolvedValueOnce(page([], { total: 6, entryTotal: 6 })).mockReturnValue(new Promise(() => {}))
+      await reaches(2)
+      expect(pages()).toEqual([0, 1])
+    })
+  })
+
   describe('a new search that fails', () => {
     const error = (w: W) => w.find('.list .error-text')
     const retry = (w: W) => w.get('.list .empty button')
@@ -1457,7 +1728,7 @@ describe('search', () => {
     async function failedSearch() {
       items.mockResolvedValue(page([[rec('s1'), rec('s2')], [rec('b')]], { total: 9, entryTotal: 9 }))
       const w = await view(document.body)
-      const row = w.get<HTMLElement>('.list .result:last-child .row')
+      const row = w.findAll<HTMLElement>('.list .row').at(-1)!
       row.element.focus()
       await row.trigger('click')
       items.mockRejectedValueOnce(new Error('backend unreachable'))
@@ -1495,6 +1766,7 @@ describe('search', () => {
       store.status = { ...store.status!, language }
       await flushPromises()
       expect(retry(w).text()).toBe(label)
+      expect(retry(w).getComponent(ButtonIcon).props('name')).toBe('refresh')
       expect(retry(w).classes()).toEqual(['small'])
       const answer = deferred<ItemPage>()
       items.mockReturnValueOnce(answer.promise)
@@ -1999,14 +2271,14 @@ describe('search', () => {
       vi.mocked(api.favourites).mockResolvedValue({
         lists: [
           { name: 'Runes', entries: [entry('0000bbbb', 's2')] },
-          { name: 'Trade', entries: [entry('0000cccc', 's2')] },
+          { name: 'Runewords', entries: [entry('0000cccc', 's2')] },
         ],
       })
       const w = await view()
       const banners = w.findAll('.group-row')
       const mark = banners[0].get('.item-name .favourite-mark')
       expect(text(mark.text())).toBe('★×1')
-      expect(mark.attributes('title')).toBe('In: Runes, Trade')
+      expect(mark.attributes('title')).toBe('In: Runes, Runewords')
       expect(banners[1].find('.favourite-mark').exists()).toBe(false)
     })
 

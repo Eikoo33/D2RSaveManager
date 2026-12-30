@@ -207,7 +207,8 @@ backend/
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
-      src/statistics/         statistics of a wearer (skills, passives, auras, with_skills, two_weapons, defense, attack, damage, advanced)
+      src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, timed_skills, skill_bonuses, with_skills, two_weapons, usable_skills,
+                              button_choice, mercenary_skills, selected_skill, attacker, shapes, shares, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
       donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
       donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
@@ -240,7 +241,8 @@ backend/
   xtask/          development tasks                                                → d2r-replay and xtask
 
 frontend/src/
-  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css
+  main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css then textures.css.
+                    It also starts followLastInput()
                     (global styles, see ui-design.md)
   overlay.ts        entry point of the page of the overlay (overlay.html). It mounts OverlayApp and imports the same two
                     style sheets (see frontend.md, Page of the overlay)
@@ -316,6 +318,8 @@ frontend/src/
                     jewels by image variant or by unique (assets/charms, assets/jewelry + index.json), own image
                     of uniques and set pieces (assets/uniques + index.json), base items (assets/bases + index.json)
   itemTypeIcons.ts  icon of an item type: real image (itemIcons.ts) or SVG category pictogram; recordIcon() for a read item, shared by ItemGrid and EquipmentDoll
+  sharedIcons.ts    drawings of icons shown by several components: the bin (BinIcon, ButtonIcon) and the crossed arrows of
+                    the active characters (FolderSidebar, ButtonIcon)
   itemBadges.ts     status icons: the statistics chosen by the backend (`DescribedItem.badges`), one drawing per `BadgeStat` (`STAT_BADGES`, vue-tsc refuses a missing one), then ethereal and sockets, decided here. Each one has its meaning in short words, except the skill tree
   itemFilters.ts    filters of the Items tab. NO_FILTER: the empty filters. useReferenceValues(): every value the
                     filters can take in the saves. withReference(): these values with the numbers of the last search,
@@ -326,8 +330,11 @@ frontend/src/
                     number of the other ones. Shared by ItemsView and OverlayResult. groupKey(): key of the row of the
                     search that holds an item. It follows the rule of the backend. Used by OverlayListRow
   classIcons.ts     images and tints of the classes, by class identifier
+  characterName.ts  nameSize(): step of the size of a character name, by its length. Used by CharacterCard and
+                    CharacterRow
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
-                    spaces), the variant icon of the mercenary card
+                    spaces), the variant icon of the mercenary card. skillPaths(): pictogram of a skill without an image
+                    (Attack and the throws). Used by SkillPicture
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      freeSpace(): free and taken cells of a character (inventory + personal stash), and number of items
@@ -348,8 +355,28 @@ frontend/src/
   shownOwners.ts    owners shown in the Transfer tab, remembered in the browser per game mode and per side:
                     shownOwner(), rememberOwner(). Used by MoveView
   auraChoice.ts     auras that count for a character, remembered in the browser per game mode and per character:
-                    auraChoice(), chooseOwnAura(), switchAura(). countedAuras() and aurasParameter() give the auras
+                    auraChoice(), switchAura(). countedAuras() and aurasParameter() give the auras
                     that count, as a set then as a text. Used by AuraChoice
+  skillChoice.ts    the choices of a user for a character: skills of the two buttons, attack skill of the mercenary.
+                    The browser remembers them:
+                    skillChoice(), chooseSkill(), hasChosenSkills(), backToSavedSkills(), chooseMercenarySkill()
+  timedSkillChoice.ts skills with a duration that the user says are active, remembered in the browser per game mode and
+                    per character: timedSkillChoice(), switchTimedSkill(), forgetTimedSkills().
+                    timedSkillsParameter() writes them for the request. timedSkillGroups() puts together the skills
+                    that exclude each other. Used by TimedSkillChoice and CharacterDetail
+  skillCards.ts     cards of the Skills block: characterSkillCards() makes those of the two buttons of a character, with the
+                    groups of their menu. itemAuraCards() makes those of the auras of its items.
+                    mercenarySkillCards() makes those of a mercenary
+  skillRows.ts      rows of the values of a skill, with their text and their colour: cardSections() for its card
+                    (SelectedSkillCard), summaryRows() for the summary of the Overview (OverviewSummary)
+  statTone.ts       colours of the values of a wearer: change() (raised, lowered), capped(). Shared by StatsPanel and
+                    OverviewSummary
+  damageText.ts     text, colour and name of a damage: damageValue(), damageColor(), damageName(). Shared by StatsPanel,
+                    StatSources and skillRows.ts. isEnchanted() tells whether Enchant is active, which gives its
+                    colour to the damages that count it. attackDamage() gives the damage of the normal attack, whose
+                    colour the skills of COLORED_BY_ATTACK take
+  storedChoice.ts   reads and writes the choices of auraChoice.ts, skillChoice.ts and timedSkillChoice.ts in the browser, per game
+                    mode and per character
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items or of other lines (useListKeys): previous or next one selected, row scrolled into view. Without a selection, the arrows can go on from a position given by the view. Shared by SheetItems, ItemsView and OverlayPanel. useListSteps: the same moves without a key event, for OverlayCopiesList
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty, late answer or failure of an older request dropped; shared by backups.ts (history of the Backups tab) and scans.ts (history of the Scans tab)
@@ -370,7 +397,7 @@ frontend/src/
   rolls.ts          rollLines(): the rolls of an item, the values that the game picked in a range. For
                     each one: its text, its value, its range and its place in this range. Used by RollsList.
                     textOf(): the line of the item that holds a roll. spareCopies.ts uses it too
-  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions and CollectionProgressChart
+  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element or by Escape. It leaves Escape alone when a window above the list is open, or when the focus is in the list itself or in another floating element. A toast does not count. The component of the list closes the list that has the focus. Shared by SizeSelect, ExportMenu, FavouriteButtons, MoveSelectionBar, OverlayCardActions, CollectionProgressChart and SelectedSkillCard
   escape.ts         what Escape may have to close first: openWindows() (the open windows, with or without the focus) and
                     floatingAround() (the window or the floating element around the target, a toast excepted).
                     inFilledSearch(): true when the target is a search field that holds a text. This field goes first.
@@ -381,15 +408,18 @@ frontend/src/
   dialogs.ts        dialog state read by DialogHost (confirmDialog, alertDialog, promptDialog), folderLabel(), and the
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
   focusTrap.ts      trapFocus(): keeps the keyboard focus in the window on top. Tab and Shift+Tab stay inside.
-                    When the window closes, the focus goes back to the element that had it. Called by PopWindow
-                    and by FavouriteListMenu
+                    When the window closes, the focus goes back to the element that had it. Called by PopWindow,
+                    FavouriteListMenu and SkillMenu
+  lastInput.ts      followLastInput(): marks the page with data-pointer-focus while a press of the pointer moved the focus
+                    last, until Tab. The checkboxes shown on hover read this mark in style.css. Called by main.ts
   draggableCard.ts  useDraggableCard(): the pointer moves a floating card by its top band. The card stays inside the window
                     and inside the part of the page that scrolls. A card that grows stays inside too (ResizeObserver).
                     The move takes the zoom of the page into account. Shared by ItemCardColumn, CollectionEntryDetail and
                     CollectionReferenceCard.
                     visibleRoom(): the part of the page where a card can be seen. cssZoom(): the zoom of the page.
                     Both are shared with floatingPlace.ts
-  floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor and off the places taken.
+  floatingPlace.ts  floatingPlace(): place where a floating card opens, beside its anchor or above a window, off
+                    the places taken.
                     raisedPlace(): higher place of an open card that grows. measureFloating(): reads in the page the
                     measures that these two functions need
   floatingCards.ts  useFloatingCards(): the floating cards of a page. It handles the pin, the fold, the limit
@@ -408,15 +438,19 @@ frontend/src/
                     has been on it and has left it, or has been on another item. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
                     useHoverCards() is used by MoveView, FavouritesView and SpareView
-  cardAutoClose.ts  useCardAutoClose(): closes a card 1 second after the pointer and the keyboard focus have left
+  cardAutoClose.ts  useCardAutoClose(): closes a card 0.5 second after the pointer and the keyboard focus have left
                     its item and the card. A pinned card stays. Used by hoverCards.ts
+  keptScroll.ts     keepScroll(), putBackScroll(), forgetScroll(): keep, put back and forget the scroll positions of
+                    a tab behind another one. An element can say what it shows in data-shows. Used by App
+  nearEnd.ts        useNearEnd(): loads the next rows of a list when its end is near. Used by ItemsView
   wholeRows.ts      useWholeRows(): number of rows that a list shows whole in its height, for a list that does not
                     scroll. Used by CollectionStats for the last finds
   rereadItem.ts     rereadItem(): finds an item again in a new read of its owner. It looks for the game identifier of
                     the item, otherwise for its place and its content. Used by sheetCards.ts and MoveView after a scan
   weaponSets.ts     weaponSetOptions(): the two views (I, II) of the choice of the weapon set, for ViewSelector.
-                    hasSecondWeaponSet(): the second set holds an item. Used by CharacterLayout only,
-                    for the Transfer tab. CharacterLayout and CharacterDetail share weaponSetOptions()
+                    CharacterLayout and CharacterDetail share it.
+                    withSet() writes a text with its set. Used by ownerLabel.ts and levelInSet().
+                    levelInSet() gives a level with its set. Used by AuraChoice and TimedSkillChoice
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion).
                     checkForUpdate() keeps the result for the page. newerRelease and versionState read it. Shared by
@@ -427,8 +461,8 @@ frontend/src/
                     folder of a component is in frontend.md, Folders of the components
     shell/             the application itself: choice of the game mode, About window, new version banner
     characters/        Characters tab
-    character-sheet/   sheet of a character. wearer.css: the doll and the statistics columns of the Mercenary tab,
-                       loaded by SheetMercenary
+    character-sheet/   sheet of a character. wearer.css: layout of the doll and of the statistics blocks of the
+                       Character and Mercenary tabs, loaded by SheetCharacter and SheetMercenary
       skills/          Skills tab of the sheet
       statistics/      statistics of the sheet and detail of a value
     stash/             sheet of a shared stash
@@ -475,12 +509,15 @@ frontend/src/
                     view shows. isFound(), emptyText(). Used by spareCopies.ts, SpareView, OverlaySpareList, OverlaySpare,
                     OverlayBetter, OverlayFavourites and OverlayBuffer
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
-                    buffer view (routes of the buffer, or a favourite list put in the buffer)
+                    buffer view (routes of the buffer, or favourites put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
+                    itemCount() (text of the number of items of a list),
                     actions of the rows and of the pick bar (error toasts), of the favourites views and of the card of
-                    the overlay (refusals thrown), favouritesToBuffer() (puts the found items of a list in the buffer,
+                    the overlay (refusals thrown), favouritesToBuffer() (puts the chosen items of a list in the buffer,
                     shows the new buffer, and gives what became of each item), outcomeParts() (the outcomes to write)
+  favouriteTicks.ts useFavouriteTicks(): items ticked in the favourite list that a place shows, their sending to the
+                    buffer, and the texts of the button that sends them. Shared by FavouriteEntries and FavouritesPanel
   refusal.ts        keepRefusal(): runs an action and keeps the message of its refusal, which its window shows.
                     Shared by FavouriteLists, FavouriteEntries, OverlayCardActions and OverlaySettings
   collection.ts     collection of the game mode shown, for the Collection tab (TASK-25, TASK-86).
@@ -519,9 +556,11 @@ frontend/src/
                     textures.test.ts: tiles, textured elements, surfaces without a texture, buttons without a plate
   statValues.fixture.ts  test data shared by the tests (statistics of a wearer), not part of the application
   backups.fixture.ts     test data shared by the tests of the Backups tab (a state of the backups, a run, a page of the history), not part of the application
+  intersectionObserver.fixture.ts  stubIntersectionObserver(): the IntersectionObserver of the tests, which happy-dom never calls. Not part of the application
   resizeObserver.fixture.ts  stubResizeObserver(): the ResizeObserver of the tests, which happy-dom never calls. Not part of the application
   intersectionObserver.fixture.ts  stubIntersectionObserver(): the IntersectionObserver of the tests, which happy-dom does not have. Not part of the application
   stashSheet.fixture.ts  test data shared by the tests of the shared stash sheet (a stash, its items, the opened sheet), not part of the application
+  selectedSkills.fixture.ts  test data shared by the tests of the Skills block (usable skills, buttons, values), not part of the application
   favourites.fixture.ts  test data shared by the tests of the Favourites sub-tab, of ItemFavourites and of TransferView (entries, lists, their view, a page of results), not part of the application
   spare.fixture.ts       test data shared by the tests of the spare copies (copies of an item, an answer of api.spare), not part of the application
   referenceItem.fixture.ts  test data shared by the tests of the reference items (items described from the game tables), not part of the application
@@ -542,6 +581,7 @@ frontend/public/favicon-16.png, favicon-32.png  the icons of the browser tab, wr
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py, LICENSE-WebView2Loader.txt; see windows-installer.md)
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
                     doc_links.py: links from the identifiers of the documentation (requirements, API error codes, keys of settings.json) to their definitions, and its tests (see development.md)
+                    game-data/: extract.sh takes the tables and texts out of the installed game (casc_extract.cpp, built with CascLib), compare.sh lists what changed against the embedded ones (compare.py); tests in test_game_data.py (see game-data-extraction.md)
 ```
 
 ### d2r-save modules
@@ -552,13 +592,14 @@ The save format, without input / output: bytes in, model out.
 |---|---|
 | `bit_reader` | `BitReader`: reads the bits of a save, least significant bit first |
 | `huffman` | Huffman decoding of the item codes |
-| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types; `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
+| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types (`descendants` lists the types under a root, `descends_from` climbs from one type); `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
-| `character` | `read_d2s`, v97 to v105: the character, its quests, waypoints, base stats and skills section (points invested per class skill) |
+| `weapon_set` | `WeaponSet`: the weapon set I or II, a tab of the game. It exchanges the slots of the hands between the file and the tabs |
+| `character` | `read_d2s`, v97 to v105: the character, its weapon set in hand, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
 | `stash` | `read_d2i`, materials tab included. `chronicle` reads the Chronicle tab |
 | `chronicle` | `read_chronicle`: the finds of the Chronicle tab of a `.d2i` (set items, uniques, runewords), see [The Chronicle tab](#the-chronicle-tab) |
-| `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
+| `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item`. `Placement::in_file` gives the slot of the file for a hand given by tab |
 | `graft` | item move: `remove_item`, `insert_item`, `move_item` graft the bytes of an item into an item list of a `.d2s`, then rewrite the count, the size and the checksum; `d2s_checksum` |
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
 | `error` | `ReadError` |
@@ -585,9 +626,19 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
+| `Character.weapon_set_in_hand` | the weapon set in hand at the last save (`WeaponSet`), offset 16 of the header | the slots of the hands, the order of the skill buttons, the warnings of a move, the sheet |
+| `Character.skill_buttons` | the skills of the left and right buttons, for weapon set I then II, `[SkillButtons; 2]` | `button_choice` of `d2r-core` |
 
-Where the quests, Anya's scroll, the waypoints and the skills lie in the save:
+Where the skill buttons, the quests, Anya's scroll, the waypoints and the skills lie in the save:
 
+- **Skill buttons.**
+  - Four little-endian 32-bit words in the header: left and right of the weapon set in hand, then left and right of the other set. `read_d2s` gives them in the order of the tabs of the game ([The two tabs of weapons](rules-implementation.md#the-two-tabs-of-weapons)).
+  - They start at byte 104 from version 104 on, and at byte 120 up to version 103. The older header holds a 16-byte name before them.
+  - Each word is the `*Id` of a skill in `skills.txt`. 0 is Attack.
+  - The reference saves of version 105 confirm the position and the left / right order.
+  - The order of the two weapon sets is checked in the game.
+  - The reference saves of versions 97 to 99 only hold zeros there. Their position fits. Their order comes from the known format.
+  - No reference save has a version from 100 to 104.
 - **Quests.**
   - Little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty.
   - These bytes come after the `Woo!` marker (the marker that opens the quest section), its version and its size.
@@ -654,7 +705,7 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties` and `mercenaries` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties`, `mercenaries` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
 | `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-save`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
@@ -664,8 +715,12 @@ The pure domain.
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `collection_catalogue/search` | the search of the catalogue by name, `search_names`. Its rules are under the table |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `skill_description` | the lines of the description of a skill (`skilldesc.txt`), their text and their formula: [below](#skill_effects-and-skill_formulas) |
 | `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
-| `skill_formulas` | the evaluation of a formula of `skills.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
+| `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
+| `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
@@ -679,6 +734,8 @@ The pure domain.
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
 | `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
+| `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
+| `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
@@ -715,6 +772,7 @@ Embedded tables of `donnees/`:
 - `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
 - `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
 - `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
+- `missiles.txt` and `states.txt` of both folders come from the game's own archives.
 - Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### skills_and_classes
@@ -731,21 +789,58 @@ Embedded tables of `donnees/`:
 | `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
 | `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
 | `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
+| `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, `DescriptionLine`. Empty for an unknown skill |
+| `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
+| `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
 
 #### skill_effects and skill_formulas
 
-`skill_effects` reads the columns of a skill. `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/business-rules.md#formulas-of-a-skill). `statistics::passives` uses these two modules for the passive skills. `statistics::auras` uses them for the auras.
+Five modules read and calculate what a skill does:
+
+- `skill_effects` reads the columns of a skill.
+- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill).
+- `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
+- `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
+- `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
+
+These submodules of `statistics` use them:
+
+| Submodule | Modules it uses | For |
+|---|---|---|
+| `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
+| `statistics::passive_lines` | `skill_description`, `skill_use` | the lines of the passive skills |
+| `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
+| `statistics::timed_skills` | `skill_effects`, `skill_formulas`, `skill_use`, `states` | the skills with a duration |
+| `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
+| `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
 
 | Function or type | Module | What it does |
 |---|---|---|
-| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, and the statistics of its aura. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, the statistics of its aura, its physical damage, the length of its elemental damage and its share of the damage of the weapon. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
 | `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
 | `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
-| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating and its `ElementalDamage` |
+| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
 | `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
 | `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+| `evaluate_with_percent` | `skill_formulas` | the same with a percent of the element, that `enms` and `exms` count. It is internal to `d2r-core` |
+| `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters. It is internal to `d2r-core` |
+| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`), the first missile of the description, and whether the description shows the damage of this missile with the mastery of its element (`missile_with_mastery`). `evaluate` calculates these formulas |
+| `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
 
 A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
+
+#### missiles
+
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [calculation-engine.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
+
+| Function or type | What it does |
+|---|---|
+| `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
+| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage, its parameters |
+| `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
+| `MissileDamage::whole_points` | the same damage in whole points |
+| `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
 
 #### describe
 
@@ -813,11 +908,11 @@ The free space, the equipment and the attributes of the item move.
 
 **Equipment.**
 
-- `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts. Otherwise it gives the first refusal by a rule. It gives `EquipRefusal::SlotTaken` only when every slot that takes the type of the item is taken.
+- `first_free_slot` finds the first slot that `check_equip` accepts. It tries the slots in the order of the numbers. The hands of the weapon set that was not in hand at the last save come last. Otherwise it gives the first refusal by a rule. It gives `EquipRefusal::SlotTaken` only when every slot that takes the type of the item is taken.
 - `required_class_id` gives the class a type is restricted to. It is read by `check_equip` and by the describer (`DescribedItem.requiredClass`).
 - `check_equip` checks that a `Slot` accepts the item for a `Wearer`.
   - It reads:
-    - the attributes of the wearer (below);
+    - the attributes of the wearer (below), with the weapon set of the hand that receives the item. For another slot, it is the set in hand at the last save;
     - the `type_code`, `two_handed`, `one_or_two_handed` of the `ItemBase` of codec_tables;
     - the `required_strength` / `required_dexterity` of the item, through `describe::required_attributes`.
   - Refusals (`EquipRefusal`): body locations of the item types, free slot, rules of the hands.
@@ -837,7 +932,7 @@ The free space, the equipment and the attributes of the item move.
 
 **Attributes.** The active items of a wearer:
 
-- character: the items worn on slots 1 to 10 and the charms of its inventory;
+- character: the items worn on slots 1 to 3 and 6 to 10, the two hands of one weapon set and the charms of its inventory;
 - mercenary: the base values of `Mercenaries::attributes` and the items it wears.
 
 What the active items give:
@@ -870,8 +965,10 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `mercenary_skill_bonuses(kind, character, mercenary, skill_id)` | crate-internal | the levels each source of the mercenary adds to a skill (`item_allskills` and `item_nonclassskill` of that skill), from the raw stats of the sources (`source_stats`, shared with the totals). Read by `statistics::mercenary_variant_skill_level` |
 | `mercenary_source_stats(kind, character, mercenary)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
 | `character_source_stats(kind, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` and `statistics::defense` |
-| `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
-| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` |
+| `character_attributes(kind, character, WeaponSet)`, `mercenary_attributes` | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
+| `character_hit_totals(kind, character, WeaponSet, other)` | crate-internal | the same as `character_detailed_totals`, for the hits of one of two weapons. `other` is the index of the other weapon. The function leaves out the statistics of this other weapon that act on the hits (`StatDef.damage_related`). Read by `statistics::two_weapons` and `statistics::passive_chances` |
+| `character_sheet_totals(kind, character, WeaponSet, left)`, `mercenary_sheet_totals(kind, character, mercenary, left)` | crate-internal | the statistics of the items for the values that the sheet gives once with two weapons. `left` is the index of the weapon of the left hand. Its statistics that act on the hits are left out, but its chances to cast and its reanimations (`StatDef::acts_by_itself`). Read by `statistics::damage` |
+| `character_totals_without_weapons(kind, character, WeaponSet, weapons)` | crate-internal | the same, for a hit with the shield or with the boots. `weapons` gives the weapons in hand. The function leaves out their statistics that act on the hits. Read by `statistics::shield_and_boots` |
 | `mercenary_hit_totals(kind, character, mercenary, other)` | crate-internal | the same for a mercenary with two weapons. Read by `statistics::two_weapons` |
 | `counted` | private | the single place that decides which active items a wearer can use (below) |
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
@@ -904,6 +1001,11 @@ The order of the sources (`ItemSource`):
 3. then the strength and dexterity, through `describe::required_attributes`, with the other items counted.
 
 Items are dropped in rounds, until none drops.
+
+The scan calls `counted` for each value of each weapon set, so a round is kept short:
+
+- the private `Candidate` holds what each item requires, and the statistics that it gives to the strength and to the dexterity. Both are read once per item;
+- a round adds up these statistics and the bonuses of the sets. It does not calculate the other statistics.
 
 #### move_buffer
 
@@ -952,7 +1054,7 @@ The kinds of mercenary, from `hireling.txt`, expansion rows only. The columns re
 
 | Function | What it gives |
 |---|---|
-| `Mercenaries::mercenary(mercenary_type)` | `MercenaryKind` and the equivalent class |
+| `Mercenaries::mercenary(mercenary_type)` | `MercenaryDef`: `MercenaryKind`, the equivalent class and the names of its skills |
 | `Mercenaries::level(mercenary_type, experience)` | the level of a mercenary by the game's rule: `Exp/Lvl` (experience per level) of the row of its level, capped at 98 |
 | `Mercenaries::attributes(mercenary_type, level)` | its base values at its level (below); also its base life and resistances, see [statistics](#statistics) |
 | `Mercenaries::level_experience(mercenary_type, level)` | the experience of a level (`LevelStep::experience_of`, shared with `level`) |
@@ -963,7 +1065,7 @@ Base values given by `Mercenaries::attributes`:
 | Value | Columns of `hireling.txt` |
 |---|---|
 | strength and dexterity | `Str` / `Dex` of the row of its level, raised by `Str/Lvl` / `Dex/Lvl` eighths per level |
-| level of its variant skill | `Level2`, raised by `LvlPerLvl2` thirty-seconds per level |
+| level of each of its skills (`skill_levels`) | `Level1` to `Level6`, each raised by its `LvlPerLvl` thirty-seconds per level |
 | defense | `Defense`, raised by `Def/Lvl` per level |
 | attack rating | `AR`, raised by `AR/Lvl` per level |
 | damage | `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` eighths per level |
@@ -1011,8 +1113,8 @@ Values of a wearer:
 
 | Function or type | What it gives |
 |---|---|
-| `character_statistics(kind, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `attributes::character_totals`) |
-| `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears). None without a mercenary of known type and experience |
+| `character_statistics(kind, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `damage::sheet_totals`) |
+| `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears, from `damage::sheet_totals_of_the_mercenary`). None without a mercenary of known type and experience |
 | `StatValues` | the values (below) |
 | `character_breakdown(kind, character)` | `[Breakdown; 2]`, weapon set I then II: the detail by source of the values with items |
 | `mercenary_breakdown` | `Option<Breakdown>`, the same for the mercenary |
@@ -1033,12 +1135,12 @@ Values of a wearer:
 **Breakdown.**
 
 - `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
-- A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
+- A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value. The private submodule `statistics/shares.rs` turns their exact values into whole points ([Whole points of the parts](rules-implementation.md#whole-points-of-the-parts)).
 - It is built from `attributes::character_detailed_totals`.
-- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `Percent`, `Strength`, `Dexterity`, `Rounding`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodule `with_skills` below.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Skill`, `PassiveAura`, `Synergy`, `Aura`, `Percent`, `Strength`, `Dexterity`, `Penalty`, `Cap`. A `Breakdown` never holds `Strength` nor `Dexterity`. Only the details of the submodules `defense`, `attack` and `damage` below hold them. `Skill` is only in the values of the submodules `with_skills`, `two_weapons` and `selected_skill` below. `Synergy` is only in those of `selected_skill`.
 - `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It counts in the base resistances of the character, in every difficulty. In their detail, it comes right after `Base`.
 
-**Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
+**Variant skill of the mercenary.** `mercenary_variant_skill_level` calls `skills::mercenary_skill`. It gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). It gives none without a mercenary of known type and experience, or without a variant skill known to `skills`.
 
 **Submodule `statistics/skills.rs`.** It reads `attributes::character_source_stats` and the trees of `SkillsAndClasses::class_skill_tree`.
 
@@ -1050,6 +1152,7 @@ Values of a wearer:
 | `items` | the skills outside the class that an `item_nonclassskill` gives, with a level above 0, by identifier. `item_allskills` and `item_elemskill` of their element raise them too |
 | `bonuses` | a `SkillBonus { kind: SkillBonusKind, value, source: Source }` per source and kind that counts for the class (below) |
 | `auras` | the auras its active items give when equipped (`item_aura`), by identifier, served as the `ItemSkillLine`s with `aura` true (below) |
+| `casts` | the skills that its active items cast by themselves or hold in charges, an `ItemCast` per statistic. `timed_skills` reads them |
 
 A skill of `class`:
 
@@ -1100,7 +1203,7 @@ Both give an `AttackRating`:
 
 - `base`: the attack rating without the items. It comes from the dexterity and from the own points of the wearer. `ClassDef.to_hit_factor` gives these points for a character. `Mercenaries::attributes` gives them for a mercenary;
 - `with_items`;
-- `detail`: a `Base` line, the item and set bonus lines, then the `Dexterity`, `Percent` and `Rounding` lines.
+- `detail`: a `Base` line, the item and set bonus lines, then the `Dexterity` and `Percent` lines.
 
 The sources come from `attributes::character_detailed_totals` and `attributes::mercenary_items_detailed_totals`. The details are in [Attack rating of the character](rules-implementation.md#attack-rating-of-the-character).
 
@@ -1111,8 +1214,8 @@ The sources come from `attributes::character_detailed_totals` and `attributes::m
 
 Both give a list of `Damage`:
 
-- `Damage { kind, min, max, seconds, detail }`.
-- `DamageKind`: physical, fire, cold, lightning, poison. The kinds at 0 are left out. The magic damage of the items has no kind: it does not count for a normal attack.
+- `Damage { kind, min, max, frames, detail }`. `Damage::seconds` and `Damage::tenths` read the length of a poison.
+- `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out. Only `selected_skill` gives a magic damage. The magic damage of the items does not count for a normal attack.
 - `DamagePart { source, min, max }`. Two sources are the bonuses of the attributes:
   - `Source::Strength`: the damage the strength gives, with a weapon or with bare hands;
   - `Source::Dexterity`: the damage the dexterity gives with a weapon. Bare hands have no dexterity bonus.
@@ -1122,50 +1225,151 @@ It is computed from:
 - the damage of the wearer without a weapon: `Mercenaries::attributes` for a mercenary, plus `BARE_HANDS_DAMAGE` for a character or a mercenary without a usable weapon;
 - the attribute bonuses of a character or a mercenary without a usable weapon: `BARE_HANDS_BONUSES`;
 - the sources of `attributes::character_detailed_totals` or `attributes::mercenary_items_detailed_totals`. Their per level stats are resolved, because the elemental maximums per level need it;
-- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
+- the weapon in its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `throw_damage` (for a thrown weapon), `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`.
 
 **Submodule `statistics/advanced.rs`.** It gives the lines of the advanced statistics. They are the lines of the Advanced Stats screen of the game. The application adds the lines of the auras, of the chances to cast and of the reanimations. Its functions are:
 
 - `advanced::character_advanced_lines(kind, character, WeaponSet, language)` for a character;
-- `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience.
+- `advanced::mercenary_advanced_lines(kind, character, language)` for its mercenary. It gives none without a mercenary of known type and experience;
+- `advanced::speed_lines(tables, skills, language)` for the speeds that the passive skills, the auras and the skills with a duration give. Only `with_skills` calls it, for the character and for its mercenary.
 
 An `AdvancedLine` holds the statistic, its layer, its value, its text in the language asked and its `Detail`. The details are in [Advanced statistics](rules-implementation.md#advanced-statistics).
 
 **Submodules `statistics/passives.rs` and `statistics/with_skills.rs`.** They give the values of a character with its passive skills and the active auras, and those of its mercenary:
 
-- `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
-- `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
+- `with_skills::character_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills`: the maximum life, mana and stamina, the resistances and their maximums, the defense, the attack rating, the damages and the advanced lines that a skill changes. It gives none when the skills change nothing.
+- `with_skills::mercenary_with_skills(kind, character, WeaponSet, AuraChoice, language)` gives a `WithSkills` for its mercenary, which has no maximum mana nor stamina. Its passive skill counts, and the active auras, those of the character included. The `WeaponSet` is that of the character. It changes the auras of the character.
 - `passives::passive_bonuses(tables, skills, levels)` gives the statistics of each passive skill that counts. It reads the levels of `skills::character_skills`, or the skill given by `skills::mercenary_skill`, and the formulas of `SkillEffects`. It is internal to `statistics`.
-- `passives::weapon_mastery(tables, skills, levels, weapon_type)` gives what the masteries of a weapon add to the attack rating and to the damage. `with_skills` calls it for a single weapon, `two_weapons` for each of two weapons.
+- `passives::weapon_mastery(tables, skills, levels, weapon)` gives what the masteries of a weapon add to the attack rating and to the damage.
+- `skill_bonuses::SkillBonuses::of(kind, character, WeaponSet, AuraChoice)` gathers what the passive skills, the auras and the active skills with a duration of a character give. It is internal to `statistics`. `with_skills`, `two_weapons` and `selected_skill` use it.
+  - `without_weapon` gives the bonuses that depend on no weapon.
+  - `with(weapon)` adds the masteries of a weapon. It calls `weapon_mastery`.
+  - `active` gives the bonuses of the active auras, then those of the active skills with a duration.
+  - `keep_for_the_shape(shape)` leaves out the active bonuses that a selected skill does not have in its shape. It calls `shapes::stays_with_the_shape`.
+- `skill_bonuses::SkillBonuses::of_the_mercenary` gathers the same for the skills of a mercenary. It holds no passive skill nor mastery. `attacker`, `with_skills` and `two_weapons` call it.
 
 `Bonuses` of `statistics` holds the bonuses of a wearer by `Source`. It comes from the `DetailedTotals` of the items. `Bonuses::and_skills` adds the skills to it, as sources of kind `Source::Skill`, then the bonuses of the auras that are not active, of kind `Source::PassiveAura`, then the active auras, of kind `Source::Aura`. The code computes the breakdown, the attack rating and the advanced lines from a `Bonuses`, with or without the skills. The details are in [Passive skills in the statistics](rules-implementation.md#passive-skills-in-the-statistics).
 
+**Submodule `statistics/passive_lines.rs`.** `character_passive_lines` gives the passive skills of a character whose effect no value of the sheet shows, with the texts of the game. It takes the skills of `counted_passives`, which reads the statistics of `passives::passive_statistics` and checks the weapons. It takes the texts of `SkillsAndClasses::skill_description`. `character_scan` of `d2r-app` calls it. The rules are in [Lines of the passive skills](../functional/calculation-engine.md#lines-of-the-passive-skills).
+
+**Submodule `statistics/passive_chances.rs`.** `character_passive_chances` groups the chances of critical strike and of pierce of the passive skills with those of the items. It takes the skills of `passive_lines::counted_passives` and the lines of `advanced::character_advanced_lines`. With two weapons, it also takes the statistics of the hits of the left one (`attributes::character_hit_totals`). It gives the `PassiveChance`s, and the advanced lines that no chance counts. `character_scan` of `d2r-app` calls it. The rules are in [Critical strike and pierce](../functional/calculation-engine.md#critical-strike-and-pierce).
+
 **Submodule `statistics/auras.rs`.** It tells which auras can act on a character and on its mercenary:
 
-- `auras::available_auras(kind, character, WeaponSet)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
+- `auras::available_auras(kind, character, WeaponSet, AuraChoice)` gives the auras of the character, of its items, of its mercenary and of the items of its mercenary. Each `AvailableAura` holds its level and the statistics it gives.
 - `AuraChoice::by_default(available)` gives the choice of a user who has not chosen yet: every aura but those of the character itself.
-- `auras::active_auras(available, choice)` keeps the auras that an `AuraChoice` switches on. The same aura counts once.
-- `auras::available_mercenary_auras(kind, character, WeaponSet)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
-- `auras::aura_bonuses(available, choice)` gives the active auras as sources. `with_skills` and `two_weapons` call it.
-- `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `with_skills` and `two_weapons` call it.
+- `AuraChoice` holds one aura of the character for each weapon set. The other auras are the same for both. Its field `timed` holds the skills with a duration that the user chose.
+- `auras::active_auras(available, choice, WeaponSet)` keeps the auras that an `AuraChoice` switches on with a weapon set. The same aura counts once.
+- `auras::available_mercenary_auras(kind, character, WeaponSet, AuraChoice)` gives the auras that can act on its mercenary, with what each one gives to it. The auras that the mercenary bears come first.
+- `auras::aura_bonuses(available, choice, WeaponSet)` gives the active auras as sources. `skill_bonuses` calls it for a character. `SkillBonuses::of_the_mercenary` calls it for its mercenary.
+- `auras::permanent_bonuses(tables, skills, levels, active)` gives the statistics that some auras give when they are not active. `skill_bonuses` calls it.
 
-`character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+`character_scan` of `d2r-app` computes the values with the default `AuraChoice`, or with the one of the request. The aura of the character comes from its right button in both cases. The details are in [Auras that act on a character](rules-implementation.md#auras-that-act-on-a-character).
+
+**Submodule `statistics/timed_skills.rs`.** It tells which skills with a duration a character can have active, and what they give:
+
+- `timed_skills::available_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s of the character, a list per weapon set shown. Each one holds its level, the weapon set that gives this level, the item that casts it, the lines that it excludes, the group of its state, the skill of the shape that it asks for, whether it reaches the mercenary, and whether it is active.
+- `timed_skills::available_mercenary_timed_skills(kind, character, AuraChoice)` gives the `TimedSkill`s that the items of the mercenary cast, in one list.
+- `timed_skills::levels_with` and `timed_skills::mercenary_skills_with` give the levels of the skills, raised by Battle Command when it is active. `auras`, `passive_lines` and `skill_bonuses` read them. `timed_skills::counted_level` and `timed_skills::counted_level_of_the_mercenary` give the one of a selected skill.
+- `timed_skills::TimedCaster` gives the statistics of the active skills, one source per skill. `skill_bonuses` calls it for the character and for its mercenary.
+
+`character_scan` of `d2r-app` computes the values with the active skills of the `SheetChoice`, none by default. It serves the list of the skills, and the one of the items of the mercenary. The rules are in [Skills with a duration](../functional/calculation-engine.md#skills-with-a-duration). The details are in [Skills with a duration](rules-implementation.md#skills-with-a-duration).
 
 **Submodule `statistics/two_weapons.rs`.** It gives the values of a wearer with each of its two weapons:
 
 - `two_weapons::character_two_weapons(kind, character, WeaponSet, AuraChoice)` for a character;
 - `two_weapons::mercenary_two_weapons(kind, character, WeaponSet, AuraChoice)` for its mercenary. The active auras count, those of the character included. The skill of the mercenary itself does not count, except an aura: no passive skill of a mercenary changes these values. The `WeaponSet` is that of the character. It changes the auras of the character.
 
-Both give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
+`two_weapons::with_hands_exchanged(kind, character, exchanged)` gives a copy of the character with its two weapons exchanged, for the simulation of the sheet.
+
+The first two give a `HeldWeapon` for each weapon. A `HeldWeapon` holds the attack rating and the damages with this weapon, with the items then with the skills. Both return `None` without a usable weapon in each hand. They read:
 
 | What | For the character | For the mercenary |
 |---|---|---|
 | the statistics that count for the hits of a weapon | `attributes::character_hit_totals` | `attributes::mercenary_hit_totals` |
-| the masteries of the weapon | `passives::weapon_mastery` | none |
-| the auras | `auras::available_auras`, then `auras::aura_bonuses` | `auras::available_mercenary_auras`, then `auras::aura_bonuses` |
+| the masteries of the weapon | `skill_bonuses::SkillBonuses` | none |
+| the auras and the active skills with a duration | `skill_bonuses::SkillBonuses` | `SkillBonuses::of_the_mercenary` |
 | the values | `attack::character_rating` and `damage::weapon_damage` | `attack::mercenary_rating` and `damage::mercenary_weapon_damage` |
 
 The details are in [Two weapons in hand](rules-implementation.md#two-weapons-in-hand) and [Two weapons of a mercenary](rules-implementation.md#two-weapons-of-a-mercenary).
+
+**Submodule `statistics/selected_skill.rs`.** It gives the values of a character, or of its mercenary, with a skill selected:
+
+- `selected_skill::character_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives a `SelectedSkill`. It gives none for a skill whose calculation is not known.
+- `selected_skill::mercenary_selected_skill(kind, character, WeaponSet, AuraChoice, skill_id)` gives the same for a skill of its mercenary. The `WeaponSet` is that of the character.
+- `selected_skill::character_item_auras(kind, character, WeaponSet, AuraChoice)` gives the auras of the items that deal damage around the character, with this damage.
+- `selected_skill::holy_shield_changes` tells whether an active Holy Shield changes the values of a skill. The function is in `shield_and_boots`, and `selected_skill` exports it.
+- `SelectedSkill::OtherWeaponNeeded`: the skill asks for a weapon that the character does not hold.
+- `SelectedSkill::Hits` holds a `SkillHits`. It gives the attack rating and the damages with each weapon that the skill uses. It holds one value for Smite and for a kick.
+- `SkillHits.own_damage` holds the damage that the skill deals apart from the hit. Leap Attack, Charged Strike, Lightning Strike and the javelins of the Amazon have one.
+- `SelectedSkill::Spell` holds the damages of a spell. It has no weapon and no attack rating.
+- `SelectedSkill::Lasting` holds a `LastingSpell`. It gives the damage per second of a spell. It also gives its damage at once when the spell leaves a missile.
+
+It reads `skill_screen` and `skill_use` for the skill, and `SkillBonuses` for the other bonuses. `skill_buttons_dto` and `mercenary_skills_dto` of `d2r-app` call it. The details are in [Values of a selected skill](rules-implementation.md#values-of-a-selected-skill).
+
+**Submodule `statistics/attacker.rs`.** It is private to `statistics`. `Attacker` is who uses the skill, a character or its mercenary. `selected_skill` has one calculation for both. It asks `Attacker` for what differs:
+
+| What | For the character | For the mercenary |
+|---|---|---|
+| the levels, the passive skills and the auras (`bonuses`) | `SkillBonuses::of` | `SkillBonuses::of_the_mercenary` |
+| the items (`items`, `hit_totals`) | `attributes::character_totals`, `character_detailed_totals`, `character_hit_totals` | `attributes::mercenary_items_totals`, `mercenary_items_detailed_totals`, `mercenary_hit_totals` |
+| the weapons (`weapons`) | `damage::held_weapons` | `damage::mercenary_held_weapons` |
+| the attack rating (`rating`) | `attack::character_rating` | `attack::mercenary_rating` |
+| the damages (`damage`) | `damage::weapon_damage` | `damage::mercenary_weapon_damage` |
+
+**Submodule `statistics/mercenary_skills.rs`.** It gives the skills of a mercenary:
+
+- `mercenary_skills::mercenary_skills(kind, character)` gives its skills with their levels, as `CharacterSkill`.
+- `mercenary_skills::ShownMercenarySkills::of(kind, character, asked)` gives three skills: the attack skill whose values are shown, the default attack skill and the aura.
+
+`mercenary_skills_dto` of `d2r-app` calls them. The details are in [Skills of the mercenary](rules-implementation.md#skills-of-the-mercenary).
+
+**Submodule `statistics/shapes.rs`.** It holds the shapes of a Druid, `Shape`:
+
+- `shapes::possible_shapes(kind, character, WeaponSet, skill_id)` gives the shapes in which a character can use a skill.
+- `shapes::shape_bonuses` gives what the shape adds, from the active skill of the shape when there is one. Only `selected_skill` calls it.
+- `shapes::stays_with_the_shape` tells whether an active skill counts for a selected skill that asks for a shape.
+
+**Submodules `statistics/usable_skills.rs` and `statistics/button_choice.rs`.** They give the skills of the two skill buttons:
+
+- `usable_skills::usable_skills(kind, character, WeaponSet)` gives the skills that a character can put on a button, `UsableSkill`. It reads the levels of `skills` and the columns of `skill_buttons`.
+- `button_choice::ChosenButtons::of(usable, saved, asked)` gives the skills of the two buttons of a weapon set. It chooses them from those that the user asks for (`asked`) and those of the save (`saved`).
+- `ChosenButtons::own_aura(usable)` gives the aura of the character for this weapon set.
+
+`skill_buttons_dto` of `d2r-app` calls them. The details are in [Skills of the two buttons](rules-implementation.md#skills-of-the-two-buttons).
+
+**Submodule `statistics/shield_and_boots.rs`.** It is private to `statistics`. Only `selected_skill` uses it. `character_strike` gives the values of two groups of skills:
+
+- Smite, which hits with the shield;
+- Dragon Talon, Dragon Flight and Dragon Tail, which hit with a kick.
+
+It reads:
+
+| What | Where |
+|---|---|
+| the shield and the boots that count | `attributes::character_counted_items` |
+| the bonuses of the items, without those of the hits of the weapons | `attributes::character_totals_without_weapons` |
+| the passive skills and the auras | `skill_bonuses::SkillBonuses` |
+| the damage of Holy Shield | `spell_damage::Caster` |
+| the sum of the kick and of its fire | `spell_damage::joined` |
+| the values | `attack::character_rating`, `damage::shield_damage` (Smite) and `damage::kick_damage` (a kick) |
+
+The details are in [Smite and the kicks](rules-implementation.md#smite-and-the-kicks).
+
+**Submodule `statistics/spell_damage.rs`.** It is private to `statistics`. `selected_skill` and `shield_and_boots` use it:
+
+- `Caster::own_damages` gives the damages that a skill deals by itself. They are the whole damage of a spell.
+- `Caster::around` gives the damage that an aura deals around its bearer.
+- `joined` adds them to the damages of the weapon, for a skill that hits with a weapon.
+- `Caster::part_of` turns a percent of a physical damage into the damage of an element. Vengeance needs it.
+- `Caster::per_second` and `Caster::missile_per_second` give a damage per second.
+
+**Submodule `statistics/lasting_damage.rs`.** Some calculations of `descdam` (the number of the damage calculation in `skilldesc.txt`) give a damage per second. This submodule tells which ones, and how each one counts:
+
+- `Lasting::of` reads the number of the calculation. `Lasting::spell` calculates the values with a `Caster`. Only `selected_skill` uses them.
+- `LastingSpell` is the result.
+
+The details are in [Damage per second of a spell](rules-implementation.md#damage-per-second-of-a-spell).
 
 **Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
 
@@ -1403,7 +1607,7 @@ The files of `facade/`:
 | `collection_commands.rs` | `CollectionCommands` | the collection of the mode shown, its novelties, its backups and their restore, its dated collection |
 | `data_commands.rs` | `DataCommands` | the data folder exported, a zip of the data inspected and imported |
 | `dated_collections.rs` | no port: public functions of `AppFacade` | the dated collection of the mode shown started, deleted and read. `CollectionCommands` calls these functions |
-| `favourites_commands.rs` | `FavouritesCommands` | the favourite lists of the mode shown changed and put in the move buffer |
+| `favourites_commands.rs` | `FavouritesCommands` | the favourite lists of the mode shown changed, and their chosen entries put in the move buffer |
 | `jobs.rs` | `Jobs` | the jobs the schedulers run: when a job is due next, and its run once it is due |
 | `log_commands.rs` | `LogCommands` | the last events of the logs read, the folder of the logs opened |
 | `move_commands.rs` | `MoveCommands` | a move or a series of moves previewed, a move executed |
@@ -1467,7 +1671,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 `FavouritesCommands`:
 
 - list, create, rename and delete a list, add and remove an item. Each answers every list, seen through the snapshot of the settings;
-- put a list in the move buffer, through `BufferService::add_items`, in the item language of the settings.
+- put the chosen entries of a list in the move buffer, through `BufferService::add_items`, in the item language of the settings.
 
 `CollectionCommands` (`inbound/collection_commands.rs`):
 
@@ -1502,7 +1706,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `numbered_items` | the items of a save numbered as by the scan (below) |
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
-| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with_auras`: its statistics for another choice of auras |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located. `statistics_with`: its statistics and the levels of its auras for the choices of a user (`SheetChoice`), the simulated exchange of the two weapons included |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
 | `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below); `SeenItem`, an entry of the catalogue held by a complete item |
@@ -1522,7 +1726,13 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `items_dto` | the API DTOs of the items found by the search: `ItemRecord` with its `OwnerKind` and its `ContentHash`, `ItemPage`, `ItemGroup`, `Facet` |
 | `sets_and_uniques_dto` | the API DTOs of the sets, the unique items and the runewords, with the copies owned of each one: `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `statistics_dto` | the API DTOs of the statistics: `CharacterStats`, `MercenaryStats`, `DetailedValue`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `StatsWithSkills`, `ValueWithSkills`, `AdvancedStatLine`, `DamageLine`, `DamageKind`, `DamageSourceLine`, `WeaponStats`, `MercenaryWeaponStats`, `WeaponStatsWithSkills` (below) |
+| `passive_chances_dto` | the API DTOs of the chances of critical strike and of pierce: `PassiveChance`, `PassiveChanceKind`, `ChanceRoll`, `ChanceWeapon`. They are a part of `CharacterStats` |
+| `passive_skills_dto` | the API DTO of the passive skills with their lines: `PassiveSkill`. It is a part of `CharacterStats` |
+| `timed_skills_dto` | the API DTO of the skills with a duration to choose from: `TimedSkillOption`, with its `TimedSkillItem`. It is a part of `CharacterStats` |
 | `auras_dto` | the API DTO of the auras to choose from: `AuraOption` (below) |
+| `sheet_choice` | `SheetChoice`: the choices of a user on the sheet of a character. They are the auras, the skills of the buttons, the skill of the mercenary, the skills with a duration, those that the items of the mercenary cast, and the simulated exchange of the two weapons in hand. `SheetChoice::timed_skills_of` reads the two kinds of skills with a duration from the text of a request. The scan uses the default one |
+| `skill_buttons_dto` | the API DTOs of the skills of the two buttons: `SkillButtons`, `UsableSkill`, `SkillButton`, `SkillValues`, `SkillHit`, `ConvertedPart` (below) |
+| `mercenary_skills_dto` | the API DTOs of the skills of the mercenary: `MercenarySkills`, `MercenarySkill`, `MercenaryAttack`, `MercenaryAuraSkill` (below) |
 | `quests_dto` | the API DTOs of the quests and waypoints: `QuestAct`, `QuestLine`, `WaypointLine` (below) |
 | `skills_dto` | the API DTOs of the skill trees: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
 
@@ -1569,11 +1779,26 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 `auras_dto`:
 
 - `AuraOption`: an aura that acts on the character or on its mercenary, of `CharacterDetail.auras`.
-- Made by `AuraOption::all` from the `AvailableAura`s of the two weapon sets. It names the items of the character or those of its mercenary, by the origin of the aura.
+- Made by `AuraOption::all` from an `AvailableAuras`: the `AvailableAura`s of the two weapon sets, those of the character and those of its mercenary. This tells which sheet the aura reaches. It names the items of the character or those of its mercenary, by the origin of the aura.
 - `AuraSource`: an item that gives the aura (`sources`) or that only raises its level (`levelSources`), with its slot. The origin of the aura chooses the list. `character_scan::slot_of` gives the slot.
+- The auras of the character itself are left out. They are on its buttons.
 - `origin_text` writes an `AuraOrigin`: `own`, `item`, `mercenary` or `mercenaryItem`. `SourceNames::name` uses it too.
 - Stored by the scan in `Snapshot.auras`.
-- `choice_of` makes an `AuraChoice` from the keys of a request. `read_queries::character` calls it, then `character_scan::statistics_with_auras`, which computes the statistics of the character again.
+- `aura_choice` makes an `AuraChoice` from the keys of a request, from the aura of the buttons and from the active skills with a duration. `character_scan` calls it.
+
+`skill_buttons_dto`:
+
+- `HeldSkills::of_each_set` finds the skills that the buttons hold with each weapon set. `character_scan` then takes `HeldSkills::own_aura` for the `AuraChoice`. It calls `HeldSkills::with_values` for the DTO.
+- `SkillValues::new` makes the values of the API from a `SelectedSkill`.
+- `SkillButtons` is a part of `CharacterStats`. So the scan stores it in the snapshot.
+- With a `SheetChoice` other than the default one, `read_queries::character` calls `character_scan::statistics_with`. This function computes the statistics again.
+
+`mercenary_skills_dto`:
+
+- `MercenarySkills::new` makes the skills of `MercenaryStats` from a `ShownMercenarySkills`.
+- It calls `mercenary_selected_skill` for the values. It makes one call per weapon set of the character for the attack skill, and one call for the aura.
+- It uses `SkillValues::new` of `skill_buttons_dto` for the values.
+- `character_scan::wearers` calls it, with the names of the items of the mercenary.
 
 `quests_dto`:
 
@@ -2103,7 +2328,7 @@ The favourite lists (Backlog task TASK-26).
 - `view`: the lists seen through a snapshot. Each entry comes with the listed items of the snapshot that hold its game identifier, in the order of the scan, and is refreshed from the first of them.
 - `refreshed`: the lists whose entries a snapshot changes, refreshed.
 - `entry`: the `StoredFavourite` of an item of the snapshot named by its `ItemKey`. Refused when unknown, compact or hidden.
-- `put_in_buffer`: the first copy of each entry added through an `AddToBuffer` callback, in one call. The names of the entries are sorted by outcome.
+- `put_in_buffer`: the first copy of each chosen entry added through an `AddToBuffer` callback, in one call. The names of these entries are sorted by outcome. It logs the number of entries of each outcome.
 
 #### logs/
 
@@ -2244,6 +2469,7 @@ The inbound HTTP adapter (axum `Router`).
 |---|---|
 | `router` | the route table; the 404 / 405 answers; the refused bodies (codes below) |
 | `router/body.rs` | strict JSON bodies: missing, malformed (with the text of serde_json), not JSON, or larger than axum's 2 MiB limit; `zip_body`, the body of an import: missing, not `application/zip`, or larger than its own limit of 64 MiB |
+| `router/character.rs` | `CharacterParams`, the parameters of the two routes of the sheet of a character (`/api/character`, `/api/backup/copies/{day}/character`). `sheet` makes its `SheetChoice` |
 | `router/settings_update.rs` | `PUT /api/settings` and `POST /api/rescan` |
 | `router/archive.rs` | the archiving routes |
 | `router/export.rs` | `GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON |
@@ -2252,7 +2478,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
 | `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection` (the global collection, the dated collection or a trophy, chosen by `which` and `started`), `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated` and `GET /api/catalogue`, through `CollectionCommands`. `GET /api/reference` reads the snapshot through `collection::reference_item`. `CollectionSeen` is the answer of `POST /api/collection/seen` ([api.md](api.md#collection)) |
-| `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body and the query parameters (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); `dated_choice` reads the choice `dated` of the import; all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
+| `router/data.rs` + `router/data/tests.rs` | `GET /api/data/export`: the zip of the data as a download (`download` handler); `POST /api/data/import/inspect` and `POST /api/data/import`: the zip as the body and the query parameters (`with_zip` handler, limit `IMPORT_LIMIT` set by `Route::limited`); `import` reads the choice `dated` with `one_of` of `params`; all through `DataCommands` ([api.md](api.md#export-of-the-data), [api.md](api.md#import-of-the-data)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`. The second is a command answered 204 without a body (`without_answer`, below) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
@@ -2310,6 +2536,9 @@ Every list is answered after each command, even while D2R runs. Missing body fie
 - `in_range` checks an integer against an `IntegerRange`: a least value, and a greatest one or none.
   - It refuses a value outside the range with the same `InvalidParameter`, of type `ParameterType::IntegerIn`, which names the range.
   - The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
+- `one_of` reads a text that must be one of a few words, and gives the value of the word. An absent or empty text gives none.
+  - It refuses another word with the same `InvalidParameter`, of the type given by the route.
+  - The choice of an import (`dated`) goes through it.
 
 **`views/`.**
 
@@ -3148,14 +3377,16 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 |---|---|---|---|
 | Characters tab | `CharactersView` | `characters/` | the tab |
 | Characters tab | `CharacterCard` | `characters/` | a character card, while no character sheet is open |
-| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list: small portrait, name, class, alert marks, level. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
+| Characters tab | `CharacterRow` | `common/owner/` | a character as one row of a narrow list, on two lines: small portrait, name, then class, level and alert marks. Used by CharactersView beside an open character sheet, and by BackupRestore for the characters of a backup |
 | Characters tab | `FolderSidebar` | `characters/` | the folders: active characters and archive folders |
 | Characters tab | `MoveMenu` | `common/owner/` | "Move to…" list of the character moves |
 | Characters tab | `SizeSelect` | `characters/` | "Free space" list of the room search on mules |
 | Sheets | `CharacterDetail` | `character-sheet/` | sheet of a character: header, tab bar, bar under the tabs, side window, floating cards. It keeps the state shared by the tabs |
-| Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout |
-| Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
-| Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, the same three blocks of statistics |
+| Sheets | `SheetOverview` | `character-sheet/` | Overview tab: free-space strip of a mule, legend of the marks, whole layout, summary |
+| Sheets | `OverviewSummary` | `character-sheet/` | summary of the key values of a character, under the grids of the Overview: survival, resistances in Hell, skills of the buttons, speeds and luck |
+| Sheets | `SheetCharacter` | `character-sheet/` | Character tab: legend of the colours, doll, skills of the buttons, three blocks of statistics: main, resistances, advanced. The main block also shows the defense, the attack rating and the damage. Each block also shows the values with the skills |
+| Sheets | `WeaponExchange` | `character-sheet/` | button of the Character tab that simulates the exchange of the two weapons in hand. It stands on the doll |
+| Sheets | `SheetMercenary` | `character-sheet/` | Mercenary tab: card of the mercenary, doll, its skills, the same three blocks of statistics |
 | Sheets | `SheetItems` | `common/item-list/` | Items tab of a character or of a shared stash: filter, list of the items by location, docked card of the chosen item |
 | Sheets | `LayoutLegend` | `common/item-layout/` | legend of the marks of a tile, on LegendRow. SheetOverview and StashOverview mount it |
 | Sheets | `StashDetail` | `stash/` | sheet of a shared stash: header, tab bar, floating cards. It keeps the state shared by the tabs |
@@ -3167,15 +3398,15 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `FreeSpacePanel` | `common/item-layout/` | free-space strip of a character: the sheet of a mule, and the owners of the Transfer tab |
 | Sheets | `MercenaryCard` | `character-sheet/` | card of the mercenary |
 | Sheets | `GoldLine` | `common/owner/` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
-| Sheets | `PickMark` | `common/item-layout/` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
+| Sheets | `PickMark` | `common/item-layout/` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll, and of a ticked favourite in FavouriteTick |
 | Items | `ItemsView` | `items/` | Items tab: the query, the results with their active filters and their foot, the card of the chosen item |
 | Items | `ItemFilters` | `items/` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | `items/` | a result of the Items tab: its row, then the column of its buttons |
 | Items | `ExportMenu` | `items/` | button and menu of the inventory export, at the bottom of the "Search" window |
-| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
+| Items | `ItemCardColumn` | `common/item-card/` | card of an item, wherever one is shown. It is a column of blocks: description, favourite lists, then the open tab. The tabs are its copies, its rolls and its set. A band above the description gives the portrait of the owner, the item, the owner, the place and the size. The card is docked in its page, or it floats and its band moves it. The band can hold a fold button, a pin and a ✕. A folded card keeps its band and its buttons. Under them, it shows only the picture, the name, the runes of a runeword, the base name when it differs from the name, and the meta line (quality, type, tier, item level) |
 | Items | `CardTabs` | `common/item-card/` | the tab bar of the card: Copies, Rolls, Set. The card of the overlay has no tab Copies. A single tab has no bar. Shared by ItemCardColumn and OverlayCard |
 | Items | `CardTools` | `common/item-card/` | the buttons in the corner of a card: the fold button, the pin and the ✕. Shared by ItemCardColumn, ItemPairCard, CollectionEntryDetail, CollectionReferenceCard and OverlayCard. Only ItemCardColumn and ItemPairCard have the fold button |
-| Items | `CardPlace` | `common/item-card/` | the owner, the place, the size and the archive folder of an item, above its description. Shared by ItemCardColumn and ItemPairCard |
+| Items | `CardPlace` | `common/item-card/` | the band above the description of an item: the portrait of its owner, its name, its owner, its place, its size and its archive folder. Shared by ItemCardColumn and ItemPairCard |
 | Items | `ItemPairCard` | `common/item-card/` | floating card of two copies of an item: one dialog, moved by either band, with one set of buttons. Used by SpareView |
 | Items | `ComparedCards` | `common/item-card/` | the two cards side by side, aligned line by line. The page gives the buttons, the place and the favourite lists. ItemPairCard and OverlayPair use it |
 | Items | `CardBand` | `common/item-card/` | the coloured band above one of the two cards |
@@ -3186,8 +3417,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `RollsPanel` | `common/item-card/` | block of the rolls of an item, on its card |
 | Items | `RollsList` | `common/item-card/` | the rolls of an item, one line each: its text, a bar, its value and its range. Shared by RollsPanel and OverlayCard |
 | Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | `common/item-card/` | a set, a unique, a runeword and their owners |
+| Items | `BandCount` | `common/item-card/` | the count on the right of the header of a block of an item card: the number alone, the whole text for a screen reader |
 | Items | `CopiesPanel` | `common/item-card/` | block of the copies of a unique, of a runeword or of a piece of a set |
 | Items | `CopyList` | `common/item-card/` | the copies of an item, one line each: owner, place, badge of a mule, folder of an archived owner. Shared by CopiesPanel, SetPanel and OverlayCardSet |
+| Items | `OwnerPortrait` | `common/owner/` | portrait of the owner of an item, in the band of its card: image of the class, its two letters, or a chest for a shared stash |
 | Items | `OwnerLink` | `common/owner/` | name of an owner, link to its sheet |
 | Items | `ItemBadges` | `common/item-list/` | status icons of an item |
 | Items | `ItemTypeIcon` | `common/item-list/` | icon of an item type |
@@ -3212,11 +3445,18 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Badges and marks | `DuplicateMark` | `common/item-list/` | mark of a duplicated identifier |
 | Badges and marks | `CarryConflicts` | `common/item-move/` | carry-limit warnings, CharacterDetail and OwnerPanel |
 | Statistics and skills of the wearer tabs | `StatsPanel` | `character-sheet/statistics/` | statistics of a wearer (character or mercenary): base, with its items and with its skills. Each use shows one part: the main statistics or the resistances. The main part also shows the defense, the attack rating and the damage. With two weapons in hand, each weapon has its attack rating and its damage |
-| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer, one text per line. They are the lines of the Advanced Stats screen of the game and those that the application adds. The lines that the skills change or add come last |
-| Statistics and skills of the wearer tabs | `SourcedValue` | `character-sheet/statistics/` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats and MercenaryCard |
+| Statistics and skills of the wearer tabs | `AdvancedStats` | `character-sheet/statistics/` | advanced statistics of a wearer, one text per line. They are the lines of the Advanced Stats screen of the game and those that the application adds. The lines that the skills change or add come next. The passive skills of a character whose effect no other value shows come last |
+| Statistics and skills of the wearer tabs | `SourcedValue` | `character-sheet/statistics/` | value with its detail by source. The value is underlined when it has a detail. The pointer shows the detail (StatSources), a click pins it. Shared by StatsPanel, AdvancedStats, MercenaryCard and SelectedSkillCard |
 | Statistics and skills of the wearer tabs | `StatSources` | `character-sheet/statistics/` | detail by source |
 | Statistics and skills of the wearer tabs | `SkillsSummary` | `character-sheet/skills/` | side window of the Skills tab when no skill is chosen. It shows the points invested per tree and the skill bonuses of the items |
-| Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: one own aura at most, each other aura on or off. Used by CharacterDetail |
+| Statistics and skills of the wearer tabs | `AuraChoice` | `character-sheet/statistics/` | choice of the auras that count in the values with the skills: each aura of the items and of the mercenary, on or off. Used by CharacterDetail |
+| Statistics and skills of the wearer tabs | `TimedSkillChoice` | `character-sheet/statistics/` | choice of the skills with a duration that are active, such as Battle Orders. Used by CharacterDetail, on the Character and Mercenary tabs |
+| Statistics and skills of the wearer tabs | `ChoiceList` | `character-sheet/statistics/` | list of checkboxes under the statistics, with the groups of radio buttons of the lines that exclude each other. Used by AuraChoice and TimedSkillChoice |
+| Statistics and skills of the wearer tabs | `ChoiceLine` | `character-sheet/statistics/` | line of this list: a checkbox or a radio button, then its text. Used by ChoiceList |
+| Statistics and skills of the wearer tabs | `SelectedSkills` | `character-sheet/statistics/` | Skills block: one card per selected skill, and the link back to the first skills. Used by CharacterDetail, on the Character and Mercenary tabs |
+| Statistics and skills of the wearer tabs | `SelectedSkillCard` | `character-sheet/statistics/` | card of a selected skill: its level, its values, and what they count of the active skills. It opens SkillMenu |
+| Statistics and skills of the wearer tabs | `SkillMenu` | `character-sheet/statistics/` | menu of the skills that can take the place of the one of a card, in groups |
+| Statistics and skills of the wearer tabs | `SkillPicture` | `character-sheet/statistics/` | picture of a skill: its image, its pictogram or its name. Used by SelectedSkillCard and SkillMenu |
 | Statistics and skills of the wearer tabs | `MercenaryAuras` | `character-sheet/` | Auras panel, in the side window of the Mercenary tab. It shows the auras that the items of the mercenary give. Each aura names its items |
 | Skills and Quests tabs | `SkillTreesPanel` | `character-sheet/skills/` | Skills tab: the three trees with the name of each skill, the skills from items |
 | Skills and Quests tabs | `SkillArrows` | `character-sheet/skills/` | arrows of a tree, from each prerequisite to its skill. It measures the grid to place them |
@@ -3241,15 +3481,16 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Item move | `ItemTile` | `common/item-move/` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
 | Transfer tab | `TransferView` | `transfer/` | Transfer tab: its strip (sub-tabs, help, bar of the picked items), then Move (MoveView), Favourites (FavouritesView) or Sort out (SpareView) |
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
-| Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete |
+| Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete. Filtered on an item, it names this item and offers to show every list |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
-| Favourite lists | `FavouriteEntries` | `transfer/favourites/` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
+| Favourite lists | `FavouriteEntries` | `transfer/favourites/` | window of the open list: its items, their ticks, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
+| Favourite lists | `FavouriteTick` | `transfer/` | button that ticks an item of a list, stretched over its entry. Shared by FavouriteEntries and FavouritesPanel |
 | Favourite lists | `FavouriteAddItems` | `transfer/favourites/` | window "Add items". It searches items and adds them to the open list |
-| Favourite lists | `FavouritesPanel` | `transfer/move/` | collapsible favourites panel at the bottom of Transfer › Move |
+| Favourite lists | `FavouritesPanel` | `transfer/move/` | collapsible favourites panel at the bottom of Transfer › Move: the items of a list, their ticks and "Put in the buffer" |
 | Favourite lists | `FavouriteButtons` | `common/item-list/` | star of an item row, pure. It opens the menu of the lists |
 | Favourite lists | `FavouriteListMenu` | `common/item-list/` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
 | Favourite lists | `ItemFavourites` | `common/item-list/` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
-| Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
+| Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
 | Spare copies | `SpareView` | `transfer/spare/` | Sort out sub-tab: the copies better than a worn one, the copies that you do not need, "Put all in the buffer", the two cards of the hovered row |
@@ -3316,8 +3557,11 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Overlay | `OverlayTexture` | `overlay/` | texture of a surface, on the layer that takes the opacity |
 | Overlay | `OverlayButton` | `overlay/` | icon button of the head of a surface |
 | Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
+| Shared controls | `BackButton` | `common/` | button that goes back to what was shown before: an arrow, then its text. Used by FavouriteLists, BackupRestore, QuestDetails and SkillDetails |
+| Shared controls | `ButtonIcon` | `common/` | icon of an action, before the text of a button: one drawing per name. Used by BackButton, MoveSelectionBar, CollectionWall, CollectionSelector, CollectionRestoreDialog, FavouritesPanel, FavouriteEntries, FavouriteLists, FavouriteListMenu, ItemSearchPicker, BufferPanel, FolderSidebar, CharacterDetail, ExportMenu, ItemsView, BackupState, BackupSettings, BackupSheet, ScanState, LogPanel, DataPanel and ViewFailed |
+| Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView, FavouriteEntries, FavouritesPanel and MoveSelectionBar |
 | Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
-| Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogList, DataPanel and ImportRule |
+| Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogList, DataPanel, ImportRule and FavouriteLists |
 | Windows and banners | `HardcoreBanner` | `common/owner/` | banner of a hardcore character. Shared by CharacterCard and CharacterDetail |
 | Windows and banners | `GameModePicker` | `shell/` | choice of the game mode, in the header of App |
 | Windows and banners | `UpdateBanner` | `shell/` | turquoise new version banner, under the red and yellow banners of App. It starts the check of the version |
@@ -3524,7 +3768,7 @@ flowchart LR
   | the files of `/assets/` (named by Vite after a hash of their content) | `public, max-age=31536000, immutable` |
   | all the others (`/`, `index.html`, `favicon.svg`…) | `no-cache` |
 
-  So the browser revalidates the entry page at each opening, with `last-modified`. It never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
+  So the browser revalidates the entry page at each opening. It sends back the `ETag` of its copy. `ServeDir` computes this `ETag` from the size and the date of the file. The answer is a 304 when the file did not change. After a new build, the server sends the new page, even when its file has an older date. The browser never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
 
   A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 [`ROUTE_NOT_FOUND`](api.md#route-not-found). That answer and every other answer of the API carry no `Cache-Control`.
 - **Facade.** The router only depends on the `Application` facade (plus the command traits). Two types implement it:

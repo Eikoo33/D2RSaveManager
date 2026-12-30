@@ -86,6 +86,12 @@ export function formatNumber(n: number): string {
   return n.toLocaleString(locale.value)
 }
 
+/** level inside a line: "lvl 32", whose number never goes alone to the next line */
+export const levelText = (n: number) => t('chars.level', { n: formatNumber(n) }).replace(' ', '\u00a0')
+
+/** a text of the interface inside a line: only its first letter is lowered, the number of a weapon set keeps its own */
+export const inLine = (text: string) => text[0]!.toLocaleLowerCase(locale.value) + text.slice(1)
+
 /** range “min–max”, a single value when the minimum equals the maximum */
 export function formatRange(min: number, max: number): string {
   return min === max ? formatNumber(min) : t('stats.damage.range', { min: formatNumber(min), max: formatNumber(max) })

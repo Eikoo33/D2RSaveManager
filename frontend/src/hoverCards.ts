@@ -1,4 +1,4 @@
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useCardAutoClose } from './cardAutoClose'
 import { useFloatingCards, type FloatingCard } from './floatingCards'
 import { itemDrag } from './itemDrag'
@@ -44,6 +44,8 @@ export interface HoverPage<S, T extends HoveredItem<S>> {
   openers: (source: S) => Iterable<HTMLElement>
   /** selector of the element beside which the card opens: the one that opens it, or one around it */
   anchor: string
+  /** window above which the card of this source opens, without ever covering it; none: beside its anchor */
+  above?: (source: S) => Element | undefined
   /** selector of what can be clicked outside the cards without closing them: what opens a card, at least */
   keep: string
   /** id of the item read at this spot, undefined when there is none; left out by a page without moves */
@@ -71,27 +73,19 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
     // only where the item was hovered: the page can draw it elsewhere too
     opener: (id) => [...page.openers(cardOf(id)!.item.source)].find((el) => el.dataset.itemId === id),
     anchor: (opener) => opener?.closest(page.anchor) ?? page.root(),
+    above: (id) => page.above?.(cardOf(id)!.item.source),
     keep: page.keep,
     still: true,
   })
 
-  /** item whose card closed by itself: it stays the one shown */
-  const left = shallowRef<Shown>()
   useCardAutoClose({
     root: page.root,
     cards,
     elementOf,
     close: (card) => {
-      if (card === front.value) left.value = card.item
       cards.value = cards.value.filter((c) => c !== card)
     },
   })
-
-  /** the user takes this open card: it comes to the front, without the focus, and its item is the one shown */
-  function take(card: FloatingCard<Shown>) {
-    left.value = undefined
-    bind(card).onMousedown()
-  }
 
   const idAt = (spot?: ItemSpot) => spot && page.idAt?.(spot)
   /**
@@ -125,8 +119,7 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
     pointAt(item.id)
     if (moved.some(({ from, to }) => [idAt(from), idAt(to)].includes(item.id))) return
     const already = cardOf(item.id)
-    if (already) return take(already)
-    left.value = undefined
+    if (already) return bind(already).onMousedown()
     open(item)
   }
 
@@ -139,20 +132,13 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
 
   return {
     cards,
-    /** id of the item to mark: the one of the card in front, or the last one whose card closed by itself */
-    shownId: computed(() => (left.value ?? front.value?.item)?.id),
+    /** id of the item to mark: the one of the card in front, none without an open card */
+    shownId: computed(() => front.value?.item.id),
     hover,
     closeUnpinned,
     /** the items have been read again: each card shows its item as it is now, and closes when the item is gone */
-    refresh() {
-      refresh(readAgain)
-      left.value = left.value && readAgain(left.value)
-    },
+    refresh: () => refresh(readAgain),
     follow,
-    bind: (card: FloatingCard<Shown>) => ({
-      ...bind(card),
-      onFocusin: () => take(card),
-      onMousedown: () => take(card),
-    }),
+    bind,
   }
 }

@@ -20,7 +20,7 @@ defineProps<{
   other: ItemRecord
   against: Against
   cells?: number
-  /** its cards were the last ones shown */
+  /** its cards are in front */
   shown: boolean
 }>()
 const emit = defineEmits<{ hover: [] }>()
@@ -56,19 +56,19 @@ const emit = defineEmits<{ hover: [] }>()
 </template>
 
 <style scoped>
-/* the look of a row of the open list of the Favourites sub-tab: the measures and the backgrounds of a tile */
+/* the look of a row of the open list of the Favourites sub-tab: the one of a tile, whose stone is in textures.css */
 .entry {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: var(--tile-height);
   padding: 5px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--gold-dim);
   border-radius: var(--radius-float);
   background: var(--panel-2);
 }
 .entry:hover {
-  background: var(--panel-3);
+  border-color: var(--gold);
 }
 .entry.shown {
   border-color: var(--gold);

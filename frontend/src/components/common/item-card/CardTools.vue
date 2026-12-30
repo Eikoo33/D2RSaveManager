@@ -59,9 +59,13 @@ const emit = defineEmits<{ fold: []; pin: []; close: [] }>()
 <style scoped>
 .tools {
   position: absolute;
-  top: 2px;
+  top: 8px;
   right: 2px;
   display: flex;
+  height: 21px;
+}
+.tools button {
+  padding-block: 0;
 }
 /* button whose icon is drawn */
 .drawn {

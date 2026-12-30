@@ -4,11 +4,11 @@ import { api, LOG_LEVELS, MAX_LOG_LINES, type LogEntry, type LogLevel, type LogS
 import { toastError } from '../../store'
 import { config } from '../../config'
 import { formatNumber, t, tCount } from '../../i18n'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import SlottedText from '../common/SlottedText.vue'
 
 // Sub-tab of the Log tab of the settings: last events of a log, the most recent on top like the histories, one block
-// per day, filtered by minimum level (the chosen level and the more serious ones) and by
-// category.
+// per day, filtered by minimum level (the chosen level and the more serious ones) and by category.
 
 const { source } = defineProps<{ source: LogSource }>()
 /** `openGeneral`: the tab that sets the level written */
@@ -110,8 +110,14 @@ watch([level, category, lines], load)
           <option v-for="c in view?.categories" :key="c" :value="c">{{ c }}</option>
         </select>
       </label>
-      <button type="button" @click="load">{{ t('log.refresh') }}</button>
-      <button type="button" class="open-folder" @click="openFolder">{{ t('log.openFolder') }}</button>
+      <button type="button" @click="load">
+        <ButtonIcon name="refresh" />
+        {{ t('log.refresh') }}
+      </button>
+      <button type="button" class="open-folder" @click="openFolder">
+        <ButtonIcon name="openFolder" />
+        {{ t('log.openFolder') }}
+      </button>
     </div>
     <p class="summary muted">
       <template v-if="view?.entries.length && !error">

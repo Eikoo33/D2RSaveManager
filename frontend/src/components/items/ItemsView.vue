@@ -18,8 +18,10 @@ import { copyDifferences } from '../../copyDifferences'
 import { groupBase, groupOwners } from '../../itemGroups'
 import { followBuffer, moveBuffer } from '../../moveBuffer'
 import { useListKeys } from '../../listKeys'
+import { useNearEnd } from '../../nearEnd'
 import { rereadItem } from '../../rereadItem'
 import { noSaveInMode } from '../../gameMode'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 const PAGE_SIZE = 150
 
@@ -36,14 +38,23 @@ let lastPage = 0
 let askedPage = 0
 /** the results awaited are those of another search than the one shown */
 let newSearch = true
+/** new searches shown since the tab opened: behind another tab, a new one takes the list back to its top */
+const searches = ref(0)
 /** the saves or the buffer have changed since the rows shown were read */
 let outdated = false
 /** a search or a page asked by the user is awaited; a new read after a scan does not tell it */
 const loading = ref(false)
+/**
+ * the last read has brought rows and nothing is awaited: the next page can load by itself. A failure, or a page without
+ * rows, leaves it false until another read brings rows: a load is never repeated in a loop
+ */
+const settled = ref(false)
 /** why the last new search failed: shown in place of the results, with a button that searches again */
 const failure = ref('')
 const selected = ref<ItemRecord | null>(null)
 const listEl = ref<HTMLElement | null>(null)
+/** empty element after the last row */
+const endEl = ref<HTMLElement | null>(null)
 /** label of each filter value met in the results (`quality:unique`): the results may stop offering a chosen one */
 const labels = reactive(new Map<string, string>())
 /** group whose banner was clicked last (group key): without a chosen item, the arrows go on from it */
@@ -73,6 +84,14 @@ function showMore() {
   return readFrom(outdated ? 0 : askedPage)
 }
 
+// the next page loads by itself when the end of the list is near
+useNearEnd(
+  listEl,
+  endEl,
+  () => settled.value && entries.value.length < result.value!.entryTotal,
+  () => void showMore(),
+)
+
 /** the same search, after a change of the saves or of the buffer: the results shown stay until the answer */
 function readAgain() {
   outdated = true
@@ -82,6 +101,7 @@ function readAgain() {
 /** reads the pages from `first` to the last one asked for: from the first one, they replace the list */
 async function readFrom(first: number) {
   const id = ++requestId
+  settled.value = false
   try {
     const pages = Array.from({ length: askedPage - first + 1 }, (_, i) => first + i)
     const read = await Promise.all(pages.map((page) => api.items({ ...query, page, size: PAGE_SIZE })))
@@ -92,6 +112,7 @@ async function readFrom(first: number) {
     const groups = read.flatMap((res) => res.entries)
     if (first) entries.value = [...entries.value, ...groups]
     else replaceEntries(groups)
+    settled.value = !timer && groups.length > 0
   } catch (e) {
     if (id !== requestId) return
     // the page asked for is not shown: the next new read leaves it out
@@ -120,7 +141,7 @@ function retry() {
   void search()
 }
 
-/** replaces the rows: a new search closes the groups; the chosen item stays when it is still found */
+/** replaces the rows: a new search goes back to the top and closes the groups; the chosen item stays if it is found */
 function replaceEntries(groups: ItemGroup[]) {
   entries.value = groups
   failure.value = ''
@@ -128,6 +149,9 @@ function replaceEntries(groups: ItemGroup[]) {
   if (resumeFrom()) void nextTick(keepFocus)
   if (newSearch) {
     newSearch = false
+    // the rows of the former search are not the place where this one starts
+    listEl.value!.scrollTop = 0
+    searches.value++
     expanded.value = new Set()
     openedByArrow.clear()
   }
@@ -151,6 +175,7 @@ function rememberLabels({ qualities, categories, codes = [], owners }: ItemPage)
 watch(
   () => query.q,
   () => {
+    settled.value = false
     clearTimeout(timer)
     timer = window.setTimeout(() => search(), 220)
   },
@@ -360,17 +385,23 @@ followFavourites()
               </li>
             </ul>
             {{ ' ' }}
-            <button class="small" @click="clear(NO_FILTER)">{{ t('items.reset') }}</button>
+            <button class="small" @click="clear(NO_FILTER)">
+              <ButtonIcon name="resetFilters" />
+              {{ t('items.reset') }}
+            </button>
           </template>
           <template v-else>{{ t('items.noFilter') }}</template>
         </div>
         <div class="help">{{ t('items.listHelp') }}</div>
       </div>
       <div class="card-beside">
-        <div ref="listEl" class="list scroll" tabindex="-1">
+        <div ref="listEl" class="list scroll" tabindex="-1" :data-shows="searches">
           <div v-if="!loading && failure" class="empty">
             <p class="error-text" role="alert">{{ failure }}</p>
-            <button class="small" @click="retry">{{ t('items.retry') }}</button>
+            <button class="small" @click="retry">
+              <ButtonIcon name="refresh" />
+              {{ t('items.retry') }}
+            </button>
           </div>
           <div v-else-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">
@@ -418,6 +449,7 @@ followFavourites()
               @select="selected = r"
             />
           </template>
+          <div ref="endEl" />
         </div>
         <ItemCardColumn
           v-if="selected"

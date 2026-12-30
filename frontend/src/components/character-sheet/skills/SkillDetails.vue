@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { ItemSkillLine, MercenaryAura, SkillCell, SkillTree } from '../../../api'
 import { t, tItem } from '../../../i18n'
 import { skillIcon } from '../../../skillIcons'
+import BackButton from '../../common/BackButton.vue'
 import StatSources from '../statistics/StatSources.vue'
 
 /**
@@ -10,11 +11,11 @@ import StatSources from '../statistics/StatSources.vue'
  * "aura given by an item" for an aura of an item), then its type (the element of its damage, in its game colour, if it
  * has one), for a tree skill, its required level, its prerequisites and its points spent, finally its level with each
  * weapon set, the one shown highlighted, and the composition of this level (`StatSources`, which the trees show under
- * the pointer, without its links). Its labels ("← Summary", "Type", "Required level"…, the title of the composition) follow the
- * language of the interface (`t`, user request, 2026-12-15); what comes from the game follows the one of the items:
- * names of the skill, of its tree and of its prerequisites (from the server), value of the element (`tItem`) and lines
- * of the composition (`item-texts`). The name of an item of the composition is clickable: `pick` asks to show the item
- * in the sheet.
+ * the pointer, without its links). Its labels ("Summary", "Type", "Required level"…, the title of the composition)
+ * follow the language of the interface (`t`, user request, 2026-12-15); what comes from the game follows the one of the
+ * items: names of the skill, of its tree and of its prerequisites (from the server), value of the element (`tItem`) and
+ * lines of the composition (`item-texts`). The name of an item of the composition is clickable: `pick` asks to show
+ * the item in the sheet.
  *
  * Also serves the right column of the Mercenary tab for an aura of its items (`MercenaryAura`, without a tree or a
  * weapon set: the mercenary has only one): "aura given by an item", its type, its only level and its composition.
@@ -27,9 +28,6 @@ const props = withDefaults(
 const emit = defineEmits<{ back: []; pick: [itemId: string] }>()
 
 const SETS = ['I', 'II']
-
-/** what the button of the top says: the summary of the skills, as in Quests; an aura of the mercenary has none */
-const back = computed(() => t('skill' in props.skill ? 'skills.detail.close' : 'quests.summary.back'))
 
 /** identifier of the icon: `skill` for an aura of the mercenary, `icon` otherwise */
 const icon = computed(() => ('skill' in props.skill ? props.skill.skill : props.skill.icon))
@@ -81,7 +79,11 @@ const treeRows = computed(() => {
 
 <template>
   <section class="skill-detail panel">
-    <button type="button" class="small back" @click="emit('back')">{{ back }}</button>
+    <!-- an aura of the mercenary has no summary to go back to: its detail closes -->
+    <button v-if="'skill' in skill" type="button" class="small back" @click="emit('back')">
+      {{ t('skills.detail.close') }}
+    </button>
+    <BackButton v-else @click="emit('back')">{{ t('quests.summary.back') }}</BackButton>
     <div class="skill-title">
       <img v-if="skillIcon(icon)" class="skill-icon" :src="skillIcon(icon)" :alt="skill.name" draggable="false" />
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
@@ -118,7 +120,7 @@ const treeRows = computed(() => {
 </template>
 
 <style scoped>
-/* like the detail of a quest: "← Summary", the enlarged icon next to the name and the tree, then a table of lines under
+/* like the detail of a quest: "Summary", the enlarged icon next to the name and the tree, then a table of lines under
    a thin line; the weapon set shown highlighted like a chosen quest (background, gold line on the left) */
 .back {
   margin-bottom: 10px;

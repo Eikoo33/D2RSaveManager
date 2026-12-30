@@ -1,9 +1,8 @@
 /** @module-tag component */
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { h } from 'vue'
 import type { AuraOption, GameMode, Status } from '../../../api'
-import { auraChoice, chooseOwnAura, switchAura } from '../../../auraChoice'
+import { auraChoice, switchAura } from '../../../auraChoice'
 import { store } from '../../../store'
 import AuraChoice from './AuraChoice.vue'
 
@@ -13,24 +12,6 @@ const HARDCORE: GameMode = { gameKind: 'rotw', hardcore: true }
 /** item that gives an aura, worn in the slot `slot` (null: not worn) */
 const source = (name: string, slot: number | null) => ({ name, itemId: name, slot })
 
-const CONCENTRATION: AuraOption = {
-  key: 'own:113',
-  skillId: 113,
-  name: 'Concentration',
-  origin: 'own',
-  levels: [20, 20],
-  sources: [],
-  levelSources: [],
-}
-const FANATICISM: AuraOption = {
-  key: 'own:122',
-  skillId: 122,
-  name: 'Fanaticism',
-  origin: 'own',
-  levels: [18, 21],
-  sources: [],
-  levelSources: [],
-}
 const HOLY_FIRE: AuraOption = {
   key: 'item:102',
   skillId: 102,
@@ -39,6 +20,8 @@ const HOLY_FIRE: AuraOption = {
   levels: [null, 14],
   sources: [source('Dragon', 12), source('Hand of Justice', 11)],
   levelSources: [],
+  reachesCharacter: true,
+  reachesMercenary: true,
 }
 const MIGHT: AuraOption = {
   key: 'mercenary:98',
@@ -48,6 +31,8 @@ const MIGHT: AuraOption = {
   levels: [22, 22],
   sources: [],
   levelSources: [],
+  reachesCharacter: true,
+  reachesMercenary: true,
 }
 const PRIDE: AuraOption = {
   key: 'mercenaryItem:113',
@@ -57,19 +42,21 @@ const PRIDE: AuraOption = {
   levels: [17, 17],
   sources: [source('Pride', 4)],
   levelSources: [],
+  reachesCharacter: true,
+  reachesMercenary: true,
 }
-const ALL = [CONCENTRATION, FANATICISM, HOLY_FIRE, MIGHT, PRIDE]
+const ALL = [HOLY_FIRE, MIGHT, PRIDE]
 
 const block = (options: AuraOption[], mode = SOFTCORE, characterId = '/Eikar', weaponSet = 1) =>
   mount(AuraChoice, {
     props: { options, mode, characterId, weaponSet, characterName: 'Valhara', mercenaryName: 'Ilzan' },
   })
 type W = ReturnType<typeof block>
-/** choices drawn, a box or a radio button each: the text of its label, `[x]` in front when it is ticked */
-const choices = (w: W, type: 'radio' | 'checkbox') =>
-  w.findAll('label').flatMap((label) => {
-    const input = label.find<HTMLInputElement>(`input[type="${type}"]`)
-    return input.exists() ? [`${input.element.checked ? '[x]' : '[ ]'} ${label.text().replace(/\s+/g, ' ')}`] : []
+/** choices drawn, a box each: the text of its label, `[x]` in front when it is ticked */
+const choices = (w: W) =>
+  w.findAll('label').map((label) => {
+    const { checked } = label.get<HTMLInputElement>('input[type="checkbox"]').element
+    return `${checked ? '[x]' : '[ ]'} ${label.text().replace(/\s+/g, ' ')}`
   })
 /** ticks or unticks the choice whose label starts with `name` */
 const tick = (w: W, name: string, on = true) =>
@@ -91,91 +78,90 @@ describe('choice of the auras that count', () => {
     expect(w.find('*').exists()).toBe(false)
   })
 
-  it('offers one own aura at most, none at first, and every other aura, ticked at first', () => {
+  it('offers a box for every aura, ticked at first', () => {
     const w = block(ALL)
-    expect(w.findAll('legend').map((l) => l.text())).toEqual(['Active aura of the character', 'Other auras'])
-    expect(choices(w, 'radio')).toEqual([
-      '[x] None',
-      '[ ] Concentration · lvl 20 · skill (Valhara)',
-      '[ ] Fanaticism · lvl 18 (weapon set I) · lvl 21 (weapon set II) · skill (Valhara)',
-    ])
-    expect(choices(w, 'checkbox')).toEqual([
-      '[x] Holy Fire · lvl 14 · Dragon (Valhara, left hand, weapon set II), ' +
-        'Hand of Justice (Valhara, right hand, weapon set II)',
+    expect(w.findAll('legend').map((l) => l.text())).toEqual(['Other auras'])
+    expect(choices(w)).toEqual([
+      '[x] Holy Fire · lvl 14 (weapon set II) · Dragon (Valhara, left hand), Hand of Justice (Valhara, right hand)',
       '[x] Might · lvl 22 · mercenary (Ilzan)',
       '[x] Concentration · lvl 17 · Pride (Ilzan, right hand)',
     ])
   })
 
-  it('tells the place of each item, and its weapon set only for a weapon or a shield of the character', () => {
-    const from = (option: AuraOption, slot: number | null) =>
-      choices(block([{ ...option, levels: [5, 5], sources: [source('Dream', slot)] }]), 'checkbox')[0]!.split(' · ')[2]
+  it('tells the place of each item', () => {
+    const from = (option: AuraOption, slot: number | null) => {
+      const dream = { ...option, levels: [5, 5], sources: [source('Dream', slot)] }
+      return choices(block([dream], SOFTCORE, '/Eikar', 0))[0]!.split(' · ')[2]
+    }
     expect(from(HOLY_FIRE, 1)).toBe('Dream (Valhara, head)')
     expect(from(HOLY_FIRE, 3)).toBe('Dream (Valhara, body armor)')
-    expect(from(HOLY_FIRE, 5)).toBe('Dream (Valhara, left hand, weapon set I)')
+    expect(from(HOLY_FIRE, 5)).toBe('Dream (Valhara, left hand)')
     expect(from(HOLY_FIRE, null)).toBe('Dream (Valhara)')
     expect(from(PRIDE, 1)).toBe('Dream (Ilzan, head)')
     expect(from(PRIDE, 5)).toBe('Dream (Ilzan, left hand)')
   })
 
-  it('names two items of the same name apart, and keeps a level per set when they give more in one', () => {
+  it('has the level and the items of the weapon set shown only, naming the set when it changes the level', async () => {
     const dream = { ...HOLY_FIRE, levels: [15, 30], sources: [source('Dream', 1), source('Dream', 12)] }
-    expect(choices(block([dream]), 'checkbox')).toEqual([
-      '[x] Holy Fire · lvl 15 (weapon set I) · lvl 30 (weapon set II) · Dream (Valhara, head), ' +
-        'Dream (Valhara, left hand, weapon set II)',
+    const w = block([dream], SOFTCORE, '/Eikar', 0)
+    expect(choices(w)).toEqual(['[x] Holy Fire · lvl 15 (weapon set I) · Dream (Valhara, head)'])
+    await w.setProps({ weaponSet: 1 })
+    expect(choices(w)).toEqual([
+      '[x] Holy Fire · lvl 30 (weapon set II) · Dream (Valhara, head), Dream (Valhara, left hand)',
     ])
+  })
+
+  it('does not name the set of an aura of the same level with both, whose item can change', async () => {
+    const sources = [source('Dream', 5), source('Dragon', 11)]
+    const w = block([{ ...HOLY_FIRE, levels: [14, 14], sources }], SOFTCORE, '/Eikar', 0)
+    expect(choices(w)).toEqual(['[x] Holy Fire · lvl 14 · Dream (Valhara, left hand)'])
+    await w.setProps({ weaponSet: 1 })
+    expect(choices(w)).toEqual(['[x] Holy Fire · lvl 14 · Dragon (Valhara, right hand)'])
+  })
+
+  it('names the items of the mercenary with both sets: it has a single one', async () => {
+    const w = block([PRIDE])
+    expect(choices(w)).toEqual(['[x] Concentration · lvl 17 · Pride (Ilzan, right hand)'])
   })
 
   it('does not name the items that only raise the level', () => {
     const levelSources = [source('Harlequin Crest', 1)]
-    const w = block([
-      { ...CONCENTRATION, levelSources },
-      { ...MIGHT, levelSources },
-    ])
+    const w = block([{ ...MIGHT, levelSources }])
     expect(w.text()).not.toContain('Harlequin Crest')
   })
 
   it('shows in blue the level of an aura given by an item, and only this one', () => {
     const levels = block(ALL).findAll('.level')
     expect(levels.map((l) => `${l.text()}${l.classes('from-item') ? ' blue' : ''}`)).toEqual([
-      'lvl 20',
-      'lvl 18 (weapon set I) · lvl 21 (weapon set II)',
-      'lvl 14 blue',
-      'lvl 22',
-      'lvl 17 blue',
+      'lvl\u00a014 (weapon set II) blue',
+      'lvl\u00a022',
+      'lvl\u00a017 blue',
     ])
   })
 
-  it('shows the choice remembered for the character, and an own aura that is gone as none', () => {
-    chooseOwnAura(SOFTCORE, '/Eikar', 'own:113')
+  it('shows the choice remembered for the character', () => {
     switchAura(SOFTCORE, '/Eikar', 'mercenary:98', false)
-    const ticked = (w: W) => w.findAll<HTMLInputElement>('input').map((i) => i.element.checked)
-    expect(ticked(block(ALL))).toEqual([false, true, false, true, false, true])
-    expect(ticked(block([FANATICISM, MIGHT]))).toEqual([true, false, false])
+    expect(choices(block(ALL)).map((c) => c.slice(0, 7))).toEqual(['[x] Hol', '[ ] Mig', '[x] Con'])
   })
 
   it('remembers each choice for the character, in its game mode', async () => {
     const w = block(ALL)
-    await tick(w, 'Fanaticism')
     await tick(w, 'Might', false)
-    expect(auraChoice(SOFTCORE, '/Eikar')).toEqual({ own: 'own:122', off: ['mercenary:98'] })
-    expect(choices(w, 'radio').map((c) => c.slice(0, 7))).toEqual(['[ ] Non', '[ ] Con', '[x] Fan'])
-    expect(choices(w, 'checkbox').map((c) => c.slice(0, 7))).toEqual(['[x] Hol', '[ ] Mig', '[x] Con'])
-    await tick(w, 'None')
+    expect(auraChoice(SOFTCORE, '/Eikar')).toEqual({ off: ['mercenary:98'] })
+    expect(choices(w).map((c) => c.slice(0, 7))).toEqual(['[x] Hol', '[ ] Mig', '[x] Con'])
     await tick(w, 'Might')
-    expect(auraChoice(SOFTCORE, '/Eikar')).toEqual({ own: null, off: [] })
-    expect(auraChoice(HARDCORE, '/Eikar')).toEqual({ own: null, off: [] })
+    expect(auraChoice(SOFTCORE, '/Eikar')).toEqual({ off: [] })
+    expect(auraChoice(HARDCORE, '/Eikar')).toEqual({ off: [] })
   })
 
   it('gives the auras that count at first, then after each change only', async () => {
-    const w = block([CONCENTRATION, MIGHT])
-    expect(emitted(w)).toEqual(['mercenary:98'])
-    await tick(w, 'Concentration')
+    const w = block([HOLY_FIRE, MIGHT])
+    expect(emitted(w)).toEqual(['item:102,mercenary:98'])
     await tick(w, 'Might', false)
-    await tick(w, 'None')
-    expect(emitted(w)).toEqual(['mercenary:98', 'mercenary:98,own:113', 'own:113', ''])
-    await w.setProps({ options: [{ ...CONCENTRATION }, { ...MIGHT }] })
-    expect(emitted(w)).toHaveLength(4)
+    await tick(w, 'Holy Fire', false)
+    expect(emitted(w)).toEqual(['item:102,mercenary:98', 'item:102', ''])
+    await w.setProps({ options: [{ ...HOLY_FIRE }, { ...MIGHT }] })
+    expect(emitted(w)).toHaveLength(3)
   })
 
   it('gives an empty text at first when no aura is offered', () => {
@@ -183,116 +169,97 @@ describe('choice of the auras that count', () => {
   })
 
   it('reads the choice again when the character, the mode or the auras offered change', async () => {
-    chooseOwnAura(SOFTCORE, '/Valhara', 'own:113')
-    chooseOwnAura(HARDCORE, '/Valhara', 'own:122')
-    const w = block(ALL.slice(0, 2))
+    switchAura(SOFTCORE, '/Valhara', 'item:102', false)
+    switchAura(HARDCORE, '/Valhara', 'mercenary:98', false)
+    const w = block([HOLY_FIRE, MIGHT])
     await w.setProps({ characterId: '/Valhara' })
     await w.setProps({ mode: HARDCORE })
-    expect(emitted(w)).toEqual(['', 'own:113', 'own:122'])
-    expect(choices(w, 'radio')[2]).toMatch(/^\[x\] Fanaticism/)
+    expect(emitted(w)).toEqual(['item:102,mercenary:98', 'mercenary:98', 'item:102'])
+    expect(choices(w)[1]).toMatch(/^\[ \] Might/)
     // written by another part of the page
-    chooseOwnAura(HARDCORE, '/Valhara', 'own:113')
-    await w.setProps({ options: [CONCENTRATION, FANATICISM, MIGHT] })
-    expect(emitted(w).at(-1)).toBe('mercenary:98,own:113')
-  })
-
-  it('has a part only for the auras offered, and keeps the choices of two blocks apart', () => {
-    const own = block([CONCENTRATION])
-    const others = block([MIGHT])
-    expect(own.findAll('legend').map((l) => l.text())).toEqual(['Active aura of the character'])
-    expect(others.findAll('legend').map((l) => l.text())).toEqual(['Other auras'])
-    const app = mount({ render: () => [0, 1].map(() => h(AuraChoice, { ...own.props() })) })
-    const names = app.findAll('input[type="radio"]').map((i) => i.attributes('name'))
-    expect([names[0] === names[1], names[1] === names[2]]).toEqual([true, false])
+    switchAura(HARDCORE, '/Valhara', 'item:102', false)
+    await w.setProps({ options: ALL })
+    expect(emitted(w).at(-1)).toBe('mercenaryItem:113')
   })
 
   describe('aura of an item that only one weapon set gives', () => {
-    const shown = (weaponSet: number, options = ALL) => block(options, SOFTCORE, '/Eikar', weaponSet)
-    /** labels greyed: their name, then their tooltip */
-    const greyed = (w: W) =>
-      w
-        .findAll('label.away')
-        .map((label) => [
-          label.get('span').text().split(' ·')[0],
-          label.attributes('title'),
-          label.get('input').element.disabled,
-        ])
-    const disabled = (w: W) => w.findAll('input').filter((i) => i.element.disabled)
-
-    it('is greyed and cannot be clicked while the sheet shows the other set', async () => {
-      const w = shown(0)
-      expect(greyed(w)).toEqual([
-        ['Holy Fire', 'This aura comes from weapon set II. Show this set to choose it.', true],
-      ])
-      expect(disabled(w)).toHaveLength(1)
-      await w.setProps({ weaponSet: 1 })
-      expect(greyed(w)).toEqual([])
-      expect(disabled(w)).toHaveLength(0)
-      expect(w.findAll('label[title]')).toHaveLength(0)
-      await w.setProps({ options: [{ ...HOLY_FIRE, levels: [14, null] }] })
-      expect(greyed(w)[0]![1]).toBe('This aura comes from weapon set I. Show this set to choose it.')
-    })
-
-    it('stays a normal choice when the set shown gives it too, at another level', () => {
-      expect(greyed(shown(0, [{ ...HOLY_FIRE, levels: [3, 14] }]))).toEqual([])
-    })
-
-    it('keeps its tick, remembered, from one set to the other, without asking for the values again', async () => {
-      const w = shown(1)
+    it('is drawn with this set only, and keeps its state, without asking for the values again', async () => {
+      const w = block(ALL)
+      const names = () => choices(w).map((c) => c.slice(0, 7))
       await tick(w, 'Holy Fire', false)
       const asked = emitted(w).length
       await w.setProps({ weaponSet: 0 })
-      expect(choices(w, 'checkbox')[0]).toMatch(/^\[ \] Holy Fire/)
+      expect(names()).toEqual(['[x] Mig', '[x] Con'])
       await w.setProps({ weaponSet: 1 })
-      expect(choices(w, 'checkbox')[0]).toMatch(/^\[ \] Holy Fire/)
+      expect(names()).toEqual(['[ ] Hol', '[x] Mig', '[x] Con'])
       expect(emitted(w)).toHaveLength(asked)
       expect(auraChoice(SOFTCORE, '/Eikar').off).toEqual(['item:102'])
     })
 
-    it('says why in French', () => {
-      store.status = { language: 'fr' } as Status
-      expect(greyed(shown(0))[0]![1]).toBe(
-        "Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir.",
-      )
+    it('stays among those that count when another one is ticked with the other set', async () => {
+      const w = block(ALL, SOFTCORE, '/Eikar', 0)
+      await tick(w, 'Might', false)
+      expect(emitted(w).at(-1)).toBe('item:102,mercenaryItem:113')
+    })
+
+    it('leaves the other set without a block when it is the only one', () => {
+      expect(block([HOLY_FIRE], SOFTCORE, '/Eikar', 0).find('*').exists()).toBe(false)
+    })
+  })
+
+  describe('aura without an effect in a tab', () => {
+    const HOLY_SHOCK = { ...HOLY_FIRE, key: 'item:118', name: 'Holy Shock', reachesMercenary: false }
+    const HOLY_FREEZE = { ...MIGHT, key: 'mercenary:114', name: 'Holy Freeze', reachesCharacter: false }
+    const OPTIONS = [HOLY_SHOCK, HOLY_FREEZE, PRIDE]
+    const names = (w: W) => choices(w).map((c) => c.split(' ·')[0])
+    const inTab = async (mercenary: boolean, options = OPTIONS) => {
+      const w = block(options)
+      await w.setProps({ mercenary })
+      return w
+    }
+
+    it('is not drawn there: each tab has the auras that reach its wearer', async () => {
+      expect(names(await inTab(false))).toEqual(['[x] Holy Shock', '[x] Concentration'])
+      expect(names(await inTab(true))).toEqual(['[x] Holy Freeze', '[x] Concentration'])
+    })
+
+    it('keeps its state when another one is ticked there, and stays among those that count', async () => {
+      switchAura(SOFTCORE, '/Eikar', 'mercenary:114', false)
+      const w = await inTab(false)
+      expect(emitted(w)).toEqual(['item:118,mercenaryItem:113'])
+      await tick(w, 'Concentration', false)
+      expect(emitted(w).at(-1)).toBe('item:118')
+      expect(names(await inTab(true))).toEqual(['[ ] Holy Freeze', '[ ] Concentration'])
+      expect(emitted(await inTab(true))).toEqual(['item:118'])
+    })
+
+    it('leaves the tab without a block when it is the only one, its choice still told', async () => {
+      const w = await inTab(true, [HOLY_SHOCK])
+      expect(w.find('*').exists()).toBe(false)
+      expect(emitted(w)).toEqual(['item:118'])
     })
   })
 
   it('writes its words in the language of the interface, and the names as received', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = block(ALL)
-    expect(w.findAll('legend').map((l) => l.text())).toEqual(['Aura active du personnage', 'Autres auras'])
-    expect(choices(w, 'radio')[0]).toBe('[x] Aucune')
-    expect(choices(w, 'radio')[2]).toBe(
-      "[ ] Fanaticism · niv. 18 (jeu d'armes I) · niv. 21 (jeu d'armes II) · compétence (Valhara)",
-    )
-    expect(choices(w, 'checkbox')).toEqual([
-      "[x] Holy Fire · niv. 14 · Dragon (Valhara, main gauche, jeu d'armes II), " +
-        "Hand of Justice (Valhara, main droite, jeu d'armes II)",
+    expect(w.findAll('legend').map((l) => l.text())).toEqual(['Autres auras'])
+    expect(choices(w)).toEqual([
+      "[x] Holy Fire · niv. 14 (jeu d'armes II) · Dragon (Valhara, main gauche), " +
+        'Hand of Justice (Valhara, main droite)',
       '[x] Might · niv. 22 · mercenaire (Ilzan)',
       '[x] Concentration · niv. 17 · Pride (Ilzan, main droite)',
     ])
   })
 
-  it('keeps the names as received, in the language of the items, and "None" in the language of the interface', () => {
+  it('keeps the names as received, in the language of the items', () => {
     const texts = () => {
-      const w = block([{ ...CONCENTRATION, name: 'As received' }, MIGHT])
-      return [...w.findAll('legend').map((l) => l.text()), ...choices(w, 'radio'), ...choices(w, 'checkbox')]
+      const w = block([{ ...MIGHT, name: 'As received' }])
+      return [...w.findAll('legend').map((l) => l.text()), ...choices(w)]
     }
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
-    expect(texts()).toEqual([
-      'Aura active du personnage',
-      'Autres auras',
-      '[x] Aucune',
-      '[ ] As received · niv. 20 · compétence (Valhara)',
-      '[x] Might · niv. 22 · mercenaire (Ilzan)',
-    ])
+    expect(texts()).toEqual(['Autres auras', '[x] As received · niv. 22 · mercenaire (Ilzan)'])
     store.status = { language: 'en', itemLanguage: 'fr' } as Status
-    expect(texts()).toEqual([
-      'Active aura of the character',
-      'Other auras',
-      '[x] None',
-      '[ ] As received · lvl 20 · skill (Valhara)',
-      '[x] Might · lvl 22 · mercenary (Ilzan)',
-    ])
+    expect(texts()).toEqual(['Other auras', '[x] As received · lvl 22 · mercenary (Ilzan)'])
   })
 })

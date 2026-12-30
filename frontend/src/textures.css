@@ -3,7 +3,7 @@
    - The files of assets/textures are twice as fine as the size they are drawn at: they stay sharp when the page grows
      by 1.45 (--z). A tile has a size in px, that never follows the window.
    - A veil over a tile only darkens it: no text loses contrast.
-   - Two kinds of surface stay flat: what holds texts too dark for a texture (panels, filters, choices) and what opens
+   - Two kinds of surface stay flat: what holds texts too dark for a texture (filters, choices) and what opens
      over the page (menus, messages, the content and the foot of a dialog: only its title has the band of a window).
    - #app in a selector makes the rule win over the scoped ones of the components, as in style.css */
 :root {
@@ -69,6 +69,56 @@
   background: rgba(0, 0, 0, 0.45);
 }
 
+/* block of the character sheet: no box. It opens with a gold strip on its top edge. Its dark veil gets lighter towards
+   the bottom, where the stone of the window shows. Both start at the very edge, over the transparent border */
+.panel {
+  background:
+    url('./assets/textures/gold-trim.webp') left top / 128px 3px repeat-x,
+    linear-gradient(
+      color-mix(in srgb, var(--well) 82%, transparent),
+      color-mix(in srgb, var(--well) 62%, transparent) 70%,
+      color-mix(in srgb, var(--well) 34%, transparent)
+    );
+  background-origin: border-box;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.9);
+}
+/* a block inside a block: a darker plate in its thin border, never a second strip */
+.panel .panel {
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow: none;
+}
+
+/* card and row of a character: worn metal, darker towards the right. Its lightest end keeps the names of every class
+   readable (guard test in style.test.ts). Ticked or open, they stay flat. In the lists of
+   the Characters tab, the neighbours start at other places of the tile */
+#app :is(.character-card, .character-row):not(.selected, .open) {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.42)),
+    var(--panel-2) url('./assets/textures/metal-worn.webp') 0 0 / 512px 512px;
+}
+#app :is(.character-card, .character-row):not(.selected, .open):nth-child(2n) {
+  background-position:
+    0 0,
+    -210px -140px;
+}
+#app :is(.character-card, .character-row):not(.selected, .open):nth-child(3n) {
+  background-position:
+    0 0,
+    -90px -300px;
+}
+
+/* item of the Transfer tab (buffer, favourites, "Move to…"): the stone of the buttons under a dark veil. Its lightest
+   end keeps the names of every quality readable (guard test in style.test.ts). The item shown and a
+   ticked favourite stay flat, under their gold */
+#app .tile-grid > li:not(.shown, .picked),
+#app .item-frame,
+#app .favourites-view .entries > li:not(.shown, .picked),
+#app .spare-view .entry:not(.shown) {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.72)),
+    var(--panel-2) url('./assets/textures/stone-button.webp') 0 0 / 256px 256px;
+}
+
 /* title band of a window or of a dialog: a row of embossed ornaments, as high as the band, closed by a gold strip
    between two dark lines. The strip takes the place of the gold border: the height does not change */
 .window > :is(.window-title, .title-strip),
@@ -87,17 +137,16 @@
     0 1px 2px var(--black),
     0 0 6px var(--black);
 }
-/* title band of a card block: the same ornaments, over its own thin gold line */
-.card-band {
+/* headers of an item card, its first band included: a plate of worn metal, light on its top edge, closed by a gold
+   strip. This rule only paints */
+.card-band,
+.description > .where {
   background:
-    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0) 82%, rgba(0, 0, 0, 0.55)),
-    var(--bg) url('./assets/textures/band-ornament.webp') center / auto 100% repeat-x;
-  box-shadow:
-    inset 0 1px 0 var(--black),
-    inset 0 -1px 0 var(--black);
-  text-shadow:
-    0 1px 2px var(--black),
-    0 0 6px var(--black);
+    url('./assets/textures/gold-trim.webp') left bottom / 128px 2px repeat-x,
+    linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5)),
+    var(--panel-2) url('./assets/textures/metal-worn.webp') 0 0 / 512px 512px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 22%, transparent);
+  text-shadow: 0 1px 2px var(--black);
 }
 
 /* button: a plate of lighter stone in a dark groove. The ones listed stay flat: tabs, icons, links, rows and items; the
@@ -239,7 +288,12 @@
   pointer-events: none;
 }
 #app .overlay-pair .card-band {
+  border-bottom: 1px solid var(--gold-deep);
+}
+#app .overlay-pair :is(.card-band, .description > .where) {
   background: none;
+  box-shadow: none;
+  text-shadow: inherit;
 }
 /* its texts stay readable over a bright scene */
 .overlay-surface,

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { api, API_ERROR_CODES, ApiError, EXPORT_FORMATS, instantMs } from './api'
-import type { ApiInstant, ExportFormat, Status } from './api'
+import type { ApiInstant, ChanceRoll, ExportFormat, PassiveChance, Status } from './api'
 import { store } from './store'
 // the contract of the API, read as text (Vite resolves the path from this file)
 import contract from '../../doc/technical/openapi.yaml?raw'
@@ -140,9 +140,16 @@ describe('routes', { tags: ['unit'] }, () => {
     ],
     [
       'backupCharacter (auras chosen)',
-      () => api.backupCharacter('20261216-ROTW', '', 'Azula', 'own:98'),
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', { auras: 'mercenary:98' }),
       'GET',
-      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&auras=own%3A98',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&auras=mercenary%3A98',
+      undefined,
+    ],
+    [
+      'backupCharacter (skills chosen)',
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', { rightSkill1: 98 }),
+      'GET',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&rightSkill1=98',
       undefined,
     ],
     [
@@ -188,16 +195,71 @@ describe('routes', { tags: ['unit'] }, () => {
     ],
     [
       'character (auras chosen)',
-      () => api.character('', 'Azula', 'item:122,own:98'),
+      () => api.character('', 'Azula', { auras: 'item:122,mercenary:98' }),
       'GET',
-      '/api/character?folder=&name=Azula&auras=item%3A122%2Cown%3A98',
+      '/api/character?folder=&name=Azula&auras=item%3A122%2Cmercenary%3A98',
       undefined,
     ],
     [
       'character (no aura counts)',
-      () => api.character('', 'Azula', ''),
+      () => api.character('', 'Azula', { auras: '' }),
       'GET',
       '/api/character?folder=&name=Azula&auras=',
+      undefined,
+    ],
+    [
+      'character (skills of the buttons chosen, Attack included)',
+      () =>
+        api.character('', 'Azula', {
+          leftSkill1: 0,
+          rightSkill1: 98,
+          leftSkill2: 97,
+          rightSkill2: 113,
+        }),
+      'GET',
+      '/api/character?folder=&name=Azula&leftSkill1=0&rightSkill1=98&leftSkill2=97&rightSkill2=113',
+      undefined,
+    ],
+    [
+      'character (active skills chosen)',
+      () => api.character('', 'Azula', { timedSkills: '149,138' }),
+      'GET',
+      '/api/character?folder=&name=Azula&timedSkills=149%2C138',
+      undefined,
+    ],
+    [
+      'character (skills that the items of the mercenary cast chosen)',
+      () => api.character('', 'Azula', { mercenaryTimedSkills: '267i,278i' }),
+      'GET',
+      '/api/character?folder=&name=Azula&mercenaryTimedSkills=267i%2C278i',
+      undefined,
+    ],
+    [
+      'character (skill of the mercenary chosen)',
+      () => api.character('', 'Azula', { mercenarySkill: 47 }),
+      'GET',
+      '/api/character?folder=&name=Azula&mercenarySkill=47',
+      undefined,
+    ],
+    [
+      'character (weapons in hand exchanged)',
+      () => api.character('', 'Azula', { exchangedHands1: true, exchangedHands2: true }),
+      'GET',
+      '/api/character?folder=&name=Azula&exchangedHands1=true&exchangedHands2=true',
+      undefined,
+    ],
+    [
+      'backupCharacter (weapons in hand exchanged)',
+      () => api.backupCharacter('20261216-ROTW', '', 'Azula', { exchangedHands2: true }),
+      'GET',
+      '/api/backup/copies/20261216-ROTW/character?folder=&name=Azula&exchangedHands2=true',
+      undefined,
+    ],
+    [
+      'character (what is not chosen is not sent)',
+      () => api.character('', 'Azula', { auras: undefined, leftSkill1: undefined }),
+      'GET',
+      '/api/character?folder=&name=Azula',
       undefined,
     ],
     [
@@ -330,10 +392,10 @@ describe('routes', { tags: ['unit'] }, () => {
     ],
     [
       'favouritesToBuffer',
-      () => api.favouritesToBuffer('Build #1'),
+      () => api.favouritesToBuffer('Build #1', ['1a2b3c4d', '0badc0de']),
       'POST',
       '/api/favourites/Build%20%231/buffer',
-      undefined,
+      { entryIds: ['1a2b3c4d', '0badc0de'] },
     ],
     ['collection', () => api.collection(), 'GET', '/api/collection', undefined],
     ['global collection', () => api.collection({ which: 'global' }), 'GET', '/api/collection', undefined],
@@ -474,14 +536,41 @@ describe('dates of the backend', { tags: ['unit'] }, () => {
  * each code is a line `        - CODE` of its enum, the block ends at the next line indented by 4 spaces at most
  */
 function contractErrorCodes(): string[] {
-  const lines = contract.split(/\r?\n/)
-  const start = lines.indexOf('    ErrorCode:')
-  expect(start, 'ErrorCode schema not found in openapi.yaml').toBeGreaterThanOrEqual(0)
-  const end = lines.findIndex((line, i) => i > start && /^ {0,4}\S/.test(line))
-  const codes = lines.slice(start + 1, end).flatMap((line) => /^ {8}- ([A-Z_]+)/.exec(line)?.[1] ?? [])
+  const codes = contractSchema('ErrorCode').flatMap((line) => /^ {8}- ([A-Z_]+)/.exec(line)?.[1] ?? [])
   expect(codes, 'no code in the ErrorCode schema of openapi.yaml').not.toHaveLength(0)
   return codes
 }
+
+/** lines of a schema of the contract, from its name to the next schema */
+function contractSchema(name: string): string[] {
+  const lines = contract.split(/\r?\n/)
+  const start = lines.indexOf(`    ${name}:`)
+  expect(start, `${name} schema not found in openapi.yaml`).toBeGreaterThanOrEqual(0)
+  const end = lines.findIndex((line, i) => i > start && /^ {0,4}\S/.test(line))
+  return lines.slice(start + 1, end)
+}
+/** names of the bracketed list that follows `key`, in a schema */
+const contractNames = (schema: string, key: string) =>
+  contractSchema(schema)
+    .flatMap((line) => new RegExp(`^ +${key}: \\[(.+)\\]$`).exec(line)?.[1].split(', ') ?? [])
+    .sort()
+
+describe('chances of the passive skills', { tags: ['integration'] }, () => {
+  it('the front end knows exactly the fields and the kinds of the contract openapi.yaml', () => {
+    // vue-tsc checks that these lists hold every field and every kind of the types
+    // `weapon` is optional, so it is not in the required fields of the contract
+    const chance: Record<Exclude<keyof PassiveChance, 'weapon'>, true> = { kind: true, value: true, text: true, rolls: true }
+    const roll: Record<keyof ChanceRoll, true> = { chance: true, value: true, sources: true }
+    const kinds: Record<PassiveChance['kind'], true> = {
+      criticalStrike: true,
+      thrownCriticalStrike: true,
+      pierce: true,
+    }
+    expect(Object.keys(chance).sort()).toEqual(contractNames('PassiveChance', 'required'))
+    expect(Object.keys(roll).sort()).toEqual(contractNames('ChanceRoll', 'required'))
+    expect(Object.keys(kinds).sort()).toEqual(contractNames('PassiveChance', 'enum'))
+  })
+})
 
 describe('error codes', { tags: ['integration'] }, () => {
   it('the front end knows exactly the codes of the contract openapi.yaml', () => {

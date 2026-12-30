@@ -5,27 +5,28 @@
 
 use d2r_save::character::Character;
 
-use super::advanced::{AdvancedLine, advanced_lines};
+use super::advanced::{AdvancedLine, advanced_lines, speed_lines};
 use super::attack::{character_rating, mercenary_rating};
-use super::auras::{
-    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
+use super::auras::AuraChoice;
+use super::damage::{
+    Damage, held_weapons, in_whole_points, mercenary_damage_with, sheet_totals,
+    sheet_totals_of_the_mercenary, weapon_damage,
 };
-use super::damage::{Damage, held_weapons, mercenary_damage_with, weapon_damage};
 use super::defense::{character_defense, mercenary_defense};
-use super::passives::{passive_bonuses, weapon_mastery};
-use super::skills::{CharacterSkills, character_skills, mercenary_skill};
-use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, closed, mercenary_base};
+use super::passives::passive_bonuses;
+use super::shares::shared_lines;
+use super::skill_bonuses::SkillBonuses;
+use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, detail, mercenary_base};
 use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{
     StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
 };
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The advanced statistics of the mana and of the stamina: the sheet of a mercenary has neither, so
 /// Vigor and Meditation give it no line.
-const NOT_FOR_A_MERCENARY: [&str; 2] = ["staminarecoverybonus", "manarecoverybonus"];
+pub(super) const NOT_FOR_A_MERCENARY: [&str; 2] = ["staminarecoverybonus", "manarecoverybonus"];
 
 /// The values of a character, or of its mercenary, that its passive skills and the auras switched
 /// on change, with its items: for a character, those of a weapon set. A value that no skill
@@ -37,6 +38,10 @@ pub struct WithSkills {
     pub resistances: Elements<Option<[ValueWithSkills; 3]>>,
     /// The maximum resistances.
     pub max_resistances: Elements<Option<ValueWithSkills>>,
+    /// The maximum life.
+    pub life: Option<ValueWithSkills>,
+    /// The maximum mana, `None` for a mercenary.
+    pub mana: Option<ValueWithSkills>,
     /// The maximum stamina.
     pub stamina: Option<ValueWithSkills>,
     /// The defense.
@@ -47,7 +52,7 @@ pub struct WithSkills {
     /// hand, which has the damages of each weapon ([`two_weapons`](super::two_weapons)).
     pub damage: Option<Vec<Damage>>,
     /// The lines of the advanced statistics that the skills change or add, in the order of the
-    /// game.
+    /// game, then the speeds that they give.
     pub advanced: Vec<AdvancedLine>,
 }
 
@@ -70,42 +75,44 @@ pub fn character_with_skills(
     choice: &AuraChoice,
     language: Language,
 ) -> Option<WithSkills> {
-    let skills = SkillsAndClasses::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
     let tables = CodecTables::game(kind);
-    let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
-    let mut passives = passive_bonuses(tables, skills, &levels);
-    passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
-    let skills_and_auras = [&passives[..], &auras].concat();
+    let skills = SkillBonuses::of(kind, character, weapon_set, choice);
+    let skills_and_auras = skills.without_weapon();
     let totals = character_detailed_totals(kind, character, weapon_set);
-    let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
+    let on_the_sheet = sheet_totals(kind, character, weapon_set);
+    let bonuses = Bonuses::from(on_the_sheet).and_skills(&skills_and_auras);
     // with a weapon in each hand, each weapon has its own mastery and damages (`two_weapons`)
     let (weapon, has_one_damage) = match held_weapons(kind, character, weapon_set) {
         [Some(_), Some(_)] => (None, false),
         [right, left] => (right.or(left), true),
     };
-    let mastery = weapon
-        .as_ref()
-        .map(|weapon| weapon_mastery(tables, skills, &levels, &weapon.base.type_code))
-        .unwrap_or_default();
-    let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
-    let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&ratings);
+    let on_hits = skills.with(weapon.as_ref());
+    let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&on_hits.attack_rating);
     let rating = character_rating(kind, character, &rating_bonuses);
-    let hits = [passives, mastery.damage, auras].concat();
-    let damage_with = |skills| weapon_damage(kind, character, weapon.as_ref(), &totals, skills);
+    let damage_with = |skills| {
+        in_whole_points(weapon_damage(
+            kind,
+            character,
+            weapon.as_ref(),
+            &totals,
+            skills,
+        ))
+    };
     let damage = has_one_damage
-        .then(|| damage_with(&hits))
+        .then(|| damage_with(&on_hits.damage))
         .filter(|damage| *damage != damage_with(&[]));
     let base = character_base(kind, character);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = character_defense(kind, character, weapon_set, dexterity);
+    let mut advanced = advanced_lines(kind, &bonuses, language);
+    advanced.extend(speed_lines(tables, &skills_and_auras, language));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,
         raised_defense(tables, defense.detail, &skills_and_auras),
         rating.detail,
         damage,
-        advanced_lines(kind, &bonuses, language),
+        advanced,
     )
 }
 
@@ -124,6 +131,8 @@ fn changed_values(
 ) -> Option<WithSkills> {
     let values = WithSkills {
         max_resistances: breakdown.max_resistances.map(ValueWithSkills::changed),
+        life: ValueWithSkills::changed(breakdown.life),
+        mana: breakdown.mana.and_then(ValueWithSkills::changed),
         stamina: breakdown.stamina.and_then(ValueWithSkills::changed),
         defense: ValueWithSkills::changed(defense),
         resistances: breakdown
@@ -153,38 +162,36 @@ pub fn mercenary_with_skills(
 ) -> Option<WithSkills> {
     let tables = CodecTables::game(kind);
     let (mercenary, base) = mercenary_base(kind, character)?;
-    let available = available_mercenary_auras(kind, character, weapon_set);
-    let auras = aura_bonuses(&available, choice);
-    let skills = SkillsAndClasses::game(kind);
-    let levels = CharacterSkills {
-        class: mercenary_skill(kind, skills, character)
-            .into_iter()
-            .collect(),
-        ..CharacterSkills::default()
-    };
-    let passives = passive_bonuses(tables, skills, &levels);
-    let skills_and_auras = [&passives[..], &auras].concat();
+    let skills = SkillBonuses::of_the_mercenary(kind, character, weapon_set, choice);
+    let active = skills.active();
+    let passives = passive_bonuses(tables, skills.skills, &skills.levels);
+    let skills_and_auras = [&passives[..], active].concat();
     let totals = mercenary_items_detailed_totals(kind, character, mercenary);
-    let bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
+    let on_the_sheet = sheet_totals_of_the_mercenary(kind, character, mercenary);
+    let bonuses = Bonuses::from(on_the_sheet).and_skills(&skills_and_auras);
+    let rating_bonuses = Bonuses::from(totals.clone()).and_skills(&skills_and_auras);
     let dexterity = base.with(tables, &bonuses.total).dexterity;
     let defense = mercenary_defense(kind, character, base.dexterity, dexterity)?;
-    let damage_with = |auras| mercenary_damage_with(kind, character, mercenary, auras);
-    let damage = damage_with(&auras).filter(|damage| Some(damage) != damage_with(&[]).as_ref());
+    let damage_with = |skills| mercenary_damage_with(kind, character, mercenary, skills);
+    let damage = damage_with(active).filter(|damage| Some(damage) != damage_with(&[]).as_ref());
     let mut advanced = advanced_lines(kind, &bonuses, language);
     advanced.retain(|line| !NOT_FOR_A_MERCENARY.contains(&line.stat));
+    advanced.extend(speed_lines(tables, &skills_and_auras, language));
     changed_values(
         base.breakdown(tables, &bonuses),
         base.breakdown(tables, &totals.into()).resistances,
         raised_defense(tables, defense.detail, &skills_and_auras),
-        mercenary_rating(kind, mercenary, &bonuses).detail,
+        mercenary_rating(kind, mercenary, &rating_bonuses).detail,
         damage,
         advanced,
     )
 }
 
-/// The parts `detail` of a defense, then what each of the `skills`, passive ones and auras, adds
-/// to it: its percent (`skill_armor_percent`, read in `tables`) of the whole defense, the
-/// dexterity and the flat defense of the items included. The percents add up, rounded down once.
+/// The parts `defense` of a defense, then what each of the `skills` (passive ones, auras, skills
+/// with a duration) adds to it: its percent (`skill_armor_percent`, read in `tables`) of the whole
+/// defense, the dexterity and the flat defense of the items included. The percents add up, rounded
+/// down once. A skill that replaces the defense comes last: Berserk (`armor_override_percent`, a
+/// percent of everything before it) takes it to 0.
 ///
 /// Verified in the game: Picsou, of defense 197 with his items, has 354 with Iron Skin at
 /// 80 %. A barbarian mercenary of level 91 has 4555 without any item, 6513 with an armour of
@@ -193,20 +200,23 @@ pub fn mercenary_with_skills(
 /// percents of Iron Skin and of Defiance add up is a choice, to check in the game.
 fn raised_defense(
     tables: &CodecTables,
-    mut detail: Detail,
+    mut defense: Detail,
     skills: &[(Source, StatTotals)],
 ) -> Detail {
-    let id = tables
-        .stat_id("skill_armor_percent")
-        .expect("a stat of the game");
-    let whole: i64 = detail.iter().map(|part| part.value).sum();
-    let raised_by = |percent: i64| (whole * percent).div_euclid(100);
-    let percents = skills.iter().map(|(_, totals)| totals.get(id));
+    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+    let (percent, replaced) = (id("skill_armor_percent"), id("armor_override_percent"));
+    let sum = |defense: &Detail| -> i64 { defense.iter().map(|part| part.value).sum() };
+    let whole = sum(&defense);
     let lines = skills
         .iter()
-        .map(|(source, totals)| (source.clone(), raised_by(totals.get(id))));
-    detail.extend(closed(lines.collect(), raised_by(percents.sum())));
-    detail
+        .map(|(source, totals)| (source.clone(), whole * totals.get(percent)));
+    defense.extend(detail(shared_lines(lines.collect(), 100)));
+    let whole = sum(&defense);
+    let lines = skills
+        .iter()
+        .map(|(source, totals)| (source.clone(), whole * totals.get(replaced) / 100));
+    defense.extend(detail(lines.collect()));
+    defense
 }
 
 impl ValueWithSkills {
@@ -216,7 +226,7 @@ impl ValueWithSkills {
     }
 
     /// The value of parts `detail`.
-    fn of(detail: Detail) -> ValueWithSkills {
+    pub(super) fn of(detail: Detail) -> ValueWithSkills {
         ValueWithSkills {
             value: detail.iter().map(|part| part.value).sum(),
             detail,
@@ -235,13 +245,16 @@ mod tests {
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
-    use super::{AuraChoice, ValueWithSkills, WithSkills, character_with_skills};
+    use super::{
+        AuraChoice, ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
+    };
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};
-    use crate::statistics::{Elements, Source};
+    use crate::statistics::timed_skills::TimedSkillId;
+    use crate::statistics::{Contribution, Elements, Source};
 
     /// Identifiers of passive skills (`skills.txt`).
     const PENETRATE: i32 = 23;
@@ -265,11 +278,18 @@ mod tests {
     const LIGHTNING_MASTERY: i32 = 63;
     const COLD_MASTERY: i32 = 65;
 
-    /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `maxstamina`,
+    /// Identifiers of statistics (`itemstatcost.txt`): `vitality`, `tohit`, `item_skillonhit`, `manarecoverybonus`,
+    /// `item_allskills`, `lifedrainmindam`, `item_nonclassskill`, `maxstamina`,
     /// `item_armor_percent`, `item_maxdamage_percent`, `item_mindamage_percent`, `armorclass`, `fireresist`, `firemindam`, `firemaxdam`,
     /// `lightmindam`, `lightmaxdam`, `coldmindam`, `coldmaxdam`, `item_levelreq`, `item_tohit_percent`, `passive_fire_mastery`
     /// and `passive_ltng_mastery`.
     const VITALITY: i32 = 3;
+    const ATTACK_RATING: i32 = 19;
+    const CAST_ON_HIT: i32 = 198;
+    const MANA_REGENERATION: i32 = 27;
+    const ALL_SKILLS: i32 = 127;
+    const LIFE_STOLEN: i32 = 60;
+    const ANY_CLASS_SKILL: i32 = 97;
     const STAMINA: i32 = 11;
     const ENHANCED_DEFENSE: i32 = 16;
     const ENHANCED_MAX_DAMAGE: i32 = 17;
@@ -433,9 +453,8 @@ mod tests {
                 &[
                     ("items", 0),
                     ("Base", 175),
-                    ("Percent", 43),
+                    ("Percent", 44),
                     (&skill(PENETRATE, 1), 61),
-                    ("Rounding", 1),
                 ]
             ))
         );
@@ -508,7 +527,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         });
         assert_eq!(damage, Some(expected.to_vec()));
@@ -579,12 +598,11 @@ mod tests {
                 kind: DamageKind::Lightning,
                 min: 8,
                 max: 14,
-                seconds: None,
+                frames: None,
                 detail: vec![
                     part(Source::Item { index: 0 }, 5, 9),
-                    part(Source::Percent, 0, 1),
+                    part(Source::Percent, 1, 1),
                     part(mastery, 2, 4),
-                    part(Source::Rounding, 1, 0),
                 ],
             }]
         );
@@ -870,17 +888,16 @@ mod tests {
 
     /// Ilda, a Sorceress whose items give 45 % to the regeneration of mana, then Warmth,
     /// Lightning Mastery and, at 0 point, Fire Mastery and Cold Mastery, which her items raise
-    /// with the weapon set I only. A capture of the game, with the weapon set I, confirms the
-    /// three masteries, but shows "Regenerate Mana 75%", which is Warmth at level 1: no table
-    /// tells why.
+    /// with the weapon set I only. Only her point in Warmth counts. A capture of the game, with the
+    /// weapon set I, confirms the four lines.
     #[tag(integration)]
     #[test]
     fn warmth_and_the_masteries_change_the_advanced_lines_of_the_reference_sorceress() {
         let ilda = reference(include_bytes!("../../../../testdata/saves/Ilda.d2s"));
-        let warmth = |value, level, part| {
+        let warmth = || {
             (
-                format!("Regenerate Mana {value}%"),
-                named(value, &[("items", 45), (&skill(WARMTH, level), part)]),
+                "Regenerate Mana 75%".to_owned(),
+                named(75, &[("items", 45), (&skill(WARMTH, 1), 30)]),
             )
         };
         let alone = |text: &str, value, skill_id, level| {
@@ -890,8 +907,8 @@ mod tests {
         assert_eq!(
             advanced(&ilda, WeaponSet::First),
             [
-                // 30 + 9 × 12, 30 + 10 × 7, 50 + 28 × 12 and 20 + 9 × 5
-                warmth(183, 10, 138),
+                // 30, 30 + 10 × 7, 50 + 28 × 12 and 20 + 9 × 5
+                warmth(),
                 alone("+100% to Fire Skill Damage", 100, FIRE_MASTERY, 11),
                 alone(
                     "+386% to Lightning Skill Damage",
@@ -905,8 +922,8 @@ mod tests {
         assert_eq!(
             advanced(&ilda, WeaponSet::Second),
             [
-                // 30 + 3 × 12 and 50 + 21 × 12
-                warmth(111, 4, 66),
+                // 30 and 50 + 21 × 12
+                warmth(),
                 alone(
                     "+302% to Lightning Skill Damage",
                     302,
@@ -915,6 +932,141 @@ mod tests {
                 ),
             ]
         );
+    }
+
+    /// The capture of Azula, in memory: 5 points in Warmth, that her items raise to the level 11, and
+    /// 7 % of the items. The game shows "Regenerate Mana 85%".
+    #[tag(unit)]
+    #[test]
+    fn only_the_invested_points_of_warmth_count_in_the_regeneration_of_mana() {
+        let ring = ring(&[(MANA_REGENERATION, 7), (ALL_SKILLS, 6)]);
+        let azula = character(SORCERESS, WARMTH, 5, vec![ring]);
+        let mana = advanced(&azula, WeaponSet::First).remove(0);
+        // 30 + 4 × 12
+        let lines = [("items", 7), (&*skill(WARMTH, 5), 78)];
+        assert_eq!(mana, ("Regenerate Mana 85%".to_owned(), named(85, &lines)));
+    }
+
+    /// A Barbarian with two swords, whose helm gives him Werewolf and Feral Rage, both active: the
+    /// life that the sword of the left hand steals stays out of the line of the skill.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_adds_to_what_the_weapon_of_the_right_hand_gives_to_the_hits() {
+        let named_skill = |name: &str| {
+            let skills = SkillsAndClasses::game(GameKind::Warlock);
+            skills.skill_named(name).expect(name).id
+        };
+        let (wolf, rage) = (named_skill("Wearwolf"), named_skill("Feral Rage"));
+        let sword = |slot, stolen| Item {
+            code: "flc".to_owned(),
+            body_location: slot,
+            ..ring(&[(LIFE_STOLEN, stolen)])
+        };
+        let mut helm = Item {
+            code: "cap".to_owned(),
+            body_location: 1,
+            ..ring(&[])
+        };
+        helm.stats = [wolf, rage]
+            .map(|skill_id| ItemStat {
+                id: ANY_CLASS_SKILL,
+                layer: skill_id,
+                value: 3,
+            })
+            .to_vec();
+        let barbarian = Character {
+            strength: 200,
+            dexterity: 200,
+            ..character(
+                BARBARIAN,
+                BLADE_MASTERY,
+                0,
+                vec![sword(4, 7), sword(5, 9), helm],
+            )
+        };
+        let choice = AuraChoice {
+            timed: [wolf, rage].map(Into::into).into(),
+            ..AuraChoice::default()
+        };
+        let values = character_with_skills(
+            GameKind::Warlock,
+            &barbarian,
+            WeaponSet::First,
+            &choice,
+            Language::En,
+        );
+        let lines = values.expect("the active skills").advanced;
+        let stolen = lines.iter().find(|line| line.stat == "lifedrainmindam");
+        let of_the_items: Vec<(Source, i64)> = stolen
+            .expect("the life stolen")
+            .detail
+            .iter()
+            .filter(|part| !part.source.is_skill())
+            .map(|part| (part.source.clone(), part.value))
+            .collect();
+        assert_eq!(of_the_items, [(Source::Item { index: 0 }, 7)]);
+    }
+
+    /// A barbarian mercenary whose two swords cast Werewolf, Feral Rage and Enchant, all active: the
+    /// life that the sword of the left hand steals stays out, its attack rating counts.
+    #[tag(unit)]
+    #[test]
+    fn a_skill_of_a_mercenary_adds_to_what_its_right_sword_gives_to_the_hits() {
+        let named_skill = |name: &str| {
+            let skills = SkillsAndClasses::game(GameKind::Warlock);
+            skills.skill_named(name).expect(name).id
+        };
+        let cast = ["Wearwolf", "Feral Rage", "Enchant"].map(named_skill);
+        let sword = |slot, stolen| {
+            let mut sword = ring(&[(LIFE_STOLEN, stolen), (ATTACK_RATING, 50)]);
+            sword.stats.extend(cast.map(|skill_id| ItemStat {
+                id: CAST_ON_HIT,
+                layer: skill_id * 64 + 5,
+                value: 5,
+            }));
+            Item {
+                code: "flc".to_owned(),
+                body_location: slot,
+                ..sword
+            }
+        };
+        let hiring = Character {
+            has_mercenary: true,
+            mercenary_type: Some(38),
+            mercenary_experience: Some(110_609_912),
+            merc_items: vec![sword(4, 7), sword(5, 9)],
+            ..Character::default()
+        };
+        let choice = AuraChoice {
+            mercenary_timed: cast
+                .map(|skill_id| TimedSkillId {
+                    skill_id,
+                    of_an_item: true,
+                })
+                .into(),
+            ..AuraChoice::default()
+        };
+        let values = mercenary_with_skills(
+            GameKind::Warlock,
+            &hiring,
+            WeaponSet::First,
+            &choice,
+            Language::En,
+        );
+        let values = values.expect("the active skills");
+        let of_the_swords = |detail: &[Contribution]| -> Vec<(usize, i64)> {
+            let parts = detail.iter().filter_map(|part| match part.source {
+                Source::Item { index } => Some((index, part.value)),
+                _ => None,
+            });
+            parts.collect()
+        };
+        let mut lines = values.advanced.iter();
+        let stolen = lines.find(|line| line.stat == "lifedrainmindam");
+        let stolen = stolen.expect("the life stolen");
+        assert_eq!(of_the_swords(&stolen.detail), [(0, 7)]);
+        let rating = values.attack_rating.expect("the attack rating");
+        assert_eq!(of_the_swords(&rating.detail), [(0, 50), (1, 50)]);
     }
 
     #[tag(unit)]

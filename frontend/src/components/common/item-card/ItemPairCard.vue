@@ -44,7 +44,7 @@ watch(() => props.pair, keepInside, { flush: 'post' })
         />
       </template>
       <template #place="{ copy }"><CardPlace :place="copy" :item="copy.item" /></template>
-      <template #lists="{ copy }"><ItemFavouriteLists :item-id="copy.id" :name="copy.item.name" /></template>
+      <template #lists="{ copy }"><ItemFavouriteLists :item-id="copy.id" :item="copy.item" /></template>
     </ComparedCards>
   </div>
 </template>

@@ -7,6 +7,7 @@ import { t } from '../../../i18n'
 import { ownerLabel } from '../../../ownerLabel'
 import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../../../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../../../moveBuffer'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import GrowingRows from '../../common/item-list/GrowingRows.vue'
 import ItemTile from '../../common/item-move/ItemTile.vue'
 
@@ -21,7 +22,7 @@ import ItemTile from '../../common/item-move/ItemTile.vue'
 const props = defineProps<{
   characters: CharacterInfo[]
   stashes: StashInfo[]
-  /** API id of the item whose card was shown last: its tile is marked in gold */
+  /** API id of the item whose card is in front: its tile is marked in gold */
   shownId?: string
 }>()
 const emit = defineEmits<{
@@ -124,6 +125,7 @@ function dragEnd() {
             :title="t('buffer.removeUnverifiedHint')"
             @click="remove(n.reference!, n.name)"
           >
+            <ButtonIcon name="remove" />
             {{ t('buffer.remove') }}
           </button>
           <button type="button" class="ghost close" :title="t('close')" @click="closeNotice(n.key)">✕</button>
@@ -159,6 +161,7 @@ function dragEnd() {
       :title="t('buffer.clearHint')"
       @click="clear"
     >
+      <ButtonIcon name="emptyBuffer" />
       {{ t('buffer.clear') }}
     </button>
   </section>

@@ -59,7 +59,7 @@ cargo.exe xtask mutants-check <outcomes.json>...  # total of the shares and ledg
 cargo.exe xtask measure --port 18192 --env D2R_SETTINGS_FILE='C:\tmp\settings.json' --env D2R_SAVES_DIR='C:\path\to\copy' -- target/release/d2r-server.exe
                                       # start-up, cold and warm scans, peak memory of a server (copies only, never 8080)
 cargo.exe xtask compare --reference http://127.0.0.1:18191 --candidate http://127.0.0.1:18192
-                                      # the 150 GET of the golden files sent to two servers, first gap per request
+                                      # the 156 GET of the golden files sent to two servers, first gap per request
 cargo.exe xtask compare --reference … --candidate … --writes
                                       # + the golden writes, a real sequence of writes, then the GET again: disposable COPIES only
 
@@ -126,12 +126,12 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 255 of the index (150 GET and 105 writes), in the order of the index.
+1. **The golden requests**: the 261 of the index (156 GET and 105 writes), in the order of the index.
    - Eleven of them are not sent, refusals included:
      - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`). They would open a window on the machine;
      - the four deletions of a backup (`DELETE /api/backup/copies/{day}`). They would send a dated backup of a server to the real Recycle Bin;
      - the import of the data (`POST /api/data/import`). It would replace the files of the data folder of a server.
-   - None of these eleven is a GET. So 244 requests are sent: the 150 GET and 94 writes.
+   - None of these eleven is a GET. So 250 requests are sent: the 156 GET and 94 writes.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server. With no backup folder, `<BACKUP_DIR>` becomes an empty string.
    - Among the requests sent, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors. Then `{"dir":"<BACKUP_DIR>"}` sets it back.
    - Among the requests sent, the start and the deletion of a dated collection write in the data folder of each server. The deletion sets the file aside there.
@@ -141,7 +141,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 150 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
+3. **The 156 GET again**: the same GET as in the first part. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 
@@ -303,19 +303,19 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 - Do not raise the limit (`build.chunkSizeWarningLimit`). Load the new view on demand instead. To do so, add it to `frontend/src/views.ts`.
 - When a file loaded at the start imports a view directly, the view is loaded at the start again. Vite then warns that the dynamic import of the view has no effect.
 
-The page of the application loads two JavaScript files at the start: `index-*.js` and `_plugin-vue_export-helper-*.js`. The browser loads the others with the views.
+The page of the application loads two JavaScript files at the start: `index-*.js` and `ButtonIcon-*.js`. The browser loads the others with the views.
 
-A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `dropdown-*.js` mostly holds the addresses of the item images.
+A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `itemTypeIcons-*.js` mostly holds the addresses of the item images.
 
 The main files, for reference:
 
 | File | Holds | Size |
 |---|---|---|
-| `_plugin-vue_export-helper-*.js` | Vue, the texts of the interface, the code shared by the whole application | 208 kB |
-| `CharacterDetail-*.js` | the character sheet | 63 kB |
+| `ButtonIcon-*.js` | Vue, the texts of the interface, the code shared by the whole application | 213 kB |
+| `CharacterDetail-*.js` | the character sheet | 93 kB |
 | `index-*.js` | the header, the settings, the dialogs | 52 kB |
-| `dropdown-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 51 kB |
-| `TransferView-*.js` | the largest tab | 36 kB |
+| `itemTypeIcons-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 51 kB |
+| `TransferView-*.js` | the largest tab | 37 kB |
 
 The page of the overlay loads one JavaScript file, `overlay-*.js`. This file holds Vue, the texts and all the views of the overlay. Its size is 288 kB.
 
@@ -520,14 +520,15 @@ Steps:
    - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
    - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
    - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
-5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 39 screenshots weigh about 49 MB as Edge writes them, and 13.3 MB as palette PNG.
+5. **Store each screenshot as a palette PNG.** It is much smaller than the PNG that Edge writes, so the repository stays light. The 43 screenshots weigh about 28 MB as palette PNG. As Edge writes them, they would weigh much more.
    - Convert each file with the Node library `sharp`:
      ```js
-     await sharp(file).png({ palette: true, quality: 50, effort: 10 }).toFile(output)
+     await sharp(file).png({ palette: true, quality: 90, effort: 10 }).toFile(output)
      ```
    - `sharp` is not a dependency of the project. Install it in a temporary folder outside the repository.
    - Look at the converted screenshot: the colours must stay those of the interface.
-   - The conversion can change a colour, for example the red of the legend. In that case, convert the screenshot again with `quality: 90`. The file is then about twice as large.
+   - A lower quality changes colours, for example the red of the legend.
+   - Look at the red of the legend in the stored file. When it has changed, store this screenshot again with `quality: 100`.
 6. **Check and clean up**:
    - look at every screenshot before copying it into `doc/functional/images/user-guide/`;
    - the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it;
@@ -572,7 +573,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 70 pages, 19 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 75 pages, 37 MB.
 
 ## Updating the game data after a D2R patch
 

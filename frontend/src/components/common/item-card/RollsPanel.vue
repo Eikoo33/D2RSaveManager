@@ -22,8 +22,4 @@ defineProps<{ item: DescribedItem }>()
   margin: 0;
   font: inherit;
 }
-.faint {
-  font-family: var(--body);
-  letter-spacing: normal;
-}
 </style>

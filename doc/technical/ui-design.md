@@ -126,28 +126,29 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`. The page d
 | Variable | Value | Use |
 |---|---|---|
 | `--bg` | `#0b0a09` | background of `body`, under two faint radial gradients: warm red at the top left, gold at the top right. The stone of the page covers it ([Textures](#textures)) |
-| `--panel` | `#141210` | windows, panels, text fields, lists |
-| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a tile of the buffer, of the favourites panel or of "Move to…", a row of the Favourites sub-tab (open list and results of "Add items") |
-| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders or of the Favourites sub-tab, a hovered tile, a chosen line |
+| `--panel` | `#141210` | windows, text fields, lists |
+| `--panel-2` | `#1d1a17` | badges, `kbd` (keys), chips, gauges, a hovered row of a list of results or of a history, a result of "Add items" in the Favourites sub-tab. It is also under the gold of the item shown: a tile of the buffer or of the favourites panel, a row of the open list |
+| `--panel-3` | `#26221d` | a hovered `ghost` button, a hovered row of a sheet, of a menu of folders, of the window of the lists or of the results of "Add items", a chosen line |
 | `--well` | `#080706` | recessed cells: item grids, equipment slots, tiles of the collection wall |
 | `--black` | `#000` | edges and inner shadow of the recessed cells, rim of what floats |
-| `--border` | `#3a3127` | ordinary borders, separators, the thin box of a panel |
-| `--border-strong` | `#5a4a30` | a few stronger borders: `kbd`, class portrait, hovered character card, a framed question inside a window |
+| `--border` | `#3a3127` | ordinary borders, separators, the border of a block inside a block of the character sheet |
+| `--border-strong` | `#5a4a30` | a few stronger borders: `kbd`, class portrait, the frame of a character card, a hovered character row, a framed question inside a window |
 | `--text` | `#e9dcc0` | text |
 | `--muted` | `#bcb09a` | secondary text, `ghost` buttons, tabs at rest |
 | `--faint` | `#b4ac9e` | faint text: placeholders, hints under a field, dates, counts of a chip, the "base · quality" line of a row, the place after an owner name, the titles of the filter blocks of the Items tab |
 | `--veil` | `rgba(0, 0, 0, 0.6)` | veil over the page, behind a window that opens |
-| `--mark-bg` | `rgba(8, 7, 6, 0.8)` | background of a mark in the corner of an item |
+| `--mark-bg` | `rgba(8, 7, 6, 0.8)` | background of a mark in the corner of an item, and of the level in the corner of a skill of the menu |
 
 ### Colours with a meaning
 
 | Variable | Value | Meaning |
 |---|---|---|
 | `--gold` | `#c9a45c` | chosen, open, shown or picked; the frame of a window |
-| `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the current copy of an item |
+| `--gold-pale` | `#e3c98a` | a highlighted title: title strip, open tab, hovered tab, the title of a skill tree, the current copy of an item |
 | `--gold-dim` | `#8a6d3b` | a quieter gold border; the fill of a gauge |
 | `--gold-deep` | `#6e5630` | the thin lines of the frames: text buttons, item cards, scroll bars |
-| `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items; "Unidentified". Never for the text of an error message |
+| `--gold-bright` | `#ffc433` | the sign of a simulation that is on |
+| `--red` | `#d9534a` | borders of what does not fit or is invalid; a value lowered by the items or by a skill; "Unidentified". Never for the text of an error message |
 | `--game-red` | `#ff4d4d` | the red of the texts of the game |
 | `--error` | `#ff6b5e` | text of an error message; the dot of the band of the overlay while the game does not run |
 | `--ok` / `--ok-border` | `#9fd49a` / `#35603a` | what went well, and the border of its badge; the dot of the band of the overlay while the game runs |
@@ -171,20 +172,22 @@ Where each one is used:
   - the 1 px border of every window, the line of the open tab, the focus outline;
   - the frame of the item shown and of the picked items, and the mark of the row of the item shown (section 4);
   - the titles of panels and of sections, the name in the header of a sheet;
-  - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables), semi-bold. It wins over the blue.
+  - *(character statistics)* a resistance at its maximum: `.capped` of `StatsPanel` (the statistics tables) and of `OverviewSummary` (the summary of the Overview), semi-bold. It wins over the blue.
   - *(character statistics)* the points still to spend: `.remaining` of `StatsPanel`, semi-bold.
 - **`--gold-pale`**:
-  - the title of a window in its strip, and the title band of a block of an item card;
+  - the title of a window in its strip, the header of a block of an item card, and the title band of a skill tree;
   - the open tab, a hovered tab, the application name;
   - the open view of a view selector, the hovered line of a floating menu;
   - the copy whose card is shown, in a list of copies;
   - the amount of a gold line, the plate of the pick mark.
-- **`--gold-dim`**: the rim of what floats, the selection bars, the "N copies" badge, the fill of the experience and collection bars, the arrows of the skill trees.
+- **`--gold-dim`**: the rim of what floats, the selection bars, the "N copies" badge, the fill of the experience and collection bars, the arrows of the skill trees, the line under the title of a skill tree.
 - **`--gold-deep`**: the hairline of a text button, the frame and the bands of an item card, the left rule of a list of copies, the thumb of the scroll bars, the lower line of the header.
+- **`--gold-bright`**: the sign ⇄ of the exchange of the two weapons (`WeaponExchange`) during the simulation, and nothing else. It is brighter than the other golds, so that it stands out on the stone of its button.
 - **`--red`**:
   - borders: a footprint that does not fit, an invalid field, a hovered dangerous button;
   - "Unidentified" on a card;
-  - a statistic lowered by the items: `.lowered` of `StatsPanel`;
+  - a statistic lowered by the items or by a skill: `.lowered` of `StatsPanel` and of `OverviewSummary`;
+  - a negative resistance in the summary of the Overview: `.lowered` of `OverviewSummary` too;
   - the faint background of a scan of the history with an error (6 % of `--red`).
 - **`--game-red`**: the red the game writes with, colour code `ÿc1`. The colour code is what the game puts in a text to switch to that colour. It is used in three places:
   - a failed run of the history of the backups: the causes of the failure, the bar on the left of the row and its faint background (7 % of `--game-red`);
@@ -216,7 +219,7 @@ Where each one is used:
   - Character sheet only (Overview, Character and Mercenary tabs), never in the Transfer tab.
 - **`--chosen-bg`**: the open view of a view selector, a chosen chip, the bar of the ticked characters, the hovered line of a floating menu.
 - **`--spot-line`, `--spot-bg`**: the free spots of a size in the grids of a character (section 4). The hovered size of the free-space strip takes `--spot-line` too.
-- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items.
+- **`--blue`**: *(character statistics)* a statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen. It also marks a value raised by the skills: "With skills" column and rows of `StatsPanel`. It also marks the level of a skill or of an aura raised by the items, and an attack rating raised in the Skills block. The summary of the Overview (`OverviewSummary`) uses it in the same cases.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
   - Used in the text of a reference item, for the bonuses of its whole set.
@@ -279,7 +282,7 @@ The tile of an item in a grid takes its border from `qualityClass` called withou
 
 ### Character classes
 
-The name of a character is in the colour of its class, on the cards and in the header of the sheet. The class portrait has a border of that colour. The colours are in `CLASS_COLOR` of `classIcons.ts`, one colour per class. `classColor` reads them: it gives the colour of a class id.
+The name of a character is in the colour of its class, on the cards, on the rows and in the header of the sheet. The class portrait of the sheet has a border of that colour. On a card and on a row, the portrait has a bar of that colour on its left edge. The colours are in `CLASS_COLOR` of `classIcons.ts`, one colour per class. `classColor` reads them: it gives the colour of a class id.
 
 | Class | Colour |
 |---|---|
@@ -374,7 +377,8 @@ Other backgrounds a text sits on:
 | tab of the header at rest, `#c9b48c` | the header | 8.27 |
 | open tab of the header, `#f0d48a` | the header | 11.54 |
 | `--gold-pale` (title) | a title strip, `#0f0d0b` at its lightest | 11.99 |
-| `--muted` (count of a band) | the title band of an item card, `#17130f` at its lightest | 8.63 |
+| `--muted` (count of a header) | the header of a block of an item card, `#262828` at its lightest | 6.93 |
+| the name of an item, in the colour of its quality | the first band of an item card, `#262828` at its lightest | 4.5 at least. `--q-inferior`, a colour of the game: 4.46 |
 | `--text` | a text button, `#100e0c` | 14.18 |
 | `--text` | a hovered text button, `#1c1813` | 13.00 |
 | text of the main button, `#f6ecd4` | its plate, `#4b4741` at its lightest | 7.84 |
@@ -397,15 +401,16 @@ Other backgrounds a text sits on:
 | status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`) | the pictogram and the value of a status icon on a row of a list | one colour per statistic: the colour tells the statistics apart |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
 | `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the line of the open list among the favourite lists, the star of a row with its menu open | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
-| `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
+| `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action, the ✕ of a refused drop (on `--panel-3` when hovered) | a red light enough to read as text and red enough to read as an error |
 | `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock, the cause of a failed backup in the history | a colour of the game, kept as the game writes it |
-| `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items | the red of the game for these two lines |
+| `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items or by a skill | the red of the game for these two lines |
 | `--blue` | `--panel` 5.81, `--panel-3` 4.91 | a statistic or a level raised by the items | the blue of the game's character screen |
 | `--charm` | `--panel` 3.88, `--panel-2` 3.59, the composition of a value 4.08 | the line of a charm source in a composition | a dark blue, kept distinct from `--blue` and from `--q-magic` |
 | `--q-magic` | `--panel` 5.98, item card 6.50 | names of magic items, the properties of an item card, the text of the status icon of a skill tab bonus on a row of a list | a colour of the game |
 | `--q-inferior` | `--panel` 5.63, item card 6.11 | names of inferior items, the base name of a runeword or of a normal item on its card | a colour of the game |
 | `--dmg-fire`, `--dmg-cold` | `--panel` 6.06 and 6.11 | a fire or cold damage value | colours of the game |
-| class colours of the Barbarian and of the Assassin | the top of a character card (`--panel-2`): 6.69 and 6.72. On a ticked card (`--panel-3`): 6.11 and 6.13, and 6.56 for the Sorceress | the name of a character on its card | one hue per class. The name is semi-bold, 15.5 px |
+| `--faint` | the metal of a character card, at its lightest: 6.76 | the number of items and the date of the save on a card | the metal shows under the texts. The ratio stays close to 7:1 |
+| class colours of the Barbarian, of the Assassin, of the Sorceress and of the Warlock | the metal of a character card or row, then a ticked one (below). On the row of the open sheet (`--panel-2`): 6.69 for the Barbarian, 6.72 for the Assassin, 5.29 for the Warlock | the name of a character on its card and on its row | one hue per class. The name is in the display font, semi-bold, 12 to 15.5 px |
 | text of the main button, `#f6ecd4` | its hovered plate, `#57524b` at its lightest: 6.58 | the label of a hovered main button | the lightest stop is the top edge of the plate. Behind the label, in the middle, the ratio is 10.04 |
 
 **Pairs under 7:1 on the row of the item shown.** The background is the gold highlight of the row, over `--panel`. The highlight is a mark laid over the panel, not a panel. It is a passing state. It tints one row at a time, the one whose card is open beside it.
@@ -454,6 +459,74 @@ States that dim a text are not text levels. They lower any ratio by design:
 - The look comes from a mockup. The ratios on each tile were measured on it. The section [Contrast](../design/textured-mockup/README.md#contrast) of its document gives them.
 - A surface keeps its plain background when its texts would lose too much contrast ([Textures](#textures)).
 
+**On a card and on a row of a character.** The first column gives the ratios on the lightest pixel of the metal, `rgb(43, 45, 46)`. The lightest end of the veil (16 % black) covers this pixel. A hovered card or row has the same background.
+
+| Text | Metal, at rest and hovered | Ticked card (`--panel-3`) or row (`--chosen-bg`) | Row of the open sheet (`--panel-2`) |
+|---|---|---|---|
+| `--muted`: class, level of a row | 7.11 | 7.38 | 8.09 |
+| `--faint`: number of items, date | 6.76 | 7.02 | 7.70 |
+| Amazon | 7.44 | 7.72 | 8.47 |
+| Sorceress | 6.32 | 6.56 | 7.19 |
+| Necromancer | 8.55 | 8.87 | 9.72 |
+| Paladin | 12.35 | 12.81 | 14.05 |
+| Barbarian | 5.89 | 6.11 | 6.69 |
+| Druid | 7.14 | 7.41 | 8.12 |
+| Assassin | 5.91 | 6.13 | 6.72 |
+| Warlock (`--game-red`) | 4.65 | 4.83 | 5.29 |
+
+- Every text keeps 4.5:1 or more. A guard test checks the metal.
+- The level of a card lies on the portrait, over a black veil of 70 %. The lightest real portrait is the one of the Sorceress.
+
+| Part of the level | On a white portrait | On the portrait of the Sorceress |
+|---|---|---|
+| its number (`#fff`) | 8.52 | 8.60 |
+| its word (`--text`) | 6.27 | 6.33 |
+
+<a id="contrast-of-an-item-tile"></a>**On a tile of an item of the Transfer tab or of "Move to…".** The lightest pixel of the button stone is `rgb(91, 90, 93)`. The lightest end of the veil (58 % black) turns it into `#262627`. A hovered tile has the same background.
+
+| Text | Ratio at the lightest point |
+|---|---|
+| `--q-inferior` | 4.56 |
+| `--q-magic` | 4.84 |
+| the names in the other quality colours | 6.74 to 12.11 |
+| `--muted`: owner and place | 7.07 |
+| `--faint`: place of a copy, in the open list | 6.72 |
+| `--duplicate`, `--buffer`, `--warn`, `--gold` | 6.44 to 10.14 |
+
+A guard test checks these colours. With a veil that starts at 55 % black, `--q-inferior` falls to 4.42.
+
+**On a block of the character sheet.** The veil of a block lies over the stone of the window ([Panels](#panels)). Its extreme points are:
+
+| Column | Point | Colour |
+|---|---|---|
+| darkest | the darkest point of the stone, under the top of the veil | `#080605` |
+| lightest | the lightest point of the stone, under the bottom of the veil | `#201f1d` |
+| inner, lightest | the lightest point of the stone, under a block inside a block, at the bottom | `#151413` |
+
+| Text | darkest | lightest | inner, lightest |
+|---|---|---|---|
+| `--text` | 14.86 | 12.13 | 13.51 |
+| `--muted` | 9.43 | 7.70 | 8.57 |
+| `--faint` | 8.97 | 7.32 | 8.15 |
+| `--gold` | 8.60 | 7.02 | 7.81 |
+| `--blue` | 6.28 | 5.12 | 5.70 |
+| `--red` | 5.08 | 4.14 | 4.61 |
+| `--warn` | 13.53 | 11.05 | 12.30 |
+| `--charm` | 4.19 | 3.42 | 3.81 |
+| `--q-set` | 10.06 | 8.21 | 9.14 |
+| `--q-set-bonus` | 9.75 | 7.96 | 8.86 |
+| `--q-crafted` | 10.28 | 8.39 | 9.34 |
+| `--q-rare` | 15.29 | 12.48 | 13.90 |
+| `--dmg-fire` | 6.55 | 5.34 | 5.95 |
+| `--dmg-cold` | 6.60 | 5.39 | 6.00 |
+| `--dmg-lightning` | 17.06 | 13.92 | 15.50 |
+| `--dmg-poison` | 12.10 | 9.88 | 11.00 |
+| `--dmg-magic` | 10.49 | 8.56 | 9.53 |
+
+- The main texts and the titles keep 7:1 everywhere.
+- Every ratio stays above the one of the same text on `--panel-3`, the lightest background of the palette.
+- `--red`, `--blue`, `--charm`, `--dmg-fire` and `--dmg-cold` are under 7:1 on `--panel` too. The reasons are in "Pairs under 7:1" above. On the lightest point, their ratios are a little lower than on `--panel`. The lowest are `--charm` (3.42) and `--red` (4.14). These values are accepted: they are reached at a few points of the bottom edge only, and the veil lets the stone show.
+
 ## 3. Typography and general shapes
 
 ### Fonts
@@ -485,11 +558,12 @@ Two fonts ship with the application, in `frontend/src/assets/fonts/`. Each file 
 | the name of the mercenary, of a skill and of a quest in their detail | `.detail-name` |
 | the small titles inside the detail of a quest or of a skill | `.sub-title` |
 | the title of an act, in the quests table | `.act-title` |
-| the name of a unique, of a runeword or of a set in the title band of its block | `.card-band` |
+| the title of a block of an item card, and of the menu of the favourite lists | `.card-band` |
 | the word "Legend" of a legend row | `.legend-title` |
+| the name of a character, on its card and on its row | `.character-name` |
 | the title above the copies of a collection entry | `.copies-title` |
 
-Everything else is in the body font: names in the lists, on the tiles, on the character cards and on the item card. The name of a collection entry in its card is in the body font too.
+Everything else is in the body font: names of the items in the lists, on the tiles and on the item card. The name of a collection entry in its card is in the body font too.
 
 Three details keep the display font readable:
 
@@ -577,17 +651,33 @@ The floating card of an item is never a window (section 7.9).
 
 ### Panels
 
-`.panel` is a global rule of `style.css`. It is the thin box of a block inside a window:
+A panel (`.panel`) is a block of the character sheet. Only the sheet has panels. The [mockup of the blocks](../design/sheet-blocks-mockup/README.md) is their model.
 
-- `--panel` background, 1 px `--border` border, square corners, padding 10 × 12.
-- Its title is a `.panel-title`, on the left above its content.
-- A panel has neither the gold frame nor a title strip.
-- The panels are:
-  - the statistics panels of the Character and Mercenary tabs of the sheet;
-  - the skill trees and the two tables of the quests;
-  - the panels of the right column of the Skills and Quests tabs.
-- A grid of items has no box at all: only its `.panel-title` above the recessed grid (section 4).
-- The box takes `--panel-frame` of width: 26 px, that is 2 × 12 of padding and 2 × 1 of border. A width set from the content adds `--panel-frame`, so that the content keeps its size.
+- **Top edge**: a panel opens with a gold strip, 3 px high, over its whole width.
+- **Border**: none is visible. Corners are square.
+- **Background**: a dark veil. It is 82 % `--well` at the top, 62 % at 70 % of the height and 34 % at the bottom. So the stone of the window shows more and more towards the bottom.
+- **Shade**: a soft shadow under the bottom edge.
+- **Title**: a `.panel-title`, on the left above the content. A panel has neither the gold frame nor the title strip of a window.
+- **Panel inside a panel**: a thin 1 px `--border` border and a darker background, 34 % black. It has no gold strip and no shade. The cards of the Skills block are such panels.
+
+The panels are:
+
+- the statistics panels of the Character and Mercenary tabs;
+- the Skills block of these two tabs, and the auras of the mercenary;
+- the skill trees and the skills from items;
+- the blocks of the acts;
+- the panels of the right column of the Skills and Quests tabs.
+
+A grid of items has no block at all: only its `.panel-title` above the recessed grid (section 4).
+
+**Where it is written.** One shared rule draws every panel. No tab has a copy of it.
+
+| File | What it holds |
+|---|---|
+| `style.css` | the padding (12 × 12, 13 at the bottom) and the border |
+| `textures.css` | the gold strip, the veil and the shade |
+
+**Width.** The 1 px border of a panel is transparent, but it still takes its room. A panel takes `--panel-frame` of width: 26 px, that is 2 × 12 of padding and 2 × 1 of border. A width set from the content adds `--panel-frame`, so that the content keeps its size.
 
 ### Radii and shadow
 
@@ -624,7 +714,7 @@ What floats over the page shares one look, the class `.floats` of `style.css`:
 | the periods of the pace of the finds (`CollectionProgressChart`) | `.floats` |
 | the blocks of a floating item card, on the Overview, Character and Mercenary tabs of the character sheet and in the sub-tabs of Transfer | `.card-column.floating > .card-block`, the same rule. Very dark stone replaces the gradient ([Textures](#textures)) |
 | the card of a collection entry, over the wall | `.floats`, on the same very dark stone |
-| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` keeps its `--border` line and its flat `--panel-2` background. It has no shadow |
+| the entries of the buffer and of the favourites panel | rounded only: `.tile-grid > li` has its own `--gold-dim` line and its stone ([Buffer panel](#buffer-panel)). It has no shadow |
 | the tiles of the window "Move to…" | rounded only, by the same rule. They carry the class `.item-frame`. Section 4 gives the look of each state |
 | the items of the open list, in the Favourites sub-tab, and the rows of the Sort out sub-tab | rounded only, with the line and the background of the entries of the buffer |
 | the composition of a value (`StatSources`), shown on hover or on a click | rounded, `--border-strong`, the shadow `--shadow`. Laid in the side window of the character sheet, it is square and has no shadow |
@@ -653,7 +743,10 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | side window | `.window.side` | `metal-worn.webp`, under a faint dark veil | 512 × 512 px |
 | title strip of a window or of a dialog | `.window > .window-title`, `.window > .title-strip`, `.dialog > .dialog-title` | `band-ornament.webp`, a row of embossed ornaments | the height of the strip |
 | bottom edge of a title strip | the same | `gold-trim.webp` | 128 × 2 px |
-| title band of a block of an item card | `.card-band` | `band-ornament.webp` | the height of the band |
+| card and row of a character, except a ticked one and the row of the open sheet | `.character-card`, `.character-row` | `metal-worn.webp`, under a veil that gets darker towards the right (16 % to 42 % black) | 512 × 512 px |
+| headers of an item card, its first band included, and header of the menu of the favourite lists | `.card-band`, `.description > .where` | `metal-worn.webp`, under a veil that gets darker towards the bottom (12 % to 50 % black) | 512 × 512 px |
+| bottom edge of this header | the same | `gold-trim.webp` | 128 × 2 px |
+| top edge of a block of the character sheet | `.panel`, except a panel inside a panel | `gold-trim.webp` | 128 × 3 px |
 | band and head of the panel of the overlay | `.overlay-texture.metal` | `metal-worn.webp`, under a dark veil (10 % black at the top, 45 % at the bottom), closed by `gold-trim.webp` | 512 × 512 px, 128 × 3 px |
 | content of the panel of the overlay | `.overlay-texture.stone` | `stone-window.webp` | 768 × 768 px |
 | head of a card of the overlay | `.overlay-texture.ornament` | `band-ornament.webp` | the height of the head |
@@ -662,6 +755,7 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 | main button | `button.primary`, `a.button.primary` | `stone-button.webp`, inside its gold frame | 256 × 256 px |
 | grid of items | `.grid.cells` | `cell-slot.png`, one stone slot | one cell of the grid |
 | floating item card, floating collection entry | `.card-column.floating > .card-block`, `.entry-detail.floats` | `stone-page.webp`, under a dark veil | 512 × 512 px |
+| item of the Transfer tab or of "Move to…", except the item shown: buffer, favourites panel, "Move to…", open list of the Favourites sub-tab | `.tile-grid > li`, `.item-frame`, `.favourites-view .entries > li` | `stone-button.webp`, under a veil that gets darker towards the bottom (58 % to 72 % black) | 256 × 256 px |
 | divider under a group title | `.section-title` | `gold-trim.webp` | 128 × 2 px |
 | divider under a bar of sub-tabs | `.subtabs` | `gold-trim.webp` | 128 × 2 px |
 
@@ -677,17 +771,19 @@ A style layer, `frontend/src/textures.css`, dresses the main surfaces with stone
 - A window that follows another one starts at another place of the tile. So two neighbours do not show the same veins.
 - A dark inner shadow follows the edges of a window.
 
-**Gold strip.** The strip of worn gold lies between two dark lines. The strip and its lines are 4 px high in all.
+**Gold strip.** Under a title or a bar of sub-tabs, the strip of worn gold lies between two dark lines. The strip and its lines are 4 px high in all.
 
 - It takes the place of the line that closed the element in `style.css`. The height of the element does not change.
 - Under the header, it replaces the double line.
+- On the top edge of a block of the character sheet, it is alone: 3 px high, without a dark line ([Panels](#panels)).
 
-**Veils in place of a plain background.** Four plain backgrounds become a dark veil. The texture shows through it.
+**Veils in place of a plain background.** Some plain backgrounds become a dark veil. The texture shows through it.
 
 | Element | Veil | What shows through |
 |---|---|---|
 | the current entry of the left menu, the open favourite list, the collection shown in its list | 42 % black | the metal of their side window |
 | the gold line (`GoldLine`, section 6), wherever it stands | 45 % black | the stone of the sheet that holds it |
+| a block of the character sheet (`.panel`) | 82 % to 34 % of `--well`, from top to bottom | the stone of the sheet |
 
 An entry of the left menu that receives a drop keeps its gold background.
 
@@ -703,12 +799,12 @@ An entry of the left menu that receives a drop keeps its gold background.
 | the buttons that their component draws as a row, an item, a tile or a title (`.row`, `.item`, `.tile`, `.copy`, `.pick`, `.fold`, `.group-title`) | they are not plates |
 | the body and the foot of a dialog, the window of a question (it has no title strip) | they open over the page. Only the title strip of a dialog has the band |
 | menus, open lists, toasts, tooltips | they open over the page, with the look of what floats |
-| panels (`.panel`), fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
+| fields and native lists, banners | they keep the plain background of the palette, under texts of every colour |
 | an item card docked in its page | only a floating card is in stone |
 | equipment slots, the grid of the skills | only a grid of items (`.grid.cells`) has the stone slot |
 
 - **The buffer button and the star** have the plain dark plate and the hairline of `style.css`. With its menu open, the star has the background `--chosen-bg`.
-- **The contrast on the button stone** is too low for some texts. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1.
+- **The contrast on the button stone** is too low for some texts. On its lightest point, a gold text falls to 3.2:1 and a secondary text to 3.5:1. The tiles of the items of the Transfer tab and of "Move to…" use this stone under a dark veil ([ratios](#contrast-of-an-item-tile)).
 
 A table, a list or a text without a background of its own stands on the stone or the metal of its window.
 
@@ -1148,6 +1244,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | Cells taken by a hidden item that is not served (no record) | hatched cells, dashed border (`.hidden-cell`), tooltip "Miscellaneous item (not listed)" | layouts |
 | Free spots of a size | cells outlined with 2 px **green dashes** (`--spot-line`) over a very light green fill (`--spot-bg`), shown while a size is hovered (`.spot`). The border is drawn inside the spot, so the spot keeps the size of its cells | character sheet of a mule, Transfer tab |
 | *(item move)* Item picked for a move | the same **gold** frame and background as the item shown, plus a **gold tick** in the bottom left corner of its tile (`PickMark`). In a list: its ticked checkbox | lists, layouts |
+| *(favourite lists)* Ticked favourite | the look of a picked item: gold frame, gold background, gold tick | favourites panel, Favourites sub-tab |
 | *(TASK-49)* Duplicated identifier (`duplicateId`) | **orange** ⧉ mark (details below) | lists, layouts, buffer, Items tab |
 | *(TASK-50)* Character present in several folders (`homonymFolders`) | **orange** badge "⧉ n copies" (details below). On a row of the narrow list, the sign ⧉ alone | character cards and rows, character sheet |
 | *(item move)* Item in the buffer | **cyan** inbox mark in the top right corner of its image (`BufferMark`), and on its banner (`×N` for a group of copies) | lists, layouts, Items tab |
@@ -1164,6 +1261,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 **Vertical gold bar of a selection.** A `--gold` bar on the left edge tells which line of a list is selected.
 
 - It is 2 px wide everywhere. The variable `--selection-bar` of `style.css` gives this width. A guard test refuses any other width.
+- One bar is not a selection: the notice of the simulated exchange of the two weapons has the same bar.
 - It takes no room: the text of the line does not move.
 - On a line with a border, the bar starts at the outer edge of the border. It covers the 1 px of the border and 1 px inside the line. A gold border does not make the bar wider.
 
@@ -1171,7 +1269,6 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 |---|---|
 | the row of the item shown | none: the rule of `style.css` for the rows of items, described below |
 | the current entry of the left menu | `FolderSidebar` |
-| the open row of the narrow list of characters | `CharacterRow` |
 | the open favourite list | `FavouriteLists` |
 | a list that holds the item, in the menu of the star | `FavouriteListMenu` |
 | the chosen row of the search of the overlay | `OverlaySearch` |
@@ -1206,9 +1303,9 @@ These two vertical lines are not this bar:
     - a row of a sheet;
     - a row of the Items tab;
     - a closed group banner that holds the item shown;
-    - a row of the open list, in the Favourites sub-tab (it also has a gold border);
+    - a row of the open list, in the Favourites sub-tab (its border is also `--gold`);
     - a result of "Add items", in the same sub-tab;
-    - a row of the Sort out sub-tab (it also has a gold border).
+    - a row of the Sort out sub-tab (its border is also `--gold`).
   - In the Items tab, a copy listed under its group is indented. Its bar and its highlight start after the 20 px indent, on the line of the group.
 - **A picked row** has no frame: its ticked checkbox tells it (gold `accent-color`).
 
@@ -1230,15 +1327,15 @@ These two vertical lines are not this bar:
 - class `.badge.homonym`, colour and border `--duplicate`, `role="img"`;
 - its tooltip is the text `badge.homonymFolders`, naming the other folders;
 - its label is "{copies}. {also}";
-- on a character card it comes among the badges, after the partial badge and before the item count;
+- on a character card it is the last badge, after the partial badge;
 - on the sheet header it is the last of the status badges.
 
 **Item tiles of the "Move to…" series.**
 
 | State | Look |
 |---|---|
-| included | ticked gold checkbox, 1 px **gold-dim** border |
-| excluded | empty checkbox, 1 px **dashed** `--border` border, whole tile at 45 % opacity |
+| included | ticked gold checkbox, 1 px **gold-dim** border, as any tile |
+| excluded | empty checkbox, 1 px **dashed** `--border` border (`--gold-dim` on hover), whole tile at 45 % opacity |
 | greyed (included but refused or warned) | image and text in grey (`grayscale`, 60 % opacity). Its reason underneath, in error text or in warning yellow |
 
 **Footprint of a dragged item.**
@@ -1334,6 +1431,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - an 18 px inbox icon, about 28 px high;
   - muted when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
+- **Exception: the exchange of the two weapons.** `WeaponExchange` is icon-only but **framed**, on the stone plate of a text button. Its look: [ui-design-character-sheet.md, Character tab](ui-design-character-sheet.md#character-tab).
 - **Exception: the star of an item row** *(favourite lists)*. `FavouriteButtons` is icon-only but **framed** (`small star`). It has the size of the buffer button beside it. Its look:
   - the same flat dark plate, without the button stone;
   - 32 × 28 px, the star at 15 px;
@@ -1371,7 +1469,42 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
   - On hover and keyboard focus, it is underlined in gold and its text turns `--gold`. An owner name (`OwnerLink`) looks the same on hover.
   - No focus outline: the gold text and underline mark it. There is one exception: the number of copies has a `--gold` outline of 1 px at keyboard focus.
-- **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box.
+- **Decorative icon.** A text button may start with a decorative SVG icon (`aria-hidden`), at the height of the neighbouring lists: "Select all" / "Unselect all" have a ticked and an empty box of 14 px. "Unselect all" is the same button in the toolbar of the characters and in the bar of the picked items (section 7.9).
+- **Icon of an action.** Some text buttons start with the icon of their action (`ButtonIcon`). The same action has the same icon on every text button:
+
+  | Icon | Meaning | Buttons |
+  |---|---|---|
+  | a cell and an arrow to the right | move items | "Move to…", "Move to {owner}" |
+  | the outline of a star | add to a favourite list | "Add to a list…" |
+  | an arrow down between two lines | unfold every group | "Expand all" |
+  | an arrow up between two lines | fold every group | "Collapse all" |
+  | the tray of the buffer, with its arrow | put in the buffer | "Put in the buffer" (favourites panel, Favourites sub-tab) |
+  | the tray of the buffer, with a cross | empty the buffer | "Empty the buffer" |
+  | a floppy disk | back up the saves | "Back up now" |
+  | a clock with an arrow that goes back | restore a backup | "Restore a backup…" (Collection tab), "Restore" (sheet of a backup character, choice between two dated collections) |
+  | a calendar with a plus | start a dated collection | "New dated collection" |
+  | a bin | delete | "Delete the dated collection" |
+  | an open folder | open a folder in the Explorer | "Open the backup folder", "Open the logs folder" (Log tab and Data tab) |
+  | a folder with a plus | create an archive folder | "New folder" (Characters tab) |
+  | the crossed arrows of the entry "Active characters" | put an archived character back in the game | "Back to active characters" |
+  | a file with an arrow down | export | "Full export" (Items tab), "Export the data…" |
+  | a file with an arrow up | import | "Import data…" |
+  | a funnel with a cross | remove every filter | "Reset filters" |
+  | an arrow in a frame | open another screen | "Open Move" |
+  | a cross | remove from a list or from the buffer | "Remove from the list" (item not found), "Remove from the buffer" (notice of an item that could not be checked) |
+  | a plus | add an item to the open list, or a new list | "Add" (window "Add items"), "Create" (field "New list", menu of the lists) |
+  | an arrow that turns back | put the default text back | "Default message" |
+  | a round arrow, like the sign of "Scan" in the header | read again | "Scan now", "Refresh" (Log tab), "Retry" (search that failed), "Reload the page" (view that could not be loaded) |
+  | an arrow with two right angles | go back | the back buttons (below) |
+
+  - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer and the crossed arrows are 17 px. The arrow of the back buttons is a little smaller (see "Back button" below).
+  - The lines are thin, with square ends and sharp corners. The tray keeps the rounded lines of the buffer button of the rows. The bin keeps the rounded lines of the icon-only bins.
+  - The icon has the colour of the text of its button, also when the button is disabled. It is decorative (`aria-hidden`).
+  - The icon does not change the height of the button. In a button wider than its text, the icon and the text are centred together.
+  - The icon takes the place of a "+" in the text. So "New folder" and "Add" have no "+". The choice "+ New folder…" of a drop-down list keeps its "+". A drop-down list cannot hold an icon.
+  - The buttons that end a dialog have no icon. They are "Cancel", "Close", "Save", "Move" and the confirm button of a question. "Create" of a new folder is such a confirm button. "Restore" of the choice between two dated collections has its icon, because it does not end the dialog.
+  - On the main button, the icon is between the left gem and the text.
+- **Back button.** A small text button goes back to what was shown before (`BackButton`). It starts with an arrow with two right angles. The arrow is an SVG of 15 px, 7 px before the text. These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
   - It is a short sentence saying what happens: "Untick every selected item", "Remove every item from the buffer; the items stay in their saves"…
   - A disabled button says why in its `title`. Example: while "Move" of "Move to…" is disabled, its `title` says one of:
@@ -1445,14 +1578,14 @@ A bar changes the look of its tabs with variables only:
 | label shown | the label above the buttons, 12 px, `--muted` | the filter of the collection wall. On the character sheet: the weapon set, in the bar under the tabs, and the choice between the quests and the waypoints |
 | wide | the buttons share the full width of their column | the Saves choice of the Items tab |
 | stacked | the buttons one under the other | the period of the pace of the finds |
-| compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set in the Transfer tab. It is at the right of the title of the equipment |
+| compact | 20 px high, 11 px, to hold in the line of a title | the I / II choice of the weapon set in the Transfer tab. It is at the right of the title of the equipment. The shape of a Druid, on the card of a skill (wide too) |
 
 The I and II of the weapon set show their full name on hover: "Weapon set I". Their group is named "Weapon set".
 
 ### Home-made lists and menus
 
 - **Home-made lists** are used where a native `select` cannot draw the content: `SizeSelect` shows the shape of each item size. They have `role="listbox"` and are keyboard-operable ([`ENF-06`](../functional/functional-specification.md#enf-06)).
-- **Menus** are `ExportMenu` (export of the inventory) and *(favourite lists)* `FavouriteListMenu` (the favourite lists). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
+- **Menus** are `ExportMenu` (export of the inventory), *(favourite lists)* `FavouriteListMenu` (the favourite lists) and `SkillMenu` (the skills of a button, on the character sheet). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
 - An open list and a menu float: they have the rounded look of section 3. Section 7.9 gives their lines.
 
 **Examples.**
@@ -1475,6 +1608,9 @@ Badges are small square boxes `.badge`: 11.5 px, padding 1 × 7, `--panel-2` bac
 | `trigger-badge` | the trigger of a backup or of a scan, in the state and in the history of the Backups and Scans tabs (`BackupState`, `BackupHistory`, `ScanState`, `ScanHistory`). Its colours are given below |
 
 A badge that names an archive folder (`FolderBadge`) starts with the folder pictogram of the folder sidebar: 1em high, in the colour of its text, 4 px before the text.
+
+- It is never wider than its place. A name that is too long ends with "…". The tooltip of an archive folder gives it whole. So the badge never goes out of a card nor under the buttons of a row.
+- In a line of copies, it takes 50 % of the line at most. In the card of a collection entry, it takes 40 % at most. The name of the owner stays readable.
 
 ### Variants scoped to their component
 
@@ -1532,6 +1668,7 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FolderSidebar` | the left menu of the Characters tab: folders and sub-entries |
 | `CharacterDetail` | the character sheet: header, tabs, bar under the tabs, side window, floating cards |
 | `SheetOverview`, `SheetCharacter`, `SheetMercenary`, `SheetItems` | the Overview, Character, Mercenary and Items tabs of the character sheet |
+| `OverviewSummary` | the summary of the key values, under the grids of the Overview |
 | `LayoutLegend` | the legend of the marks of a tile, on the Overview of a character and of a shared stash |
 | `CharacterLayout` | the item layout of a character: equipment, mercenary, inventory, cube, personal stash |
 | `EquipmentDoll` | an equipment doll (character or mercenary) |
@@ -1539,6 +1676,10 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `FreeSpacePanel` | the free-space strip of a character |
 | `CarryConflicts` | the carry-limit warnings of a character |
 | `StatsPanel` | the statistics tables of the Character and Mercenary tabs |
+| `SelectedSkills`, `SelectedSkillCard` | the Skills block of the Character and Mercenary tabs, and its card of a skill |
+| `SkillMenu`, `SkillPicture` | the menu of a card of the Skills block, the picture of a skill |
+| `AuraChoice`, `TimedSkillChoice` | the choice of the auras and of the active skills that count, under the statistics |
+| `ChoiceList`, `ChoiceLine` | their list of checkboxes and of groups of radio buttons, and one line of it |
 | `AdvancedStats` | the list of the advanced statistics of the Character and Mercenary tabs |
 | `SourcedValue` | an underlined value that opens its detail by source |
 | `StatSources` | the detail of a value by source (floating or laid in the side window) |
@@ -1593,19 +1734,23 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `CollectionPicture`, `NotOwnedMark` | the picture of a collection entry, the mark of an entry no longer owned |
 | `CollectionRestoreDialog` | the window "Restore a backup…" of the Collection tab: the backups of the collection |
 | `CollectionSelector` | the top of the left window of the Collection tab: the list of the collections, the buttons and the state of the dated collection |
+| `BackButton` | the button that goes back to what was shown before |
+| `ButtonIcon` | the icon of an action, before the text of a button |
 | `PopWindow` | the window that opens over a page: veil, frame, title strip, content, foot |
 | `ItemCardColumn` | the card of an item: a column of blocks |
 | `CardTools` | the fold button, the pin and the ✕ in the corner of a card |
 | `ItemPairCard` | the two cards of a row of the Sort out sub-tab, side by side |
 | `ComparedCards`, `CardBand`, `ComparedLine` | the parts of these two cards: the grid of both, a band, a line that differs. The overlay uses them too |
-| `CardPlace` | the owner, the place and the size of an item, above its description |
+| `CardPlace` | the band above the description of an item: its owner, its name, its place and its size |
+| `OwnerPortrait` | the portrait of the owner in the band of a card: a class, or a chest for a shared stash |
 | `ItemTooltip` | the description of an item, the first block of its card |
 | `ReferenceItemText` | the text of a unique or of a set item described from the game tables |
 | `CopiesPanel`, `CopyList` | the block of the copies of a unique, of a runeword or of a piece of a set; the list of the copies, one line each |
 | `ViewSelector` | the choice among a few views |
 | `GoldLine` | the gold of a character or of a shared stash, on one line |
 | `LegendRow` | a row of samples that starts with the word "Legend" |
-| `PickMark` | the tick of an item picked for a move |
+| `PickMark` | the tick of an item picked for a move, and of a ticked favourite |
+| `FavouriteTick` | the button that ticks a favourite, stretched over its tile or its row |
 
 The recurring blocks are described in section 7.9.
 
@@ -1719,7 +1864,7 @@ The new version banner comes after the red and yellow banners.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
 - **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place. The text appears only after 200 ms. It is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing. The text has no minimum time: a load just over 200 ms shows it briefly.
-- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error.
+- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error. It starts with a round arrow.
 
 #### Place of the toasts
 
@@ -1781,7 +1926,7 @@ States of an entry:
 | current entry | a dark veil over the metal (42 % black), gold text, a `--gold` bar on its left edge (`--selection-bar`, 2 px) |
 | drop target | dashed gold border on a faint gold background, without the gold bar |
 
-The open row of the list beside the menu and the open list of the [Favourites sub-tab](#favourites-sub-tab) carry the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
+The open list of the [Favourites sub-tab](#favourites-sub-tab) carries the same gold bar. On an entry of the menu, the first pixel of the bar replaces the 1 px transparent left border. The second pixel is inside the entry. So the text does not move when an entry becomes the current one.
 
 #### List column (`main`)
 
@@ -1793,7 +1938,7 @@ A side window, in worn metal (section 3). Its title strip names what is listed: 
    3. the class list: gold border and text while it filters;
    4. `SizeSelect` (the item-size list), under its label "Free space". It is shown only when the folder shown holds mules and the view is not Played;
    5. the sort list, under its label "Sort". It is disabled while a size is chosen;
-   6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
+   6. **"Select all" / "Unselect all"**: two text buttons padded 7 × 10, with a 14 px icon before the label. The bar of the picked items has the same "Unselect all" (section 7.9). The wrap never splits the pair. With a sheet open, the pair takes a line of its own under the filters, aligned left.
 
    A label above a list is 12 px, `--muted`, 2 px over it. The list is as wide as its longest value, so a value is never cut. With a sheet open:
    - the name and the class take a line each;
@@ -1805,43 +1950,82 @@ A side window, in worn metal (section 3). Its title strip names what is listed: 
 3. **Cards area**, or rows area beside an open character sheet (padding 10 14 24). It is the only part that scrolls. In the active saves it has two sections, Played then Mules, 18 px apart. Each one has a section title (`.section-title`) with its count. When only one kind is shown, it has no title.
 4. **Sheet column**: see below.
 
-**Grid of cards**: `repeat(auto-fill, minmax(230px, 1fr))`, gap 10.
+**Grid of cards**: `repeat(auto-fill, minmax(270px, 1fr))`, gap 10.
 
-**Character row** (`CharacterRow`), beside an open character sheet. One line: padding 4 × 6, gap 8, a 1 px `--border` line under it. Left → right:
+The card and the row of a character follow their [mockup](../design/character-card-mockup/README.md).
 
-1. **Class portrait**, 24 px: square, border in the class colour. When there is no image, the class abbreviation. Its tooltip is the class;
-2. **Name**: body font, 14.5 px, semi-bold, class colour. Cut with an ellipsis when the row is too narrow;
-3. **Class**: 12 px, faint. It takes the room left by the name. It is cut before the name. When four letters do not fit, it is hidden instead of cut;
-4. **Alert marks**, small badges with a sign and a tooltip:
+**Long names.** A name of the game has 15 characters at most. On a card and on a row, a name of 12 characters or more is smaller, so that it keeps one line.
 
-   | Sign | Meaning | Look |
-   |---|---|---|
-   | ☠ | dead hardcore character | `dead` (section 6) |
-   | ⚠ | save partly read | `warn` (section 6) |
-   | ⧉ | the name is in several folders | `homonym` (section 6) |
+| Place | Up to 11 characters | 12 or 13 | 14 or 15 |
+|---|---|---|---|
+| card | 15.5 px | 14 px | 13 px |
+| card of a hardcore character (its banner takes room) | 15.5 px | 13 px | 12 px |
+| row, in the list of 264 px and in the Restore window | 14 px | 13 px | 13 px |
+| row, in the list of 236 px | 14 px | 13 px | 12 px |
 
-5. **Free room** of a mule during a room search: the shape of the size and the number, in the `space` badge;
-6. **Level**: 13 px, `--muted`, never cut;
-7. **Checkbox**, 16 px. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
+- The letter spacing is 0.02em up to 13 characters, and -0.01em from 14 characters on.
+- The line keeps its height, whatever the size of the name.
+- A name of very wide letters may still not fit. It wraps, and the card or the row grows. It is never cut.
 
-A row has no hardcore banner, no mark of Ladder, *Reign of the Warlock* nor Mule, no item count and no date. Only the alerts have a mark.
+**Character row** (`CharacterRow`), beside an open character sheet:
+
+- it has two lines and is 46 px high at least;
+- two rows are 3 px apart;
+- it is in worn metal ([Textures](#textures)), with a 1 px `--border` frame and a dark groove inside it.
+
+Left → right:
+
+1. **Class portrait**, 65 px wide, on the whole height.
+   - A 3 px bar in the class colour runs on its left edge.
+   - The portrait melts into the metal on its right.
+   - In the list of 236 px, it is 56 px wide and the gaps are tighter.
+   - When there is no image, the class abbreviation takes its place.
+   - Its tooltip is the class.
+2. **Texts**, on two lines:
+   - the name: display font, 14 px, semi-bold, class colour. It is smaller when it is long (see "Long names" above);
+   - "class · level" (12 px, `--muted`), then the alert marks and the free room of a mule during a room search;
+3. **Checkbox**, 16 px, centred on the height. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
+
+The alert marks are small badges with a sign and a tooltip:
+
+| Sign | Meaning | Look |
+|---|---|---|
+| ☠ | dead hardcore character | `dead` (section 6) |
+| ⚠ | save partly read | `warn` (section 6) |
+| ⧉ | the name is in several folders | `homonym` (section 6) |
+
+The free room is the shape of the size and the number, in the `space` badge.
+
+Nothing is cut on a row. A name that does not fit at its smaller size wraps. The marks that do not fit beside the class go under it. The row then grows, and its portrait with it.
+
+A row has no hardcore banner, no mark of Ladder nor Mule, no item count and no date. Only the alerts have a mark.
 
 | State of a row | Look |
 |---|---|
-| hovered | `--panel-2` background |
-| ticked | `--chosen-bg` background |
-| open | a `--panel-2` background and a 2 px `--gold` line on its left. The line shows on a ticked row too |
+| hovered | `--border-strong` frame |
+| ticked | flat `--chosen-bg` background |
+| open | `--gold` frame, doubled by a `--gold-dim` line inside it, on a flat `--panel-2` background |
+| open and ticked | the frame of the open row, on the background of a ticked row |
 
-**Character card**: left → right, padding 12, gap 12, square, a `--border` line, a vertical gradient from `--panel-2` to `--panel`.
+**Character card** (`CharacterCard`):
 
-1. **Class portrait**, 44 px: square, border in the class colour. When there is no image, the class abbreviation in a framed square.
+- it is 104 px high at least, with square corners;
+- it is in worn metal ([Textures](#textures)), with a `--border-strong` frame and a dark groove inside it.
+
+Left → right:
+
+1. **Class portrait**, 100 px wide, on the whole height.
+   - A 3 px bar in the class colour runs on its left edge.
+   - The portrait melts into the metal on its right.
+   - The image stays 100 px high, the size of its file. In a taller card, it lies at the bottom and its top edge fades.
+   - When there is no image, the class abbreviation takes its place. It is 28 px, in the colour of the name.
+   - The **level** lies at the bottom left of the portrait, over a black veil of 70 %. Its word is 11 px. Its number is 20 px, bold, in white.
 2. **Info column**, top → bottom:
-   - the name: body font, 15.5 px, semi-bold, class colour, one line with ellipsis, 18 px kept on the right for the checkbox;
-   - "class · level" (muted);
-   - badges: wrapping, gap 4, 6 px above. In order: mule, free-room count with the item shape, dead, ladder, RotW (Reign of the Warlock, a save of game version 3), partial, item count;
-   - the date (11.5 px, faint).
-3. **Checkbox**, in the top right corner, 8 px from the edges. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
-4. **Hardcore banner**, on a hardcore character only: a red banner with a white skull, torn at the bottom, as in the character list of the game. 20 × 28 px, hanging from the top edge, 8 px from the right edge. The checkbox then stands to its left (34 px from the right edge), and the name keeps 44 px on its right.
+   - the name: display font, 15.5 px, semi-bold, class colour. It is smaller when it is long (see "Long names" above). It keeps 20 px on the right for the checkbox;
+   - the class (`--muted`), then the badges beside it. The badges wrap. Their order: mule, free-room count with the item shape, dead, ladder, partial, copies in several folders;
+   - the number of items, then the date, each on its own line (12 px, `--faint`). They stay at the bottom of the card.
+3. **Checkbox**, in the top right corner, 10 px from the edges. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
+4. **Hardcore banner**, on a hardcore character only: a red banner with a white skull, torn at the bottom, as in the character list of the game. 20 × 28 px, hanging from the top edge, 8 px from the right edge. The checkbox then stands to its left, 35 px from the right edge. The name keeps 44 px on its right.
 
    | Part of the banner | Colour |
    |---|---|
@@ -1856,21 +2040,21 @@ States of a card:
 
 | State | Look |
 |---|---|
-| hover | lifted by 1 px, with a shadow and a `--border-strong` line |
-| ticked | gold border, lighter gradient (`--panel-3` to `--panel-2`) |
+| hover | lifted by 1 px, with a shadow and a `--gold-dim` frame |
+| ticked | `--gold` frame, doubled by a `--gold-dim` line inside it, on a flat gradient (`--panel-3` to `--panel-2`) |
 
 #### Sheet column (`aside.drawer`)
 
 - A window, full height, without a title strip.
 - The sheet scrolls inside its frame, as a whole when it does not fit.
-- It slides in from 30 px on the right with a fade (0.18 s).
+- It slides in from 30 px on the right with a fade (0.18 s) when it opens. It does not slide again for another character, nor when the tab is shown again.
 - It holds `CharacterDetail`. The stash sheet is not a drawer. It takes the place of the list.
 
 **Closing.**
 
 - ✕ closes the sheet. Escape closes the sheet of a character too. What is open in the sheet or above it closes first (section 10, "Keyboard").
-- On closing, the layout leaves its sheet mode at once. So the leaving drawer falls into the third (`auto`) column.
-- While it slides out, the drawer is held at 720 px, or at 55 % of the window width (`--screen-width`) when that is less. Otherwise it would take the max-content width of its content. The layout in it is as wide as the window, so the drawer would crush the list.
+- The sheet has no closing animation. It disappears at once, and the cards take the full width in the same render.
+- A sheet that stayed for an animation would take room beside the cards. They would then be arranged twice.
 
 ### 7.3 Character sheet (`CharacterDetail`, `CharacterLayout`, `EquipmentDoll`, `ItemGrid`, `FreeSpacePanel`)
 
@@ -1979,8 +2163,8 @@ Top → bottom:
    - then the small "Reset filters" button;
    - or "No filter." alone;
    - at the right end, the help line "Click a row to see the item. ↑ ↓ to navigate." (12.5 px). It goes under the filters when the width is too short.
-3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry" is 12 px under the error.
-4. **Foot** (13 px, `--muted`, 42 px high at least, a `--border` line above it): "7 of 7 rows shown", then the small "Show more" button while rows remain. The foot has the same height with and without the button. After a new search that failed, the foot stays, but it is empty.
+3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry" is 12 px under the error. It starts with a round arrow.
+4. **Foot** (13 px, `--muted`, 42 px high at least, a `--border` line above it): "7 of 7 rows shown", then the small "Show more" button while rows remain. The next rows load by themselves near the end of the list. The foot stays in place. Its numbers follow each load. The foot has the same height with and without the button. After a new search that failed, the foot stays, but it is empty.
 
 **Row.** A grid `36px · minmax(190px, 1.15fr) · minmax(0, 1.35fr) · minmax(150px, 0.9fr)`, gap 12, 46 px high at least, a `--border` line under it. Its cells:
 
@@ -2031,7 +2215,7 @@ It holds the card of the selected item: an `ItemCardColumn` docked in its page, 
 
 The column never leaves the window. When the blocks are too high, they shrink in this order:
 
-1. the content of the open tab, down to its band and two lines of text (93 px). Its list scrolls;
+1. the content of the open tab, down to its header and two lines of text (94 px). Its list scrolls;
 2. the description, down to 160 px. It scrolls;
 3. then the whole column scrolls.
 
@@ -2312,10 +2496,10 @@ The content is 20 px from the top of the frame and 24 px from its sides.
 1. **Title**, in the title strip.
 2. **The items of the series**, as tiles, always shown:
    - a grid of columns **220 px** wide at least (`--tile-width`), stretched to the width, gap 6 (`--tile-gap`). Each tile is as high as its content, aligned to the top;
-   - a tile is a clickable `label` with a pointer cursor. It has the look of a tile of the [buffer](#buffer-panel): corners of 12 px, padding 5 × 8, gap 8, `--panel-2` background, `--panel-3` on hover;
+   - a tile is a clickable `label` with a pointer cursor. It has the look of a tile of the [buffer](#buffer-panel): same frame, same stone, same hover, corners of 12 px, padding 5 × 8, gap 8;
    - a tile is 72 px high at least (`--tile-height`);
-   - a tile holds the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): type icon, name in its quality colour, owner, then container. Owner and container are muted, 12 px;
-   - the frame of the image has the sizes of the buffer: 40 px wide, 60 px high at most. So the image of a tall item stays inside its tile;
+   - a tile holds the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): image, name in semi-bold in its quality colour, owner, then container. Owner and container are muted, 12 px;
+   - the image has the area of the buffer: 40 × 56 px, without a frame. So the image of a tall item stays inside its tile;
    - states: section 4;
    - under a refused or warned tile (gap 3), its reason, 12 px, padding 0 × 6. A refusal is in error text. Warnings are a yellow list, indented 24 px.
 3. **Read error**, if any.
@@ -2412,18 +2596,12 @@ A column (padding 12 × 14, gap 10), top → bottom:
 
 **Characters of a backup.** A click on a dated backup lists its characters inside the same window, in place of the backups.
 
-- Under the game mode, one line (gap 12): "← All backups" (text button, `small`), then "Backup of {date}" (14.5 px, `--gold-pale`).
+- Under the game mode, one line (gap 12): the back button "All backups", then "Backup of {date}" (14.5 px, `--gold-pale`).
 - Then a hint line: "Click a character to see its sheet as it was that day, and restore it."
 - Then one section per folder: the active characters, then each archive folder. The section titles are `.section-title`, with their count and a bottom rule. Sections are 12 px apart.
-- Each character is a row, with one `--border` separator between two rows:
-  - a portrait of 24 px framed in the class colour;
-  - the name in the class colour (14.5 px, 600);
-  - the class (12 px, faint). It gives up its room before the name does;
-  - the alert marks: ☠ for a dead hardcore character, ⚠ for a save partly read, ⧉ for a character present in several folders;
-  - the level (13 px, muted);
-  - the mark "›" in `--gold`.
+- Each character is a [row of the Characters tab](#columns-of-the-characters-tab) (`CharacterRow`), 3 px under the previous one. The mark "›" follows the row, in `--gold`, outside its frame.
 - The rows are read-only: no checkbox, no drag.
-- Hover of a row: `--panel-2` background. A row that has the keyboard focus has a 2 px `--gold` outline inside its edges. Enter and Space open it like a click.
+- Hover of a row or of its mark: the frame of the row turns to `--border-strong`. A row that has the keyboard focus has a 2 px `--gold` outline inside its edges. Enter and Space open it like a click.
 - The window grows with the characters. The history shrinks, down to its three rows.
 
 #### Sheet of a backup character
@@ -2634,7 +2812,6 @@ The pager is one line under the list, below a 1 px `--border` line (gap 14, padd
 - The bar is a shared sub-tab bar (`.subtabs`, section 5), at the left of the strip.
 - The strip also holds the help line of the sub-tab (muted, 13 px).
 - On Move, `MoveSelectionBar` follows.
-- On Favourites, the filter of an item follows, when there is one. It holds "Lists of {item}" and the small button "Show every list". It has the frame of the selection bar: `--gold-dim` line, padding 6 × 12. Its text is `--gold-pale`.
 - The strip is at least 44 px high (padding 8 px at the top, 12 px on each side, none at the bottom; gap 4 × 18). It wraps in a narrow window.
 - The strip stays in place. Only what is under it scrolls.
 - The last sub-tab chosen is remembered.
@@ -2684,13 +2861,13 @@ The Sort out sub-tab opens [two cards side by side](#two-cards-side-by-side).
 
 A card holds:
 
-1. the band. It gives the owner, the place and the size of the item. The fold button, the pin and the ✕ are in its corner;
+1. the band. It gives the portrait of the owner, the item, the owner, the place and the size. The fold button, the pin and the ✕ are in its corner;
 2. the description (`ItemTooltip`);
 3. *(favourite lists)* the favourite lists of the item (`ItemFavouriteLists`).
 
 It has no block of copies.
 
-The sub-tab marks the item of the front card in gold. The mark stays when this card closes by itself. The sub-tab shows it everywhere it draws this item:
+The sub-tab marks the item of the front card in gold. The mark goes away with the card. The sub-tab shows it everywhere it draws this item:
 
 | Where | Mark |
 |---|---|
@@ -2711,7 +2888,7 @@ A window (section 3), with 12 px of padding, gap 8. Top → bottom:
    - the **notices** (below);
    - the **tiles** (below).
 5. **Invitation** to drop an item (below).
-6. The small **"Empty the buffer"** button, when entries or unverified references exist.
+6. The small **"Empty the buffer"** button, as wide as the window, when entries or unverified references exist.
 
 **A notice**, left → right:
 
@@ -2732,29 +2909,22 @@ In a narrow window, the buttons go under the text.
 **The look of a tile:**
 
 - padding 5 × 8, gap 8;
-- a `--border` line, corners of 12 px as what floats;
-- a flat `--panel-2` background, `--panel-3` on hover. It sets the tile off from the stone of the window. The tile of the item shown keeps its gold background on hover;
+- a 1 px `--gold-dim` line, corners of 12 px as what floats;
+- the stone of the buttons, under a dark veil ([Textures](#textures));
+- on hover, the line turns to `--gold`. The stone does not change. A lighter stone would lower the contrast of the names;
+- the tile of the item shown has no stone. It has a flat gold background. This background stays on hover;
 - a drag cursor.
 
 **The image of a tile:**
 
-- Its frame is 40 px wide. With a real image, its height follows the rows of the item:
-
-  | Rows of the item | Height of the frame |
-  |---|---|
-  | one or two | 40 px |
-  | three | 48 px |
-  | four | 60 px, the limit (`max-height`) |
-
-- This limit keeps the frame inside the tile.
-- With a pictogram, the frame is always 40 px high.
-- The image shrinks to fit in its frame. It keeps its proportions.
+- Its area is 40 × 56 px, whatever the size of the item. It has no frame nor background of its own.
+- The image is centred in this area. It is whole and keeps its proportions.
 
 **A tile**, left → right:
 
-1. the image in its frame;
+1. the image. The orange ⧉ of a duplicated identifier is in its top left corner;
 2. a text column of three lines, each on one line with ellipsis:
-   - the name, in its quality colour;
+   - the name, in semi-bold, in its quality colour;
    - the owner;
    - the place (container).
 
@@ -2767,8 +2937,9 @@ Shared pieces:
 |---|---|
 | icon and text: `ItemTile` | the tiles of "Move to…" and of the favourites panel |
 | grid: the global `.tile-grid` of `style.css` | the tiles of the favourites panel |
-| frame, background and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…" |
-| size of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab, the rows of the Sort out sub-tab |
+| frame and padding of a tile: the global rule `:is(.tile-grid > li, .item-frame)` of `style.css` | the tiles of the favourites panel and of "Move to…" |
+| stone of a tile: `textures.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab, the rows of the Sort out sub-tab |
+| area of the image: the rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon` of `style.css` | the tiles of the favourites panel and of "Move to…", the rows of the open list in the Favourites sub-tab, the rows of the Sort out sub-tab |
 
 The class `.item-frame` is for a tile that is not a direct child of a `.tile-grid`.
 
@@ -2816,7 +2987,14 @@ The two lists share the width. Each one keeps at least 165 px, the width of its 
 - 4 px between its lines, and a gap of 4 × 6 between the sizes;
 - the help line shows once for both owners: on the right, or on the left when the right shows no character.
 
-**The message of a refused drop** has a red frame, thicker on its left, and a ✕. Its warnings are yellow. The words "refused here" follow the title of the grid, in error text of 12.5 px.
+**The message of a refused drop** has a red frame, thicker on its left. Its warnings are yellow. Its ✕ closes it. The look of this ✕:
+
+- it is a small icon-only button (`ghost small`), at the right of the text;
+- it is centred on the first line of the text, whatever the number of lines;
+- it stays inside the frame. The text never goes under it. A long word wraps;
+- it has the red of the error texts (`--error`), at rest and on hover.
+
+The words "refused here" follow the title of the grid, in error text of 12.5 px.
 
 **Grids:**
 
@@ -2882,7 +3060,7 @@ Size and place of the grids:
 - **Head**: the title strip, over the whole width. From its left edge:
   1. ▸ (collapsed) / ▾ (open), an icon-only `ghost` button (not `small`);
   2. the title "Favourites";
-  3. open only, the list choice (a native `select`, 170 px) and the small "Put in the buffer".
+  3. open only, the list choice (a native `select`, 170 px), then "Select all", "Unselect all" and the small "Put in the buffer". The three buttons have the same height. The last one gives the number of ticked items: "Put in the buffer (2)".
 
 **Open**, under the head:
 
@@ -2893,19 +3071,27 @@ The tiles have the same frame, background, height (72 px) and `ItemTile` content
 
 Differences with the buffer tiles:
 
-- no ✕: the panel is read-only;
-- no drag cursor.
+- no ✕: the panel does not change the list;
+- no drag cursor: a tile cannot be dragged. A click ticks it.
 
 **A tile:**
 
-- the image in its frame, with the same sizes as in the buffer;
-- the name in its quality colour, in the body font;
+- the image, in the same area as in the buffer;
+- the name in semi-bold, in its quality colour, in the body font;
 - `×N` in the orange `--duplicate`, 6 px after it, when the item has several copies;
 - then the owner, then the place, each on its line with ellipsis (12 px, muted).
 
 **Without a copy**, the tile is at 50 % opacity. Its second line says "Not found". When the item has a last place, the second line says "Not found — last seen: owner", and that place is on the third line.
 
-Hovering a found tile opens the floating card of its first copy. A click does nothing.
+Hovering a found tile opens the floating card of its first copy. A click ticks the item, or unticks it.
+
+**A ticked item**, here and in the Favourites sub-tab, has the look of an item picked in a grid (section 4):
+
+- the 2 px `--gold` frame and the gold background, in place of the stone;
+- the pick mark, 4 px from the bottom left corner, clear of its curve;
+- no empty box on the other items.
+
+With the keyboard, the focused item has a 2 px `--gold` outline inside its frame, 4 px from its edge. An item not found takes neither the tick nor the focus.
 
 #### Favourites sub-tab
 
@@ -2926,14 +3112,19 @@ Hovering a found tile opens the floating card of its first copy. A click does no
   | the open list | the sentence takes the place of the items. The foot is empty |
   | "Add items" | the search field stays, disabled. The sentence is under it |
 
-- The feet of the first two windows have the same height, 74 px. So their top lines are level. The feet do not scroll.
+- The feet of the first two windows have the same height, 74 px. So their top lines are level. When the sub-tab is 1050 px wide or less, they are 110 px high (below). The feet do not scroll.
 - A refusal of the server is an error text that does not scroll. In the window of the lists, it is above the foot. In the window of the open list, it is above the items.
 
 **Window of the lists**, in worn metal, with the title strip "Favourite lists", padding 10 × 10 × 12. Top → bottom:
 
-1. when the filter of an item is on, "2 of 5 lists hold this item." (muted, 12.5 px);
+1. when the filter of an item is on, two elements that do not scroll:
+   - the back button "Show every list", at its own width, on the left;
+   - 8 px under it, a box in a `--gold-dim` line, padding 7 × 10:
+     - on the left, the picture of the item (`ItemTypeIcon`), without a frame nor a background. The picture is whole in an area of 40 × 52 px;
+     - 10 px on its right, two lines, centred on the picture. The first one is "Lists of {item}", in `--gold-pale`, the name in semi-bold. The second one is "2 of 5 lists hold this item." (muted, 12.5 px);
+     - a long name wraps inside the box;
 2. one line per list (below);
-3. in the foot, the field "New list". Its label is above it, the button "Create" beside it.
+3. in the foot, the field "New list". Its label is above it. The button "Create" is beside it. This button starts with a plus.
 
 **A list line** (square, padding 5 × 8, transparent border, pointer cursor, hover `--panel-3`, 4 px between two lines). Left → right, 8 px apart:
 
@@ -2952,24 +3143,24 @@ The two tool buttons:
 
 **Window of the open list**, in stone, padding 10 × 14 × 12. Its title is the name of the list, or "Favourite list" without a list. Top → bottom:
 
-1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then a muted sentence that gives the order;
+1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then a muted sentence that gives the order. "Select all" and "Unselect all" are at the right of this line. They go under it when there is no room;
 2. one line per item (below);
 3. the outcome of "Put in the buffer", between the items and the foot (below);
-4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled.
+4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled. The button gives the number of ticked items. When the sub-tab is 1050 px wide or less, the sentence is above the button. The button then takes the whole width.
 
 **The look of an item line** is the one of a tile of the [buffer](#buffer-panel):
 
 - padding 5 × 8, gap 8, 6 px between two lines (`--tile-gap`);
-- a 1 px `--border` border, corners of 12 px as what floats;
-- a flat `--panel-2` background, `--panel-3` on hover. It sets the line off from the stone of the window;
+- a 1 px `--gold-dim` border, corners of 12 px as what floats;
+- the same darkened stone and the same hover;
 - 72 px high at least (`--tile-height`). So the size of the item does not change the height of the line. Only its texts can make a line higher. The lines of two copies still fit, those of three copies do not.
 
 **An item line**, left → right:
 
-1. the image in its frame, with the same sizes as in a tile of the buffer. The frame never leaves the line. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
+1. the image, in the same area as in a tile of the buffer. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
 2. a text column:
-   - the name in its quality colour (`.item-name`), then `×N` in `--duplicate`;
-   - after `×N`, the note "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden. The tooltip of `×N` gives it;
+   - the name in semi-bold, in its quality colour (`.item-name`), then `×N` in `--duplicate`;
+   - after `×N`, the note "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden. The tooltip of the row gives it;
    - one 12 px line per copy: an `OwnerLink`, with the owner then the place. When the copy is in the buffer, "In the buffer" follows in `--buffer`;
 3. the buffer button of the first copy, then ✕ (`ghost`).
 
@@ -2977,16 +3168,18 @@ An item **not found** differs:
 
 - its image is dimmed (section 4);
 - "Not found — last seen: owner · place" is in `--warn`. Under it, a muted line says why;
-- a small text button "Remove from the list" takes the place of the two buttons. This removal cannot be undone. So its button is in words, and the application asks for a confirmation.
+- a small text button "Remove from the list" takes the place of the two buttons. This removal cannot be undone. So its button is in words, and the application asks for a confirmation. When the sub-tab is 1050 px wide or less, this button goes under the texts, at the right, if there is no room beside them.
 
 Each state of a line has its own look:
 
 | State | Look |
 |---|---|
-| hovered | `--panel-3` background |
-| item shown in the front card | gold border, gold bar on the left (2 px, border included), gold highlight over the background |
-| item of the filter | gold border only |
-| not found | image dimmed, same background |
+| hovered | 1 px `--gold` border |
+| item shown in the front card | 1 px `--gold` border, gold bar on the left (2 px, border included), gold highlight in place of the stone |
+| ticked | `--gold` frame of 2 px, gold background in place of the stone, pick mark. It keeps this look when it is the item shown |
+| item of the filter | `--gold` frame of 2 px, on the stone |
+| item of the filter, shown in the front card | `--gold` frame of 2 px, gold highlight in place of the stone |
+| not found | image dimmed, same frame and stone |
 
 **The outcome of "Put in the buffer"** is a block with a square `--ok-border` line, 13.5 px:
 
@@ -3009,19 +3202,19 @@ Each state of a line has its own look:
 
 A result row:
 
-- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "+ Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
+- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
 - The button stays transparent. So the background and the gold bar of the line show through.
 - The row shows the 26 px image. With a real image, its frame is 39 px high for an item of three rows, 52 px for four. With a pictogram, the frame stays 26 px high. The row grows with the frame. So the frame never leaves the row.
 - After the image comes the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
-- The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
+- The button "Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
 - A click adds the item to the open list, without a menu (TASK-26).
 
 States of a result row:
 
 | Item | Look | Click |
 |---|---|---|
-| already in the open list | **marked** with "✓ Already in the list" (below), without "+ Add" | does nothing |
-| a compact item | the row and "+ Add" are disabled: 45 % opacity, the reason as tooltip | — |
+| already in the open list | **marked** with "✓ Already in the list" (below), without "Add" | does nothing |
+| a compact item | the row and "Add" are disabled: 45 % opacity, the reason as tooltip | — |
 | in other lists only | neither marked nor greyed | adds it |
 
 The mark of an item already in the open list:
@@ -3046,7 +3239,7 @@ A search field is under the strip, above the left window. It is 420 px wide at m
 
 **A row** has the look of an item line of the [open list](#favourites-sub-tab), with its height, its gap and its backgrounds. Left → right:
 
-1. the image in its frame;
+1. the image, in the same area as in a tile of the buffer: 40 × 56 px, without a frame;
 2. a text column:
    - the name in its quality colour;
    - an `OwnerLink`, with the owner then the place;
@@ -3129,7 +3322,10 @@ A pair of 618 px has two cards of 304 px and a gap of 10 px. The thresholds keep
 
 - On the sheets, the bar is shown only while at least one item is picked.
 - In the Transfer tab, the bar is always in place. Its buttons are disabled when nothing is picked.
-- One line: square, gap 12, padding 6 × 12, `--gold-dim` border.
+- The frame is square: padding 6 × 12, `--gold-dim` border. The gap is 12 px between two parts and 6 px between two lines.
+- The bar holds on one line when it has room. In a narrow sheet or a narrow window, whole buttons go to the next line.
+- "Unselect all" is the button of the toolbar of the characters: an empty box of 14 px before its label, 45 % opacity when disabled.
+- Each of the other buttons has the icon of its action ([Rules](#rules)). They have the same padding (7 × 10), so every button has the same height.
 - Left → right: "N items selected", then `small` text buttons:
 
   | Button | Action |
@@ -3140,6 +3336,7 @@ A pair of 618 px has two cards of 304 px and a gap of 10 px. The thresholds keep
   | *(favourite lists, TASK-26)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
 
 - "Move to {owner}" exists in the Transfer tab only. It is shown when exactly one of the owners shown holds no picked item.
+- The menu of the lists opens from the left of its button. Near the right end of the bar, it ends with the bar instead. It never goes out of the bar on the sides.
 - The menu of the lists has one plain line per list, then the field of a new list. The lines have no tick: the picked items may be in some lists and not others.
 
 #### Star of a row
@@ -3168,12 +3365,12 @@ The card of an item, wherever the application shows one. It is a column of block
 - The bar has the frame and the background of a block. It touches the content of the open tab, without a gap. A 1 px black line separates them. This line is the black edge of the content. It covers the gold line of the bar, so no gold line shows there.
 - On a floating card, the bar and the content have round corners on the outside only.
 - A single tab has no bar. Its block then stands alone, at the usual gap under the one before.
-- The content keeps its title band under the tabs. The band gives the name and the count.
+- The content keeps its header under the tabs. The header gives the title and the count.
 
 The description is never cut and has no scroll bar of its own, except on two kinds of card:
 
 - a card beside a list, in the Items tab (section 7.5) and in the Items tab of the character sheet;
-- a floating card of the Transfer tab, when it is higher than the sub-tab.
+- a floating card of the Transfer tab, when it is too tall for its place. The limit is the height of the sub-tab. For the card of a favourite in Transfer › Move, it is the space above the Favourites panel ([Floating card moved by its band](#floating-card-moved-by-its-band)).
 
 **The tall card of the Transfer tab.** The card stays inside the window. Its blocks shrink. Each one scrolls inside its frame, with the thin gold scroll bar.
 
@@ -3181,22 +3378,30 @@ The description is never cut and has no scroll bar of its own, except on two kin
 - The bands never scroll. So the owner, the place, the size, the grip and the buttons of the card stay in view.
 - The name of the item scrolls with the description.
 
-**The band of the description** tells where the item is: `--panel` background, a `--border` line under it, 13.5 px, padding 9 × 14 × 8. Its lines:
+**The band of the description** tells what the item is and where it is. It is the plate of the other headers: worn metal closed by a gold strip (section 3, [Textures](#textures)). Its text is 13.5 px. Its padding is 9 × 14 × 11.
 
-1. "Owner" (muted), the owner link in semi-bold, and the class in faint;
-2. "Location" (muted) and the place;
-3. the size of the item (`ItemSize`);
-4. the archive-folder badge of an archived owner.
+- **On the left**, the portrait of the owner: 64 × 84 px, 11 px from the lines. It is 52 × 68 px in a card of 306 px or less.
+  - A character has the image of its class. The 1 px border has the colour of the class. Without an image, it has the two letters of the class.
+  - While the class is not known, the frame is empty. It keeps its place, so the lines do not move.
+  - A shared stash has a gold chest drawn in lines. Its border is `--gold-deep`.
+- **On the right**, one line per fact. The label is muted. The value is semi-bold:
+  1. "Item" and its name, in the colour of its quality;
+  2. "Owner", the owner link, then the class in parentheses, muted;
+  3. "Location" and the place;
+  4. "Inventory size" and the size (`ItemSize`);
+  5. for an archived owner, the badge of the folder alone, with the folder icon. Its tooltip is the whole sentence, "Archived in “x”".
+- A long name of item or of owner wraps inside the band. A long name of folder ends with an ellipsis.
 
 | Where | Card | Band |
 |---|---|---|
-| Items tab | docked | owner, place, size |
-| character sheet: Overview, Character, Mercenary | floating, several at the same time | owner, place, size |
-| character sheet: Items | docked | owner, place, size |
-| stash sheet: Overview | floating, several at the same time | owner, place, size |
-| stash sheet: Items | docked | owner, place, size |
-| Transfer › Move | floating, several at the same time | owner, place, size |
-| Transfer › Favourites | floating, several at the same time | owner, place, size |
+| Items tab | docked | portrait, item, owner, place, size |
+| character sheet: Overview, Character, Mercenary | floating, several at the same time | portrait, item, owner, place, size |
+| character sheet: Items | docked | the same lines, without the portrait: it is already at the top of the sheet |
+| stash sheet: Overview | floating, several at the same time | portrait, item, owner, place, size |
+| stash sheet: Items | docked | portrait, item, owner, place, size |
+| Transfer › Move | floating, several at the same time | portrait, item, owner, place, size |
+| Transfer › Favourites | floating, several at the same time | portrait, item, owner, place, size |
+| Transfer › Sort out | floating, two cards side by side | portrait, item, owner, place, size |
 
 | Card | Frame of each block |
 |---|---|
@@ -3211,7 +3416,7 @@ The description is never cut and has no scroll bar of its own, except on two kin
 - A card without a band has no grip: it cannot be moved.
 - While the card is moved, its blocks have a full `--gold` line.
 
-**The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. The band keeps room for them, so no text runs under them.
+**The buttons of the band.** They are `ghost` icon buttons in the top right corner of the band. They are 21 px high. They stand on the first line of the band. This line keeps room for them, so no text runs under them. The next lines take the whole width.
 
 - **The fold button**, at the left of the pin, on the same floating cards: a drawn chevron of 14 px. It points up on a whole card, and down on a folded card. Its tooltip is "Fold the card", or "Unfold the card" on a folded card.
 - **The pin**, on the floating cards of the character sheet and of the sub-tabs of Transfer: a drawn pin of 14 px. On a pinned card, it is filled and `--gold`. Its tooltip is "Pin this card", or "Unpin this card" on a pinned card.
@@ -3220,7 +3425,7 @@ The description is never cut and has no scroll bar of its own, except on two kin
 
 **The folded card.** It takes less room when several cards are open. It shows one block only, the description.
 
-- The band has no text. It keeps its grip and its buttons. It is at least 35 px high.
+- The band has no portrait and no text. It keeps its metal plate, its grip and its buttons. It is at least 35 px high.
 - Under the band, `ItemTooltip` shows only its items 1 to 5 (below): the picture, the name, the runes of a runeword, the base name and the meta line. As on a whole card, the base name shows only when it differs from the name.
 - The card keeps its width.
 - When the user folds it, its top left corner does not move. So the button stays under the pointer.
@@ -3286,15 +3491,18 @@ The text of a unique or of a set item described from the game tables. It has the
 
 **Content**:
 
-- a title band (`.card-band`, below). On its left, the title "★ Favourite lists", whose ★ is gold. On its right, the number of lists, "3 lists", 12 px, muted;
-- under the band, the names of the lists as chips, in the order of the lists. A chip is a small box: `--gold-deep` line, body font, 13 px, 26 px high. It is rounded on a floating card. A long name is shortened, and its tooltip gives it whole;
-- the chips take three lines at most (88 px), then they scroll.
+- a header (`.card-band`, below). On its left, the title "Favourite lists". On its right, the number of lists alone;
+- under the header, one line per list, in the order of the lists. The lines stand behind the 2 px `--gold-deep` rule of the copies;
+- a line is 22 px high, with a text of 13 px. It has a gold ★, then the name of the list. The ★ is decorative;
+- the number of items is at the right end of the line: "12 items", 12.5 px, muted;
+- a long name is shortened before the number. Its tooltip gives it whole;
+- the block shows four lines at most (88 px), then they scroll.
 
-The name of a list is a link (`button.link`): a click opens the Favourites sub-tab on this list. The sub-tab then shows only the lists of the item. The block changes no list.
+The name of a list is a link (`button.link`), with the permanent thin underline of an owner. A click opens the Favourites sub-tab on this list. The sub-tab then shows only the lists of the item. The block changes no list.
 
 #### `RollsList`
 
-The rolls of a unique, of a set item or of a runeword: the values that the game picked in a range. They are in the tab "Rolls" of the card. On the card of the application, a title band is above them. It has "Rolls" / "Tirages" on the left and their number on the right.
+The rolls of a unique, of a set item or of a runeword: the values that the game picked in a range. They are in the tab "Rolls" of the card. On the card of the application, a header is above them. It has "Rolls" / "Tirages" on the left and their number on the right.
 
 Each roll has two lines. A `--border` hairline separates two rolls.
 
@@ -3319,10 +3527,13 @@ The bars of all the lines end at the same place.
 
 The tabs "Set" and "Copies" of the card of an item.
 
-**Title band** (`.card-band` of `style.css`): the ornament band (section 3, [Textures](#textures)) over a `--gold-deep` line, padding 6 × 12, display font, 14 px, letter spacing 0.06em. Its texts have a black shadow.
+**Header** (`.card-band` of `style.css`): every block has the same one. It is a plate of worn metal closed by a gold strip (section 3, [Textures](#textures)). Its padding is 7 × 13. It is 9 px at the bottom, where the strip lies. Its texts have a black shadow.
 
-- the name on the left, in its colour: set green, unique gold, runeword colour. The unique and the runeword have their 26 px icon;
-- the count on the right, in the body font, 12 px, muted: "n of N owned" / "N copies" / "Family · N copies" (the family of the base: weapon, body armour, helm, shield).
+- the title on the left, in the display font: 14.5 px, letter spacing 0.05em, `--gold-pale`. It is the name of the set, "Copies" or "Rolls";
+- the count on the right, in the body font: 13 px, semi-bold, muted. A set has "n of N owned". The copies have their number alone;
+- for a runeword, the family of the bases (weapon, body armour, helm, shield) before the number, in normal weight: "Shields · 2";
+- a screen reader reads the whole count: "2 copies", "Shields · 2 copies", "3 lists";
+- a long title wraps on the left of the count. It never covers the count.
 
 **`SetPanel`** (the members of a set): one block per member, separated by a `--border` line.
 
@@ -3330,7 +3541,7 @@ The tabs "Set" and "Copies" of the card of an item.
 - then its owners, or "Not owned" / "Non possédé" (faint, italic);
 - the member whose card is shown has a 3 px set green mark on its left, and a faint green background.
 
-**`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners. A piece of a set uses this block too when it has two copies or more. Its name is then in the green of the sets. A single copy of a piece has no block.
+**`UniquePanel`** shows the copies of a unique. **`RunewordPanel`** shows the copies of a runeword on a base of the same family. Both share one block, `CopiesPanel`: "only copy" when alone (12 px, faint), then the owners. A piece of a set uses this block too when it has two copies or more. A single copy of a piece has no block.
 
 **The owners** are a `CopyList`: one line per copy, 13 px, behind a 2 px `--gold-deep` rule on the left.
 
@@ -3344,7 +3555,7 @@ The tabs "Set" and "Copies" of the card of an item.
 | Block | What it is | Look |
 |---|---|---|
 | `ItemBadges` | the status icons of an item | small square boxes (padding 2 × 6, 11.5 px, gap 4 × 6) that wrap when they do not fit. Colours: see below |
-| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The tiles of the buffer and of the favourites panel set their own sizes (section 7.8). So do the rows of the open list of the Favourites sub-tab |
+| `ItemTypeIcon` | the image of an item type | a square of 32 px (26 px `small`) with a `--border` line. The image fills 82 % at most, a pictogram 62 %. The frame is taller for a real image of an item of three rows or more, given through the prop `item` (its `invHeight`). It stays square with a pictogram, or with an item given through `code`. The items of the Transfer tab and of "Move to…" show the image without the frame, in an area of 40 × 56 px (section 7.8): buffer, favourites panel, "Move to…", open list of the Favourites sub-tab. The box of the item above the lists shows the image without the frame (same section) |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
 | `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
@@ -3396,12 +3607,12 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 **`FavouriteListMenu`**:
 
 - the look of what floats (section 3), 264 px wide, `z-index: 30`, 13.5 px;
-- first, a title band (`.card-band`): a gold ★ and "Favourite lists";
+- first, the header of a block of an item card (`.card-band`): a gold ★ and "Favourite lists";
 - then one line per list: the name, and the number of items at the right end (12 px, muted). A line has a padding of 6 × 12. `--border` lines separate the lists. Beyond 300 px, the lines of the lists scroll;
 - under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 2 px gold bar on its left;
 - under "Add to a list…", a line has no checkbox;
 - hovered or focused, a line has the `--chosen-bg` background;
-- then the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;
+- then the field of a new list and a small "Create" with its plus, on one line. They stay visible, under a `--gold-deep` line;
 - under the star of a row only, last, a link "Manage the lists";
 - the keyboard focus goes to its first field or button at opening.
 
@@ -3939,7 +4150,8 @@ A toast is the message of the last action.
   - the invalid mule regex;
   - the git repository line in error;
   - the refusal of the start of a collection;
-  - the refusal of a file to import or of an import.
+  - the refusal of a file to import or of an import;
+  - the reason of a refused drop, and the ✕ of its message.
 - The "unreadable" status of the scans also uses `var(--error)`.
 - Examples of yellow warnings: the "folder not found" banner, the "partial" badge, an imported collection that holds fewer finds than the current one.
 
@@ -3987,7 +4199,10 @@ The Gmail / Google Photos pattern. It applies to the checkboxes of the character
 | Situation | Checkbox |
 |---|---|
 | at rest | invisible: opacity 0, transition 0.1 s. Still in the layout and the tab order, never removed |
-| its card or row is hovered, or holds the keyboard focus | appears |
+| its card or row is hovered | appears |
+| Tab reaches the box itself | appears |
+| the focus is on another part of its row | stays invisible |
+| the box was clicked, then unticked, and the pointer has left the row | invisible, even if the box still has the focus |
 | one box of the list is ticked | every box of the list stays visible |
 
 Global rules of `style.css`:
@@ -3995,8 +4210,10 @@ Global rules of `style.css`:
 | Class | Put on |
 |---|---|
 | `.hover-check` | the box |
-| `.hover-check-host` | the card or row that reveals it on `:hover` / `:focus-within` |
+| `.hover-check-host` | the card or row that reveals it on `:hover` |
 | `.checking` | the list, while something is ticked |
+
+The box also shows on its own `:focus-visible`, but only when Tab moved the focus last. After any key, the browser applies `:focus-visible` to a box focused with the mouse too. So `lastInput.ts` puts the attribute `data-pointer-focus` on the page at each press of the pointer. It removes it at each Tab. The box does not show on its focus while the page has this attribute.
 
 Clicks:
 
@@ -4060,21 +4277,23 @@ The floating card of an item can be moved, so that it never hides what the user 
 - A card takes the keyboard focus when it opens. When it closes, it gives the focus back to the item in the layout.
 - After a scan, the cards of the items still there stay as they were. A folded card stays folded.
 - A card that the user has not moved goes up when its content grows past the bottom. It goes up just enough to show this content.
-- A card taller than its room starts at the top, never above the tab bar. It then passes the bottom.
+- A card taller than its room starts at the top, never above the tab bar. It then passes the bottom. The card of a favourite in Transfer › Move scrolls instead (below).
 
 **In Transfer › Move**, the hover of an item opens its card ([`EF-DEP-04`](../functional/functional-specification.md#ef-dep-04)). The gestures are those of the character sheet. The differences are:
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
-- the card closes by itself once the pointer has been off the item and off the card for 1 second;
+- the card closes by itself once the pointer has been off the item and off the card for 0.5 second;
 - a pinned card does not close by itself. A card also stays while its item or its content has the keyboard focus;
-- when the front card closes by itself, its item keeps the gold mark. The mark stays until another card opens or comes to the front;
-- a card that closes by itself behind another one leaves no mark;
-- Escape closes one card at a time, the one focused last. Its item loses the gold mark;
-- a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it and inside the window, unless the user has moved the card;
+- the gold mark of the item goes away with its card, however the card closes. When another card is still open, the item of that card gets the mark;
+- a picked or ticked item keeps its gold frame and its tick without a card;
+- Escape closes one card at a time, the one focused last;
+- a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it and inside the window. The card of a favourite stays above the Favourites panel. A card moved by the user keeps its place;
 - a card is never taller than the sub-tab. A tall card scrolls inside itself (section 7.9);
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
-- for an item of the buffer or of the favourites panel, the card opens beside its tile;
+- for an item of the buffer, the card opens beside its tile;
+- for an item of the Favourites panel, the card opens 10 px above the panel, level with the left side of its tile. It does not cover the panel, unless the user moves it. So a click reaches the next tile and the buttons of the strip;
+- the card of a favourite is never taller than the space above the panel. When it needs more, its description scrolls under its band. The band and the favourite lists stay whole;
 - the start of a drag closes the card without a pin. It does not come back;
 - an item just moved does not open its card the first time the pointer is on it. This also holds when the item arrives beside the pointer. The card opens again once the pointer has left the item and come back, or has been on another item;
 - the cards of the sub-tab are counted apart.

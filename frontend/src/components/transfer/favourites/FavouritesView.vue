@@ -14,7 +14,7 @@ import ItemCardColumn from '../../common/item-card/ItemCardColumn.vue'
  * Favourites sub-tab of the Transfer tab, in three windows as high as the tab, each scrolling inside its frame: the
  * lists (`FavouriteLists`), the items of the chosen list (`FavouriteEntries`) and the search "Add items"
  * (`FavouriteAddItems`). They all stay without a list. The hovering of an item (its first copy) or of a result opens
- * its floating card beside its row, as in Move: it closes by itself 1 second after the pointer has left the row and
+ * its floating card beside its row, as in Move: it closes by itself 0.5 second after the pointer has left the row and
  * the card, and the row stays marked. The next one replaces it, and it can be pinned or closed; the scrolling of a
  * list closes it, unless it is pinned. Each window runs its own actions; this view keeps what they share: the chosen
  * list, the filter on an item, the cards.
@@ -34,13 +34,19 @@ followBuffer()
 
 /**
  * id of the item asked by `openFavourites`: only the lists that hold it (one of their items has a copy with this id)
- * are shown, and its rows highlighted, until the request is cleared ("Show every list", strip of `TransferView`)
+ * are shown, and its rows highlighted, until the request is cleared ("Show every list", window of the lists)
  */
 const askedId = computed(() => store.openFavourites?.item?.id)
 const holdsItem = (e: FavouriteItem) => e.copies.some((c) => c.id === askedId.value)
 const shownLists = computed(() =>
   askedId.value === undefined ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
 )
+
+/** what the window of the lists says of the item asked */
+const filter = computed(() => {
+  const item = store.openFavourites?.item
+  return item && { item: item.item, total: favourites.lists.length }
+})
 
 /** refusal of the last action on the items of the open list, cleared by a click on a list and when another one opens */
 const entryRefusal = ref<string | null>(null)
@@ -128,9 +134,10 @@ onDeactivated(() => (active.value = false))
       <FavouriteLists
         :lists="shownLists"
         :current="current"
-        :filtered-from="askedId === undefined ? undefined : favourites.lists.length"
+        :filter="filter"
         @choose="choose"
         @follow="follow"
+        @show-all="store.openFavourites = null"
       />
       <FavouriteEntries
         v-model:refusal="entryRefusal"
@@ -198,6 +205,12 @@ onDeactivated(() => (active.value = false))
   }
   .item-card {
     width: 268px;
+  }
+}
+/* the foot of the open list writes its sentence above its button */
+@container favourites-view (width <= 1050px) {
+  .layout {
+    --foot-height: 110px;
   }
 }
 </style>

@@ -36,6 +36,8 @@
   --gold-pale: #e3c98a;
   --gold-dim: #8a6d3b;
   --gold-deep: #6e5630;
+  /* sign of a simulation that is on (exchange of the two weapons), and nothing else */
+  --gold-bright: #ffc433;
   --red: #d9534a;
   /* red of the game texts (colour code ÿc1): unmet requirements, Warlock class */
   --game-red: #ff4d4d;
@@ -106,7 +108,7 @@
 
   --radius: 0;
   --radius-float: 12px;
-  /* width taken by the border and the padding of a panel (.panel): 2 × 12 px of padding + 2 × 1 px of border */
+  /* width taken by the border and the padding of a block (.panel): 2 × 12 px of padding + 2 × 1 px of border */
   --panel-frame: 26px;
   /* gap between two windows of a page, and around them */
   --window-gap: 8px;
@@ -197,12 +199,14 @@ h3 {
   font-weight: 600;
 }
 
-/* the only texts in the display font: titles of windows, of grids and of groups, tabs, and the name that opens a sheet
-   (.sheet-name: character, shared stash) or a detail (.detail-name: mercenary, quest, skill). The other names (lists,
-   tiles, cards, collection entry) keep the body font, even in a heading: the class gives the font, never the tag */
+/* the only texts in the display font: titles of windows, of grids and of groups, tabs, the name that opens a sheet
+   (.sheet-name: character, shared stash) or a detail (.detail-name: mercenary, quest, skill), and the name of a
+   character on its card and on its row (.character-name). The other names (items, collection entry) keep the body
+   font, even in a heading: the class gives the font, never the tag */
 .app-name,
 .sheet-name,
 .detail-name,
+.character-name,
 .window-title,
 .title-strip > :is(h2, h3),
 .dialog-title,
@@ -221,6 +225,20 @@ h3 {
 button[role='tab'] {
   font-family: var(--display);
   font-weight: 600;
+}
+/* name of a character on its card and on its row, smaller when it is long (characterName.ts), so that it keeps one
+   line. The card and the row give the three sizes. A name that still does not fit wraps: it is never cut */
+.character-name {
+  font-size: var(--name);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.character-name.long {
+  font-size: var(--name-long);
+}
+.character-name.longest {
+  font-size: var(--name-longest);
+  letter-spacing: -0.01em;
 }
 .sheet-name,
 .detail-name {
@@ -415,6 +433,14 @@ a.button.small {
   font-size: 12.5px;
 }
 
+/* text button with an icon (ButtonIcon) before its text, on one line */
+button:has(> .button-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 /* button shown as a link (name of a clickable item in the column of the Skills tab): the text alone, in its colour,
    gold and underlined on hover and focus, like an owner name (OwnerLink) */
 button.link {
@@ -464,12 +490,15 @@ input::placeholder {
   color: var(--faint);
 }
 
-/* block inside a window (statistics, skill trees, quests…): a thin border, its title on the left (.panel-title); a
-   width set on its content adds --panel-frame to it. A grid of items has no border at all, only its title */
+/* block of the character sheet (statistics, skill trees, quests…): its title on the left (.panel-title), its gold strip
+   and its background in textures.css. Its border is transparent: it only shows on a block inside a block, both keep the
+   same width. A width set on its content adds --panel-frame to it. A grid of items has no block, only its title */
 .panel {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  background: var(--panel);
+  padding: 12px 12px 13px;
+  border: 1px solid transparent;
+}
+.panel .panel {
+  border-color: var(--border);
 }
 
 /* window: a column or a big block of a tab (.window), or a box that opens over the page (.dialog: Settings, About, a
@@ -681,8 +710,8 @@ input::placeholder {
 }
 
 /* grid of item tiles (ItemTile in li): the columns widen to fill the full width (fixed tracks left an empty strip on
-   the right); each tile framed, on its own background, lit on hover. .item-frame: the same tile outside such a grid
-   ("Move to…", whose tiles stand above the reason of a refusal) */
+   the right); each tile in a thin gold frame, brighter on hover. Its stone is in textures.css. .item-frame: the same
+   tile outside such a grid ("Move to…", whose tiles stand above the reason of a refusal) */
 .tile-grid {
   list-style: none;
   margin: 0;
@@ -698,20 +727,25 @@ input::placeholder {
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--gold-dim);
   border-radius: var(--radius-float);
   background: var(--panel-2);
 }
 :is(.tile-grid > li, .item-frame):hover {
-  background: var(--panel-3);
+  border-color: var(--gold);
 }
-/* the frame of the image never leaves its tile, nor its row in Transfer › Favourites (open list) and
-   Transfer › Sort out: this limit wins over the height that ItemTypeIcon gives to a tall item, and the image shrinks with it. In px: a percentage would have
-   no height to refer to */
+/* the image of a tile, and of a row in the open list of Transfer › Favourites or in Transfer › Sort out: whole in the
+   same area, without the frame of ItemTypeIcon nor the height that it writes on a tall item (inline, hence
+   !important) */
 #app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon {
   width: 40px;
-  height: 40px;
-  max-height: 60px;
+  height: 56px !important;
+  border: 0;
+  background: none;
+}
+#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon img {
+  max-width: 100%;
+  max-height: 100%;
 }
 
 /* card of an item (ItemCardColumn): a column of blocks, each in its own frame. Docked in its page, it has the square
@@ -744,29 +778,38 @@ input::placeholder {
   margin-top: calc(-1 * var(--card-gap));
   border-top: 0;
 }
-/* title band of a block: its name on the left, its count or its content on the right */
+/* header of a block: its title on the left, its count on the right. A long title wraps, the count never moves. The
+   metal and the gold strip, which lies in the bottom padding, are in textures.css */
 .card-band {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 5px 10px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--gold-deep);
-  background: linear-gradient(#17130f, #0c0a09);
-  font-size: 14px;
-  letter-spacing: 0.06em;
+  gap: 10px;
+  padding: 7px 13px 9px;
+  font-size: 14.5px;
+  letter-spacing: 0.05em;
   color: var(--gold-pale);
 }
-.card-band:last-child {
-  border-bottom: 0;
+.card-band > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .card-band .faint {
-  font-size: 12px;
-  font-weight: normal;
+  flex: none;
+  font: 600 13px var(--body);
+  letter-spacing: normal;
   color: var(--muted);
 }
-/* images of a title band and of the pieces of a set: always the small square, over the height that ItemTypeIcon writes
+/* a text for a screen reader alone, off the screen */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* images of the pieces of a set: always the small square, over the height that ItemTypeIcon writes
    on a tall item (inline, hence !important) */
 .card-block .type-icon.small {
   height: 26px !important;
@@ -811,9 +854,6 @@ input::placeholder {
   border-top-left-radius: var(--radius);
   border-top-right-radius: var(--radius);
 }
-.card-column.floating .chip-list > li {
-  border-radius: var(--radius-float);
-}
 /* list and, at its right, the docked card of the chosen item: .card-beside holds the list, then ItemCardColumn. It takes
    the height left in its window; the list and the card scroll apart, and without a card the list has the whole width.
    The threshold is the room of the list and the card together, so the zoom of the page does not matter: 1002 px in the
@@ -838,14 +878,14 @@ input::placeholder {
   overflow-y: auto;
 }
 /* the copies give their height first, down to their band and two lines; only then the description scrolls. The
-   favourite lists, three lines at most, keep their height */
+   favourite lists, four lines at most, keep their height */
 .card-beside > .card-column > .card-block {
   flex: 0 1000 auto;
-  min-height: 38px;
+  min-height: 39px;
   overflow-y: auto;
 }
 .card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *) {
-  min-height: 93px;
+  min-height: 94px;
 }
 .card-beside > .card-column > .card-tabs {
   flex: none;
@@ -871,27 +911,34 @@ input::placeholder {
   }
 }
 /* floating card of a page that never scrolls as a whole (the sub-tabs of Transfer, each a container of its size): never
-   higher than the page */
+   higher than the page, nor than the space above its floor (`--card-limit`, floatingCards.ts) */
 .card-column.in-view {
-  max-height: 100cqh;
+  /* what its parts share out: the rest is for the tabs and the gaps */
+  --shared: calc(var(--card-limit, 100cqh) - 60px);
+  max-height: var(--card-limit, 100cqh);
 }
 /* the rolls give their height first, down to their band and one roll; then the description, then the favourite lists.
-   In a page too low for these heights, a part of the page each: the card always fits */
+   Where these heights are too much, a part of the limit each: the card always fits */
 .card-column.in-view > .card-block {
   flex: 0 1000000 auto;
-  min-height: min(93px, 25cqh);
+  min-height: min(93px, 0.24 * var(--shared));
 }
 .card-column.in-view > .description {
   flex-shrink: 1000;
   min-height: 0;
 }
-/* a folded card has no such height to keep */
+/* one line, which has nothing to scroll */
+.card-column.in-view > .card-tabs {
+  flex: none;
+  min-height: 0;
+}
+/* some lines of the text under the band of the portrait; a folded card has no such height to keep */
 .card-column.in-view > .description:not(:has(> .folded)) {
-  min-height: min(160px, 40cqh);
+  min-height: min(210px, 0.5 * var(--shared));
 }
 .card-column.in-view > .item-favourite-lists {
   flex-shrink: 1;
-  min-height: min(78px, 20cqh);
+  min-height: min(78px, 0.2 * var(--shared));
 }
 /* each part scrolls under its band: the owner and the buttons of the card stay in view */
 .card-column.in-view > .card-block > :is(.where, .card-band) {
@@ -1075,14 +1122,15 @@ kbd {
 }
 /* checkboxes shown on hover (Gmail / Google Photos model): a .hover-check box (or its label) is transparent at rest but
    keeps its place and stays reachable with the keyboard (never display: none); it appears when its host
-   .hover-check-host (row, card) is hovered or holds the focus, and all the checkboxes of a list stay visible as long as
-   it carries .checking (at least one of its checkboxes is checked) */
+   .hover-check-host (row, card) is hovered, or when Tab reaches the box itself: neither the focus of its row nor a
+   press on the box keeps it visible (data-pointer-focus: lastInput.ts). All the checkboxes of a list stay visible as
+   long as it carries .checking (at least one of its checkboxes is checked) */
 .hover-check {
   opacity: 0;
   transition: opacity 0.1s;
 }
 .hover-check-host:hover .hover-check,
-.hover-check-host:focus-within .hover-check,
+:root:not([data-pointer-focus]) .hover-check:is(:focus-visible, :has(:focus-visible)),
 .checking .hover-check {
   opacity: 1;
 }
@@ -1098,17 +1146,18 @@ kbd {
 #app .tile:is(.sel, .picked, .shown):not(.unusable) {
   background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
 }
-/* the item shown, among the tiles of the buffer and of the favourites (.tile-grid): the same mark, over the background
-   of the tile */
-#app .tile-grid > li.shown {
+/* the same mark, over the background of the entry: the item shown among the tiles of the buffer and of the favourites
+   (.tile-grid), and a ticked favourite, in this panel and in the open list of Transfer › Favourites */
+#app :is(.tile-grid > li:is(.shown, .picked), .favourites-view li.picked) {
   border-color: var(--gold);
   box-shadow: inset 0 0 0 1px var(--gold);
   background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35)), var(--panel-2);
 }
 /* row of the item shown: gold highlight, a gold bar on its left, and the values of its status marks (ItemBadges) in the
    main text colour, readable on the highlight. The bar starts at the edge of the row, under its border: a gold border
-   (open list of Transfer › Favourites) draws its first pixel and adds nothing to it */
-#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown) {
+   (open list of Transfer › Favourites) draws its first pixel and adds nothing to it. A ticked favourite keeps its own
+   mark, above */
+#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked)) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));

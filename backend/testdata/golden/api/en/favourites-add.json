@@ -84,6 +84,7 @@
                   "ownerId": "/Eikar",
                   "ownerName": "Eikar",
                   "ownerClass": "Warlock",
+                  "ownerClassId": 7,
                   "folder": "",
                   "archived": false,
                   "location": "inventory",

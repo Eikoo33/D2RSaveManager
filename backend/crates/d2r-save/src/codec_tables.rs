@@ -233,6 +233,23 @@ impl ItemTypes {
         }
         set
     }
+
+    /// Whether the type `item_type` is `root` or descends from it: whether `root` is among the
+    /// types met by climbing the links from `item_type`, one level at a time. A chain is as long
+    /// as the links at most, cycles included.
+    pub fn descends_from<'a>(&'a self, item_type: &'a str, root: &str) -> bool {
+        let parents = |types: &Vec<&'a str>| {
+            let links = self.links.iter();
+            let parents: Vec<&str> = links
+                .filter(|(code, _, _)| types.contains(&code.as_str()))
+                .flat_map(|(_, parent1, parent2)| [parent1.as_str(), parent2.as_str()])
+                .collect();
+            (!parents.is_empty()).then_some(parents)
+        };
+        std::iter::successors(Some(vec![item_type]), parents)
+            .take(self.links.len() + 1)
+            .any(|types| types.contains(&root))
+    }
 }
 
 #[cfg(test)]
@@ -558,6 +575,40 @@ mod tests {
         assert_eq!(descendants("axe"), ["axe", "hybrid"]);
         // a root absent from the table is its own only descendant
         assert_eq!(descendants("zzz"), ["zzz"]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_type_descends_from_a_root_that_a_chain_of_links_reaches() {
+        // as many levels as links
+        let chain = ItemTypes::parse("Code\tEquiv1\tEquiv2\naxe\tmisc\tmelee\nmelee\tweap\t\n");
+        assert!(chain.descends_from("axe", "weap"));
+        assert!(chain.descends_from("axe", "misc"));
+        assert!(!chain.descends_from("melee", "misc"));
+        assert!(!chain.descends_from("weap", "axe"));
+        // a type absent from the table is only itself
+        assert!(chain.descends_from("zzz", "zzz"));
+        assert!(!chain.descends_from("zzz", "weap"));
+        // a cycle ends
+        let cycle = ItemTypes::parse("Code\tEquiv1\tEquiv2\na\tb\t\nb\ta\t\n");
+        assert!(cycle.descends_from("a", "b"));
+        assert!(!cycle.descends_from("a", "weap"));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_type_of_the_game_descends_from_the_roots_that_list_it() {
+        let types = ItemTypes::parse(include_str!("../donnees/codec/105/itemtypes.txt"));
+        let codes: Vec<&str> = types.links.iter().map(|link| link.0.as_str()).collect();
+        assert!(codes.contains(&"weap"));
+        // a type without a second parent has the empty one
+        for root in codes.iter().chain(&[""]) {
+            let listed = types.descendants(root);
+            for code in &codes {
+                let descends = types.descends_from(code, root);
+                assert_eq!(descends, listed.contains(code), "{code} {root}");
+            }
+        }
     }
 
     #[tag(unit)]

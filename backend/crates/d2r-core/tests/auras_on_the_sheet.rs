@@ -5,6 +5,7 @@
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
+use d2r_core::statistics::advanced::AdvancedLine;
 use d2r_core::statistics::auras::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
 use d2r_core::statistics::damage::{Damage, DamageKind, character_damage, mercenary_damage};
@@ -30,6 +31,7 @@ const FIRE_RESISTANCE: i32 = 39;
 const LIGHTNING_MIN: i32 = 50;
 const LIGHTNING_MAX: i32 = 51;
 const LIGHTNING_SKILL_DAMAGE: i32 = 330;
+const COLD_SKILL_DAMAGE: i32 = 331;
 const POISON_MIN: i32 = 57;
 const POISON_MAX: i32 = 58;
 const POISON_LENGTH: i32 = 59;
@@ -67,11 +69,12 @@ macro_rules! reference {
     };
 }
 
-/// The aura `own` of the character and the auras `others`.
+/// The aura `own` of the character with its two weapon sets and the auras `others`.
 fn choice(own: Option<i32>, others: &[(AuraOrigin, i32)]) -> AuraChoice {
     AuraChoice {
-        own,
+        own: [own; 2],
         others: others.iter().copied().collect(),
+        ..AuraChoice::default()
     }
 }
 
@@ -355,22 +358,20 @@ fn the_percents_of_defiance_and_of_iron_skin_add_up() {
         &choice(None, &[(Item, DEFIANCE)]),
     );
     let defense = changed.defense.expect("a defense");
-    let rounding = defense.detail.last().map(|part| part.source.clone());
-    // 197 × 250 % = 492.5; 157.6 and 137.9 rounded down
+    // 197 × 250 % = 492.5; 157.6 and 137.9: the missing point goes to the second one
     let iron_skin = Source::Skill {
         skill_id: IRON_SKIN,
         level: 6,
     };
     assert_eq!(
         raised(Some(defense)),
-        Some((492, vec![(iron_skin, 157), (aura(DEFIANCE, 1, Item), 137)]))
+        Some((492, vec![(iron_skin, 157), (aura(DEFIANCE, 1, Item), 138)]))
     );
-    assert_eq!(rounding, Some(Source::Rounding));
 }
 
 #[tag(integration)]
 #[test]
-fn vigor_raises_the_maximum_stamina_and_its_recovery() {
+fn vigor_raises_the_maximum_stamina_its_recovery_and_the_speed() {
     let changed = values(
         &reference!("Baltazar"),
         WeaponSet::First,
@@ -383,7 +384,10 @@ fn vigor_raises_the_maximum_stamina_and_its_recovery() {
     );
     let lines = changed.advanced.into_iter();
     let lines: Vec<(&str, i64)> = lines.map(|line| (line.stat, line.value)).collect();
-    assert_eq!(lines, [("staminarecoverybonus", 525)]);
+    assert_eq!(
+        lines,
+        [("staminarecoverybonus", 525), ("velocitypercent", 43)]
+    );
 }
 
 /// Baltazar has no weapon he can use: 1–2, with 25 % for his strength.
@@ -395,7 +399,7 @@ fn an_aura_raises_the_damage_of_bare_hands() {
         WeaponSet::First,
         &choice(Some(CONCENTRATION), &[]),
     );
-    // 1 and 2 × 470 %
+    // 1 and 2 × 470 %; 345 % of 2 is 6.9
     assert_eq!(
         hits(changed.damage),
         [
@@ -403,7 +407,7 @@ fn an_aura_raises_the_damage_of_bare_hands() {
                 DamageKind::Physical,
                 4,
                 9,
-                vec![(aura(CONCENTRATION, 20, Own), 3, 6)]
+                vec![(aura(CONCENTRATION, 20, Own), 3, 7)]
             ),
             (DamageKind::Cold, 2, 4, vec![]),
         ]
@@ -447,7 +451,7 @@ fn the_strongest_might_of_qarom_and_of_his_mercenary_counts() {
                 DamageKind::Physical,
                 4,
                 17,
-                vec![(aura(MIGHT, 16, Mercenary), 1, 7)]
+                vec![(aura(MIGHT, 16, Mercenary), 2, 7)]
             )
         );
     }
@@ -513,18 +517,37 @@ fn a_holy_aura_adds_its_elemental_damage_to_the_hits_of_its_bearer() {
     );
 }
 
-/// The game confirms the damage of Holy Shock on Clood, without such a charm. To check with one.
+/// Clood with 50 % on a charm. The aura gives 77496 256ths, 116244 with the percent, six times: 2724.
+/// With the 1–6 of his items, 2 and 2730 are raised by 50 % again: 3 and 4095. The game confirms on
+/// a Sorceress that the percent counts twice.
 #[tag(integration)]
 #[test]
-fn the_skill_damage_of_an_element_does_not_raise_the_damage_of_an_aura() {
+fn the_skill_damage_of_an_element_raises_the_damage_of_an_aura_twice() {
     let mut clood = reference!("Clood");
     add_a_charm(&mut clood, &[(LIGHTNING_SKILL_DAMAGE, 50)]);
     let changed = values(&clood, WeaponSet::First, &choice(Some(HOLY_SHOCK), &[]));
     let lightning = hits(changed.damage).swap_remove(1);
-    // 1–6 of his items × 150 %, then the damage of the aura
-    let of_the_aura = (aura(HOLY_SHOCK, 22, Own), 1, 1816);
-    let expected = (DamageKind::Lightning, 2, 1825, vec![of_the_aura]);
+    let of_the_aura = (aura(HOLY_SHOCK, 22, Own), 1, 2724);
+    let expected = (DamageKind::Lightning, 3, 4095, vec![of_the_aura]);
     assert_eq!(lightning, expected);
+}
+
+/// A charm of its character with a percent of the cold changes nothing for the Holy Freeze of a
+/// mercenary.
+#[tag(integration)]
+#[test]
+fn the_skill_damage_of_the_character_does_not_raise_the_aura_of_its_mercenary() {
+    let mut eikar = reference!("Eikar");
+    let of_the_mercenary = |character: &Character| {
+        let aura = choice(None, &[(Mercenary, HOLY_FREEZE)]);
+        let changed = of_the_mercenary(character, WeaponSet::First, &aura).expect("the cold");
+        hits(changed.damage)
+    };
+    let before = of_the_mercenary(&eikar);
+    let auras = before.iter().flat_map(|(.., auras)| auras);
+    assert_eq!(auras.count(), 1);
+    add_a_charm(&mut eikar, &[(COLD_SKILL_DAMAGE, 50)]);
+    assert_eq!(of_the_mercenary(&eikar), before);
 }
 
 /// The resistances of Qarom in Hell with his weapon set I: -40, -37 and -41, and 0, 38 and 34
@@ -606,8 +629,8 @@ fn different_auras_add_their_percents_to_those_of_the_items() {
             1502,
             10349,
             vec![
-                (aura(MIGHT, 18, Mercenary), 226, 1562),
-                (aura(CONCENTRATION, 20, MercenaryItem), 372, 2566)
+                (aura(MIGHT, 18, Mercenary), 227, 1562),
+                (aura(CONCENTRATION, 20, MercenaryItem), 372, 2567)
             ]
         )
     );
@@ -624,7 +647,7 @@ fn different_auras_add_their_percents_to_those_of_the_items() {
             raised(changed.attack_rating),
             Some((
                 6632,
-                vec![(penetrate, 2842), (aura(FANATICISM, 1, Item), 1082)]
+                vec![(penetrate, 2842), (aura(FANATICISM, 1, Item), 1083)]
             ))
         );
         let (kind, min, max, _) = hits(changed.damage).swap_remove(0);
@@ -677,16 +700,16 @@ fn an_aura_adds_to_the_lines_of_the_advanced_statistics() {
     }));
     let warmth = Source::Skill {
         skill_id: WARMTH,
-        level: 10,
+        level: 1,
     };
     // 45 of her items
     assert_eq!(
         (mana.text.as_str(), skills),
         (
-            "Regenerate Mana 758%",
+            "Regenerate Mana 650%",
             Some((
-                758,
-                vec![(warmth, 138), (aura(MEDITATION, 12, MercenaryItem), 575)]
+                650,
+                vec![(warmth, 30), (aura(MEDITATION, 12, MercenaryItem), 575)]
             ))
         )
     );
@@ -913,7 +936,7 @@ fn the_auras_of_the_items_of_the_mercenary_and_of_the_character_add_up_on_the_me
         (
             1081,
             2118,
-            [lines, vec![(fanaticism.clone(), 30, 60)]].concat()
+            [lines, vec![(fanaticism.clone(), 31, 60)]].concat()
         )
     );
     let changed = of_the_mercenary(&valhara, WeaponSet::Second, &every);
@@ -939,7 +962,7 @@ fn the_auras_of_the_character_reach_its_mercenary() {
     );
     assert_eq!(
         physical_of_the_mercenary(&qarom, WeaponSet::Second, &both),
-        (266, 304, vec![(aura(MIGHT, 16, Mercenary), 106, 121)])
+        (266, 304, vec![(aura(MIGHT, 16, Mercenary), 106, 122)])
     );
     let resisting = |skill_id| {
         of_the_mercenary(&qarom, WeaponSet::Second, &choice(Some(skill_id), &[]))
@@ -1016,7 +1039,10 @@ fn the_auras_give_no_line_of_mana_nor_of_stamina_to_a_mercenary() {
     assert_eq!(of_the_mercenary(&ilda, WeaponSet::First, &meditation), None);
     let baltazar = reference!("Baltazar");
     let vigor = choice(Some(VIGOR), &[]);
-    assert_eq!(of_the_mercenary(&baltazar, WeaponSet::First, &vigor), None);
+    let changed = of_the_mercenary(&baltazar, WeaponSet::First, &vigor).expect("a line");
+    let texts: Vec<String> = changed.advanced.into_iter().map(|line| line.text).collect();
+    assert_eq!(texts, ["Run/Walk Speed: +43%"]);
+    assert_eq!(changed.stamina, None);
     // the other lines stay
     let clood = reference!("Clood");
     let thorns = choice(Some(THORNS), &[]);
@@ -1048,6 +1074,63 @@ fn at_the_same_level_the_aura_of_the_bearer_counts() {
     );
     let of_the_character = hits(values(&valhara, WeaponSet::Second, &both).damage);
     assert_eq!(of_the_character[0].3, [(aura(FANATICISM, 1, Item), 16, 68)]);
+}
+
+/// The lines of the speeds of `values`: their texts and their parts.
+fn speeds(values: WithSkills) -> Vec<(String, Vec<(Source, i64)>)> {
+    let lines = values.advanced.into_iter();
+    let lines = lines.filter(|line| ["attackrate", "velocitypercent"].contains(&line.stat));
+    let parts = |line: AdvancedLine| {
+        let parts = line
+            .detail
+            .into_iter()
+            .map(|part| (part.source, part.value));
+        (line.text, parts.collect())
+    };
+    lines.map(parts).collect()
+}
+
+/// Vigor of Baltazar, level 20: 7 + 43 × 84 / 100 = 43 % of movement. Fanaticism of Valhara, level
+/// 1: 10 + 30 × 15 / 100 = 14 % of attack speed. The mercenary of each one gets the same.
+#[tag(integration)]
+#[test]
+fn the_auras_of_speed_have_their_lines_on_the_character_and_on_its_mercenary() {
+    let of_each = |name: Character, set, choice: &AuraChoice| {
+        let mercenary = of_the_mercenary(&name, set, choice).expect("a mercenary");
+        [values(&name, set, choice), mercenary].map(speeds)
+    };
+    let vigor = vec![(
+        "Run/Walk Speed: +43%".to_owned(),
+        vec![(aura(VIGOR, 20, Own), 43)],
+    )];
+    let with_vigor = of_each(
+        reference!("Baltazar"),
+        WeaponSet::First,
+        &choice(Some(VIGOR), &[]),
+    );
+    assert_eq!(with_vigor, [vigor.clone(), vigor]);
+    let fanaticism = vec![(
+        "Attack Speed: +14%".to_owned(),
+        vec![(aura(FANATICISM, 1, Item), 14)],
+    )];
+    let with_fanaticism = of_each(
+        reference!("Valhara"),
+        WeaponSet::Second,
+        &choice(None, &[(Item, FANATICISM)]),
+    );
+    assert_eq!(with_fanaticism, [fanaticism.clone(), fanaticism]);
+}
+
+/// Holy Freeze slows the enemies, not its bearer.
+#[tag(integration)]
+#[test]
+fn an_aura_that_slows_the_enemies_gives_no_line_of_speed() {
+    let clood = values(
+        &reference!("Clood"),
+        WeaponSet::First,
+        &choice(Some(HOLY_FREEZE), &[]),
+    );
+    assert_eq!(speeds(clood), []);
 }
 
 /// The barbarian of act 5 in Hell (type 38 of `hireling.txt`) at level 92, without any item. Its
@@ -1085,7 +1168,7 @@ fn iron_skin_of_a_barbarian_mercenary_raises_its_whole_defense() {
         ),
         Some((
             5900,
-            vec![(iron_skin, 2860), (aura(DEFIANCE, 1, Own), 1251)]
+            vec![(iron_skin, 2861), (aura(DEFIANCE, 1, Own), 1251)]
         ))
     );
 }
@@ -1200,7 +1283,7 @@ fn of_each_sword(barbarian: &Character) -> [Vec<Hit>; 2] {
         .expect("two swords")
         .map(|sword| {
             let hits = sword.damage.iter();
-            hits.map(|hit| (hit.kind, hit.min, hit.max, hit.seconds))
+            hits.map(|hit| (hit.kind, hit.min, hit.max, hit.seconds()))
                 .collect()
         })
 }
@@ -1317,7 +1400,7 @@ fn the_poisons_of_a_character_add_up_over_the_mean_of_their_lengths() {
             .flatten()
             .filter(|hit| hit.kind == DamageKind::Poison);
         let hit = poisons.next().expect("a poison damage");
-        (hit.min, hit.max, hit.seconds)
+        (hit.min, hit.max, hit.seconds())
     };
     add_a_charm(&mut eikar, &poison(39, 100));
     assert_eq!(shown(&eikar), (15, 15, Some(4)));
@@ -1353,7 +1436,7 @@ fn poison_of(damages: Option<Vec<Damage>>) -> (i64, i64, Option<i64>) {
     let damages = damages.expect("a damage");
     let poison = damages.last().expect("a poison damage");
     assert_eq!(poison.kind, DamageKind::Poison);
-    (poison.min, poison.max, poison.seconds)
+    (poison.min, poison.max, poison.seconds())
 }
 
 /// The game shows 191–215 without a weapon, and 391–430 with a Trident that holds Tal (`gems.txt`:

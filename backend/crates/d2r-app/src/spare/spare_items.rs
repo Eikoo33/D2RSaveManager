@@ -276,6 +276,7 @@ mod tests {
             owner_id: owner_id.to_owned(),
             owner_name: owner_name.to_owned(),
             owner_class: None,
+            owner_class_id: None,
             folder: folder.to_owned(),
             archived: !folder.is_empty(),
             location,

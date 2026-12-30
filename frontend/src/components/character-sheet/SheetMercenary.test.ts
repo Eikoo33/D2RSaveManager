@@ -15,6 +15,7 @@ import {
   INFO,
   MERC_ITEM,
   WITH_MERC,
+  WEARER_STATS,
   answer,
   wearer,
   columns,
@@ -24,13 +25,14 @@ import {
   advanced,
   combat,
 } from '../../characterSheet.fixture'
+import { PIERCE } from '../../statValues.fixture'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
 enableAutoUnmount(afterEach)
 beforeEach(resetSheet)
 
 describe('Mercenary tab', () => {
-  it('Mercenary: card, doll and statistics, then below resistances and advanced statistics', async () => {
+  it('Mercenary: card, then side by side doll and statistics, resistances above advanced statistics', async () => {
     answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
     const w = await sheet(WITH_MERC, {}, 'Mercenary')
     expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
@@ -42,16 +44,13 @@ describe('Mercenary tab', () => {
     const help = merc.get('.help-line')
     expect(children.indexOf(help.element)).toBe(1)
     expect(help.text()).toBe('Click an underlined value to see where it comes from.')
-    // the two rows of statistics
-    const body = merc.get('.merc-body')
+    // the same three blocks as the Character tab
+    const body = merc.get('.wearer-body')
     expect(children.indexOf(body.element)).toBe(2)
-    expect(rows(w, 'mercenary')).toEqual([
-      ['doll', 'Statistics'],
-      ['Resistances', 'Advanced statistics'],
-    ])
-    expect(body.element.lastElementChild!.classList.contains('stats-row')).toBe(true)
+    expect(children).toHaveLength(3)
+    expect(rows(w, 'mercenary')).toEqual([['doll'], ['Statistics'], ['Resistances', 'Advanced statistics']])
     const doll = layoutPart(w, 'mercenary')
-    expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
+    expect(body.element.firstElementChild!.firstElementChild).toBe(doll.element)
     expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
     expect(layoutPart(w, 'equipment')).toBeUndefined()
     expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Advanced statistics']])
@@ -144,5 +143,15 @@ describe('Mercenary tab', () => {
         expect(tooltipItem(w).exists()).toBe(false)
       }
     }
+  })
+
+  it('Mercenary: no group of passive skills nor of their chances, even when the character has some', async () => {
+    const dodge = { skillId: 13, name: 'Dodge', level: 7, lines: ['42% chance'] }
+    const stats = { ...WEARER_STATS, passiveChances: [[PIERCE], [PIERCE]], passiveSkills: [[dodge], [dodge]] }
+    answer({ stats, mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
+    const w = await sheet(WITH_MERC, {}, 'Mercenary')
+    const block = column(w, 'mercenary', 'Advanced statistics')
+    expect(block.find('h5').exists()).toBe(false)
+    expect(advanced(w, 'mercenary')).toEqual(['Level 12 Meditation Aura When Equipped'])
   })
 })

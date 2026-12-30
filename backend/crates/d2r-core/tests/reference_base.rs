@@ -262,7 +262,7 @@ fn the_base_part_of_an_owned_item_agrees_with_its_description() {
             owned.to_owned()
         ))
     );
-    assert_eq!(compared, (198, 60), "uniques and set items compared");
+    assert_eq!(compared, (213, 62), "uniques and set items compared");
 }
 
 #[tag(integration)]

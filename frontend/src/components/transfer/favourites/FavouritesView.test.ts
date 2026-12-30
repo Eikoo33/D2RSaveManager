@@ -80,7 +80,7 @@ describe('FavouritesView, lists and items', () => {
     await entries(w)[1].trigger('mouseenter')
     expect(w.get('.item-card .tooltip .name').text()).toBe('Harlequin Crest')
     const lists = w.get('.item-card .item-favourite-lists')
-    expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
+    expect(lists.findAll('li button').map((b) => b.text())).toEqual(['Build'])
     expect(w.get('.item-card .description').element.nextElementSibling).toBe(lists.element)
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP, entry({ ...SHAKO, copies: [] })])] })
     store.revision++
@@ -92,7 +92,7 @@ describe('FavouritesView, lists and items', () => {
     const w = await view()
     await entries(w)[0].trigger('mouseenter')
     const band = w.get('.item-card .where.grip')
-    expect(band.findAll(':scope > div').map((d) => d.text())).toEqual([
+    expect(band.findAll('.lines > div + div').map((d) => d.text())).toEqual([
       'Owner: Eikar (Sorceress)',
       'Location: Personal stash',
       'Inventory size: 1 × 1 cells',
@@ -214,6 +214,7 @@ describe('FavouritesView, items of the list', () => {
   it('shows the refusal of the buffer, and does not offer it for an empty list', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await view()
+    await w.get('.entries button.pick').trigger('click')
     await w.get('button.to-buffer').trigger('click')
     await flushPromises()
     expect(w.get('.entries-column .refused.error-text').text()).toBe('No favourite list is named Build.')
@@ -228,6 +229,7 @@ describe('FavouritesView, items of the list', () => {
   async function refused() {
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await view()
+    await w.get('.entries button.pick').trigger('click')
     await w.get('button.to-buffer').trigger('click')
     await flushPromises()
     expect(refusal(w)).toBe(true)
@@ -292,7 +294,7 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
   const VIEW3: View = {
     lists: [list('Build', [GRIP, SHAKO]), list('Gear', [RING, entry({ ...SHAKO })]), list('runes')],
   }
-  const asked = (id: string) => ({ id, name: 'Harlequin Crest' })
+  const asked = (id: string) => ({ id, item: SHAKO.copies[0].item })
   beforeEach(() => favourites.mockResolvedValue(VIEW3))
 
   it('shows only the lists that hold the asked item, and highlights it', async () => {
@@ -321,17 +323,18 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
     expect(chosen(w)).toEqual(['Gear'])
   })
 
-  it('says that an item is in no list, then shows every list when the request is cleared', async () => {
+  it('says that an item is in no list, then shows every list when its button is clicked', async () => {
     openFavourites(asked('cafebabe'))
     const w = await view()
     expect(w.findAll('.lists li')).toHaveLength(0)
-    expect(w.get('.no-list').text()).toBe('This item is in no list.')
+    expect(w.get('.item-filter').text()).toContain('Lists of Harlequin Crest')
+    expect(w.get('.holding').text()).toBe('This item is in no list.')
     expect(w.find('.empty').exists()).toBe(false)
     expect(w.get('.entries-column .window-body').text()).toBe('No list is open.')
     expect(w.get('.add-items input[type=search]').attributes('disabled')).toBeDefined()
-    store.openFavourites = null
-    await flushPromises()
-    expect(w.find('.no-list').exists()).toBe(false)
+    await w.get('button.show-all').trigger('click')
+    expect(store.openFavourites).toBeNull()
+    expect(w.find('.item-filter').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
     expect(entries(w).map((e) => e.classes().includes('target'))).toEqual([false, false])
   })
@@ -379,12 +382,22 @@ describe('FavouritesView, lists of an item (openFavourites)', () => {
     expect(chosen(w)).toEqual(['Main'])
   })
 
+  it('gives the focus to the lists when its button goes away, the next Tab then reaches the first one', async () => {
+    openFavourites(asked('1a2b3c4d'))
+    const w = mount(FavouritesView, { attachTo: document.body })
+    await flushPromises()
+    w.get<HTMLElement>('button.show-all').element.focus()
+    await w.get('button.show-all').trigger('click')
+    expect(w.find('button.show-all').exists()).toBe(false)
+    expect(document.activeElement).toBe(w.get('.lists-column .window-body').element)
+  })
+
   it('shows every list for a request without an item', async () => {
     openFavourites(asked('1a2b3c4d'))
     const w = await view()
     openFavourites()
     await flushPromises()
-    expect(w.find('.holding').exists()).toBe(false)
+    expect(w.find('.item-filter').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
   })
 })
@@ -457,7 +470,7 @@ describe('FavouritesView, adding from the search', () => {
     await results(w)[2].trigger('focusin')
     await results(w)[2].trigger('focusout')
     expect(card()).toEqual(['Harlequin Crest'])
-    expect(w.findAll('.item-card .item-favourite-lists li').map((li) => li.text())).toEqual(['Build'])
+    expect(w.findAll('.item-card .item-favourite-lists li button').map((b) => b.text())).toEqual(['Build'])
   })
 })
 
@@ -638,19 +651,20 @@ describe('FavouritesView, floating cards', () => {
     it.each([
       ['.entry', 'Venom Grip'],
       ['.result', 'Arachnid Mesh'],
-    ])('closes the card of %s 1 second after it is left, and keeps it marked', async (row, name) => {
+    ])('closes the card of %s 0.5 second after it is left, with the mark of the row', async (row, name) => {
       const w = await opened()
       await search(w)
       await pointAt(w, row)
       await pointAt(w, '.item-card .tooltip')
       await wait(5000)
       expect(names(w)).toEqual([name])
+      expect(marked(w)).toEqual([[row.slice(1), name]])
       await pointAt(w, '.lists-column')
-      await wait(999)
+      await wait(499)
       expect(names(w)).toEqual([name])
       await wait(1)
       expect(names(w)).toEqual([])
-      expect(marked(w)).toEqual([[row.slice(1), name]])
+      expect(marked(w)).toEqual([])
       await pointAt(w, row)
       expect(names(w)).toEqual([name])
     })
@@ -671,9 +685,9 @@ describe('FavouritesView, floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Venom Grip'])
       await pointAt(w, '.lists-column')
-      await wait(500)
+      await wait(250)
       await emptyIt()
-      await wait(499)
+      await wait(249)
       expect(names(w)).toEqual(['Venom Grip'])
       await wait(1)
       expect(names(w)).toEqual([])
@@ -686,7 +700,7 @@ describe('FavouritesView, floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Arachnid Mesh'])
       w.get<HTMLElement>('.add-items input[type=search]').element.focus()
-      await wait(1000)
+      await wait(500)
       expect(names(w)).toEqual([])
     })
   })

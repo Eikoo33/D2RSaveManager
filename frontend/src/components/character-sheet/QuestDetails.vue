@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { QuestAct, QuestStatus } from '../../api'
 import { t, type Key } from '../../i18n'
 import { questIcon } from '../../questIcons'
+import BackButton from '../common/BackButton.vue'
 import type { QuestView } from './QuestsPanel.vue'
 
 /**
@@ -75,7 +76,7 @@ const unfinished = computed(() =>
   <p v-if="!quests.length" class="none muted">{{ t('quests.none') }}</p>
   <div v-else class="column">
     <section v-if="chosen" class="quest-detail panel">
-      <button class="small back" @click="emit('back')">{{ t('quests.summary.back') }}</button>
+      <BackButton @click="emit('back')">{{ t('quests.summary.back') }}</BackButton>
       <div class="quest-title">
         <img class="quest-icon" :src="questIcon(chosen.q.id)" :alt="chosen.q.name" draggable="false" />
         <div>
@@ -142,14 +143,14 @@ const unfinished = computed(() =>
 </template>
 
 <style scoped>
-/* column: the summary or the detail, then the legend in its own frame */
+/* column: the summary or the detail, then the legend in its own block */
 .column,
 .summary {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-/* summary: two framed panels one under the other; each difficulty under a small gold title, like the acts of the
+/* summary: two blocks one under the other; each difficulty under a small gold title, like the acts of the
    grid */
 .sub-title {
   margin: 6px 0 2px;

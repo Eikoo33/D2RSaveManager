@@ -12,6 +12,7 @@ import {
 import { referenceItem } from '../../referenceItem.fixture'
 import { stubResizeObserver } from '../../resizeObserver.fixture'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionReferenceCard from './CollectionReferenceCard.vue'
 import CollectionWall from './CollectionWall.vue'
@@ -273,6 +274,11 @@ describe('wall of the collection', () => {
     expect([expandAll(), collapseAll()].map((b) => [b.text(), b.classes()])).toEqual([
       ['Expand all', ['small']],
       ['Collapse all', ['small']],
+    ])
+    const icons = w.findAllComponents(ButtonIcon)
+    expect(icons.map((i) => [i.element.parentElement!.textContent!.trim(), i.props('name')])).toEqual([
+      ['Expand all', 'unfold'],
+      ['Collapse all', 'fold'],
     ])
     expect(expandAll().attributes('disabled')).toBeDefined()
     expect(collapseAll().attributes('disabled')).toBeUndefined()

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
 import frame from './assets/frame.svg?raw'
+import { CLASS_COLOR } from './classIcons'
 import tooltip from './components/common/item-card/ItemTooltip.vue?raw'
 import css from './style.css?raw'
 import textures from './textures.css?raw'
@@ -41,12 +42,13 @@ const scoped = (component: string) => byName[component].split('<style scoped>')[
 /** template of a component */
 const template = (component: string) => byName[component].split('</script>')[1].split('<style scoped>')[0]
 
-/** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names that open a
- *  sheet or a detail, as in the mockups */
+/** the only selectors in the display font: titles of windows, of grids and of groups, tabs, and the names of the
+ *  sheets and of the details, of the cards and of the rows of the characters, as in the mockups */
 const TITLES = [
   '.app-name',
   '.sheet-name',
   '.detail-name',
+  '.character-name',
   '.window-title',
   '.title-strip > :is(h2, h3)',
   '.dialog-title',
@@ -82,6 +84,7 @@ describe('palette of the graphic base', { tags: ['integration'] }, () => {
     ['--muted', '#bcb09a'],
     ['--faint', '#b4ac9e'],
     ['--gold', '#c9a45c'],
+    ['--gold-bright', '#ffc433'],
     ['--gold-pale', '#e3c98a'],
     ['--gold-dim', '#8a6d3b'],
     ['--gold-deep', '#6e5630'],
@@ -105,17 +108,29 @@ describe('palette of the graphic base', { tags: ['integration'] }, () => {
   })
 })
 
-/** contrast ratio (WCAG 2) of two colours of `:root`, or written here, #rrggbb */
-const contrast = (text: string, background: string) => {
+/** contrast ratio (WCAG 2) of two colours written #rrggbb */
+const ratio = (text: string, background: string) => {
   const [dark, light] = [text, background]
-    .map((name) => {
-      const channels = /^#(..)(..)(..)$/.exec(name.startsWith('#') ? name : root(name)!)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
+    .map((colour) => {
+      const channels = /^#(..)(..)(..)$/.exec(colour)!.slice(1).map((hex) => parseInt(hex, 16) / 255)
       const [r, g, b] = channels.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     })
     .sort((a, b) => a - b)
   return (light + 0.05) / (dark + 0.05)
 }
+
+/** contrast ratio of two colours of `:root`, or written here, #rrggbb */
+const contrast = (...colours: [string, string]) => {
+  const [text, background] = colours.map((colour) => (colour.startsWith('#') ? colour : root(colour)!))
+  return ratio(text, background)
+}
+
+/** a colour (red, green, blue) under a black veil of this opacity */
+const under = (pixel: number[], veil: string) =>
+  `#${pixel.map((v) => Math.round(v * (1 - Number(veil))).toString(16).padStart(2, '0')).join('')}`
+/** lightest pixel of metal-worn.webp, under a black veil of this opacity */
+const metalUnder = (veil: string) => under([43, 45, 46], veil)
 
 describe('contrast of the texts', { tags: ['integration'] }, () => {
   const backgrounds = ['--bg', '--panel', '--panel-2', '--panel-3', '--well', '--chosen-bg']
@@ -130,9 +145,63 @@ describe('contrast of the texts', { tags: ['integration'] }, () => {
     }
   })
 
+  it('keeps the names of the characters and their texts at 4.5:1 or more on the metal of a card and of a row', () => {
+    // the lightest end of the veil of textures.css
+    const veil = /:is\(\.character-card, \.character-row\)[^{]*\{[^}]*?rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const metal = metalUnder(veil)
+    const colours = [...CLASS_COLOR, 'var(--muted)', 'var(--faint)', 'var(--gold)']
+    for (const colour of colours) {
+      const text = /^var\((.*)\)$/.exec(colour)
+      expect(ratio(text ? root(text[1])! : colour, metal), colour).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('keeps the title and the count of a header of the item card at 4.5:1 or more on its metal', () => {
+    // the lightest end of the veil of the header
+    const veil = /\.card-band,[^{]*\{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const metal = metalUnder(veil)
+    expect(ratio(root('--gold-pale')!, metal)).toBeGreaterThanOrEqual(7)
+    expect(ratio(root('--muted')!, metal)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('keeps the name of an item, whatever its quality, at 4.5:1 or more on the metal of the band of its card', () => {
+    const veil = /\.description > \.where \{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const qualities = [...rule(css, ':root')!.matchAll(/(--q-[\w-]+): #/g)].map(([, name]) => name)
+    expect(qualities.length).toBeGreaterThan(5)
+    const low = qualities.filter((name) => ratio(root(name)!, metalUnder(veil)) < 4.5)
+    // the grey of the inferior items is a colour of the game
+    expect(low).toEqual(['--q-inferior'])
+    expect(ratio(root('--q-inferior')!, metalUnder(veil))).toBeGreaterThanOrEqual(4.4)
+  })
+
+  it('keeps the names of every quality and the other texts of a tile at 4.5:1 or more on its stone', () => {
+    // the lightest pixel of stone-button.webp, under the lightest end of the veil of a tile
+    const veil = /#app \.item-frame,[^{]*\{[^}]*?linear-gradient\(rgba\(0, 0, 0, ([\d.]+)\)/.exec(textures)![1]
+    const stone = under([91, 90, 93], veil)
+    const qualities = [...rule(css, ':root')!.matchAll(/(--q-[\w-]+): #/g)].map(([, name]) => name)
+    expect(qualities.length).toBeGreaterThan(5)
+    const others = ['--muted', '--faint', '--duplicate', '--warn', '--buffer', '--gold', '--worse', '--ok']
+    for (const text of [...qualities, ...others]) {
+      expect(ratio(root(text)!, stone), text).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   it('keeps the three ranks of the text in their order', () => {
     expect(contrast('--text', '--panel')).toBeGreaterThan(contrast('--muted', '--panel'))
     expect(contrast('--muted', '--panel')).toBeGreaterThan(contrast('--faint', '--panel'))
+  })
+
+  it('has the titles of the choices in bold gold, and the headings of their groups in gold only', () => {
+    const list = scoped('ChoiceList')
+    expect(rule(list, 'legend')).toMatch(/font-weight: 700;\s*color: var\(--gold\);/)
+    expect(rule(list, '.group legend')).toContain('font-weight: normal;')
+    expect(rule(list, '.group legend')).not.toContain('color')
+  })
+
+  it('dims a ticked skill that does not count by its colour, which stays readable, not by its opacity', () => {
+    const style = components['./components/character-sheet/statistics/TimedSkillChoice.vue'].split('<style scoped>')[1]
+    expect(rule(style, '.inactive')!.trim()).toBe('color: var(--muted);')
+    expect(style).not.toContain('opacity')
   })
 
   // floors of the coloured texts: the blue of the charm sources is dark, to stay distinct from the other blues
@@ -185,6 +254,18 @@ describe('two cards side by side', { tags: ['integration'] }, () => {
     expect(levels).toContain('grid-template: subgrid / subgrid;')
     expect(rule(tooltip, '.aligned')).toContain('grid-template: subgrid / subgrid;')
     expect(rule(tooltip, '.aligned :is(.props, .set, .sockets)')).toContain('display: contents;')
+  })
+
+  it('share the rows of their places too, one per line, beside the portrait of the owner', () => {
+    // a container cannot be a subgrid
+    expect(rule(cards, '.card :deep(.where)')).toMatch(/container: none;[^}]*grid-row: place \/ text;/)
+    expect(rule(cards, '.card :deep(.where > .lines)')).toMatch(
+      /display: grid;\s*grid-row: 1 \/ -1;\s*grid-template: subgrid \/ subgrid;\s*padding-left: 63px;/,
+    )
+    // it would be a line of the grid
+    expect(rule(cards, '.card :deep(.where > .lines::before)')).toContain('content: none;')
+    // out of the grid, in the size of a narrow card, whose width and gap are the room of the lines
+    expect(rule(cards, '.card :deep(.owner-portrait)')).toMatch(/position: absolute;[^}]*width: 52px;\s*height: 68px;/)
   })
 
   it('have the same width, and bands of one line', () => {
@@ -318,8 +399,6 @@ describe('fonts', { tags: ['integration'] }, () => {
   }
 
   it.each([
-    ['CharacterCard', 'character.name'],
-    ['CharacterRow', 'character.name'],
     ['CollectionEntryDetail', 'entry.name'],
     ['CollectionReferenceCard', 'entry.name'],
     ['ItemTooltip', 'item.name'],
@@ -339,8 +418,9 @@ describe('fonts', { tags: ['integration'] }, () => {
   })
 
   it.each([
+    ['CharacterCard', 'character.name', '.character-name'],
     ['CharacterDetail', 'character.name', '.sheet-name'],
-    ['CopiesPanel', 'info.name', '.card-band'],
+    ['CharacterRow', 'character.name', '.character-name'],
     ['MercenaryCard', 'mercenary.name', '.detail-name'],
     ['QuestDetails', 'chosen.q.name', '.detail-name'],
     ['SetPanel', 'info.name', '.card-band'],
@@ -366,6 +446,35 @@ describe('fonts', { tags: ['integration'] }, () => {
 
   it('draws the chevron of a foldable title in the body font: Cinzel has no "▾"', () => {
     expect(rule(css, '.group-title .chevron')).toContain('font-family: var(--body);')
+  })
+})
+
+describe('header of a block of the item card', { tags: ['integration'] }, () => {
+  it('wraps a long title at the left of its count, which keeps its place on one line', () => {
+    expect(rule(css, '.card-band')).not.toContain('flex-wrap')
+    expect(rule(css, '.card-band > :first-child')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
+    expect(rule(css, '.card-band .faint')).toMatch(/flex: none;/)
+  })
+
+  it('writes the count in the body font, beside the title in the display font', () => {
+    const count = rule(css, '.card-band .faint')
+    expect(count).toContain('font: 600 13px var(--body);')
+    expect(count).toContain('letter-spacing: normal;')
+    expect(rule(css, '.card-band')).toMatch(/font-size: 14\.5px;\s*letter-spacing: 0\.05em;/)
+  })
+
+  it('has no line under its gold strip, which is inside its padding', () => {
+    expect(rule(css, '.card-band')).toContain('padding: 7px 13px 9px;')
+    expect(css).not.toMatch(/\.card-band[^{}]*\{[^}]*border-bottom/)
+  })
+
+  it('has a class that takes a text off the screen, still read by a screen reader', () => {
+    const hidden = rule(css, '.sr-only')
+    expect(hidden).toContain('position: absolute;')
+    expect(hidden).toContain('width: 1px;')
+    expect(hidden).toContain('clip-path: inset(50%);')
+    // inside its header: it does not lengthen what scrolls around it
+    expect(rule(css, '.card-band')).toContain('position: relative;')
   })
 })
 
@@ -401,9 +510,26 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     for (const source of Object.values(components)) expect(source).not.toContain('frame.svg')
   })
 
-  it('leaves an inner panel a thin border, without a gold frame nor a title strip', () => {
-    expect(rule(css, '.panel')).toContain('border: 1px solid var(--border);')
+  it('leaves a block of the character sheet without a visible border, its width still counted in --panel-frame', () => {
+    const panel = rule(css, '.panel')
+    expect(panel).toContain('padding: 12px 12px 13px;')
+    expect(panel).toContain('border: 1px solid transparent;')
+    expect(root('--panel-frame')).toBe(`${2 * (12 + 1)}px`)
     expect(css).not.toMatch(/\.panel::before|\.panel > /)
+  })
+
+  it('gives a block inside a block a thin border', () => {
+    expect(rule(css, '.panel .panel')).toContain('border-color: var(--border);')
+  })
+
+  // the look of the block is the one of the sheet: another screen that wants it is a decision of the user
+  it('draws the block on the character sheet only, with no copy of its rule in a tab', () => {
+    const users = Object.entries(components).filter(([, text]) => /class="(?:[^"]* )?panel[ "]/.test(text))
+    expect(users.length).toBeGreaterThan(0)
+    for (const [path, text] of users) {
+      expect(path).toMatch(/^\.\/components\/character-sheet\//)
+      expect(text).not.toMatch(/\.panel \{/)
+    }
   })
 
   it('writes the title of an inner block in plain small gold capitals', () => {
@@ -551,6 +677,31 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(scoped('StashGrids'), '.grid-block')).toContain('width: calc(10 * var(--cell));')
   })
 
+  // dolls of 8 cells, inventory and stash of 10 cells each, two gaps of 16 px: the columns hold on one row from cells of
+  // 18 px, and stop growing at 34 px, as without the summary
+  it('puts the summary of the Overview under the grids, beside the dolls while the columns hold on one row', () => {
+    const style = scoped('CharacterLayout')
+    expect(rule(scoped('SheetOverview'), '.tab-panel')).toContain('container: overview / inline-size;')
+    expect(rule(style, '.with-summary > :slotted(*)')).toContain('flex: 1 1 100%;')
+    const [, wide] = style.split(`@container overview (width >= ${28 * 18 + 2 * 16}px) {`)
+    expect(wide).toMatch(/\.with-summary \{\s*--cell: min\(34px, \(100% - 32px\) \/ 28\);\s*display: grid;/)
+    expect(wide).toContain('grid-template-columns: calc(8 * var(--cell)) repeat(2, calc(10 * var(--cell)));')
+    // the height of long dolls goes to the row of the summary, never above it
+    expect(wide).toContain('grid-template-rows: auto 1fr;')
+    expect(wide).toMatch(/\.with-summary > \.column:first-child \{\s*grid-row: 1 \/ span 2;/)
+    expect(wide).toMatch(/\.with-summary > :slotted\(\*\) \{\s*grid-column: 2 \/ -1;/)
+  })
+
+  it('wraps the parts of the summary, and never cuts nor breaks a value', () => {
+    const style = scoped('OverviewSummary')
+    expect(rule(style, '.overview-summary')).toMatch(/display: flex;\s*flex-wrap: wrap;/)
+    expect(rule(style, 'dd,\n.level')).toContain('white-space: nowrap;')
+    // a part is never narrower than its longest word beside its value
+    expect(rule(style, '.part')).toContain('min-width: min-content;')
+    expect(rule(style, 'dt,\n.name')).toContain('overflow-wrap: break-word;')
+    expect(style).not.toContain('ellipsis')
+  })
+
   // out of the width: the gaps of 16 px, the 10 px of the scroll bar, which 100cqi counts, and 2 px for the rounding.
   // Three grids of 10 cells of 16 px need 524 px, two of them 348 px
   it('shows the tabs of a stash together three on a row, in cells from 16 to 34 px, on fewer columns when narrow', () => {
@@ -628,7 +779,7 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
   ])('never makes a card of %s higher than the sub-tab, which never scrolls as a whole', (view, name) => {
     expect(rule(scoped(view), `.${name}`)).toContain(`container: ${name} / size;`)
     expect(template(view)).toMatch(/class="item-card in-view"/)
-    expect(rule(css, '.card-column.in-view')).toContain('max-height: 100cqh;')
+    expect(rule(css, '.card-column.in-view')).toContain('max-height: var(--card-limit, 100cqh);')
   })
 
   it('never makes the two cards of SpareView higher than the sub-tab', () => {
@@ -650,7 +801,7 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
   it('dims only the image of a favourite not found: its texts and its button stay clear', () => {
     const entries = scoped('FavouriteEntries')
     expect(rule(entries, '.entry.missing .icon-box')).toContain('opacity: 0.35;')
-    expect(entries).not.toContain('.entry.missing {')
+    expect(entries).not.toMatch(/\.entry\.missing \{[^}]*opacity/)
     expect(rule(entries, '.not-found')).toContain('color: var(--warn);')
   })
 
@@ -660,7 +811,7 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(entries, '.outcome .lines')).toMatch(/max-height: 112px;[^}]*overflow-y: auto;/)
   })
 
-  it('hides the note of a duplicated favourite in a narrow page, where the hint of its ×2 gives it', () => {
+  it('hides the note of a duplicated favourite in a narrow page, where the hint of its row gives it', () => {
     expect(scoped('FavouriteEntries')).toMatch(
       /@container favourites-view \(width <= 1300px\) \{\s*\.first-copy \{\s*display: none;/,
     )
@@ -671,6 +822,32 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     for (const window of ['FavouriteLists', 'FavouriteEntries']) {
       expect(rule(scoped(window), '.window-foot')).toContain('height: var(--foot-height);')
     }
+  })
+
+  it('keeps the item whose lists are shown above them, in a gold frame that a long name does not leave', () => {
+    const style = scoped('FavouriteLists')
+    // out of .window-body, which scrolls: the sides and the top are the ones of its padding
+    expect(rule(style, '.item-filter')).toMatch(/flex: none;\s*padding: 10px 10px 0;/)
+    expect(rule(style, '.asked-item')).toMatch(/border: 1px solid var\(--gold-dim\);[^}]*overflow-wrap: anywhere;/)
+    expect(rule(style, '.asked-item b')).toContain('font-weight: 600;')
+    expect(rule(style, '.holding')).toContain('font-size: 12.5px;')
+  })
+
+  it('draws the item whose lists are shown whole beside its two lines, without a frame nor a background', () => {
+    const style = scoped('FavouriteLists')
+    expect(rule(style, '.asked-item')).toMatch(/display: flex;\s*align-items: center;/)
+    // !important: over the height that ItemTypeIcon writes on a tall item
+    expect(rule(style, '.asked-item .picture')).toMatch(
+      /width: 40px;\s*height: 52px !important;\s*border: 0;\s*background: none;/,
+    )
+    expect(rule(style, '.asked-item .picture :deep(img)')).toMatch(/max-width: 100%;\s*max-height: 100%;/)
+    expect(rule(style, '.asked-text')).toContain('min-width: 0;')
+  })
+
+  it('shows to the keyboard that the lists took the focus, inside their scrolling part', () => {
+    expect(rule(scoped('FavouriteLists'), '.window-body:focus-visible')).toMatch(
+      /outline: 2px solid var\(--gold\);\s*outline-offset: -2px;/,
+    )
   })
 
   it('dims the search of the items to add while no list is open', () => {
@@ -698,19 +875,41 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(scoped('CharacterLayout'), '.panel-title:has(.swap)')).toContain('padding-right: 62px;')
   })
 
+  // layout of the Character and Mercenary tabs, in the style sheet that both load
+  const wearer = components['./components/character-sheet/wearer.css']
+  const basis = (source: string, selector: string) =>
+    Number(/flex: \d+ 1 (\d+)px;/.exec(rule(source, selector)!)![1])
+  const blockGap = () => Number(/gap: 12px (\d+)px;/.exec(rule(wearer, '.wearer-body')!)![1])
+
   it('gives the blocks of the Character tab their full size, on two rows at 1440 px', () => {
-    const tab = scoped('SheetCharacter')
-    const basis = (selector: string) => Number(/flex: [01] 1 (\d+)px;/.exec(rule(tab, selector)!)![1])
-    const gap = Number(/gap: 12px (\d+)px;/.exec(rule(tab, '.character')!)![1])
+    const gap = blockGap()
     // eight columns of cells of 34 px, the largest of CharacterLayout
-    expect(basis('.wearer-doll')).toBe(8 * 34)
-    expect([basis('.stats-main,\n.stats-advanced'), basis('.stats-resistances')]).toEqual([340, 440])
+    expect(basis(wearer, '.equipment-column')).toBe(8 * 34)
+    const main = basis(wearer, '.stats-main,\n.stats-advanced')
+    const resistances = basis(wearer, '.stats-resistances')
+    expect([main, resistances]).toEqual([340, 440])
     // under the doll and the statistics, the resistances and the advanced statistics are side by side; on the same line
     // as them, one above the other. 844 px: window of a backup, narrower than the 848 px of the tab without its scroll
     // bar
-    expect(rule(tab, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
-    expect(basis('.wearer-doll') + gap + 340).toBeLessThanOrEqual(844)
-    expect(basis('.stats-resistances') + gap + 340).toBeLessThanOrEqual(844 - 10)
+    expect(rule(wearer, '.stats-side')).toMatch(/flex: 1 1 440px;\s*display: flex;\s*flex-wrap: wrap;/)
+    expect(basis(wearer, '.equipment-column') + gap + main).toBeLessThanOrEqual(844)
+    expect(resistances + gap + main).toBeLessThanOrEqual(844 - 10)
+  })
+
+  it('takes the layout of the Character and Mercenary tabs from one style sheet', () => {
+    for (const tab of ['SheetCharacter', 'SheetMercenary']) {
+      expect(byName[tab], tab).toContain('<style scoped src="./wearer.css"></style>')
+      expect(scoped(tab), tab).not.toMatch(/\.stats-|\.wearer/)
+    }
+    expect(scoped('SheetCharacter')).not.toContain('.equipment-column')
+  })
+
+  it('shrinks the doll of the mercenary down to six columns, so that its statistics stay beside it', () => {
+    const column = rule(scoped('SheetMercenary'), '.mercenary .equipment-column')!
+    expect(basis(scoped('SheetMercenary'), '.mercenary .equipment-column')).toBe(6 * 34)
+    // it takes the room left on its line before the resistances do, up to its width on the Character tab
+    expect(Number(/flex: (\d+) /.exec(column)![1])).toBeGreaterThan(100)
+    expect(column).toContain(`max-width: ${basis(wearer, '.equipment-column')}px;`)
   })
 
   it('puts the choice of the weapon set of the character sheet at the right end of the bar under the tabs', () => {
@@ -1044,7 +1243,7 @@ describe('narrow list of the characters beside an open sheet', { tags: ['integra
 
   it('gives the list the width of the mockup, and the locations their fixed 240px', () => {
     expect(rule(view, '.layout')).toContain('--list-width: 264px;')
-    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr) auto;')
+    expect(rule(view, '.layout')).toContain('grid-template-columns: 240px minmax(0, 1fr);')
     expect(rule(view, '.layout.has-drawer')).toContain(
       'grid-template-columns: 240px calc(var(--list-width) + var(--window-gap)) minmax(0, 1fr);',
     )
@@ -1070,24 +1269,82 @@ describe('narrow list of the characters beside an open sheet', { tags: ['integra
     )
   })
 
-  it('hides the class of a row, instead of cutting it to a letter or two, where 4 letters do not fit', () => {
-    const row = scoped('CharacterRow')
-    expect(rule(row, '.class')).toContain('container: row-class / inline-size;')
-    const narrow = row.split('@container row-class (width < 42px) {')[1]?.split('\n}')[0] ?? ''
-    // transparent and not removed: a screen reader still reads it
-    expect(rule(narrow, '.class-name')).toContain('opacity: 0;')
-    // the gap before the class is inside it: without room for the class, the name takes the gap too
-    expect(rule(row, '.class')).toContain('margin-left: -8px;')
-    expect(rule(row, '.class-name')).toContain('padding-left: 8px;')
+  it('gives the rows the height of the mockup, 3 px apart, taller when their texts need it', () => {
+    const row = rule(scoped('CharacterRow'), '.character-row')!
+    expect(row).toContain('min-height: 46px;')
+    expect(row).not.toMatch(/[\s;]height:/)
+    expect(rule(view, '.rows')).toMatch(/display: flex;\s*flex-direction: column;\s*gap: 3px;/)
   })
 
-  it('keeps a character on one line: the class is cut before the name, the level never', () => {
+  it('cuts neither the name, nor the class, nor the level of a row: the marks go under them', () => {
     const row = scoped('CharacterRow')
-    expect(rule(row, '.name,\n.class-name')).toContain('white-space: nowrap;')
-    expect(rule(row, '.name')).not.toContain('flex')
-    expect(rule(row, '.class')).toContain('flex: 1 1 0;')
-    expect(rule(row, '.level')).toContain('flex: none;')
-    expect(rule(row, '.portrait')).toMatch(/width: 24px;\s*height: 24px;/)
+    expect(row).not.toContain('text-overflow')
+    expect(row).not.toContain('nowrap')
+    expect(rule(row, '.second')).toContain('flex-wrap: wrap;')
+  })
+
+  it('frames the row of the open sheet in gold, ticked or not', () => {
+    const row = scoped('CharacterRow')
+    expect(rule(row, '.character-row.open')).toMatch(/border-color: var\(--gold\);\s*box-shadow: inset 0 0 0 1px/)
+    const frame = (selector: string) => row.indexOf(`\n${selector} {`)
+    // it comes after the other states, whose border it replaces
+    expect(frame('.character-row.open')).toBeGreaterThan(frame('.character-row.selected'))
+    expect(frame('.character-row.open')).toBeGreaterThan(frame('.character-row:hover'))
+  })
+})
+
+describe('names of the characters, on the cards and on the rows', { tags: ['integration'] }, () => {
+  const sizes = (component: string, selector: string) =>
+    [...rule(scoped(component), selector)!.matchAll(/(--name[\w-]*): ([\d.]+)px;/g)].map(([, name, px]) => [name, Number(px)])
+
+  it('follow one shared rule: a long name is smaller, one that still does not fit wraps', () => {
+    expect(rule(css, '.character-name')).toMatch(/font-size: var\(--name\);[^}]*overflow-wrap: anywhere;/)
+    expect(rule(css, '.character-name.long')).toContain('font-size: var(--name-long);')
+    expect(rule(css, '.character-name.longest')).toContain('font-size: var(--name-longest);')
+    for (const component of ['CharacterCard', 'CharacterRow'])
+      expect(rule(scoped(component), '.name')).not.toMatch(/font-size|letter-spacing/)
+  })
+
+  it('are never under 12 px, smaller where the banner or a narrow list takes the room', () => {
+    expect(sizes('CharacterCard', '.card')).toEqual([['--name', 15.5], ['--name-long', 14], ['--name-longest', 13]])
+    expect(sizes('CharacterCard', '.card.hardcore')).toEqual([['--name-long', 13], ['--name-longest', 12]])
+    expect(sizes('CharacterRow', '.texts')).toEqual([['--name', 14], ['--name-long', 13], ['--name-longest', 13]])
+    const narrow = scoped('CharacterRow').split('@container character-row (width < 210px) {')[1]?.split('\n}')[0] ?? ''
+    expect(narrow).toContain('--name-longest: 12px;')
+  })
+
+  it('keep the height of their line, whatever their size', () => {
+    expect(rule(scoped('CharacterCard'), '.name')).toContain('line-height: 21px;')
+    expect(rule(scoped('CharacterRow'), '.name')).toContain('line-height: 17.5px;')
+  })
+})
+
+describe('cards of the characters', { tags: ['integration'] }, () => {
+  const card = scoped('CharacterCard')
+
+  it('are at least 270 px wide, as in the mockup', () => {
+    expect(rule(scoped('CharactersView'), '.grid')).toContain('repeat(auto-fill, minmax(270px, 1fr))')
+  })
+
+  it('never cut a name, and keep it clear of the checkbox and of the banner', () => {
+    expect(rule(card, '.name')).toContain('padding-right: 20px;')
+    expect(rule(card, '.card.hardcore .name')).toContain('padding-right: 44px;')
+    expect(card).not.toContain('text-overflow')
+  })
+
+  it('never draw a portrait larger than its file, 100 px, in a card made taller by its badges', () => {
+    expect(rule(card, '.portrait')).toContain('width: 100px;')
+    expect(rule(card, '.avatar')).toMatch(/width: 100%;\s*height: 100px;/)
+  })
+
+  it('write the level over a veil that keeps it readable on the lightest portrait', () => {
+    const veil = /linear-gradient\(([^;]*)\);/.exec(rule(card, '.portrait::after')!)![1].replace(/\s+/g, ' ')
+    // the level is 23 px high from the bottom edge: the veil keeps its full strength until there
+    expect(veil).toBe('transparent, color-mix(in srgb, var(--black) 70%, transparent) 14px')
+    expect(rule(card, '.portrait::after')).toContain('height: 40px;')
+    expect(rule(card, '.level')).toMatch(/bottom: 4px;/)
+    // a white portrait behind the veil at 70%
+    expect(ratio('#e9dcc0', '#4d4d4d')).toBeGreaterThanOrEqual(4.5)
   })
 })
 
@@ -1120,6 +1377,22 @@ describe('recessed grids', { tags: ['integration'] }, () => {
       // same weight as the rule of the ethereal items: the last one wins
       expect(style.indexOf('.tile.dimmed {')).toBeGreaterThan(style.indexOf('.tile.eth {'))
     }
+  })
+
+  it('outlines the exchanged weapons with gold dashes, which leave their place to the outline of the focus', () => {
+    const exchanged = rule(scoped('EquipmentDoll'), '.tile.exchanged:not(:focus-visible)')
+    expect(exchanged).toContain('outline: 2px dashed var(--gold);')
+  })
+
+  it('keeps the exchange button in the free cells of the doll, and lights its sign alone during the simulation', () => {
+    const style = scoped('WeaponExchange')
+    const button = rule(style, '.exchange')!
+    // column 3, beside the four rows of the right hand; a content larger than the cell would widen it
+    expect(button).toContain('grid-area: 2 / 3 / span 4 / span 1;')
+    expect(button).toMatch(/width: 100%;\s*min-width: 0;/)
+    expect(button).toContain('padding: 0;')
+    expect(rule(style, ".exchange[aria-pressed='true'] svg")).toContain('color: var(--gold-bright);')
+    expect(style).not.toContain('background')
   })
 
   it('outlines the free spots of a size with green dashes, over a very light fill', () => {
@@ -1230,6 +1503,8 @@ describe('words of the status marks', { tags: ['integration'] }, () => {
 
 /** a tile of an item: the entries of a grid of tiles, and the tiles of "Move to…", which stand above a reason */
 const TILE = ':is(.tile-grid > li, .item-frame)'
+/** the item shown among the tiles, and the ticked favourites in both places */
+const MARKED = '#app :is(.tile-grid > li:is(.shown, .picked), .favourites-view li.picked)'
 /** the image of a tile, and the one of a row of the Favourites sub-tab */
 const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries, .spare-view .entry) .type-icon'
 
@@ -1238,27 +1513,35 @@ describe('tiles of the buffer and of the favourites panel', { tags: ['integratio
   const declared = (selector: string, name: string) =>
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(css, selector) ?? '')?.[1]
 
-  it('keeps the frame of the tallest image inside the tile, its padding and its border', () => {
+  it('keeps the image of any item inside the tile, its padding and its border', () => {
     const padding = px(declared(TILE, 'padding')?.split(' ')[0])
-    // without a limit, the icon gives itself 64 px for an item of four rows
-    const frame = px(declared(IMAGE, 'max-height') ?? '64px')
-    expect(frame + 2 * padding + 2).toBeLessThanOrEqual(px(root('--tile-height')))
+    // the height wins over the one that the icon writes on a tall item
+    const [, height] = /^(\d+)px !important$/.exec(declared(IMAGE, 'height')!)!
+    expect(Number(height) + 2 * padding + 2).toBeLessThanOrEqual(px(root('--tile-height')))
     expect(rule(scoped('ItemTypeIcon'), 'img')).toContain('object-fit: contain;')
   })
 
-  it('gives 72 px to a tile, and a frame of 40 px at least to its image', () => {
+  it('gives 72 px to a tile, and 40 × 56 px to its image, whole, without a frame nor a background', () => {
     expect(root('--tile-height')).toBe('72px')
     expect(declared(TILE, 'padding')).toBe('5px 8px')
     expect(declared(IMAGE, 'width')).toBe('40px')
-    expect(declared(IMAGE, 'height')).toBe('40px')
-    expect(declared(IMAGE, 'max-height')).toBe('60px')
+    expect(declared(IMAGE, 'height')).toBe('56px !important')
+    expect(declared(IMAGE, 'border')).toBe('0')
+    expect(declared(IMAGE, 'background')).toBe('none')
+    expect(declared(`${IMAGE} img`, 'max-width')).toBe('100%')
+    expect(declared(`${IMAGE} img`, 'max-height')).toBe('100%')
   })
 
-  it('sets a tile off from the texture of its window, and keeps its hover and its gold mark apart', () => {
-    expect(declared(TILE, 'background')).toBe('var(--panel-2)')
-    expect(declared(`${TILE}:hover`, 'background')).toBe('var(--panel-3)')
+  it('writes the name of the item in semi-bold', () => {
+    expect(rule(scoped('ItemTile'), '.name')).toContain('font-weight: 600;')
+  })
+
+  it('frames a tile in thin gold, brighter on hover, and keeps its gold mark apart', () => {
+    expect(declared(TILE, 'border')).toBe('1px solid var(--gold-dim)')
+    // its stone is in textures.css, hovered or not: a lighter one would take the contrast of the names
+    expect(rule(css, `${TILE}:hover`)!.trim()).toBe('border-color: var(--gold);')
     // the gold is translucent: it lies on the background of the tile, not on the texture
-    expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
+    expect(declared(MARKED, 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
   })
 })
 
@@ -1282,10 +1565,12 @@ describe('tiles of "Move to…"', { tags: ['integration'] }, () => {
   })
 
   it('keep their states apart on this background', () => {
-    // included: gold line; excluded: neutral dashes, the tile dimmed; refused: the content alone in grey
-    expect(rule(style, '.member label')).toContain('border-color: var(--gold-dim);')
+    // included: the gold line of a tile; excluded: neutral dashes, the tile dimmed; refused: the content alone in grey
+    expect(rule(style, '.member label')).not.toContain('border')
     expect(rule(style, '.member.excluded label')).toContain('border: 1px dashed var(--border);')
     expect(rule(style, '.member.excluded label')).toContain('opacity: 0.45;')
+    // its dashes win over the hover of a tile: it has its own
+    expect(rule(style, '.member.excluded label:hover')).toContain('border-color: var(--gold-dim);')
     expect(rule(style, '.member.blocked .item-tile')).toContain('filter: grayscale(1);')
   })
 })
@@ -1297,31 +1582,82 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
     new RegExp(`(?:^|;)\\s*${name}:\\s*([^;]+);`).exec(rule(source, selector) ?? '')?.[1]
 
   it('gives a row of the open list the measures of a tile, so that its image stays inside', () => {
-    expect(rule(css, IMAGE)).toContain('max-height: 60px;')
+    expect(IMAGE).toContain('.favourites-view .entries')
     expect(declared(entries, '.entry', 'padding')).toBe(declared(css, TILE, 'padding'))
     // a row grows with the number of its copies
     expect(declared(entries, '.entry', 'min-height')).toBe('var(--tile-height)')
     expect(declared(entries, '.entry', 'height')).toBeUndefined()
   })
 
-  it('sets the rows off from the texture of their window, with the backgrounds of a tile', () => {
-    const background = declared(css, TILE, 'background')
-    const hovered = declared(css, `${TILE}:hover`, 'background')
-    expect(declared(entries, '.entry', 'background')).toBe(background)
-    expect(declared(entries, '.entry:hover', 'background')).toBe(hovered)
-    expect(declared(results, '.result', 'background')).toBe(background)
+  it('gives a row of the open list the look of a tile: its thin gold frame, its hover, its name in semi-bold', () => {
+    for (const name of ['border', 'border-radius', 'background']) {
+      expect(declared(entries, '.entry', name), name).toBe(declared(css, TILE, name))
+    }
+    expect(rule(entries, '.entry:hover')).toBe(rule(css, `${TILE}:hover`))
+    expect(rule(entries, '.name')).toContain('font-weight: 600;')
+  })
+
+  it('gives the same look to a row of Sort out', () => {
+    const row = scoped('SpareRow')
+    for (const name of ['border', 'border-radius', 'background', 'padding']) {
+      expect(declared(row, '.entry', name), name).toBe(declared(css, TILE, name))
+    }
+    expect(rule(row, '.entry:hover')).toBe(rule(css, `${TILE}:hover`))
+  })
+
+  it('outlines the asked item in gold twice as thick as its neighbours, without the fill of the item shown', () => {
+    const asked = rule(entries, '.entry.target')!
+    expect(asked).toContain('border-color: var(--gold);')
+    expect(asked).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
+    expect(asked).not.toContain('background')
+    expect(rule(entries, '.entry.shown')!.trim()).toBe('border-color: var(--gold);')
+  })
+
+  it('sets the results of the search off from the texture of their window by plain backgrounds', () => {
+    expect(declared(results, '.result', 'background')).toBe('var(--panel-2)')
     expect(declared(results, ".result:has(> .pick:hover:not(:disabled, [aria-disabled='true']))", 'background')).toBe(
-      hovered,
+      'var(--panel-3)',
     )
   })
 
   it('lays the gold of the item shown over the background of its row, which nothing hides', () => {
-    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown)')
+    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked))')
     expect(mark).toContain('background-image:')
     expect(mark).not.toMatch(/background(-color)?:/)
     // the button of a result covers its row: it stays transparent, hovered or not
     expect(declared(results, '.pick', 'background')).toBe('transparent')
     expect(declared(results, '.pick:hover:not(:disabled)', 'background')).toBe('transparent')
+  })
+
+  it('writes what the button does above it in a narrow window, in feet that stay as high as each other', () => {
+    expect(scoped('FavouritesView')).toMatch(
+      /@container favourites-view \(width <= 1050px\) \{\s*\.layout \{\s*--foot-height: 110px;/,
+    )
+    const [, narrow] = entries.split('@container favourites-view (width <= 1050px) {')
+    expect(rule(narrow, '.window-foot')).toMatch(/flex-direction: column;\s*align-items: stretch;/)
+    // the button of an item not found goes under its texts
+    expect(rule(narrow, '.entry.missing')).toContain('flex-wrap: wrap;')
+    expect(rule(narrow, '.entry.missing .text')).toContain('flex-basis: 180px;')
+  })
+
+  it('gives the button of the panel the height of "Select all" beside it', () => {
+    expect(rule(scoped('FavouritesPanel'), 'button.to-buffer')).toContain('padding: 7px 10px;')
+  })
+
+  it('stretches the tick over the whole row, under its links and its buttons, which keep their role', () => {
+    const tick = scoped('FavouriteTick')
+    expect(declared(tick, '.pick', 'position')).toBe('absolute')
+    expect(declared(tick, '.pick', 'inset')).toBe('0')
+    expect(declared(tick, '.pick', 'background')).toBe('transparent')
+    expect(declared(tick, '.pick:hover:not(:disabled)', 'background')).toBe('transparent')
+    // the outline of the focus stays inside the row, which a scroll would cut
+    expect(declared(tick, '.pick:focus-visible', 'outline-offset')).toBe('-4px')
+    const above = Number(declared(tick, '.pick', 'z-index'))
+    expect(Number(declared(entries, '.owner-link,\n.buffer-toggle,\n.remove', 'z-index'))).toBeGreaterThan(above)
+    for (const place of [entries, scoped('FavouritesPanel')]) {
+      expect(declared(place, '.entry', 'position')).toBe('relative')
+      expect(declared(place, '.entry', 'isolation')).toBe('isolate')
+    }
   })
 
   it('never cuts the image of a result: its row has no height of its own', () => {
@@ -1492,7 +1828,6 @@ describe('vertical gold bar of a selection', () => {
     )
     expect(found.filter(([, , width]) => width !== WIDTH)).toEqual([])
     expect(found.map(([file, selector]) => `${file} ${selector}`).sort()).toEqual([
-      'CharacterRow.vue .character-row.open',
       'CollectionSelector.vue .choices li.on',
       'FavouriteListMenu.vue .line.on',
       'FavouriteLists.vue .lists li.on',
@@ -1501,10 +1836,12 @@ describe('vertical gold bar of a selection', () => {
       'OverlayListRow.vue .list-row:has(.copy[aria-current]:only-child), .copy[aria-current]:not(:only-child)',
       "OverlaySearch.vue .option[aria-selected='true']",
       'QuestsPanel.vue tbody tr.selected > :first-child',
+      // no selection: the notice of the simulated exchange of the weapons, with the same bar
+      'SheetCharacter.vue .simulation',
       'SkillDetails.vue .facts tr.shown > :first-child',
       'overlayCardPart.css .card-part li[aria-current]',
       'style.css #app .result:has(> .row.child.sel)',
-      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown)',
+      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked))',
     ])
   })
 
@@ -1542,7 +1879,7 @@ describe('vertical gold bar of a selection', () => {
 describe('marks of the item shown and of the item picked', { tags: ['integration'] }, () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown)'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), :is(.favourites-view, .spare-view) li.shown:not(.picked))'
   const child = '#app .result:has(> .row.child.sel)'
   const owners = [
     'ItemGrid',
@@ -1561,8 +1898,8 @@ describe('marks of the item shown and of the item picked', { tags: ['integration
     expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
   })
 
-  it('marks the tile of the item shown in the buffer and in the favourites like the one of a grid', () => {
-    const mark = rule(css, '#app .tile-grid > li.shown')
+  it('marks the tile of the item shown, and a ticked favourite in both places, like the one of a grid', () => {
+    const mark = rule(css, MARKED)
     expect(mark).toContain('border-color: var(--gold);')
     expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
     expect(mark).toContain('background: linear-gradient(')
@@ -1633,6 +1970,48 @@ describe('line between the rows of a list of items', { tags: ['integration'] }, 
   })
 })
 
+describe('buttons "Select all" and "Unselect all"', { tags: ['integration'] }, () => {
+  it('are drawn by one component, in the list of the characters, in the favourites and in the bar of the picks', () => {
+    const drawn = Object.keys(byName).filter((name) => /t\('chars\.(un)?selectAll'\)/.test(byName[name]))
+    expect(drawn).toEqual(['SelectAllButton'])
+    expect(template('CharactersView').match(/<SelectAllButton\b/g)).toHaveLength(2)
+    expect(template('FavouritesPanel').match(/<SelectAllButton\b/g)).toHaveLength(2)
+    expect(template('FavouriteEntries').match(/<SelectAllButton\b/g)).toHaveLength(2)
+    expect(template('MoveSelectionBar').match(/<SelectAllButton\b/g)).toHaveLength(1)
+  })
+
+  it('have their icon before their label, on one line, at the height of the neighbouring lists', () => {
+    const button = rule(scoped('SelectAllButton'), 'button.select-all')
+    expect(button).toContain('display: inline-flex;')
+    expect(button).toContain('align-items: center;')
+    expect(button).toContain('gap: 6px;')
+    expect(button).toContain('padding: 7px 10px;')
+    expect(button).toContain('white-space: nowrap;')
+  })
+
+  it('have tighter sides in the narrow list of the characters', () => {
+    expect(rule(scoped('CharactersView'), '.layout.has-drawer .select-actions button')).toContain('padding-inline: 6px;')
+  })
+})
+
+describe('bar of the picked items', { tags: ['integration'] }, () => {
+  it('gives its other buttons the padding of "Unselect all", so that all have the same height', () => {
+    expect(rule(scoped('MoveSelectionBar'), '.move-selection button.small')).toContain('padding: 7px 10px;')
+  })
+
+  it('wraps in a narrow sheet', () => {
+    expect(rule(scoped('MoveSelectionBar'), '.move-selection')).toContain('flex-wrap: wrap;')
+  })
+
+  it('keeps the menu of the lists inside the bar, wherever its button wraps', () => {
+    const bar = scoped('MoveSelectionBar')
+    // the place of the button goes up to the end of its line; the menu starts at its left, or ends at its right
+    expect(rule(bar, '.add-to-list-place')).toMatch(/position: relative;\s*flex: 1 1 auto;/)
+    expect(rule(bar, '.add-to-list-place :deep(.menu)')).toMatch(/right: auto;\s*left: min\(0px, 100% - 264px\);/)
+    expect(rule(scoped('FavouriteListMenu'), '.menu')).toContain('width: 264px;')
+  })
+})
+
 describe('square corners of the items', { tags: ['integration'] }, () => {
   it.each([
     'CharacterDetail',
@@ -1695,6 +2074,13 @@ describe('page of the backups', { tags: ['integration'] }, () => {
 
   it('hides the box of the characters of a backup, which cannot be selected', () => {
     expect(rule(scoped('BackupRestore'), '.character-row :deep(.check)')).toContain('display: none;')
+  })
+
+  it('spaces the framed rows of the characters of a backup, and lights the frame of the one hovered, its mark included', () => {
+    const restore = scoped('BackupRestore')
+    expect(rule(restore, '.character')).toContain('margin-top: 3px;')
+    expect(rule(restore, '.character')).not.toContain('border')
+    expect(rule(restore, '.character:hover > .character-row')).toContain('border-color: var(--border-strong);')
   })
 
   it('writes the result of a restore in a band of the full width, under the header of the sheet', () => {
@@ -1862,5 +2248,48 @@ describe('page with a settings column', { tags: ['integration'] }, () => {
   ])('gives the badge %s the colours of its trigger', (selector, text, border) => {
     expect(rule(css, selector)).toContain(`color: var(${text});`)
     expect(rule(css, selector)).toContain(`border-color: var(${border});`)
+  })
+})
+
+describe('text buttons with an icon', { tags: ['integration'] }, () => {
+  it('put the icon first in the button, before its text', () => {
+    const uses = Object.values(byName).flatMap((text) => [...text.matchAll(/(\S+)\s*<ButtonIcon /g)])
+    expect(uses.length).toBeGreaterThan(9)
+    for (const [use, before] of uses) expect(before, use).toMatch(/>$/)
+    const first = Object.values(byName).flatMap((text) => [
+      ...text.matchAll(/<button\b(?:[^>"]|"[^"]*")*>\s*<ButtonIcon /g),
+    ])
+    expect(first).toHaveLength(uses.length)
+  })
+
+  it('set the icon and the text on one line, 8 px apart, centred in a button wider than them', () => {
+    const line = rule(css, 'button:has(> .button-icon)')!
+    expect(line.split(';').map((text) => text.trim()).filter(Boolean)).toEqual([
+      'display: inline-flex',
+      'align-items: center',
+      'justify-content: center',
+      'gap: 8px',
+    ])
+  })
+
+  it('keep the size of the arrow of a back button', () => {
+    expect(rule(scoped('BackButton'), '.back')).toContain('gap: 7px;')
+    expect(rule(scoped('BackButton'), '.back .button-icon')).toMatch(/width: 15px;\s*height: 15px;/)
+  })
+})
+
+describe('checkboxes shown on hover', { tags: ['integration'] }, () => {
+  it('shows a box when its row is hovered, when Tab reaches the box, and while a box of the list is ticked', () => {
+    const shown = withoutComments(css)
+      .split('}')
+      .map((text) => text.split('{'))
+      .filter(([selector, body]) => selector.includes('.hover-check') && body.includes('opacity: 1;'))
+      .flatMap(([selector]) => selector.trim().split(/,\n/))
+    // never `:focus-within` on the row: closing the card of an item gives the focus back to its row
+    expect(shown).toEqual([
+      '.hover-check-host:hover .hover-check',
+      ':root:not([data-pointer-focus]) .hover-check:is(:focus-visible, :has(:focus-visible))',
+      '.checking .hover-check',
+    ])
   })
 })

@@ -49,7 +49,7 @@ describe('rows of a long list', () => {
     await nextTick()
     expect(shown(w)).toHaveLength(length)
     expect(w.find('li').exists()).toBe(false)
-    expect(end.count()).toBe(0)
+    expect(end.observers()).toBe(0)
   })
 
   it('have an end that a screen reader does not read, gone with the last row', async () => {
@@ -58,7 +58,7 @@ describe('rows of a long list', () => {
     expect(w.get('li').attributes('aria-hidden')).toBe('true')
     await reach()
     expect(w.find('li').exists()).toBe(false)
-    expect(end.count()).toBe(0)
+    expect(end.observers()).toBe(0)
   })
 
   it('keep their number when the list is read again', async () => {
@@ -73,8 +73,8 @@ describe('rows of a long list', () => {
   it('are no longer watched once the list has closed', async () => {
     const w = open(50)
     await nextTick()
-    expect(end.count()).toBe(1)
+    expect(end.observers()).toBe(1)
     w.unmount()
-    expect(end.count()).toBe(0)
+    expect(end.observers()).toBe(0)
   })
 })

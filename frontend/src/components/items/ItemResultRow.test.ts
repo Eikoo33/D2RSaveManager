@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ItemRecord, Status } from '../../api'
 import { store } from '../../store'
+import FolderBadge from '../common/owner/FolderBadge.vue'
 import ItemResultRow from './ItemResultRow.vue'
 
 const RECORD = {
@@ -59,6 +60,12 @@ describe('row of a result', () => {
 
   it.each([[undefined], [[]]])('writes no line without a difference: %o', (differences) => {
     expect(show({ differences }).find('.differences').exists()).toBe(false)
+  })
+
+  it('names the folder of an archived owner alone, its sentence on hover', () => {
+    const badge = show({ record: { ...RECORD, archived: true, folder: 'old' } }).getComponent(FolderBadge)
+    expect(badge.get('.folder-name').text()).toBe('old')
+    expect(badge.attributes('title')).toBe('Archived in “old”')
   })
 
   it('asks for its selection on a click', async () => {

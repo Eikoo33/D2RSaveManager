@@ -8,6 +8,8 @@ describe('bin icon', () => {
     const w = mount(BinIcon, { attrs: { class: 'icon' } })
     expect(w.element.tagName.toLowerCase()).toBe('svg')
     expect(w.attributes()).toMatchObject({ class: 'icon', stroke: 'currentColor', 'aria-hidden': 'true' })
-    expect(w.findAll('path')).toHaveLength(1)
+    expect(w.findAll('path').map((p) => p.attributes('d'))).toEqual([
+      'M2.5 4h11M6 4V2.5h4V4M4 4l.8 9.5h6.4L12 4M6.8 6.5v4.5M9.2 6.5v4.5',
+    ])
   })
 })

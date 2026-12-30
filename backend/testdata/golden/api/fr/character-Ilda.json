@@ -87,6 +87,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -145,6 +146,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -209,6 +211,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -267,6 +270,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -343,6 +347,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -430,6 +435,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -498,6 +504,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -584,6 +591,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -654,6 +662,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -749,6 +758,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -808,6 +818,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -867,6 +878,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -931,6 +943,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1007,6 +1020,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1094,6 +1108,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1169,6 +1184,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1222,6 +1238,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1302,6 +1319,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1378,6 +1396,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1438,6 +1457,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1487,6 +1507,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1540,6 +1561,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1635,6 +1657,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1731,6 +1754,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1956,6 +1980,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2044,6 +2069,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "mercenary",
@@ -2203,6 +2229,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "mercenary",
@@ -2436,6 +2463,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "mercenary",
@@ -2529,6 +2557,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2578,6 +2607,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2627,6 +2657,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2676,6 +2707,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2725,6 +2757,7 @@
           "ownerId": "/Ilda",
           "ownerName": "Ilda",
           "ownerClass": "Sorcière",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2742,6 +2775,7 @@
         "levelExperience": 1764543065,
         "nextLevelExperience": 1923762030
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -5572,6 +5606,90 @@
             }
           ]
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
+        "timedSkills": [
+          [
+            {
+              "id": "40",
+              "skillId": 40,
+              "name": "Armure de glace",
+              "icon": "frozenarmor",
+              "level": 9,
+              "weaponSet": 1,
+              "item": null,
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": 1,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ],
+          [
+            {
+              "id": "40",
+              "skillId": 40,
+              "name": "Armure de glace",
+              "icon": "frozenarmor",
+              "level": 9,
+              "weaponSet": 1,
+              "item": null,
+              "reachesMercenary": false,
+              "excludes": [],
+              "group": 1,
+              "asksFor": null,
+              "chosen": false,
+              "active": false
+            }
+          ]
+        ],
+        "mercenaryTimedSkills": [
+          {
+            "id": "267i",
+            "skillId": 267,
+            "name": "Transparence",
+            "icon": "fade",
+            "level": 15,
+            "weaponSet": 1,
+            "item": {
+              "name": "Traîtrise",
+              "trigger": "struck",
+              "chance": 5
+            },
+            "reachesMercenary": true,
+            "excludes": [],
+            "group": 2,
+            "asksFor": null,
+            "chosen": false,
+            "active": false
+          },
+          {
+            "id": "278i",
+            "skillId": 278,
+            "name": "Venin",
+            "icon": "venom",
+            "level": 15,
+            "weaponSet": 1,
+            "item": {
+              "name": "Traîtrise",
+              "trigger": "striking",
+              "chance": 25
+            },
+            "reachesMercenary": true,
+            "excludes": [],
+            "group": null,
+            "asksFor": null,
+            "chosen": false,
+            "active": false
+          }
+        ],
         "defense": [
           {
             "base": 6,
@@ -5910,6 +6028,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -6021,8 +6141,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Rend 758% de mana",
-                "value": 758,
+                "text": "Rend 650% de mana",
+                "value": 650,
                 "numbered": true,
                 "sources": [
                   {
@@ -6044,8 +6164,8 @@
                     "name": "Chaleur",
                     "itemId": null,
                     "pieces": null,
-                    "level": 10,
-                    "value": 138
+                    "level": 1,
+                    "value": 30
                   },
                   {
                     "kind": "skill",
@@ -6112,6 +6232,8 @@
             ]
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -6214,8 +6336,8 @@
               {
                 "stat": "manarecoverybonus",
                 "layer": 0,
-                "text": "Rend 686% de mana",
-                "value": 686,
+                "text": "Rend 650% de mana",
+                "value": 650,
                 "numbered": true,
                 "sources": [
                   {
@@ -6237,8 +6359,8 @@
                     "name": "Chaleur",
                     "itemId": null,
                     "pieces": null,
-                    "level": 4,
-                    "value": 66
+                    "level": 1,
+                    "value": 30
                   },
                   {
                     "kind": "skill",
@@ -6269,6 +6391,596 @@
                 ]
               }
             ]
+          }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 38,
+                "name": "Trait de Foudre",
+                "icon": "chargedbolt",
+                "element": "lightning",
+                "base": 20,
+                "level": 28,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 40,
+                "name": "Armure de glace",
+                "icon": "frozenarmor",
+                "element": null,
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 42,
+                "name": "Champ électrostatique",
+                "icon": "staticfield",
+                "element": "lightning",
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 43,
+                "name": "Télékinésie",
+                "icon": "telekinesis",
+                "element": "lightning",
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 48,
+                "name": "Nova",
+                "icon": "nova",
+                "element": "lightning",
+                "base": 16,
+                "level": 24,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 49,
+                "name": "Foudre",
+                "icon": "lightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 28,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 53,
+                "name": "Chaîne d’éclairs",
+                "icon": "chainlightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 28,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 54,
+                "name": "Téléportation",
+                "icon": "teleport",
+                "element": null,
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 57,
+                "name": "Orage",
+                "icon": "thunderstorm",
+                "element": "lightning",
+                "base": 1,
+                "level": 9,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 53,
+              "savedSkillId": 53,
+              "level": 28,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 4,
+                    "max": 6314,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Chaîne d’éclairs",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 28,
+                        "min": 1,
+                        "max": 401
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Trait de Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 321
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Nova",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 16,
+                        "min": 0,
+                        "max": 256
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 321
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 29,
+                        "min": 3,
+                        "max": 5015
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 43,
+              "savedSkillId": 43,
+              "level": 9,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 43,
+                    "max": 48,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Télékinésie",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 9,
+                        "min": 9,
+                        "max": 10
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 29,
+                        "min": 34,
+                        "max": 38
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attaque",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 38,
+                "name": "Trait de Foudre",
+                "icon": "chargedbolt",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 40,
+                "name": "Armure de glace",
+                "icon": "frozenarmor",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 42,
+                "name": "Champ électrostatique",
+                "icon": "staticfield",
+                "element": "lightning",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 43,
+                "name": "Télékinésie",
+                "icon": "telekinesis",
+                "element": "lightning",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 48,
+                "name": "Nova",
+                "icon": "nova",
+                "element": "lightning",
+                "base": 16,
+                "level": 18,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 49,
+                "name": "Foudre",
+                "icon": "lightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 53,
+                "name": "Chaîne d’éclairs",
+                "icon": "chainlightning",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 54,
+                "name": "Téléportation",
+                "icon": "teleport",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 57,
+                "name": "Orage",
+                "icon": "thunderstorm",
+                "element": "lightning",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 53,
+              "savedSkillId": 53,
+              "level": 22,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 4,
+                    "max": 4050,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Chaîne d’éclairs",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 1,
+                        "max": 311
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Trait de Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 249
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Nova",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 16,
+                        "min": 0,
+                        "max": 199
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 0,
+                        "max": 248
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 3,
+                        "max": 3043
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 43,
+              "savedSkillId": 43,
+              "level": 3,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 12,
+                    "max": 16,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Télékinésie",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 3,
+                        "min": 3,
+                        "max": 4
+                      },
+                      {
+                        "kind": "skill",
+                        "name": "Maîtrise de la Foudre",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 9,
+                        "max": 12
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "auras": []
           }
         ]
       },
@@ -7102,7 +7814,292 @@
         "withSkills": [
           null,
           null
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Coup",
+              "icon": "jab",
+              "element": null,
+              "base": 28,
+              "level": 30,
+              "aura": false
+            },
+            {
+              "id": 99,
+              "name": "Prière",
+              "icon": "prayer",
+              "element": null,
+              "base": 18,
+              "level": 20,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "level": 30,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Spiritualité",
+                    "itemId": "1742323f",
+                    "attackRating": {
+                      "value": 13996,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 4606
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 30,
+                          "value": 6859
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 623,
+                        "max": 3585,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Spiritualité",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 92,
+                            "max": 822
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 356,
+                            "max": 2051
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 30,
+                            "min": 112,
+                            "max": 642
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 5,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Spiritualité",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 5,
+                            "max": 30
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 75,
+                        "max": 75,
+                        "seconds": 5,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Spiritualité",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 75,
+                            "max": 75
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Spiritualité",
+                    "itemId": "1742323f",
+                    "attackRating": {
+                      "value": 13996,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2506
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 25
+                        },
+                        {
+                          "kind": "percent",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 4606
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Coup",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 30,
+                          "value": 6859
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 623,
+                        "max": 3585,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 63,
+                            "max": 70
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Spiritualité",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 92,
+                            "max": 822
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 356,
+                            "max": 2051
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Coup",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 30,
+                            "min": 112,
+                            "max": 642
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "fire",
+                        "min": 5,
+                        "max": 30,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Spiritualité",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 5,
+                            "max": 30
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "poison",
+                        "min": 75,
+                        "max": 75,
+                        "seconds": 5,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Spiritualité",
+                            "itemId": "1742323f",
+                            "pieces": null,
+                            "min": 75,
+                            "max": 75
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 99,
+            "level": 20,
+            "values": {
+              "kind": "none",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Zanarhi",
@@ -9386,6 +10383,8 @@
             12,
             12
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": false,
           "sources": [
             {
               "name": "Spiritualité",

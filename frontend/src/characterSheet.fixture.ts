@@ -17,6 +17,7 @@ import CharacterDetail from './components/character-sheet/CharacterDetail.vue'
 import { favourites } from './favourites'
 import { moveBuffer } from './moveBuffer'
 import { advancedLine, breakdown, characterStats, detailedValue, statValues, TWO_WEAPONS } from './statValues.fixture'
+import { mercenarySkills } from './selectedSkills.fixture'
 import { store } from './store'
 
 // Shared test data of the character sheet: the sheet (CharacterDetail) and its tabs (SheetOverview, SheetCharacter,
@@ -60,6 +61,7 @@ export const EMPTY_SHEET = {
   hiddenCells: [],
   hiddenItems: [],
   inventoryCarryConflicts: [],
+  weaponSetInHand: 1,
   stats: STATS,
   mercenaryStats: null,
   mercenary: null,
@@ -208,6 +210,11 @@ export const WEARER_STATS: CharacterStats = {
     [advancedLine({ stat: 'item_fastercastrate', text: '+20% Faster Cast Rate', value: 20 })],
   ],
   withSkills: [null, null],
+  passiveChances: [[], []],
+  passiveSkills: [[], []],
+  timedSkills: [[], []],
+  mercenaryTimedSkills: [],
+  skillButtons: [null, null],
 }
 export const MERC: MercenaryStats = {
   level: 72,
@@ -222,6 +229,7 @@ export const MERC: MercenaryStats = {
     advancedLine({ stat: 'item_aura', layer: 120, text: 'Level 12 Meditation Aura When Equipped', value: 12 }),
   ],
   withSkills: [null, null],
+  skills: mercenarySkills(),
 }
 /** a Barbarian with two swords, as the API answers: no damage of its own, one attack rating and one damage per sword */
 export const MERC_TWO_SWORDS: MercenaryStats = {
@@ -254,6 +262,7 @@ export type Answer = {
   mercenary?: MercenaryInfo | null
   auras?: AuraOption[]
   items?: ItemRecord[]
+  weaponSetInHand?: number
   experience?: CharacterExperience | null
 }
 export const answer = (over: Answer = {}) =>
@@ -271,10 +280,10 @@ export const columns = (w: W, who: 'character' | 'mercenary') =>
   wearer(w, who)
     .findAll('.stats-column')
     .map((c) => c.findAll('.panel-title').map((h) => h.text()))
-/** blocks of the Character tab, side by side, or rows of the Mercenary tab (those of its `.merc-body`), each one the
- * list of its cells: the doll ("doll") or the subtitles of a statistics column */
+/** blocks of the Character or Mercenary tab, side by side in a wide tab, each one the list of its cells: the doll
+ * ("doll") or the subtitles of a statistics column */
 export const rows = (w: W, who: 'character' | 'mercenary' = 'character') =>
-  [...(who === 'character' ? wearer(w, who) : wearer(w, who).get('.merc-body')).element.children].map((row) =>
+  [...tabPanel(w).get(`.wearer.${who}.wearer-body, .wearer.${who} > .wearer-body`).element.children].map((row) =>
     [row, ...row.querySelectorAll('*')]
       .filter((c) => c.matches('.wearer-doll, .stats-column'))
       .map((c) =>

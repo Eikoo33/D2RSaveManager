@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type CharacterInfo, type FavouriteItem, type ItemRecord, type Status } from '../../../api'
 import {
   CHARACTER,
-  STATS,
   EMPTY_SHEET,
   bufferView,
   buffered,
@@ -60,18 +59,13 @@ describe('keyboard navigation in the list of the items', () => {
     }
     // belt folded by default: its items are not part of the navigation
     vi.spyOn(api, 'character').mockResolvedValue({
+      ...EMPTY_SHEET,
       items: [
         record('casque', 'equipped'),
         record('potion', 'belt'),
         record('épée', 'inventory'),
         record('anneau', 'inventory'),
       ],
-      hiddenCells: [],
-      auras: [],
-      hiddenItems: [],
-      inventoryCarryConflicts: [],
-      stats: STATS,
-      mercenaryStats: null,
     } as never)
   })
 
@@ -212,6 +206,8 @@ describe('Items tab', () => {
       const w = await sheet()
       await row(w, 'Shako').trigger('click')
       expect(card(w).get('.where').text()).toContain('Location: Equipment — Head')
+      // the portrait of the character is already at the top of its sheet
+      expect(card(w).find('.owner-portrait').exists()).toBe(false)
     })
 
     it('closes with its cross: the row takes the focus, and the arrows go on from it', async () => {
@@ -660,13 +656,8 @@ describe('choice of the items to move, on the character sheet', () => {
     await box(w, 'Jah')!.trigger('click')
 
     vi.mocked(api.character).mockResolvedValue({
+      ...EMPTY_SHEET,
       items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
-      hiddenCells: [],
-      auras: [],
-      hiddenItems: [],
-      inventoryCarryConflicts: [],
-      stats: STATS,
-      mercenaryStats: null,
     } as never)
     await w.setProps({ character: { ...CHARACTER } })
     await flushPromises()

@@ -5,6 +5,7 @@ import { t } from '../../i18n'
 import { toastError } from '../../store'
 import DataImportDialog from './DataImportDialog.vue'
 import ImportRule from './ImportRule.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import SlottedText from '../common/SlottedText.vue'
 
 // Data tab of the settings, in three blocks: the export of the data of the application, their import, and where the
@@ -64,6 +65,7 @@ const openFolder = () => api.openLogFolder().catch(toastError)
       </div>
       <div class="action">
         <button type="button" class="primary" :disabled="inspecting" @click="download!.click()">
+          <ButtonIcon name="exportFile" />
           {{ t('data.export') }}
         </button>
         <a ref="download" :href="api.dataExportUrl()" download hidden></a>
@@ -75,7 +77,10 @@ const openFolder = () => api.openLogFolder().catch(toastError)
       <p>{{ t('data.importText') }}</p>
       <ImportRule />
       <div class="action">
-        <button type="button" :disabled="inspecting" @click="input!.click()">{{ t('data.import') }}</button>
+        <button type="button" :disabled="inspecting" @click="input!.click()">
+          <ButtonIcon name="importFile" />
+          {{ t('data.import') }}
+        </button>
         <input ref="input" type="file" accept=".zip,application/zip" hidden @change="inspect" />
         <span v-if="inspecting" class="progress muted" role="status">{{ t('data.inspecting') }}</span>
       </div>
@@ -89,7 +94,10 @@ const openFolder = () => api.openLogFolder().catch(toastError)
         </SlottedText>
       </p>
       <div class="action">
-        <button type="button" @click="openFolder">{{ t('log.openFolder') }}</button>
+        <button type="button" @click="openFolder">
+          <ButtonIcon name="openFolder" />
+          {{ t('log.openFolder') }}
+        </button>
       </div>
     </section>
     <DataImportDialog v-if="chosen" :file="chosen.file" :inspection="chosen.inspection" @close="chosen = null" />

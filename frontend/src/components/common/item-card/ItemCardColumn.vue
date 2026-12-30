@@ -10,7 +10,6 @@ import CardTabs from './CardTabs.vue'
 import CardTools from './CardTools.vue'
 import CopiesPanel from './CopiesPanel.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
-import ItemTypeIcon from '../item-list/ItemTypeIcon.vue'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import RollsPanel from './RollsPanel.vue'
 import RunewordPanel from './RunewordPanel.vue'
@@ -19,8 +18,9 @@ import UniquePanel from './UniquePanel.vue'
 
 /**
  * Card of an item, wherever the application shows one: a column of blocks, each in its frame.
- * 1. the description, the last block to scroll; above it a band with the owner, the place and the size of the item
- *    (`place`), or no band. On a read-only sheet, the owner is not a link;
+ * 1. the description, the last block to scroll; above it a band (`place`), or no band. The band (`CardPlace`) has the
+ *    portrait of the owner, unless `portrait` is false, then the item, its owner, its place, its size and the folder of
+ *    an archived owner. On a read-only sheet, the owner is not a link;
  * 2. the favourite lists that hold the item: no block when no list does, nor on a read-only sheet;
  * 3. one part at a time, chosen by tabs when there are several: its copies (unique, runeword, piece of a set that has
  *    more than one), its rolls, the pieces of its set. Without `copies`, only the rolls.
@@ -39,6 +39,8 @@ const props = withDefaults(
     readOnly?: boolean
     place?: ItemPlace
     copies?: boolean
+    /** portrait of the owner in the band; false on the Items tab of a character sheet, which already shows it */
+    portrait?: boolean
     floating?: boolean
     /** listener of `close`, declared as a prop to know whether the page can close the card */
     onClose?: () => void
@@ -53,7 +55,7 @@ const props = withDefaults(
     /** move of the card, kept by a page that shows it again later */
     offset?: Ref<Offset>
   }>(),
-  { copies: true },
+  { copies: true, portrait: true },
 )
 const emit = defineEmits<{ close: []; pin: []; fold: [] }>()
 
@@ -94,6 +96,7 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
         :place="place"
         :item="item"
         :read-only="readOnly"
+        :portrait="portrait"
         :folded="folded"
         :class="{
           grip: floating,
@@ -116,7 +119,7 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
       </CardPlace>
       <ItemTooltip :item="item" :wearer="wearer" :compact="folded" />
     </div>
-    <ItemFavouriteLists v-if="!folded && !readOnly" :item-id="itemId" :name="item.name" />
+    <ItemFavouriteLists v-if="!folded && !readOnly" :item-id="itemId" :item="item" />
     <template v-if="!folded">
       <div v-if="tabs.length > 1" class="card-block card-tabs"><CardTabs v-model="open" :tabs="tabs" /></div>
       <!-- the panels that read their data stay there while another tab is open: they do not read it again -->
@@ -126,16 +129,13 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
         <CopiesPanel
           v-if="setCopies.length > 1"
           :loading="false"
-          :info="{ name: item.name, owners: setCopies }"
+          :info="{ owners: setCopies }"
           :count="tCount('unique.copies', setCopies.length, { n: setCopies.length })"
-          tone="set"
           :item-id="itemId"
           :read-only="readOnly"
           :role="role"
           :hidden="open !== 'copies'"
-        >
-          <ItemTypeIcon small :item="item" />
-        </CopiesPanel>
+        />
       </template>
       <RollsPanel :item="item" :role="role" :hidden="open !== 'rolls'" />
       <SetPanel
@@ -171,15 +171,15 @@ const { open, role } = useCardTabs(() => tabs.value, lastCardTab)
 .description {
   flex: none;
 }
-/* room for the close button, in the corner of the band, then for the pin on its left, then for the fold button */
+/* room for the close button, in the corner of the band, then for the pin on its left, then for the fold button: beside
+   the first line only, whose end wraps under them (CardPlace) */
 .where.closable {
-  position: relative;
-  padding-right: 40px;
+  --tools: 26px;
 }
 .where.pinnable {
-  padding-right: 68px;
+  --tools: 54px;
 }
 .where.foldable {
-  padding-right: 96px;
+  --tools: 82px;
 }
 </style>

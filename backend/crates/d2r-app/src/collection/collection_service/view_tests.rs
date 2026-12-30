@@ -556,6 +556,7 @@ fn a_found_entry_is_owned_while_the_scan_sees_a_copy_and_each_copy_says_where_it
     let mut stash = held("/Shared.d2i", 4, Location::StashTab(2), set_item(0, "lrg"));
     stash.record.owner_type = OwnerKind::Stash;
     stash.record.owner_class = None;
+    stash.record.owner_class_id = None;
     let copies = HashMap::from([
         ("runeword:spirit", vec![copy(&spirit, None)]),
         ("rune:r07", vec![copy(&spirit, Some("Spirit"))]),
@@ -1036,7 +1037,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
     };
     service.record_scan(&reference);
     let shown = service.view(&reference);
-    assert_eq!((shown.found, shown.total, shown.novelties), (559, 676, 0));
+    assert_eq!((shown.found, shown.total, shown.novelties), (560, 676, 0));
     let found: Vec<(&str, usize, usize)> = shown
         .categories
         .iter()
@@ -1048,7 +1049,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
             ("uniques", 371, 409),
             ("setItems", 128, 135),
             ("runes", 33, 33),
-            ("runewords", 27, 99),
+            ("runewords", 28, 99),
         ]
     );
     let mut states: BTreeMap<String, (usize, usize)> = BTreeMap::new();
@@ -1073,9 +1074,9 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
         BTreeMap::from(
             [
                 ("runes", (33, 0)),
-                ("runewords", (17, 10)),
+                ("runewords", (18, 10)),
                 ("setItems", (51, 77)),
-                ("uniques", (136, 235)),
+                ("uniques", (139, 232)),
             ]
             .map(|(key, tally)| (key.to_owned(), tally))
         )

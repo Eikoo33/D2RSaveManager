@@ -15,6 +15,11 @@ use d2r_core::statistics::{
 use serde::Serialize;
 
 use crate::scan::auras_dto::origin_text;
+use crate::scan::mercenary_skills_dto::MercenarySkills;
+use crate::scan::passive_chances_dto::PassiveChance;
+use crate::scan::passive_skills_dto::PassiveSkill;
+use crate::scan::skill_buttons_dto::SkillButtons;
+use crate::scan::timed_skills_dto::TimedSkillOption;
 
 /// A value for each element of the resistances.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize)]
@@ -127,6 +132,8 @@ pub enum SourceKind {
     SetBonus,
     /// A passive skill or an aura, at its level with the items.
     Skill,
+    /// Another skill whose points invested raise the damage of a skill.
+    Synergy,
     /// The percent bonuses of the maximum life or mana or of the attack rating, or the
     /// enhanced damage of the items other than the weapon, or their percents of the damage of an
     /// element.
@@ -136,8 +143,6 @@ pub enum SourceKind {
     /// The damage the dexterity gives with the weapon, or what the dexterity of the items
     /// adds to the defense or to the attack rating of the character or of its mercenary.
     Dexterity,
-    /// The difference the rounding makes.
-    Rounding,
     /// The penalty of the difficulty of a resistance.
     Penalty,
     /// The bound of a resistance.
@@ -191,6 +196,8 @@ pub(crate) struct NamedSource {
     pub(crate) origin: Option<&'static str>,
     /// The points invested in its aura, for the passive bonus of an aura that is not active.
     pub(crate) passive_aura_points: Option<i64>,
+    /// The points invested in its skill (`synergy`).
+    pub(crate) points: Option<i64>,
 }
 
 /// The names of the sources of a breakdown, in the item language.
@@ -296,6 +303,8 @@ impl SourceNames<'_> {
                     level,
                     origin,
                     passive_aura_points,
+                    // a synergy only raises a damage
+                    points: _,
                 } = self.name(source);
                 SourceLine {
                     kind,
@@ -331,6 +340,7 @@ impl SourceNames<'_> {
             level: None,
             origin: None,
             passive_aura_points: None,
+            points: None,
         };
         let unnamed = |kind| NamedSource {
             kind,
@@ -340,6 +350,7 @@ impl SourceNames<'_> {
             level: None,
             origin: None,
             passive_aura_points: None,
+            points: None,
         };
         let skill = |skill_id, level| NamedSource {
             name: Some((self.skill)(skill_id)),
@@ -359,8 +370,14 @@ impl SourceNames<'_> {
                 level: None,
                 origin: None,
                 passive_aura_points: None,
+                points: None,
             },
             Source::Skill { skill_id, level } => skill(skill_id, level),
+            Source::Synergy { skill_id, points } => NamedSource {
+                name: Some((self.skill)(skill_id)),
+                points: Some(points),
+                ..unnamed(SourceKind::Synergy)
+            },
             Source::PassiveAura {
                 skill_id,
                 level,
@@ -380,7 +397,6 @@ impl SourceNames<'_> {
             Source::Percent => unnamed(SourceKind::Percent),
             Source::Strength => unnamed(SourceKind::Strength),
             Source::Dexterity => unnamed(SourceKind::Dexterity),
-            Source::Rounding => unnamed(SourceKind::Rounding),
             Source::Penalty => unnamed(SourceKind::Penalty),
             Source::Cap => unnamed(SourceKind::Cap),
         }
@@ -398,6 +414,9 @@ pub struct DamageLine {
     pub max: i64,
     /// The length of a poison damage, in seconds; null for the other kinds.
     pub seconds: Option<i64>,
+    /// The length of a poison damage of less than a second, in tenths of a second; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tenths: Option<i64>,
     /// The parts of the damage, adding up to its minimum and to its maximum.
     pub sources: Vec<DamageSourceLine>,
 }
@@ -416,6 +435,21 @@ pub enum DamageKind {
     Lightning,
     /// Poison damage, in total over its length.
     Poison,
+    /// Magic damage, of a skill only.
+    Magic,
+}
+
+impl From<CoreDamageKind> for DamageKind {
+    fn from(kind: CoreDamageKind) -> Self {
+        match kind {
+            CoreDamageKind::Physical => DamageKind::Physical,
+            CoreDamageKind::Fire => DamageKind::Fire,
+            CoreDamageKind::Cold => DamageKind::Cold,
+            CoreDamageKind::Lightning => DamageKind::Lightning,
+            CoreDamageKind::Poison => DamageKind::Poison,
+            CoreDamageKind::Magic => DamageKind::Magic,
+        }
+    }
 }
 
 /// A part of a damage: what a source gives to its minimum and its maximum.
@@ -425,7 +459,7 @@ pub struct DamageSourceLine {
     /// The kind of the source.
     pub kind: SourceKind,
     /// The name of the item (`item`, `ownSetBonus`), of the set (`setBonus`) or of the skill
-    /// (`skill`), in the item language; null otherwise.
+    /// (`skill`, `synergy`), in the item language; null otherwise.
     pub name: Option<String>,
     /// The id (`ItemRecord.id`) of the item (`item`, `ownSetBonus`); null otherwise.
     pub item_id: Option<String>,
@@ -438,6 +472,9 @@ pub struct DamageSourceLine {
     /// `mercenaryItem`; absent otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub origin: Option<&'static str>,
+    /// The points invested in the skill (`synergy` only); absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub points: Option<i64>,
     /// The part of the minimum.
     pub min: i64,
     /// The part of the maximum.
@@ -448,16 +485,11 @@ impl DamageLine {
     /// The damage of the API, its sources named by `names`.
     pub fn new(damage: Damage, names: &SourceNames<'_>) -> Self {
         DamageLine {
-            kind: match damage.kind {
-                CoreDamageKind::Physical => DamageKind::Physical,
-                CoreDamageKind::Fire => DamageKind::Fire,
-                CoreDamageKind::Cold => DamageKind::Cold,
-                CoreDamageKind::Lightning => DamageKind::Lightning,
-                CoreDamageKind::Poison => DamageKind::Poison,
-            },
+            kind: damage.kind.into(),
             min: damage.min,
             max: damage.max,
-            seconds: damage.seconds,
+            seconds: damage.seconds(),
+            tenths: damage.tenths(),
             sources: damage
                 .detail
                 .into_iter()
@@ -469,6 +501,7 @@ impl DamageLine {
                         pieces,
                         level,
                         origin,
+                        points,
                         // the passive bonus of an aura never changes a damage
                         passive_aura_points: _,
                     } = names.name(source);
@@ -479,6 +512,7 @@ impl DamageLine {
                         pieces,
                         level,
                         origin,
+                        points,
                         min,
                         max,
                     }
@@ -529,6 +563,10 @@ impl AdvancedStatLine {
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsWithSkills {
+    /// The maximum life.
+    pub life: Option<ValueWithSkills>,
+    /// The maximum mana, null for a mercenary.
+    pub mana: Option<ValueWithSkills>,
     /// The maximum stamina, null for a mercenary.
     pub stamina: Option<ValueWithSkills>,
     /// Resistances in Normal, Nightmare and Hell, capped; null for an element that no skill
@@ -560,7 +598,7 @@ pub struct ValueWithSkills {
 
 impl ValueWithSkills {
     /// The value of the API, its sources named by `names`.
-    fn new(value: CoreValue, names: &SourceNames<'_>) -> Self {
+    pub(crate) fn new(value: CoreValue, names: &SourceNames<'_>) -> Self {
         ValueWithSkills {
             value: value.value,
             sources: names.lines(value.detail),
@@ -573,6 +611,8 @@ impl StatsWithSkills {
     pub fn new(values: WithSkills, names: &SourceNames<'_>) -> Self {
         let named = |value| ValueWithSkills::new(value, names);
         StatsWithSkills {
+            life: values.life.map(named),
+            mana: values.mana.map(named),
             stamina: values.stamina.map(named),
             resistances: values
                 .resistances
@@ -693,8 +733,19 @@ pub struct CharacterStats {
     pub equipped: [StatValues; 2],
     /// Parts of the values with the active items, parallel to `equipped`.
     pub equipped_sources: [StatBreakdown; 2],
-    /// Advanced statistics with the active items, parallel to `equipped`.
+    /// Advanced statistics with the active items, parallel to `equipped`, but the lines that
+    /// `passive_chances` counts.
     pub advanced: [Vec<AdvancedStatLine>; 2],
+    /// The chances of critical strike and of pierce that the passive skills give, with those of
+    /// the items, parallel to `equipped`.
+    pub passive_chances: [Vec<PassiveChance>; 2],
+    /// What the passive skills give that no other value shows, parallel to `equipped`: the
+    /// skills that give something, those of the class then those of the items.
+    pub passive_skills: [Vec<PassiveSkill>; 2],
+    /// The skills with a duration that it can have active, with weapon set I, then II.
+    pub timed_skills: [Vec<TimedSkillOption>; 2],
+    /// The skills with a duration that the items of its mercenary cast, for the mercenary alone.
+    pub mercenary_timed_skills: Vec<TimedSkillOption>,
     /// Defenses, parallel to `equipped`.
     pub defense: [DetailedValue; 2],
     /// Attack ratings without the skills, parallel to `equipped`.
@@ -715,6 +766,9 @@ pub struct CharacterStats {
     /// hand. Absent when neither weapon set has two.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub two_weapons: Option<[Option<[WeaponStats; 2]>; 2]>,
+    /// The skills of its two buttons and their values, parallel to `equipped`: null when the save
+    /// could not be read.
+    pub skill_buttons: [Option<SkillButtons>; 2],
 }
 
 impl CharacterStats {
@@ -722,7 +776,8 @@ impl CharacterStats {
     /// items of each weapon set; `advanced` the advanced statistics, `defense` the defense,
     /// `attack_rating` the attack rating, `damage` the damages and `unusable_items` the ids of
     /// the active items that do not count, with each weapon set. No value is changed by the
-    /// skills, and no weapon set has two weapons.
+    /// skills, no passive skill is listed nor gives a chance, no weapon set has two weapons, and the buttons have no
+    /// skill.
     pub fn new(
         statistics: CharacterStatistics,
         equipped_sources: [StatBreakdown; 2],
@@ -739,12 +794,17 @@ impl CharacterStats {
             equipped: statistics.equipped.map(StatValues::from),
             equipped_sources,
             advanced,
+            passive_chances: [Vec::new(), Vec::new()],
+            passive_skills: [Vec::new(), Vec::new()],
+            timed_skills: [Vec::new(), Vec::new()],
+            mercenary_timed_skills: Vec::new(),
             defense,
             attack_rating,
             damage,
             unusable_items,
             with_skills: [None, None],
             two_weapons: None,
+            skill_buttons: [None, None],
         }
     }
 }
@@ -782,13 +842,16 @@ pub struct MercenaryStats {
     /// Absent without a weapon it can use in each hand.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub two_weapons: Option<[MercenaryWeaponStats; 2]>,
+    /// Its skills, the values of its attack skill and those of its aura.
+    pub skills: MercenarySkills,
 }
 
 impl MercenaryStats {
     /// The statistics of the API, `equipped_sources` being the parts of the values with the
     /// items, `advanced` its advanced statistics, `defense` its defense, `attack_rating` its attack
     /// rating, `damage` its damages and `unusable_items` the ids of the items it wears that do
-    /// not count. No value is changed by the auras, and it does not hold two weapons.
+    /// not count. No value is changed by the auras, it does not hold two
+    /// weapons, and its skills are not given.
     pub fn new(
         statistics: MercenaryStatistics,
         equipped_sources: StatBreakdown,
@@ -810,6 +873,7 @@ impl MercenaryStats {
             unusable_items,
             with_skills: [None, None],
             two_weapons: None,
+            skills: MercenarySkills::default(),
         }
     }
 }
@@ -912,11 +976,7 @@ pub(crate) mod tests {
             dexterity: base(2),
             vitality: None,
             energy: Some(base(4)),
-            life: vec![
-                part(Source::Base, 50),
-                part(Source::Percent, 7),
-                part(Source::Rounding, -1),
-            ],
+            life: vec![part(Source::Base, 50), part(Source::Percent, 7)],
             mana: None,
             stamina: Some(base(7)),
             resistances: Elements {
@@ -961,7 +1021,7 @@ pub(crate) mod tests {
             )
         };
         let expected = format!(
-            r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
+            r#"{{"strength":[{},{},{},{}],"dexterity":{},"vitality":[],"energy":{},"life":[{},{}],"mana":[],"stamina":{},"resistances":{{"fire":[{},[{},{},{}],[{},{}]],"cold":[{},{},{}],"lightning":[{},{},{}],"poison":[{},{},[]]}},"attackSpeed":{},"castRate":{},"hitRecovery":{},"runWalk":{},"blockRate":{},"magicFind":{},"goldFind":{},"damageReduced":{},"damageReducedPercent":{},"magicDamageReduced":{}}}"#,
             line("base", "null", "null", 30),
             line("item", r#""Item 3""#, "null", 5),
             line("ownSetBonus", r#""Item 3""#, "null", 2),
@@ -970,7 +1030,6 @@ pub(crate) mod tests {
             base_json(4),
             line("base", "null", "null", 50),
             line("percent", "null", "null", 7),
-            line("rounding", "null", "null", -1),
             base_json(7),
             base_json(8),
             line("base", "null", "null", 9),
@@ -1105,6 +1164,7 @@ pub(crate) mod tests {
             min,
             max,
             seconds: None,
+            tenths: None,
             sources: Vec::new(),
         }
     }
@@ -1133,7 +1193,7 @@ pub(crate) mod tests {
             })
             .expect("serializable"),
             format!(
-                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null]}}"#,
+                r#"{{"unusedStatPoints":5,"unusedSkillPoints":2,"base":{},"equipped":[{},{}],"equippedSources":[{},{}],"advanced":[[{}],[{},{}]],"passiveChances":[[],[]],"passiveSkills":[[],[]],"timedSkills":[[],[]],"mercenaryTimedSkills":[],"defense":[{},{}],"attackRating":[{},{}],"damage":[[{}],null],"unusableItems":[["/Azula#3"],[]],"withSkills":[{},null],"skillButtons":[null,null]}}"#,
                 character_json(1),
                 character_json(101),
                 character_json(201),
@@ -1160,7 +1220,7 @@ pub(crate) mod tests {
                 kind: DamageKind::Physical,
                 min: 0,
                 max,
-                seconds: None,
+                frames: None,
                 detail: Vec::new(),
             }]
         };
@@ -1209,11 +1269,11 @@ pub(crate) mod tests {
     #[test]
     fn damages_are_written_with_the_names_of_the_api() {
         let part = |source, min, max| DamagePart { source, min, max };
-        let damage = |kind, seconds, detail| Damage {
+        let damage = |kind, frames, detail| Damage {
             kind,
             min: 10,
             max: 20,
-            seconds,
+            frames,
             detail,
         };
         let damages = [
@@ -1243,13 +1303,12 @@ pub(crate) mod tests {
                         13,
                         14,
                     ),
-                    part(Source::Rounding, 0, 1),
                 ],
             ),
             damage(DamageKind::Fire, None, Vec::new()),
             damage(DamageKind::Cold, None, Vec::new()),
             damage(DamageKind::Lightning, None, Vec::new()),
-            damage(DamageKind::Poison, Some(3), Vec::new()),
+            damage(DamageKind::Poison, Some(75), Vec::new()),
         ];
         let lines: Vec<DamageLine> = damages
             .into_iter()
@@ -1274,7 +1333,6 @@ pub(crate) mod tests {
             line("dexterity", "null", "null", 9, 10),
             line("percent", "null", "null", 11, 12),
             r#"{"kind":"skill","name":"Skill 127","itemId":null,"pieces":null,"level":6,"min":13,"max":14}"#.to_owned(),
-            line("rounding", "null", "null", 0, 1),
         ]
         .join(",");
         let empty = |kind: &str, seconds: &str| {
@@ -1303,9 +1361,8 @@ pub(crate) mod tests {
             text: "25% Better Chance of Getting Magic Items".to_owned(),
             numbered: true,
             detail: vec![
-                part(Source::Item { index: 3 }, 12),
+                part(Source::Item { index: 3 }, 13),
                 part(Source::OwnSetBonus { index: 3 }, 12),
-                part(Source::Rounding, 1),
             ],
         };
         assert_eq!(
@@ -1313,12 +1370,14 @@ pub(crate) mod tests {
             concat!(
                 r#"{"stat":"item_magicbonus","layer":0,"#,
                 r#""text":"25% Better Chance of Getting Magic Items","value":25,"numbered":true,"#,
-                r#""sources":[{"kind":"item","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12},"#,
-                r#"{"kind":"ownSetBonus","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12},"#,
-                r#"{"kind":"rounding","name":null,"itemId":null,"pieces":null,"value":1}]}"#
+                r#""sources":[{"kind":"item","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":13},"#,
+                r#"{"kind":"ownSetBonus","name":"Item 3","itemId":"/Owner#3","pieces":null,"value":12}]}"#
             )
         );
     }
+
+    /// The JSON of the skills of a mercenary, before they are given.
+    const NO_SKILLS: &str = r#"{"usable":[],"attack":{"skillId":0,"defaultSkillId":0,"level":0,"values":[{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null},{"kind":"none","hits":[],"converted":null,"ownDamage":null,"damage":[],"perSecond":null}]},"aura":null}"#;
 
     #[tag(unit)]
     #[test]
@@ -1369,7 +1428,7 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&stats).expect("serializable"),
             format!(
-                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"attackRating":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"],"withSkills":[null,null]}}"#,
+                r#"{{"level":94,"base":{},"equipped":{},"equippedSources":{},"advanced":[{}],"defense":{{"base":1559,"withItems":1659,"sources":[{{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1559}},{{"kind":"item","name":"Item 2","itemId":"/Owner#2","pieces":null,"value":100}}]}},"attackRating":{},"damage":[{{"kind":"physical","min":67,"max":74,"seconds":null,"sources":[]}}],"unusableItems":["/Azula#40"],"withSkills":[null,null],"skills":{NO_SKILLS}}}"#,
                 json(206),
                 json(211),
                 sources_json(3),
@@ -1413,7 +1472,7 @@ pub(crate) mod tests {
             )
         };
         let end = format!(
-            r#""damage":null,"unusableItems":["/Azula#40"],"withSkills":[null,{}],"twoWeapons":[{},{}]}}"#,
+            r#""damage":null,"unusableItems":["/Azula#40"],"withSkills":[null,{}],"twoWeapons":[{},{}],"skills":{NO_SKILLS}}}"#,
             serde_json::to_string(&StatsWithSkills::default()).expect("serializable"),
             sword_json(2, &format!("[{},{}]", rating(20), rating(30))),
             sword_json(1, "[null,null]")
@@ -1434,6 +1493,33 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&NAMES.lines(vec![penetrate])).expect("serializable"),
             r#"[{"kind":"skill","name":"Skill 23","itemId":null,"pieces":null,"level":2,"value":471}]"#
+        );
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_magic_damage_of_a_skill_is_written_with_the_points_of_its_synergies() {
+        let hammer = Damage {
+            kind: DamageKind::Magic,
+            min: 548,
+            max: 560,
+            frames: None,
+            detail: vec![DamagePart {
+                source: Source::Synergy {
+                    skill_id: 115,
+                    points: 20,
+                },
+                min: 548,
+                max: 560,
+            }],
+        };
+        assert_eq!(
+            serde_json::to_string(&DamageLine::new(hammer, &NAMES)).expect("serializable"),
+            concat!(
+                r#"{"kind":"magic","min":548,"max":560,"seconds":null,"#,
+                r#""sources":[{"kind":"synergy","name":"Skill 115","itemId":null,"pieces":null,"#,
+                r#""points":20,"min":548,"max":560}]}"#
+            )
         );
     }
 
@@ -1474,7 +1560,7 @@ pub(crate) mod tests {
             kind: DamageKind::Physical,
             min: 5,
             max: 9,
-            seconds: None,
+            frames: None,
             detail: [AuraOrigin::Own, AuraOrigin::Item, AuraOrigin::MercenaryItem]
                 .map(|origin| DamagePart {
                     source: aura(origin),
@@ -1499,6 +1585,30 @@ pub(crate) mod tests {
         );
     }
 
+    /// The poison of Venom lasts 10 frames, 0.4 second.
+    #[tag(unit)]
+    #[test]
+    fn a_poison_of_less_than_a_second_is_written_in_tenths_too() {
+        let written = |frames| {
+            let poison = Damage {
+                kind: DamageKind::Poison,
+                min: 1,
+                max: 2,
+                frames: Some(frames),
+                detail: Vec::new(),
+            };
+            serde_json::to_string(&DamageLine::new(poison, &NAMES)).expect("serializable")
+        };
+        assert_eq!(
+            written(10),
+            r#"{"kind":"poison","min":1,"max":2,"seconds":0,"tenths":4,"sources":[]}"#
+        );
+        assert_eq!(
+            written(150),
+            r#"{"kind":"poison","min":1,"max":2,"seconds":6,"sources":[]}"#
+        );
+    }
+
     #[tag(unit)]
     #[test]
     fn the_values_with_the_skills_are_written_with_the_names_of_the_api_and_null_when_unchanged() {
@@ -1519,6 +1629,8 @@ pub(crate) mod tests {
                 cold: Some(value(83)),
                 ..Elements::default()
             },
+            life: Some(value(3374)),
+            mana: Some(value(415)),
             stamina: Some(value(1059)),
             resistances: Elements {
                 fire: Some([value(85), value(84), value(52)]),
@@ -1530,7 +1642,7 @@ pub(crate) mod tests {
                 kind: DamageKind::Physical,
                 min: 9,
                 max: 19,
-                seconds: None,
+                frames: None,
                 detail: Vec::new(),
             }]),
             advanced: vec![line.clone()],
@@ -1539,7 +1651,9 @@ pub(crate) mod tests {
         assert_eq!(
             serde_json::to_string(&StatsWithSkills::new(values, &NAMES)).expect("serializable"),
             format!(
-                r#"{{"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"maxResistances":{{"fire":null,"cold":{},"lightning":null,"poison":null}},"defense":{},"attackRating":null,"damage":[{}],"advanced":[{}]}}"#,
+                r#"{{"life":{},"mana":{},"stamina":{},"resistances":{{"fire":[{},{},{}],"cold":null,"lightning":null,"poison":null}},"maxResistances":{{"fire":null,"cold":{},"lightning":null,"poison":null}},"defense":{},"attackRating":null,"damage":[{}],"advanced":[{}]}}"#,
+                json(3374),
+                json(415),
                 json(1059),
                 json(85),
                 json(84),

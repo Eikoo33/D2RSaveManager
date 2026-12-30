@@ -69,6 +69,14 @@ pub struct StatDef {
     pub row: usize,
 }
 
+impl StatDef {
+    /// Whether the stat makes an item act by itself, with a chance: cast a skill (`descfunc` 15) or
+    /// reanimate a monster (`descfunc` 23).
+    pub(crate) fn acts_by_itself(&self) -> bool {
+        matches!(self.desc_func, 15 | 23)
+    }
+}
+
 /// Category of an item, from its type.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Category {
@@ -220,8 +228,8 @@ pub struct ItemBase {
     pub two_handed: bool,
     /// Two-handed weapon a barbarian holds in one hand (`1or2handed`).
     pub one_or_two_handed: bool,
-    /// Minimum and maximum damage of a weapon held in one hand (`mindam`, `maxdam`), 0 if
-    /// empty.
+    /// Minimum and maximum damage of a weapon held in one hand, of a shield or of boots
+    /// (`mindam`, `maxdam`), 0 if empty.
     pub one_hand_damage: (u32, u32),
     /// Minimum and maximum damage of a weapon held in both hands (`2handmindam`,
     /// `2handmaxdam`), 0 if empty.
@@ -229,10 +237,10 @@ pub struct ItemBase {
     /// Minimum and maximum damage of a thrown weapon (`minmisdam`, `maxmisdam`); `None` if
     /// one is empty: only the javelins, the throwing knives and the throwing axes have them.
     pub throw_damage: Option<(u32, u32)>,
-    /// Damage percent a point of strength gives with this weapon, in hundredths (`StrBonus`),
+    /// Damage percent a point of strength gives with this item, in hundredths (`StrBonus`),
     /// 0 if empty.
     pub strength_bonus: u32,
-    /// Damage percent a point of dexterity gives with this weapon, in hundredths (`DexBonus`),
+    /// Damage percent a point of dexterity gives with this item, in hundredths (`DexBonus`),
     /// 0 if empty.
     pub dexterity_bonus: u32,
     /// Lowest and highest defense of an armour (`minac`, `maxac`), equal for some; `None` if
@@ -335,7 +343,7 @@ impl CodecTables {
 
     /// Whether the item type `item_type` is `root` or descends from it (`itemtypes.txt`).
     pub fn is_type(&self, item_type: &str, root: &str) -> bool {
-        self.types.descendants(root).contains(item_type)
+        self.types.descends_from(item_type, root)
     }
 
     /// Base items of the category `category`, by code.

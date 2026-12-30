@@ -11,7 +11,7 @@ import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '.
 import type { Spot } from '../../../freeSpace'
 import { leftOut } from '../../../itemMatch'
 import { unservedCells } from '../../../hiddenItems'
-import { hasSecondWeaponSet, weaponSetOptions } from '../../../weaponSets'
+import { weaponSetOptions } from '../../../weaponSets'
 
 /**
  * Layout of the items of a character, as in the game: equipment (doll), equipment of the mercenary, inventory (10 × 4),
@@ -51,10 +51,12 @@ const props = defineProps<{
   mercenaryUnusable?: string[]
   /** text of the filter: the tiles that do not match it are dimmed (`leftOut`); none with an empty text */
   filter?: string
-  /** the parent offers the choice of the weapon set itself */
+  /** no choice of the weapon set: the parent offers it itself, or there is none to offer */
   hideWeaponSets?: boolean
   /** backup copy (read only): no mark of the buffer, of the favourites nor of the picks on its tiles */
   readOnly?: boolean
+  /** the two weapons of the character are drawn in the hand of each other (simulation of the Character tab) */
+  exchanged?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -65,6 +67,11 @@ const emit = defineEmits<{
   /** place where the item is dropped: equipment slot or cell of a grid */
   drop: [target: Omit<MoveDestination, 'owner'>]
 }>()
+/**
+ * - `summary`: a single block under the grids, beside the dolls when the columns hold on one row (Overview);
+ * - `hands`: what stands between the right hand and the torso of the character, in its doll (Character tab)
+ */
+defineSlots<{ summary?(): unknown; hands?(): unknown }>()
 
 /**
  * size of the cells, the same for every part (dolls alone or whole layout): the panels shrink down to MIN then wrap
@@ -92,8 +99,8 @@ const panelWidth = (cols: number, first: number) => ({
   width: `calc(100% * ${cols} / ${first})`,
 })
 /**
- * weapon set shown: 0 = main (I), 1 = secondary (II); followed by the sheet of the character (`v-model`), for the
- * wearer of the preview and the statistics
+ * weapon set shown, numbered as the tabs of the game: 0 = tab I, 1 = tab II. Its parent chooses the one shown when the
+ * character opens: the sheet, and the panel of an owner of the Transfer tab
  */
 const weaponSet = defineModel<number>('weaponSet', { default: 0 })
 /**
@@ -115,7 +122,6 @@ const merc = computed(() => inLocation('mercenary'))
 const hiddenCellsIn = (loc: string) =>
   unservedCells(props.hidden ?? [], hiddenIn(loc)).filter((c) => c.location === loc)
 const highlightIn = (loc: string) => (props.highlight ?? []).filter((s) => s.location === loc)
-const hasSwap = computed(() => hasSecondWeaponSet(worn.value))
 
 const showMerc = computed(() => props.hasMercenary || merc.value.length > 0)
 /** item of the mercenary outside the four usual slots: complete doll */
@@ -162,14 +168,14 @@ const columns = computed(() => {
 </script>
 
 <template>
-  <div class="layout-panels">
+  <div class="layout-panels" :class="{ 'with-summary': $slots.summary }">
     <div v-for="col in columns" :key="col[0].key" class="column" :style="columnStyle(col[0].cols)">
       <section v-for="p in col" :key="p.key" class="grid-block" :style="panelWidth(p.cols, col[0].cols)">
         <template v-if="p.key === 'equipped'">
           <div class="panel-title">
             {{ t('layout.equipment') }} <span class="faint">({{ equipped.length }})</span>
             <RefusedHere v-if="refusedAt === p.key" />
-            <div v-if="hasSwap && !hideWeaponSets" class="swap">
+            <div v-if="!hideWeaponSets" class="swap">
               <ViewSelector
                 v-model="weaponSet"
                 :label="t('layout.weaponSets')"
@@ -190,11 +196,14 @@ const columns = computed(() => {
             :movable="movable"
             :owner="owner"
             :read-only="readOnly"
+            :exchanged="exchanged"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"
             @drop="emit('drop', { place: 'equipped', slot: $event })"
-          />
+          >
+            <template #hands><slot name="hands" /></template>
+          </EquipmentDoll>
         </template>
         <template v-else-if="p.key === 'mercenary'">
           <!-- in the block of the mercenary, its doll is its equipment -->
@@ -245,6 +254,7 @@ const columns = computed(() => {
         </template>
       </section>
     </div>
+    <slot name="summary" />
   </div>
 </template>
 
@@ -256,6 +266,30 @@ const columns = computed(() => {
   align-items: flex-start;
   gap: 12px 16px;
   margin-bottom: 10px;
+}
+/* a summary under the grids (Overview), the last block of its tab: under every column when they wrap */
+.with-summary {
+  margin-bottom: 0;
+}
+.with-summary > :slotted(*) {
+  flex: 1 1 100%;
+}
+/* the columns hold on one row: the summary starts under the inventory, beside the dolls. The columns keep the sizes
+   that the flex rules give them: 28 cells and two gaps, from 18 to 34 px a cell. The height that long dolls add goes to the
+   row of the summary, so that it stays right under the grids */
+@container overview (width >= 536px) {
+  .with-summary {
+    --cell: min(34px, (100% - 32px) / 28);
+    display: grid;
+    grid-template-columns: calc(8 * var(--cell)) repeat(2, calc(10 * var(--cell)));
+    grid-template-rows: auto 1fr;
+  }
+  .with-summary > .column:first-child {
+    grid-row: 1 / span 2;
+  }
+  .with-summary > :slotted(*) {
+    grid-column: 2 / -1;
+  }
 }
 /* column of panels: the first one gives its width, the next ones take their share of it */
 .column {

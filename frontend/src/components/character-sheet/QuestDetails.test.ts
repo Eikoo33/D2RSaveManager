@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { QuestAct, QuestStatus, Status } from '../../api'
 import { store } from '../../store'
 import toolsOfTheTrade from '../../assets/quests/a1q3.png'
+import BackButton from '../common/BackButton.vue'
 import QuestDetails from './QuestDetails.vue'
 
 const DONE: QuestStatus = { state: 'done', reward: null }
@@ -131,11 +132,10 @@ describe('detail of a quest', () => {
     ])
   })
 
-  it('asks for the summary with the button "← Summary"', async () => {
+  it('asks for the summary with the button "Summary"', async () => {
     const w = details(ACTS, 'a5q3')
-    const back = w.get('.quest-detail button')
-    expect(back.text()).toBe('← Summary')
-    expect(back.classes()).toContain('small')
+    const back = w.get('.quest-detail').getComponent(BackButton)
+    expect(back.text()).toBe('Summary')
     await back.trigger('click')
     expect(w.emitted('back')).toEqual([[]])
   })
@@ -149,7 +149,7 @@ describe('detail of a quest', () => {
   it('in French', () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const d = details(ACTS, 'a5q3').get('.quest-detail')
-    expect(d.get('button').text()).toBe('← Résumé')
+    expect(d.get('button').text()).toBe('Résumé')
     expect(d.get('.act').text()).toBe('Acte V')
     expect(d.get('.reward-of').text()).toBe('Le parchemin de résistance d’Anya : +10 à toutes les résistances')
     const normal = d.get('tr').findAll('th, td')

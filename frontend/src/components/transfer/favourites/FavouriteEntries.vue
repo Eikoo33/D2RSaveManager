@@ -4,21 +4,25 @@ import type { FavouriteItem, FavouriteList } from '../../../api'
 import { confirmDialog } from '../../../dialogs'
 import {
   type BufferOutcome,
-  favouritesToBuffer,
+  itemCount,
   outcomeParts,
   putBackInList,
   removeFromList,
 } from '../../../favourites'
+import { useFavouriteTicks } from '../../../favouriteTicks'
 import { t, tCount } from '../../../i18n'
 import { bufferEntryOf } from '../../../moveBuffer'
 import { locationLabel, notFoundText, recordOwner } from '../../../ownerLabel'
 import { keepRefusal } from '../../../refusal'
 import { qualityClass, toast, toastError } from '../../../store'
+import ButtonIcon from '../../common/ButtonIcon.vue'
+import SelectAllButton from '../../common/SelectAllButton.vue'
 import BufferToggle from '../../common/item-list/BufferToggle.vue'
 import DuplicateMark from '../../common/item-list/DuplicateMark.vue'
 import GrowingRows from '../../common/item-list/GrowingRows.vue'
 import ItemTypeIcon from '../../common/item-list/ItemTypeIcon.vue'
 import OwnerLink from '../../common/owner/OwnerLink.vue'
+import FavouriteTick from '../FavouriteTick.vue'
 
 /**
  * Window of the chosen list of the Favourites sub-tab: its name, its numbers of items, then its items (image and name
@@ -27,16 +31,18 @@ import OwnerLink from '../../common/owner/OwnerLink.vue'
  * was seen, why it may be missing, and the button "Remove from the list". The owner of a copy is a link that opens its
  * sheet on the item. An item with several copies says that the first one goes to the buffer: it is the one that the
  * buffer button of the row puts there; "In the buffer" is written on the place of the copy that is in it (the parent
- * follows the buffer). The items scroll alone; "Put in the buffer" stays in the foot, with what it does or why it is
- * disabled; its result is written above the foot. The row of an item found carries the id of its first copy (`data-
- * item-id`). The hovering of each row is signalled, for the card of its item.
+ * follows the buffer). A click on the row of an item found, outside its links and its buttons, ticks it, or unticks it
+ * (`favouriteTicks.ts`); "Select all" and "Unselect all" are beside the numbers: they act on the whole list, rows not
+ * drawn yet included. The items scroll alone; "Put in the buffer", for the ticked items, stays in the foot, with what
+ * it does or why it is disabled; its result is written above the foot. The row of an item found carries the id of its
+ * first copy (`data-item-id`). The hovering of each row is signalled, for the card of its item.
  */
 const props = defineProps<{
   /** none when there is no list to show: the window stays, and says so */
   list?: FavouriteList
   /** API id of an item: the favourite that has this copy is highlighted */
   askedId?: string
-  /** API id of the item whose card was shown last: the row of the favourite that has this copy is marked */
+  /** API id of the item whose card is in front: the row of the favourite that has this copy is marked */
   shownId?: string
 }>()
 /** refusal of the last action on the items, shown above them; kept by the parent, which clears it for another list */
@@ -102,15 +108,18 @@ async function putBack(name: string, itemId: string, position: number) {
   }
 }
 
+const { isTicked, count, allTicked, toggle, tickAll, untickAll, toBuffer, label, help } = useFavouriteTicks(
+  () => props.list,
+)
 /**
- * puts the items found of the list into the buffer (the list does not change; offered as soon as an item is found, as
- * in the favourites panel); what became of them is written above the foot, a refusal above the items
+ * puts the ticked items into the buffer (the list does not change); what became of them is written above the foot, a
+ * refusal above the items
  */
-async function toBuffer() {
+async function send() {
   const { name } = props.list!
   outcome.value = null
   await keepRefusal(refusal, async () => {
-    const result = await favouritesToBuffer(name)
+    const result = await toBuffer()
     if (props.list?.name === name) outcome.value = result
   })
 }
@@ -126,29 +135,47 @@ watch(
   <section class="entries-column window">
     <h2 class="window-title">{{ list ? list.name : t('favourites.panelList') }}</h2>
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-    <div :key="opening" class="window-body">
+    <div :key="opening" class="window-body" :data-shows="list?.name">
       <p v-if="!list" class="none-open muted">{{ t('favourites.noneOpen') }}</p>
       <p v-else-if="list.entries.length === 0" class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
       <template v-else>
-        <p class="summary">
-          <strong>{{ tCount('count.items', list.entries.length, { n: list.entries.length }) }}</strong> ·
-          {{ tCount('favourites.foundCount', found, { n: found }) }} ·
-          <template v-if="missing > 0">
-            <span class="not-found">{{ tCount('favourites.notFoundCount', missing, { n: missing }) }}</span> ·
-          </template>
-          <span class="muted">{{ t('favourites.order') }}</span>
-        </p>
+        <div class="head">
+          <p class="summary">
+            <strong>{{ itemCount(list) }}</strong> ·
+            {{ tCount('favourites.foundCount', found, { n: found }) }} ·
+            <template v-if="missing > 0">
+              <span class="not-found">{{ tCount('favourites.notFoundCount', missing, { n: missing }) }}</span> ·
+            </template>
+            <span class="muted">{{ t('favourites.order') }}</span>
+          </p>
+          <div class="select-actions">
+            <SelectAllButton ticked :disabled="allTicked" @click="tickAll" />
+            <SelectAllButton :disabled="count === 0" :title="t('pick.clearHint')" @click="untickAll" />
+          </div>
+        </div>
         <ul class="entries">
           <GrowingRows v-slot="{ shown }" :rows="list.entries">
             <li
               v-for="e in shown"
               :key="e.id"
               class="entry"
-              :class="{ missing: e.copies.length === 0, target: holds(e, askedId), shown: holds(e, shownId) }"
+              :class="{
+                missing: e.copies.length === 0,
+                target: holds(e, askedId),
+                shown: holds(e, shownId),
+                picked: isTicked(e),
+              }"
               :aria-current="holds(e, shownId) || undefined"
               :data-item-id="e.copies[0]?.id"
               @mouseenter="emit('hover', e)"
             >
+              <FavouriteTick
+                v-if="e.copies.length > 0"
+                :name="e.name"
+                :ticked="isTicked(e)"
+                :title="e.copies.length > 1 ? t('favourites.firstCopyGoes') : undefined"
+                @click="toggle(e)"
+              />
               <span class="icon-box">
                 <ItemTypeIcon :item="e" />
                 <DuplicateMark v-if="e.copies.length > 1" class="corner" />
@@ -157,7 +184,7 @@ watch(
                 <span class="title">
                   <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
                   <template v-if="e.copies.length > 1">
-                    <span class="times" :title="t('favourites.firstCopyGoes')">×{{ e.copies.length }}</span>
+                    <span class="times">×{{ e.copies.length }}</span>
                     <span class="first-copy">{{ t('favourites.firstCopyGoes') }}</span>
                   </template>
                 </span>
@@ -183,6 +210,7 @@ watch(
                 </button>
               </template>
               <button v-else type="button" class="small remove" @click="removeEntry(e)">
+                <ButtonIcon name="remove" />
                 {{ t('favourites.remove') }}
               </button>
             </li>
@@ -200,16 +228,18 @@ watch(
           }}
         </p>
       </div>
-      <button type="button" class="small open-move" @click="emit('openMove')">{{ t('favourites.openMove') }}</button>
+      <button type="button" class="small open-move" @click="emit('openMove')">
+        <ButtonIcon name="openScreen" />
+        {{ t('favourites.openMove') }}
+      </button>
       <button type="button" class="ghost small close" :title="t('toast.close')" @click="outcome = null">✕</button>
     </div>
     <div class="window-foot">
       <template v-if="list">
-        <p class="to-buffer-help muted">
-          {{ found > 0 ? tCount('favourites.toBufferHelp', found, { n: found }) : t('favourites.noneFound') }}
-        </p>
-        <button type="button" class="primary to-buffer" :disabled="found === 0" @click="toBuffer">
-          {{ t('buffer.put') }}
+        <p class="to-buffer-help muted">{{ help }}</p>
+        <button type="button" class="primary to-buffer" :disabled="count === 0" @click="send">
+          <ButtonIcon name="buffer" />
+          {{ label }}
         </button>
       </template>
     </div>
@@ -259,8 +289,20 @@ watch(
 p {
   margin: 0;
 }
-.summary {
+/* the numbers, and the buttons of the ticks at their right; in a narrow window, the buttons go under the numbers */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
   margin-bottom: 8px;
+}
+.summary {
+  flex: 1 1 260px;
+}
+.select-actions {
+  display: flex;
+  gap: 8px;
 }
 .summary .not-found {
   font-size: inherit;
@@ -279,26 +321,29 @@ ul {
   flex-direction: column;
   gap: var(--tile-gap);
 }
-/* the look of a tile (.tile-grid of style.css, which also gives the size of the image): one height whatever the size
-   of the item, more only when the texts need it */
+/* the look of a tile (.tile-grid of style.css, which also gives the size of the image; its stone is in textures.css):
+   one height whatever the size of the item, more only when the texts need it */
 .entry {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: var(--tile-height);
   padding: 5px 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--gold-dim);
   border-radius: var(--radius-float);
   background: var(--panel-2);
 }
 .entry:hover {
-  background: var(--panel-3);
-}
-/* asked item: its row is outlined in gold */
-.entry.target {
   border-color: var(--gold);
 }
-/* item whose card was shown last: the lit row of style.css, in a gold frame */
+/* asked item: a gold frame twice as thick as the one of its neighbours */
+.entry.target {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+/* item whose card is in front: the lit row of style.css, in a gold frame */
 .entry.shown {
   border-color: var(--gold);
 }
@@ -326,11 +371,14 @@ ul {
   flex: 1;
   min-width: 0;
 }
+.name {
+  font-weight: 600;
+}
 .times {
   margin-left: 6px;
   color: var(--duplicate);
 }
-/* the hint of ×N gives it too: it is hidden where the row has no room for it */
+/* the hint of the row gives it too: it is hidden where the row has no room for it */
 .first-copy {
   margin-left: 8px;
   color: var(--duplicate);
@@ -354,8 +402,37 @@ ul {
   margin-left: 8px;
   color: var(--buffer);
 }
+/* above the button that ticks the item, which covers the row */
+.owner-link,
+.buffer-toggle,
+.remove {
+  position: relative;
+  z-index: 2;
+}
 .small.remove {
   flex: none;
   white-space: nowrap;
+}
+/* no room side by side: the sentence of the foot goes above the button, and "Remove from the list" under the texts of
+   an item not found */
+@container favourites-view (width <= 1050px) {
+  .window-foot {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+  }
+  .to-buffer-help {
+    flex: none;
+  }
+  .entry.missing {
+    flex-wrap: wrap;
+  }
+  .entry.missing .text {
+    flex-basis: 180px;
+  }
+  .small.remove {
+    margin-left: auto;
+  }
 }
 </style>

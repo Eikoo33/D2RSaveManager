@@ -26,7 +26,7 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
         :plain="readOnly"
       />
       <span v-if="o.ownerType === 'character' && isMule(o.ownerName)" class="badge mule">{{ t('mule.badge') }}</span>
-      <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
+      <FolderBadge v-if="o.archived" :folder="o.folder" />
     </li>
   </ul>
 </template>
@@ -39,7 +39,7 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
   border-left: 2px solid var(--gold-deep);
   font-size: 13px;
 }
-/* never more than one line: a long place is shortened, before the badges */
+/* never more than one line: a long place is shortened, before the badges; a long folder takes half of the line */
 .owners li {
   display: flex;
   align-items: baseline;
@@ -56,8 +56,9 @@ defineProps<{ owners: SetOwner[]; itemId?: string; readOnly?: boolean }>()
   color: var(--muted);
 }
 /* a badge does not make its line higher: the lists that give their height keep two whole lines */
-.badge {
+.owners .badge {
   flex: none;
+  max-width: 50%;
   margin-block: -3px;
 }
 /* the copy whose card is shown */

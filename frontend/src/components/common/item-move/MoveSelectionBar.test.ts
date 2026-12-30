@@ -5,6 +5,8 @@ import { api, ApiError, type ItemRecord, type Status } from '../../../api'
 import { favourites } from '../../../favourites'
 import { store } from '../../../store'
 import { clearPicks, pickCount, togglePick } from '../../../selection'
+import SelectAllButton from '../SelectAllButton.vue'
+import ButtonIcon from '../ButtonIcon.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 
@@ -128,6 +130,9 @@ describe('"Move to {owner}" of the selection bar', () => {
     vi.spyOn(api, 'stashes').mockResolvedValue([])
   })
   const bar = (owners: { id: string; name: string }[]) => mount(MoveSelectionBar, { props: { always: true, owners } })
+  /** text of each button that has an icon, with the name of this icon */
+  const icons = (w: ReturnType<typeof mount>) =>
+    w.findAllComponents(ButtonIcon).map((i) => [i.element.parentElement!.textContent!.trim(), i.props('name')])
   const texts = (w: ReturnType<typeof mount>) => w.findAll('.move-selection button').map((b) => b.text())
 
   it('follows "Move to…" when a single owner shown holds no picked item, in French too', () => {
@@ -138,6 +143,11 @@ describe('"Move to {owner}" of the selection bar', () => {
     expect(button.classes()).toContain('small')
     expect(button.classes()).not.toContain('ghost')
     expect(button.attributes('title')).toBe('Open “Move to…” on Bob (Mules)')
+    expect(icons(w)).toEqual([
+      ['Move to…', 'move'],
+      ['Move to Bob (Mules)', 'move'],
+      ['Add to a list…', 'addToList'],
+    ])
 
     store.status = { language: 'fr' } as Status
     const french = bar([AZULA, BOB]).findAll('.move-selection button')[2]!
@@ -186,6 +196,15 @@ describe('buttons of the selection bar', () => {
       'Déplacer vers…',
       'Ajouter à une liste…',
     ])
+  })
+})
+
+describe('icons of the buttons of the selection bar', () => {
+  it('are one per button; the empty box of "Unselect all" is the one of the list of the characters', () => {
+    togglePick(rec('/Azula#1'))
+    const w = mount(MoveSelectionBar)
+    expect(w.findAll('.move-selection button').map((b) => b.findAll('svg').length)).toEqual([1, 1, 1])
+    expect(w.getComponent(SelectAllButton).text()).toBe('Unselect all')
   })
 })
 

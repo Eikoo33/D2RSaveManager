@@ -3,9 +3,10 @@ id: TASK-206
 title: >-
   Character sheet: a box for the skill effects that are not a number of the
   sheet
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-26T18:10:20Z'
+updated_date: '2026-12-28T19:38:13Z'
 labels:
   - backend
   - frontend
@@ -36,3 +37,15 @@ Some passive skills give an effect that the character sheet has no line for: Cri
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Covered by TASK-219.
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Closed on the user's decision (2026-12-28): TASK-219 covers it. The group Passive skills of the advanced statistics shows these effects, with the bonuses of the items of the same kind. Its commits and its release (1.10) are those of TASK-219.
+<!-- SECTION:FINAL_SUMMARY:END -->

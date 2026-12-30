@@ -100,6 +100,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -173,6 +174,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -249,6 +251,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -313,6 +316,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -377,6 +381,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -435,6 +440,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -532,6 +538,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -607,6 +614,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -678,6 +686,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -749,6 +758,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -830,6 +840,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -905,6 +916,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -985,6 +997,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1044,6 +1057,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1106,6 +1120,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1165,6 +1180,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1246,6 +1262,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1295,6 +1312,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1386,6 +1404,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1443,6 +1462,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1554,11 +1574,12 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Left hand (swap)",
-          "x": 12,
+          "locationLabel": "Equipped — Left hand",
+          "x": 5,
           "y": 0,
           "contentHash": "f86deee6c10b463f",
           "compact": false,
@@ -1631,6 +1652,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1680,6 +1702,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1729,6 +1752,7 @@
           "ownerId": "/Clood",
           "ownerName": "Clood",
           "ownerClass": "Paladin",
+          "ownerClassId": 3,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1746,6 +1770,7 @@
         "levelExperience": 1764543065,
         "nextLevelExperience": 1923762030
       },
+      "weaponSetInHand": 2,
       "stats": {
         "unusedStatPoints": 10,
         "unusedSkillPoints": 9,
@@ -3034,6 +3059,19 @@
             }
           ]
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
+        "timedSkills": [
+          [],
+          []
+        ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 23,
@@ -3203,13 +3241,15 @@
           ]
         ],
         "unusableItems": [
-          [],
           [
             "d1221645"
-          ]
+          ],
+          []
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -3269,6 +3309,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -3326,6 +3368,1028 @@
             "attackRating": null,
             "damage": null,
             "advanced": []
+          }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 96,
+                "name": "Sacrifice",
+                "icon": "sacrifice",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 97,
+                "name": "Smite",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Might",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 99,
+                "name": "Prayer",
+                "icon": "prayer",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 100,
+                "name": "Resist Fire",
+                "icon": "resistfire",
+                "element": null,
+                "base": 6,
+                "level": 8,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Holy Bolt",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 102,
+                "name": "Holy Fire",
+                "icon": "holyfire",
+                "element": "fire",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 103,
+                "name": "Thorns",
+                "icon": "thorns",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 104,
+                "name": "Defiance",
+                "icon": "defiance",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 106,
+                "name": "Zeal",
+                "icon": "zeal",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 109,
+                "name": "Cleansing",
+                "icon": "cleansing",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 110,
+                "name": "Resist Lightning",
+                "icon": "resistlightning",
+                "element": null,
+                "base": 6,
+                "level": 8,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 111,
+                "name": "Vengeance",
+                "icon": "vengeance",
+                "element": "cold",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Blessed Hammer",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 114,
+                "name": "Holy Freeze",
+                "icon": "holyfreeze",
+                "element": "cold",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 115,
+                "name": "Vigor",
+                "icon": "vigor",
+                "element": null,
+                "base": 2,
+                "level": 4,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 116,
+                "name": "Conversion",
+                "icon": "conversion",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Holy Shield",
+                "icon": "holyshield",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 118,
+                "name": "Holy Shock",
+                "icon": "holyshock",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 119,
+                "name": "Sanctuary",
+                "icon": "sanctuary",
+                "element": "magic",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 121,
+                "name": "Fist of the Heavens",
+                "icon": "fistoftheheavens",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 123,
+                "name": "Conviction",
+                "icon": "conviction",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 124,
+                "name": "Redemption",
+                "icon": "redemption",
+                "element": null,
+                "base": 2,
+                "level": 4,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 121,
+              "savedSkillId": 121,
+              "level": 22,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 1836,
+                    "max": 1956,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Fist of the Heavens",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 765,
+                        "max": 815
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Holy Shock",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 1071,
+                        "max": 1141
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 117,
+              "savedSkillId": 117,
+              "level": 3,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "none",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 96,
+                "name": "Sacrifice",
+                "icon": "sacrifice",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 97,
+                "name": "Smite",
+                "icon": "smite",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 98,
+                "name": "Might",
+                "icon": "might",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 99,
+                "name": "Prayer",
+                "icon": "prayer",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 100,
+                "name": "Resist Fire",
+                "icon": "resistfire",
+                "element": null,
+                "base": 6,
+                "level": 8,
+                "cell": {
+                  "tree": 3,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 101,
+                "name": "Holy Bolt",
+                "icon": "holybolt",
+                "element": "magic",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 102,
+                "name": "Holy Fire",
+                "icon": "holyfire",
+                "element": "fire",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 103,
+                "name": "Thorns",
+                "icon": "thorns",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 2,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 104,
+                "name": "Defiance",
+                "icon": "defiance",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 106,
+                "name": "Zeal",
+                "icon": "zeal",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 107,
+                "name": "Charge",
+                "icon": "charge",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 109,
+                "name": "Cleansing",
+                "icon": "cleansing",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 110,
+                "name": "Resist Lightning",
+                "icon": "resistlightning",
+                "element": null,
+                "base": 6,
+                "level": 8,
+                "cell": {
+                  "tree": 3,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 111,
+                "name": "Vengeance",
+                "icon": "vengeance",
+                "element": "cold",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 112,
+                "name": "Blessed Hammer",
+                "icon": "blessedhammer",
+                "element": "magic",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 114,
+                "name": "Holy Freeze",
+                "icon": "holyfreeze",
+                "element": "cold",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 115,
+                "name": "Vigor",
+                "icon": "vigor",
+                "element": null,
+                "base": 2,
+                "level": 4,
+                "cell": {
+                  "tree": 3,
+                  "row": 4,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 116,
+                "name": "Conversion",
+                "icon": "conversion",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 117,
+                "name": "Holy Shield",
+                "icon": "holyshield",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 1,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 118,
+                "name": "Holy Shock",
+                "icon": "holyshock",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 119,
+                "name": "Sanctuary",
+                "icon": "sanctuary",
+                "element": "magic",
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 121,
+                "name": "Fist of the Heavens",
+                "icon": "fistoftheheavens",
+                "element": "lightning",
+                "base": 20,
+                "level": 22,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 123,
+                "name": "Conviction",
+                "icon": "conviction",
+                "element": null,
+                "base": 1,
+                "level": 3,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 3
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 124,
+                "name": "Redemption",
+                "icon": "redemption",
+                "element": null,
+                "base": 2,
+                "level": 4,
+                "cell": {
+                  "tree": 3,
+                  "row": 6,
+                  "column": 2
+                },
+                "aura": true,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 121,
+              "savedSkillId": 121,
+              "level": 22,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "spell",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [
+                  {
+                    "kind": "lightning",
+                    "min": 1836,
+                    "max": 1956,
+                    "seconds": null,
+                    "sources": [
+                      {
+                        "kind": "skill",
+                        "name": "Fist of the Heavens",
+                        "itemId": null,
+                        "pieces": null,
+                        "level": 22,
+                        "min": 765,
+                        "max": 815
+                      },
+                      {
+                        "kind": "synergy",
+                        "name": "Holy Shock",
+                        "itemId": null,
+                        "pieces": null,
+                        "points": 20,
+                        "min": 1071,
+                        "max": 1141
+                      }
+                    ]
+                  }
+                ],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 117,
+              "savedSkillId": 117,
+              "level": 3,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "none",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
           }
         ]
       },
@@ -3754,6 +4818,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -3816,6 +4882,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -3877,7 +4945,238 @@
             ],
             "advanced": []
           }
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Jab",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
+            },
+            {
+              "id": 114,
+              "name": "Holy Freeze",
+              "icon": "holyfreeze",
+              "element": "cold",
+              "base": 16,
+              "level": 16,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "level": 23,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 7860,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2552
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5308
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 228,
+                        "max": 256,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 65,
+                            "max": 73
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 130,
+                            "max": 146
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 33,
+                            "max": 37
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 125,
+                        "max": 130,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "skill",
+                            "name": "Holy Freeze",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 125,
+                            "max": 130
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 7860,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2552
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5308
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 228,
+                        "max": 256,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 65,
+                            "max": 73
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 130,
+                            "max": 146
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 33,
+                            "max": 37
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 125,
+                        "max": 130,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "skill",
+                            "name": "Holy Freeze",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 16,
+                            "origin": "mercenary",
+                            "min": 125,
+                            "max": 130
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 114,
+            "level": 16,
+            "values": {
+              "kind": "spell",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [
+                {
+                  "kind": "cold",
+                  "min": 25,
+                  "max": 52,
+                  "seconds": null,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Holy Freeze",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 16,
+                      "min": 25,
+                      "max": 52
+                    }
+                  ]
+                }
+              ],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Leharas",
@@ -6117,168 +7416,6 @@
       },
       "auras": [
         {
-          "key": "own:98",
-          "skillId": 98,
-          "name": "Might",
-          "origin": "own",
-          "levels": [
-            3,
-            3
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:100",
-          "skillId": 100,
-          "name": "Resist Fire",
-          "origin": "own",
-          "levels": [
-            8,
-            8
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:102",
-          "skillId": 102,
-          "name": "Holy Fire",
-          "origin": "own",
-          "levels": [
-            3,
-            3
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:103",
-          "skillId": 103,
-          "name": "Thorns",
-          "origin": "own",
-          "levels": [
-            3,
-            3
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:104",
-          "skillId": 104,
-          "name": "Defiance",
-          "origin": "own",
-          "levels": [
-            3,
-            3
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:110",
-          "skillId": 110,
-          "name": "Resist Lightning",
-          "origin": "own",
-          "levels": [
-            8,
-            8
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:114",
-          "skillId": 114,
-          "name": "Holy Freeze",
-          "origin": "own",
-          "levels": [
-            3,
-            3
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:115",
-          "skillId": 115,
-          "name": "Vigor",
-          "origin": "own",
-          "levels": [
-            4,
-            4
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
-          "key": "own:118",
-          "skillId": 118,
-          "name": "Holy Shock",
-          "origin": "own",
-          "levels": [
-            22,
-            22
-          ],
-          "sources": [],
-          "levelSources": [
-            {
-              "name": "Ghoul Eye",
-              "itemId": "5ade3386",
-              "slot": 2
-            }
-          ]
-        },
-        {
           "key": "mercenary:114",
           "skillId": 114,
           "name": "Holy Freeze",
@@ -6287,6 +7424,8 @@
             16,
             16
           ],
+          "reachesCharacter": false,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         }

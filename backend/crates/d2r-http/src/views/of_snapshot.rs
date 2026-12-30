@@ -126,6 +126,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
+    use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
     use d2r_save::item::Item;
@@ -196,6 +197,7 @@ mod tests {
             owner_id: owner_id.to_owned(),
             owner_name: "Shared".to_owned(),
             owner_class: None,
+            owner_class_id: None,
             folder: String::new(),
             archived: false,
             location: Location::Inventory,
@@ -260,6 +262,7 @@ mod tests {
             hidden_items: Vec::new(),
             inventory_carry_conflicts: Vec::new(),
             experience: None,
+            weapon_set_in_hand: WeaponSet::Second,
             stats: CharacterStats::default(),
             mercenary_stats: None,
             mercenary: None,

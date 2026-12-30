@@ -9,28 +9,24 @@
 //!
 //! Verified in the game: Picsou and his two swords. The capture shows the rule of the stats of
 //! a weapon for the fire damage and for the normal damage; the others are to check. The
-//! rule of a character is applied to a mercenary, without any skill but the auras. The game
+//! rule of a character is applied to a mercenary, without any skill of its own. The game
 //! confirms the damage of each sword of a barbarian mercenary; its attack rating is to check.
 
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
-use super::auras::{
-    AuraChoice, aura_bonuses, available_auras, available_mercenary_auras, permanent_bonuses,
-};
+use super::auras::AuraChoice;
 use super::damage::{
-    Damage, Weapon, character_weapons, mercenary_weapon_damage, mercenary_weapons, weapon_damage,
+    Damage, Weapon, character_weapons, in_whole_points, mercenary_weapon_damage, mercenary_weapons,
+    weapon_damage,
 };
-use super::passives::{passive_bonuses, weapon_mastery};
-use super::skills::character_skills;
+use super::skill_bonuses::SkillBonuses;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     StatTotals, WeaponSet, character_hit_totals, mercenary_hit_totals, mercenary_level,
 };
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The values of a wearer with one of the two weapons it holds.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -42,8 +38,8 @@ pub struct HeldWeapon {
     /// The damages with this weapon, without the skills: those that are not 0, in the order of
     /// the game.
     pub damage: Vec<Damage>,
-    /// The values that the skills change, `None` when they change none. For a mercenary, only the
-    /// auras count.
+    /// The values that the skills change, `None` when they change none. For a mercenary, the
+    /// auras and the active skills of its character that reach it count.
     pub with_skills: Option<HeldWeaponWithSkills>,
 }
 
@@ -68,34 +64,55 @@ pub fn character_two_weapons(
     choice: &AuraChoice,
 ) -> Option<[HeldWeapon; 2]> {
     let weapons = character_weapons(kind, character, weapon_set)?;
-    let tables = CodecTables::game(kind);
-    let skills = SkillsAndClasses::game(kind);
-    let levels = character_skills(kind, skills, character, weapon_set);
-    let auras = aura_bonuses(&available_auras(kind, character, weapon_set), choice);
-    let mut passives = passive_bonuses(tables, skills, &levels);
-    passives.extend(permanent_bonuses(tables, skills, &levels, &auras));
+    let skills = SkillBonuses::of(kind, character, weapon_set, choice);
     Some(with_each(&weapons, |weapon, other| {
         let totals = character_hit_totals(kind, character, weapon_set, other);
-        let mastery = weapon_mastery(tables, skills, &levels, &weapon.base.type_code);
-        let ratings = [&passives[..], &mastery.attack_rating, &auras].concat();
-        let hits = [&passives[..], &mastery.damage, &auras].concat();
+        let on_hits = skills.with(Some(weapon));
         held_weapon(
             weapon.index,
             |skills| {
                 let bonuses = Bonuses::from(totals.clone()).and_skills(skills);
                 character_rating(kind, character, &bonuses)
             },
-            |skills| weapon_damage(kind, character, Some(weapon), &totals, skills),
-            &ratings,
-            &hits,
+            |skills| {
+                in_whole_points(weapon_damage(
+                    kind,
+                    character,
+                    Some(weapon),
+                    &totals,
+                    skills,
+                ))
+            },
+            &on_hits.attack_rating,
+            &on_hits.damage,
         )
     }))
 }
 
+/// `character` with its two weapons exchanged, with the weapon set I, then II, for each one that
+/// `exchanged` asks for: a simulation. A weapon set without a weapon it can use in each hand stays
+/// as it is.
+pub fn with_hands_exchanged(
+    kind: GameKind,
+    character: &Character,
+    exchanged: [bool; 2],
+) -> Character {
+    let mut simulated = character.clone();
+    let sets = [WeaponSet::First, WeaponSet::Second].into_iter();
+    for (weapon_set, _) in sets.zip(exchanged).filter(|&(_, asked)| asked) {
+        if let Some([right, left]) = character_weapons(kind, character, weapon_set) {
+            simulated.items[right.index].body_location = character.items[left.index].body_location;
+            simulated.items[left.index].body_location = character.items[right.index].body_location;
+        }
+    }
+    simulated
+}
+
 /// The values of the mercenary of `character` with each of the two weapons it holds: the one of
-/// the right hand, then the one of the left hand. They never count its skills but the auras of
-/// `choice`, those of the character with its items of `weapon_set`. `None` unless it
-/// holds a weapon it can use in each hand.
+/// the right hand, then the one of the left hand. They count the auras of `choice` and the skills
+/// with a duration that it makes active: those of the character that reach the mercenary, with its
+/// items of `weapon_set`, and those that the items of the mercenary cast. They never count a skill
+/// of the mercenary. `None` unless it holds a weapon it can use in each hand.
 pub fn mercenary_two_weapons(
     kind: GameKind,
     character: &Character,
@@ -104,8 +121,8 @@ pub fn mercenary_two_weapons(
 ) -> Option<[HeldWeapon; 2]> {
     let mercenary = mercenary_level(kind, character)?;
     let weapons = mercenary_weapons(kind, character, mercenary)?;
-    let available = available_mercenary_auras(kind, character, weapon_set);
-    let auras = aura_bonuses(&available, choice);
+    let skills = SkillBonuses::of_the_mercenary(kind, character, weapon_set, choice);
+    let active = skills.active();
     Some(with_each(&weapons, |weapon, other| {
         let totals = mercenary_hit_totals(kind, character, mercenary, other);
         held_weapon(
@@ -114,9 +131,17 @@ pub fn mercenary_two_weapons(
                 let bonuses = Bonuses::from(totals.clone()).and_skills(auras);
                 mercenary_rating(kind, mercenary, &bonuses)
             },
-            |auras| mercenary_weapon_damage(kind, mercenary, Some(weapon), &totals, auras),
-            &auras,
-            &auras,
+            |auras| {
+                in_whole_points(mercenary_weapon_damage(
+                    kind,
+                    mercenary,
+                    Some(weapon),
+                    &totals,
+                    auras,
+                ))
+            },
+            active,
+            active,
         )
     }))
 }
@@ -160,13 +185,19 @@ mod tests {
 
     use super::{
         AuraChoice, HeldWeapon, HeldWeaponWithSkills, character_two_weapons, mercenary_two_weapons,
+        with_hands_exchanged,
     };
     use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
+    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
+    use crate::statistics::advanced::character_advanced_lines;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart, character_damage};
+    use crate::statistics::selected_skill::character_selected_skill;
+    use crate::statistics::selected_skill::tests::hits_of;
+    use crate::statistics::timed_skills::TimedSkillId;
 
     /// Identifiers of skills (`skills.txt`).
     const PENETRATE: i32 = 23;
@@ -196,6 +227,7 @@ mod tests {
     const LIGHTNING_SKILL_DAMAGE: i32 = 330;
     const COLD_SKILL_DAMAGE: i32 = 331;
     const LEVEL_REQUIREMENT: i32 = 92;
+    const CAST_ON_STRIKING: i32 = 198;
     const NORMAL_DAMAGE: i32 = 111;
 
     #[tag(unit)]
@@ -216,6 +248,7 @@ mod tests {
             (LIGHTNING_SKILL_DAMAGE, "passive_ltng_mastery"),
             (COLD_SKILL_DAMAGE, "passive_cold_mastery"),
             (LEVEL_REQUIREMENT, "item_levelreq"),
+            (CAST_ON_STRIKING, "item_skillonhit"),
             (NORMAL_DAMAGE, "item_normaldamage"),
         ] {
             assert_eq!(tables.stat_id(name), Some(id), "{name}");
@@ -237,6 +270,99 @@ mod tests {
             weapon_set,
             &AuraChoice::default(),
         )
+    }
+
+    /// The items of `character` with the hands of the weapon sets `exchanged`.
+    fn exchanged(character: &Character, exchanged: [bool; 2]) -> Character {
+        with_hands_exchanged(GameKind::Warlock, character, exchanged)
+    }
+
+    /// The slot of each item of `character`.
+    fn slots(character: &Character) -> Vec<u8> {
+        let items = character.items.iter();
+        items.map(|item| item.body_location).collect()
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_two_weapons_of_each_weapon_set_are_exchanged_apart() {
+        let items = [4, 5, 11, 12, 1].map(|slot| match slot {
+            1 => worn("cap", slot, &[]),
+            _ => worn("hax", slot, &[]),
+        });
+        let barbarian = character(BARBARIAN, &[], items.into());
+        for (sets, expected) in [
+            ([false, false], [4, 5, 11, 12, 1]),
+            ([true, false], [5, 4, 11, 12, 1]),
+            ([false, true], [4, 5, 12, 11, 1]),
+            ([true, true], [5, 4, 12, 11, 1]),
+        ] {
+            let once = exchanged(&barbarian, sets);
+            assert_eq!(slots(&once), expected);
+            assert_eq!(exchanged(&once, sets), barbarian);
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_wearer_without_two_weapons_it_can_use_exchanges_nothing() {
+        for items in [
+            vec![],
+            vec![worn("hax", 4, &[])],
+            vec![worn("hax", 5, &[])],
+            vec![worn("hax", 4, &[]), worn("buc", 5, &[])],
+            // a Colossus Blade asks for more strength than he has
+            vec![worn("hax", 11, &[]), worn("7gd", 12, &[])],
+        ] {
+            let barbarian = Character {
+                strength: 50,
+                ..character(BARBARIAN, &[], items)
+            };
+            assert_eq!(exchanged(&barbarian, [true, true]), barbarian);
+        }
+    }
+
+    /// The captures of Picsou with Shadowfang and Suicide Branch, which are those of its weapon set
+    /// II here, then with the two weapons exchanged: life and mana stolen, then the attack rating and
+    /// the damage of each weapon with Berserk 26. The game only shows the damage of the right hand.
+    #[tag(integration)]
+    #[test]
+    fn the_captures_of_picsou_follow_the_exchange_of_his_two_weapons() {
+        const BERSERK: i32 = 152;
+        const STOLEN: [(i32, i32); 2] = [(60, 9), (62, 9)];
+        let mut picsou = picsou();
+        let shadowfang = worn(
+            "2hs",
+            11,
+            &[&STOLEN[..], &[(17, 100), (18, 100), (54, 10), (55, 30)]].concat(),
+        );
+        picsou.items.retain(|item| item.body_location != 11);
+        picsou.items.push(shadowfang);
+        let (kind, set) = (GameKind::Warlock, WeaponSet::Second);
+        let stolen = |character: &Character| {
+            let lines = character_advanced_lines(kind, character, set, Language::En);
+            let lines = lines
+                .iter()
+                .filter(|line| line.stat.ends_with("drainmindam"));
+            lines.map(|line| line.value).collect::<Vec<_>>()
+        };
+        let berserk = |character: &Character| {
+            let choice = AuraChoice::default();
+            let hits = character_selected_skill(kind, character, set, &choice, BERSERK);
+            let hits = hits_of(hits).expect("Berserk hits with a weapon");
+            let hits = hits.weapons.into_iter();
+            hits.map(|hit| {
+                let rating = hit.attack_rating.expect("an attack rating").value;
+                (rating, total(&hit.damage.expect("a damage")))
+            })
+            .collect::<Vec<_>>()
+        };
+        let (fang, branch) = ((6417, (127, 356)), (5566, (155, 316)));
+        assert_eq!(stolen(&picsou), [9, 9]);
+        assert_eq!(berserk(&picsou), [fang, branch]);
+        let picsou = exchanged(&picsou, [false, true]);
+        assert!(stolen(&picsou).is_empty());
+        assert_eq!(berserk(&picsou), [branch, fang]);
     }
 
     /// The two weapons of `character` with the weapon set I.
@@ -323,7 +449,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         }
     }
@@ -383,9 +509,9 @@ mod tests {
                 (62 + added, 70 + added),
                 vec![
                     item(index, 31 + added, 35 + added),
-                    part(Source::Strength, 14, 16),
+                    // 14.88 and 16.8
+                    part(Source::Strength, 15, 17),
                     part(mastery.clone(), 16, 18),
-                    part(Source::Rounding, 1, 1),
                 ],
             )
         };
@@ -394,7 +520,7 @@ mod tests {
         let cold = || damage(DamageKind::Cold, (15, 45), vec![item(48, 15, 45)]);
         let lightning = || damage(DamageKind::Lightning, (1, 8), vec![item(27, 1, 8)]);
         let poison = || Damage {
-            seconds: Some(4),
+            frames: Some(112),
             ..damage(
                 DamageKind::Poison,
                 (46, 46),
@@ -730,15 +856,11 @@ mod tests {
         assert_eq!(
             right.damage[1..],
             [Damage {
-                seconds: Some(3),
+                frames: Some(75),
                 ..damage(
                     DamageKind::Poison,
                     (58, 117),
-                    vec![
-                        item(2, 29, 58),
-                        item(3, 29, 58),
-                        part(Source::Rounding, 0, 1)
-                    ]
+                    vec![item(2, 29, 59), item(3, 29, 58),]
                 )
             }]
         );
@@ -764,5 +886,40 @@ mod tests {
             shown,
             [(1, (2745, 3752), (657, 908)), (0, (2745, 3795), (323, 468))]
         );
+    }
+
+    /// Checked in the game on a barbarian mercenary: Venom 15 of Treachery adds 305–325 to each
+    /// weapon. The poison of 7 over 3 seconds of the War Sword then lasts 0.4 second, and leaves less
+    /// than one point. So 264–316 becomes 562–634, and 274–451 becomes 579–776.
+    #[tag(unit)]
+    #[test]
+    fn venom_of_the_armour_of_a_mercenary_counts_for_each_of_its_two_weapons() {
+        const VENOM: i32 = 278;
+        let poison = [(POISON_MIN, 24), (POISON_MAX, 24), (POISON_LENGTH, 75)];
+        let lightning = [(LIGHTNING_MIN, 1), (LIGHTNING_MAX, 94)];
+        let mut treachery = worn("uui", 3, &[(CAST_ON_STRIKING, 25)]);
+        treachery.stats[0].layer = VENOM * 64 + 15;
+        let hiring = hiring_a_barbarian(vec![
+            worn("wsd", 4, &poison),
+            worn("9cr", 5, &lightning),
+            treachery,
+        ]);
+        let venom = TimedSkillId {
+            skill_id: VENOM,
+            of_an_item: true,
+        };
+        let choice = AuraChoice {
+            mercenary_timed: [venom].into(),
+            ..AuraChoice::default()
+        };
+        let set = WeaponSet::First;
+        let weapons = mercenary_two_weapons(GameKind::Warlock, &hiring, set, &choice);
+        let added = weapons.expect("two weapons").map(|weapon| {
+            let damage = weapon.with_skills.and_then(|values| values.damage);
+            let (min, max) = total(&weapon.damage);
+            let with = total(&damage.expect("the poison of Venom"));
+            (with.0 - min, with.1 - max)
+        });
+        assert_eq!(added, [(305 - 7, 325 - 7), (305, 325)]);
     }
 }

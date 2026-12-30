@@ -154,7 +154,7 @@ describe('shared rows of the grid of a pair', () => {
   it('go from the band to the rolls, each line of the cards having its own', () => {
     const ring = (value: number, stat: string) => ({ properties: [`+${value} to ${stat}`], rolls: [roll(value)] })
     expect(gridOf(ring(1, 'Life'), ring(2, 'Mana'))).toBe(
-      '[band] var(--band) [place] repeat(4, auto) [text picture] auto [name] auto [runes] auto [base] auto ' +
+      '[band] var(--band) [place] repeat(5, auto) [text picture] auto [name] auto [runes] auto [base] auto ' +
         '[meta] auto [defense] auto [durability] auto [quantity] auto [class] auto [dexterity] auto [strength] auto [level] auto ' +
         '[unidentified] auto 6px [properties-0] auto [after-text lists-gap] var(--block-gap) [lists] auto ' +
         '[rolls-gap] var(--block-gap) [rolls] repeat(2, auto)',

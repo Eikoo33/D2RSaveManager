@@ -12,6 +12,7 @@ import {
   type Status,
 } from '../../../api'
 import { store } from '../../../store'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 
 /** the picker does not use the entry of the catalogue of a group: `entries` leave it out */
@@ -134,13 +135,14 @@ describe('search of items to add to a list', () => {
     expect(mount(ItemSearchPicker).find('.result-count').exists()).toBe(false)
   })
 
-  it('has a button "+ Add" beside the row, never inside it: a click emits pick with its copy, once', async () => {
+  it('has a button "Add" beside the row, never inside it: a click emits pick with its copy, once', async () => {
     const second = rec('a2')
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [rec('a1'), second] }] }))
     const w = await typed('shako')
     const add = w.findAll('li.result')[1].get('button.pick + button.add')
     expect(add.attributes('type')).toBe('button')
-    expect(add.text()).toBe('+ Add')
+    expect(add.text()).toBe('Add')
+    expect(add.getComponent(ButtonIcon).props('name')).toBe('add')
     expect(add.attributes('title')).toBe('Add to a favourite list')
     expect(add.classes()).not.toContain('ghost')
     // reached with the keyboard, like the row
@@ -150,7 +152,7 @@ describe('search of items to add to a list', () => {
     expect(w.find('button button').exists()).toBe(false)
   })
 
-  it('offers no "+ Add" on a marked row, and a disabled one on a refused row', async () => {
+  it('offers no "Add" on a marked row, and a disabled one on a refused row', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({ entries: [{ key: 'x', items: [rec('a1'), rec('r1', { compact: true })] }] }),
     )
@@ -331,7 +333,7 @@ describe('search of items to add to a list', () => {
     const w = await typed('shako')
     expect(w.get('.field-label').text()).toBe('Recherche')
     expect(w.get('.result-count').text()).toBe('2 résultats')
-    expect(w.get('button.add').text()).toBe('+ Ajouter')
+    expect(w.get('button.add').text()).toBe('Ajouter')
     expect(w.get('input[type=search]').attributes('placeholder')).toBe('Rechercher un objet, une propriété…')
     const [a1, r1] = w.findAll('button.pick')
     expect(a1.attributes('title')).toBe('Ajouter à une liste de favoris')

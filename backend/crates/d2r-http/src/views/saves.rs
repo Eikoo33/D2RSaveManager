@@ -13,8 +13,10 @@ use d2r_app::scan::saves_dto::{
 };
 use d2r_app::scan::skills_dto::SkillTrees;
 use d2r_app::scan::statistics_dto::{CharacterStats, MercenaryStats};
+use d2r_app::scan::timed_skills_dto::serialize_weapon_set;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
+use d2r_core::placement::attributes::WeaponSet;
 use serde::Serialize;
 
 /// A character, as served (`CharacterInfo`, its error as a text).
@@ -118,6 +120,9 @@ pub(super) struct CharacterDetailView<'a> {
     pub inventory_carry_conflicts: &'a [CarryConflict],
     /// Its experience, if its save could be read.
     pub experience: Option<&'a CharacterExperience>,
+    /// The weapon set in hand at its last save, 1 or 2 as the tabs of the game.
+    #[serde(serialize_with = "serialize_weapon_set")]
+    pub weapon_set_in_hand: WeaponSet,
     /// Its statistics.
     pub stats: &'a CharacterStats,
     /// The statistics of its mercenary, if known.
@@ -143,6 +148,7 @@ impl<'a> CharacterDetailView<'a> {
             hidden_items: &detail.hidden_items,
             inventory_carry_conflicts: &detail.inventory_carry_conflicts,
             experience: detail.experience.as_ref(),
+            weapon_set_in_hand: detail.weapon_set_in_hand,
             stats: &detail.stats,
             mercenary_stats: detail.mercenary_stats.as_ref(),
             mercenary: detail.mercenary.as_ref(),
@@ -234,6 +240,7 @@ mod tests {
     use d2r_app::save_store::{SaveError, SaveStoreError};
     use d2r_app::scan::auras_dto::AuraOption;
     use d2r_app::scan::items_dto::{ContentHash, ItemRecord, OwnerKind};
+    use d2r_app::scan::mercenary_skills_dto::MercenarySkills;
     use d2r_app::scan::quests_dto::QuestAct;
     use d2r_app::scan::saves_dto::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
@@ -247,6 +254,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
+    use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::scan_labels::Location;
     use d2r_core::statistics::auras::AuraOrigin;
     use d2r_save::error::ReadError;
@@ -320,6 +328,7 @@ mod tests {
             owner_id: "Old/Eikar".to_owned(),
             owner_name: "Eikar".to_owned(),
             owner_class: Some("Barbarian".to_owned()),
+            owner_class_id: Some(4),
             folder: "Old".to_owned(),
             archived: true,
             location: Location::Inventory,
@@ -355,6 +364,7 @@ mod tests {
                 level_experience: 2_492_671_933,
                 next_level_experience: Some(2_717_422_497),
             }),
+            weapon_set_in_hand: WeaponSet::Second,
             stats: CharacterStats {
                 unused_stat_points: 5,
                 ..CharacterStats::default()
@@ -371,6 +381,7 @@ mod tests {
                 unusable_items: Vec::new(),
                 with_skills: [None, None],
                 two_weapons: None,
+                skills: MercenarySkills::default(),
             }),
             mercenary: Some(MercenaryInfo {
                 name: "Alhizeer".to_owned(),
@@ -404,6 +415,8 @@ mod tests {
                 name: "Might".to_owned(),
                 origin: AuraOrigin::Mercenary,
                 levels: [Some(18), None],
+                reaches_character: true,
+                reaches_mercenary: false,
                 sources: Vec::new(),
                 level_sources: Vec::new(),
             }],
@@ -413,7 +426,7 @@ mod tests {
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}},"auras":[{{"key":"mercenary:98","skillId":98,"name":"Might","origin":"mercenary","levels":[18,null],"sources":[],"levelSources":[]}}]}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"weaponSetInHand":2,"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}},"auras":[{{"key":"mercenary:98","skillId":98,"name":"Might","origin":"mercenary","levels":[18,null],"reachesCharacter":true,"reachesMercenary":false,"sources":[],"levelSources":[]}}]}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.hidden_items).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),

@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-26T23:08:32Z'
+updated_date: '2026-12-29T19:10:17Z'
 labels:
   - backend
   - game-data
@@ -43,3 +44,12 @@ Open points to ask the user when the task is launched: where the table propertyg
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision or fact | By |
+| --- | --- | --- |
+| 2026-12-29 | stays in 2.0: the tab Rolls only exists on `feature/overlay` | user |
+| 2026-12-29 | the table `propertygroups.txt` (33 groups) is already extracted, patch 3.4.95032, in `C:\dev\d2r-game-data\3.4.95032\excel` | orchestrator |
+<!-- SECTION:NOTES:END -->

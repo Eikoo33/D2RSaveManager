@@ -476,6 +476,8 @@ export interface ItemRecord {
   ownerId: string
   ownerName: string
   ownerClass: string | null
+  /** class identifier of the owner (`CharacterInfo.classId`); null for a shared stash */
+  ownerClassId: number | null
   folder: string
   archived: boolean
   location: string
@@ -514,6 +516,8 @@ export interface CharacterDetail {
    */
   hiddenItems: ItemRecord[]
   inventoryCarryConflicts: CarryConflict[]
+  /** weapon set in hand at the last save: 1 (tab I of the game, slots 4 and 5) or 2 (tab II, slots 11 and 12) */
+  weaponSetInHand: number
   stats: CharacterStats
   /** missing without a mercenary of known type and experience */
   mercenaryStats: MercenaryStats | null
@@ -525,7 +529,10 @@ export interface CharacterDetail {
   quests: QuestAct[]
   /** skill trees of the class and skills given by the items: Skills tab of the sheet */
   skills: SkillTrees
-  /** auras that act on the character or on its mercenary, sorted by origin; [] when there is none */
+  /**
+   * auras of the items and of the mercenary that act on the character or on its mercenary, sorted by origin; [] when
+   * there is none. The aura of the character itself is the one of its right button (`CharacterStats.skillButtons`)
+   */
   auras: AuraOption[]
 }
 
@@ -539,13 +546,17 @@ export interface AuraOption {
   skillId: number
   /** name of the skill, in the language of the items */
   name: string
-  origin: AuraOrigin
+  origin: Exclude<AuraOrigin, 'own'>
   /** level with each weapon set of the character (I, II), null for a set without the aura; at least one is known */
   levels: (number | null)[]
-  /** items that give the aura, each one once; [] for `own` and `mercenary` */
+  /** items that give the aura, each one once; [] for `mercenary` */
   sources: AuraSource[]
   /** items that only raise its level, each one once; [] for `item` and `mercenaryItem` */
   levelSources: AuraSource[]
+  /** it has an effect on the character */
+  reachesCharacter: boolean
+  /** it has an effect on its mercenary */
+  reachesMercenary: boolean
 }
 
 /** item, or bonuses of a whole set, that gives an aura or raises its level */
@@ -779,25 +790,234 @@ export interface CharacterStats {
   damage: (DamageLine[] | null)[]
   /** advanced statistics, always two lists: weapon set I, weapon set II */
   advanced: AdvancedStatLine[][]
-  /** values that the passive skills and the auras change, parallel to `equipped`; null: none with this weapon set */
+  /** values that the skills change (`StatsWithSkills`), parallel to `equipped`; null: none with this weapon set */
   withSkills: (StatsWithSkills | null)[]
+  /**
+   * chances of critical strike and of pierce of the passive skills, with those of the items, always two lists: weapon
+   * set I, weapon set II
+   */
+  passiveChances: PassiveChance[][]
+  /** passive skills whose effect no other value shows, always two lists: weapon set I, weapon set II */
+  passiveSkills: PassiveSkill[][]
   /**
    * weapon of the right hand then of the left one, parallel to `equipped`; null for a weapon set without two usable
    * weapons, absent when neither weapon set has them
    */
   twoWeapons?: (WeaponStats[] | null)[]
+  /** skills with a duration that can be active, always two lists: weapon set shown I, II */
+  timedSkills: TimedSkillOption[][]
+  /** skills with a duration that the items of the mercenary cast; they change its values only. Empty without one */
+  mercenaryTimedSkills: TimedSkillOption[]
+  /** skills of the two buttons, parallel to `equipped`; null: a save that could not be read */
+  skillButtons: (SkillButtons | null)[]
 }
 
-/** value with the items, the passive skills and the auras; `sources` add up to `value` */
+/** item that casts a skill by itself, or that holds charges of it */
+export interface SkillItem {
+  /** in the language of the items */
+  name: string
+  /** what makes the item cast the skill; `charges`: the player casts it */
+  trigger: 'attack' | 'striking' | 'kill' | 'struck' | 'charges'
+  /** in percent, null for charges */
+  chance: number | null
+}
+
+/** skill with a duration that the user can make active, such as Battle Orders */
+export interface TimedSkillOption {
+  /** its name in a choice (`timedSkillChoice.ts`), unique in the list: `60` for the skill of the character, `60i` for
+   *  the one of an item */
+  id: string
+  /** `*Id` of skills.txt; two options share it when the character has the skill and an item gives it too */
+  skillId: number
+  /** in the language of the items */
+  name: string
+  /** key of its icon, like `SkillCell.icon` */
+  icon: string
+  /** level with the items of `weaponSet` */
+  level: number
+  /** item that casts the skill or that holds charges of it; null: the skill of the character */
+  item: SkillItem | null
+  /** weapon set that gives the highest level (1 or 2); the one shown when both give the same */
+  weaponSet: number
+  /** it changes the values of the mercenary too */
+  reachesMercenary: boolean
+  /** `id` of the skills of the list that cannot be active with it */
+  excludes: string[]
+  /** group of its state (`group` of states.txt), which names the skills that exclude each other; null without one */
+  group: number | null
+  /** `id` of the skill of the list that gives the shape it asks for, null when it asks for none */
+  asksFor: string | null
+  /** the request names it */
+  chosen: boolean
+  /** it counts: a chosen skill does not without its shape, nor after a chosen skill that excludes it */
+  active: boolean
+}
+
+/** chance that a passive skill of a character gives, with what its items add to it */
+export interface PassiveChance {
+  /** a list can hold a kind twice: one chance per weapon */
+  kind: 'criticalStrike' | 'thrownCriticalStrike' | 'pierce'
+  /** whole chance, in percent */
+  value: number
+  /** text of the game, in the language of the items */
+  text: string
+  /** at least one; a roll only counts when the ones before it failed */
+  rolls: ChanceRoll[]
+  /**
+   * weapon whose hits have this chance, only when the chances of the two weapons differ: one line per weapon, the one
+   * of the right hand first
+   */
+  weapon?: Pick<WeaponStats, 'name' | 'itemId'>
+}
+
+/** roll of a chance */
+export interface ChanceRoll {
+  /** chance of this roll alone, in percent */
+  chance: number
+  /** what it adds to the whole chance: the values of the rolls add up to it */
+  value: number
+  /** at least one; they add up to `chance` */
+  sources: SourceLine[]
+}
+
+/** what a passive skill gives and no other value shows; texts of the game, in the language of the items */
+export interface PassiveSkill {
+  /** `*Id` of skills.txt */
+  skillId: number
+  name: string
+  /** with the items of the weapon set */
+  level: number
+  /** at least one */
+  lines: string[]
+}
+
+/** skills of the two buttons of a character with a weapon set */
+export interface SkillButtons {
+  /** skills that the character can put on a button; the passive skills are not there */
+  usable: UsableSkill[]
+  left: SkillButton
+  /** when its skill is an aura, it is the active aura of the character itself with this weapon set */
+  right: SkillButton
+  /** active auras of the items of the character that deal a damage around it; [] when there is none */
+  auras: ItemAura[]
+}
+
+/** aura that an item gives to the character, with the damage that it deals around it */
+export interface ItemAura {
+  /** `*Id` of skills.txt */
+  skillId: number
+  /** in the language of the items */
+  name: string
+  /** key of its icon, like `SkillCell.icon` */
+  icon: string
+  /** with the weapon set */
+  level: number
+  values: SkillValues
+}
+
+/** skill that a character can put on a button */
+export interface UsableSkill {
+  /** `*Id` of skills.txt; 0: Attack */
+  id: number
+  /** in the language of the items */
+  name: string
+  /** key of its icon, like `SkillCell.icon` */
+  icon: string
+  element: SkillElement | null
+  /** points invested in it */
+  base: number
+  /** with the items of the weapon set; null for Attack and the throws, which have none */
+  level: number | null
+  /** null for a skill that is not of the class */
+  cell: TreePlace | null
+  aura: boolean
+  /** buttons that accept it, at least one */
+  buttons: { left: boolean; right: boolean }
+}
+
+/** place of a skill in the skill trees of its class */
+export interface TreePlace {
+  /** 1 to 3: index in `SkillTrees.trees` plus 1 */
+  tree: number
+  /** 1 to 6 */
+  row: number
+  /** 1 to 3 */
+  column: number
+}
+
+/** shape of a Druid */
+export type Shape = 'werewolf' | 'werebear'
+
+/** skill that a button holds, and its values */
+export interface SkillButton {
+  /** among those of `SkillButtons.usable` */
+  skillId: number
+  /** skill that the button holds without a choice of the user */
+  savedSkillId: number
+  /** level that the values count: the one of `usable`, raised by an active Battle Command; null like it */
+  level: number | null
+  /** shapes in which the character can use the skill, the default one first; [] for a skill that asks for none */
+  shapes: Shape[]
+  /** shape of the values; null when `shapes` is empty */
+  shape: Shape | null
+  /** whether the damage of Holy Shield counts; null for a skill other than Smite, or without Holy Shield in `timedSkills` */
+  holyShield: boolean | null
+  values: SkillValues
+}
+
+/** values of a skill, the passive skills, the auras and the active skills included; a field without a value is [] or null */
+export interface SkillValues {
+  /**
+   * hits: with a weapon, bare hands, the shield or a kick; spell; damagePerSecond: a spell whose damage lasts;
+   * otherWeapon: the weapon that it asks for is not held; none: no damage, or a calculation that is not known
+   */
+  kind: 'hits' | 'spell' | 'damagePerSecond' | 'otherWeapon' | 'none'
+  /** hits only: one element per weapon used, the right hand first */
+  hits: SkillHit[]
+  /** hits only: part of the physical damage dealt as another type; `hits` holds the damage before this change */
+  converted: ConvertedPart | null
+  /** hits only: damage of the skill itself, of any type; not added up with `hits` */
+  ownDamage: DamageLine | null
+  /** spell: its damage, one line per type; damagePerSecond: what it also deals at once */
+  damage: DamageLine[]
+  /** damagePerSecond only: average damage per second */
+  perSecond: DamageLine | null
+}
+
+/** values of a skill with a weapon, bare hands, the shield or a kick */
+export interface SkillHit {
+  /** weapon, shield or boots, in the language of the items; null with bare hands, and for a kick without boots */
+  name: string | null
+  /** its `ItemRecord.id` */
+  itemId: string | null
+  /** null when the game shows none (Smite) */
+  attackRating: ValueWithSkills | null
+  /** null when a part of it is not known: the attack rating is then alone */
+  damage: DamageLine[] | null
+}
+
+/** part of the physical damage that a skill deals as another type */
+export interface ConvertedPart {
+  kind: Exclude<DamageKind, 'physical'>
+  /** 1 to 100 */
+  percent: number
+}
+
+/** value with the items, the passive skills, the auras and the active skills; `sources` add up to `value` */
 export interface ValueWithSkills {
   value: number
   sources: SourceLine[]
 }
 
 /**
- * values of a wearer that its passive skills (character only) and the auras change; null for a value that none changes
+ * values of a wearer that its passive skills, the auras and the active skills with a duration change; null for a value
+ * that none changes
  */
 export interface StatsWithSkills {
+  /** only an active skill changes the life and the mana */
+  life: ValueWithSkills | null
+  /** always null for a mercenary, like the stamina */
+  mana: ValueWithSkills | null
   stamina: ValueWithSkills | null
   /** [normal, nightmare, hell] */
   resistances: Record<'fire' | 'cold' | 'lightning' | 'poison', ValueWithSkills[] | null>
@@ -818,7 +1038,7 @@ export interface WeaponStats {
   itemId: string
   attackRating: DetailedValue
   damage: DamageLine[]
-  /** null: no passive skill nor aura changes a value */
+  /** null: no skill changes a value */
   withSkills: Pick<StatsWithSkills, 'attackRating' | 'damage'> | null
 }
 
@@ -845,16 +1065,62 @@ export interface MercenaryStats {
   /** advanced statistics; [] when its items give none */
   advanced: AdvancedStatLine[]
   /**
-   * values that its passive skill (Iron Skin of a Barbarian) and the auras change, one element per weapon set of the
-   * character (I, II), whose auras depend on it; null: they change none. The skills that it casts do not count
+   * values that its passive skill (Iron Skin of a Barbarian), the auras and the active skills of the character change,
+   * one element per weapon set of the character (I, II), whose auras depend on it; null: they change none. The skills
+   * that it casts do not count
    */
   withSkills: (StatsWithSkills | null)[]
   /** weapon of the right hand then of the left one (a single weapon set); absent without two usable weapons */
   twoWeapons?: MercenaryWeaponStats[]
+  /** its skills, the values of its attack skill and those of its aura */
+  skills: MercenarySkills
 }
 
-/** damage type, in the order of the screen of the game; the magic damage of the items does not count */
-export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison'
+/** skills of a mercenary, and the values of those that are shown */
+export interface MercenarySkills {
+  /** every skill of its type, those without a value included */
+  usable: MercenarySkill[]
+  attack: MercenaryAttack
+  /** its aura, always active; null for a mercenary without one */
+  aura: MercenaryAuraSkill | null
+}
+
+/** skill of a mercenary; its fields are those of `UsableSkill`, except these */
+export interface MercenarySkill extends Pick<UsableSkill, 'id' | 'name' | 'icon' | 'element'> {
+  /** at the level of the mercenary, without its items: not a number of points */
+  base: number
+  /** with its items */
+  level: number
+  /** its aura: never the skill of `MercenaryAttack` */
+  aura: boolean
+}
+
+/** attack skill of a mercenary; the save holds no choice for it */
+export interface MercenaryAttack {
+  /** among those of `MercenarySkills.usable` that are not an aura */
+  skillId: number
+  /** skill without a choice of the user */
+  defaultSkillId: number
+  /** level that the values count: the one of `usable`, raised by an active Battle Command of the character */
+  level: number
+  /** one element per weapon set of the character (I, II), whose auras depend on it */
+  values: SkillValues[]
+}
+
+export interface MercenaryAuraSkill {
+  /** among those of `MercenarySkills.usable` */
+  skillId: number
+  /** like the one of `MercenaryAttack` */
+  level: number
+  /** what it deals around the mercenary, whether it counts in the statistics or not */
+  values: SkillValues
+}
+
+/**
+ * damage type, in the order of the screen of the game; magic: of a skill of the buttons only, the magic damage of the
+ * items does not count
+ */
+export type DamageKind = 'physical' | 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
 
 /** damage of a type: minimum, maximum and their detail by source */
 export type DamageLine = {
@@ -865,8 +1131,10 @@ export type DamageLine = {
 } & (
   | {
       kind: 'poison'
-      /** duration, in seconds */
+      /** duration, in whole seconds */
       seconds: number
+      /** only for less than a second, `seconds` being 0: duration in tenths of a second */
+      tenths?: number
     }
   | { kind: Exclude<DamageKind, 'poison'>; seconds: null }
 )
@@ -881,20 +1149,22 @@ export type DamageSourceKind =
   | 'strength'
   | 'dexterity'
   | 'skill'
-  | 'rounding'
+  | 'synergy'
 
 /** share of a source in the damage of a type: its minimum and its maximum */
 export interface DamageSourceLine {
   kind: DamageSourceKind
   /**
-   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill), in the language of the items;
-   * null otherwise
+   * name of the item (item, ownSetBonus), of the set (setBonus) or of the skill (skill, synergy), in the language of
+   * the items; null otherwise
    */
   name: string | null
   /** setBonus only: number of pieces worn */
   pieces: number | null
   /** skill only: level of the skill with the items */
   level?: number
+  /** synergy only: points invested in the skill, without the items */
+  points?: number
   /** aura only: where it comes from */
   origin?: AuraOrigin
   /** `ItemRecord.id` of the item (item, ownSetBonus); null otherwise */
@@ -913,7 +1183,6 @@ export type SourceKind =
   | 'skill'
   | 'percent'
   | 'dexterity'
-  | 'rounding'
   | 'penalty'
   | 'cap'
 
@@ -1760,12 +2029,36 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
 const enc = encodeURIComponent
 
-/**
- * character of a sheet, in the address. `auras`: the auras that count (`aurasParameter`), '' for none; absent: every
- * one but the own auras of the character
- */
-const sheetQuery = (folder: string, name: string, auras?: string) =>
-  `folder=${enc(folder)}&name=${enc(name)}${auras === undefined ? '' : `&auras=${enc(auras)}`}`
+/** what the user chooses on the sheet of a character; a field left out: the default choice */
+export interface SheetChoice {
+  /** auras of the items and of the mercenary that count (`aurasParameter`), '' for none; default: all of them */
+  auras?: string
+  /** skill of each button with the weapon set I then II (`UsableSkill.id`, 0: Attack); default: the one of the save */
+  leftSkill1?: number
+  rightSkill1?: number
+  leftSkill2?: number
+  rightSkill2?: number
+  /** active skills with a duration (`timedSkillsParameter`); default: none */
+  timedSkills?: string
+  /** active ones among the skills that the items of the mercenary cast (`timedSkillsParameter`); default: none */
+  mercenaryTimedSkills?: string
+  /** attack skill of the mercenary (`MercenarySkill.id`); default: its first one that deals damage */
+  mercenarySkill?: number
+  /**
+   * values of the weapon set I with its two weapons exchanged, a simulation that writes nothing; the items of the
+   * answer keep their real slots. Only sent when true
+   */
+  exchangedHands1?: true
+  /** the same for the weapon set II */
+  exchangedHands2?: true
+}
+
+/** character of a sheet and what is chosen on it, in the address */
+const sheetQuery = (folder: string, name: string, choice: SheetChoice = {}) =>
+  Object.entries({ folder, name, ...choice })
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${enc(value)}`)
+    .join('&')
 
 /** parameters of `GET /api/collection`: none for the global collection */
 function collectionQuery(choice: CollectionChoice): string {
@@ -1800,9 +2093,9 @@ export const api = {
   backupCopies: () => request<BackupCopy[]>('GET', '/api/backup/copies'),
   /** characters of a copy; `folder` / `archived` give their place in the copy */
   backupCharacters: (day: string) => request<CharacterInfo[]>('GET', `/api/backup/copies/${enc(day)}/characters`),
-  /** sheet of a character of a copy, read-only; `auras` as for `character` */
-  backupCharacter: (day: string, folder: string, name: string, auras?: string) =>
-    request<CharacterDetail>('GET', `/api/backup/copies/${enc(day)}/character?${sheetQuery(folder, name, auras)}`),
+  /** sheet of a character of a copy, read-only; `choice` as for `character` */
+  backupCharacter: (day: string, folder: string, name: string, choice?: SheetChoice) =>
+    request<CharacterDetail>('GET', `/api/backup/copies/${enc(day)}/character?${sheetQuery(folder, name, choice)}`),
   /**
    * restores a character of a copy at its place; the one it replaces is set aside in the `set-aside` folder of the data
    * folder of the application
@@ -1823,9 +2116,9 @@ export const api = {
   deleteFolder: (name: string) => request<FolderInfo[]>('DELETE', `/api/folders/${enc(name)}`),
 
   characters: () => request<CharacterInfo[]>('GET', '/api/characters'),
-  /** sheet of a character of the saves; `auras`: the auras that count (`sheetQuery`) */
-  character: (folder: string, name: string, auras?: string) =>
-    request<CharacterDetail>('GET', `/api/character?${sheetQuery(folder, name, auras)}`),
+  /** sheet of a character of the saves, with what the user chose on it */
+  character: (folder: string, name: string, choice?: SheetChoice) =>
+    request<CharacterDetail>('GET', `/api/character?${sheetQuery(folder, name, choice)}`),
   move: (characters: CharacterRef[], target: string, opts: { createTarget?: boolean; force?: boolean } = {}) =>
     request<{ moved: MoveResult[] }>('POST', '/api/characters/move', { characters, target, ...opts }),
 
@@ -1888,9 +2181,9 @@ export const api = {
   /** removes an item from a list by its game identifier (`FavouriteItem.id`) */
   removeFavourite: (list: string, id: string) =>
     request<FavouritesView>('DELETE', `/api/favourites/${enc(list)}/items/${enc(id)}`),
-  /** adds the items found of a list to the buffer, without touching the list */
-  favouritesToBuffer: (list: string) =>
-    request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`),
+  /** adds these items of a list (`FavouriteItem.id`) to the buffer, without touching the list */
+  favouritesToBuffer: (list: string, entryIds: string[]) =>
+    request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`, { entryIds }),
 
   /** collection of the mode shown: the global one by default, its dated collection or one of its trophies */
   collection: (choice: CollectionChoice = { which: 'global' }) =>

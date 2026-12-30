@@ -114,7 +114,15 @@ describe('textured elements', () => {
       '<div class="dialog"><h3 class="dialog-title" data-it></h3></div>',
       'gold-trim',
     ],
-    ['the title of a card block', '<div class="card-band" data-it></div>', 'band-ornament'],
+    ['the title of a card block', '<div class="card-band" data-it></div>', 'metal-worn'],
+    [
+      'the first band of an item card',
+      '<div class="card-block description"><div class="where" data-it></div></div>',
+      'metal-worn',
+    ],
+    ['the edge of the title of a card block', '<div class="card-band" data-it></div>', 'gold-trim'],
+    ['the card of a character', '<article class="card character-card" data-it></article>', 'metal-worn'],
+    ['the row of a character', '<article class="character-row" data-it></article>', 'metal-worn'],
     ['a button', '<button data-it></button>', 'stone-button'],
     ['a small button', '<button class="small" data-it></button>', 'stone-button'],
     ['a link framed as a button', '<a class="button" data-it></a>', 'stone-button'],
@@ -128,12 +136,21 @@ describe('textured elements', () => {
       '<div class="card-column floating"><div class="card-block" data-it></div></div>',
       'stone-page',
     ],
+    ['the top edge of a block of the character sheet', '<div class="panel" data-it></div>', 'gold-trim'],
     ['a floating collection entry', '<div class="entry-detail floats" data-it></div>', 'stone-page'],
+    ['a row of "Sort out"', '<div class="spare-view"><ul><li class="entry" data-it></li></ul></div>', 'stone-button'],
     ['the band and the head of the overlay', '<div class="overlay-texture metal" data-it></div>', 'metal-worn'],
     ['their bottom edge', '<div class="overlay-texture metal" data-it></div>', 'gold-trim'],
     ['the panel of the overlay', '<div class="overlay-texture stone" data-it></div>', 'stone-window'],
     ['the head of a card of the overlay', '<div class="overlay-texture ornament" data-it></div>', 'band-ornament'],
     ['a card of the overlay', '<div class="overlay-texture dark-stone" data-it></div>', 'stone-page'],
+    ['an item of the buffer', '<ul class="tile-grid"><li data-it></li></ul>', 'stone-button'],
+    ['an item of "Move to…"', '<label class="item-frame" data-it></label>', 'stone-button'],
+    [
+      'an item of the open favourite list',
+      '<div class="favourites-view"><ul class="entries"><li data-it></li></ul></div>',
+      'stone-button',
+    ],
   ])('gives %s its texture', (_name, html, tile) => {
     expect(paint(sample(html))).toContain(`textures/${tile}.`)
   })
@@ -155,7 +172,6 @@ describe('textured elements', () => {
     ['a dialog', '<div class="dialog" data-it></div>'],
     ['the content of a dialog', '<div class="dialog"><div class="dialog-body" data-it></div></div>'],
     ['the foot of a dialog', '<div class="dialog"><div class="dialog-foot" data-it></div></div>'],
-    ['a panel in a window', '<div class="window"><div class="panel" data-it></div></div>'],
     [
       'a row of a list opened from a side window',
       '<div class="window side"><ul class="options floats"><li class="active" data-it></li></ul></div>',
@@ -163,9 +179,25 @@ describe('textured elements', () => {
     ['the star of the favourite lists', '<button class="small star" data-it></button>'],
     ['the buffer button', '<button class="small buffer-toggle" data-it></button>'],
     ['the buffer button of an item in the buffer', '<button class="small buffer-toggle on" data-it></button>'],
+    ['a ticked card of a character', '<article class="card character-card selected" data-it></article>'],
+    ['a ticked row of a character', '<article class="character-row selected" data-it></article>'],
+    ['the row of the open sheet', '<article class="character-row open" data-it></article>'],
+    ['the card of a collection entry', '<div class="entry-detail card" data-it></div>'],
     ['a menu', '<ul class="options floats" data-it></ul>'],
     ['a message of the last action', '<div class="toast floats" data-it></div>'],
     ['a card docked in its page', '<div class="card-column"><div class="card-block" data-it></div></div>'],
+    ['the item shown, in the buffer', '<ul class="tile-grid"><li class="shown" data-it></li></ul>'],
+    [
+      'the item shown, in the open favourite list',
+      '<div class="favourites-view"><ul class="entries"><li class="shown" data-it></li></ul></div>',
+    ],
+    ['a ticked item, in the panel of the favourites', '<ul class="tile-grid"><li class="picked" data-it></li></ul>'],
+    [
+      'a ticked item, in the open favourite list',
+      '<div class="favourites-view"><ul class="entries"><li class="picked" data-it></li></ul></div>',
+    ],
+    ['the row shown in "Sort out"', '<div class="spare-view"><ul><li class="entry shown" data-it></li></ul></div>'],
+    ['a result of "Add items"', '<div class="favourites-view"><ul><li class="result" data-it></li></ul></div>'],
     ['a field', '<input type="text" data-it>'],
     ['a list to choose from', '<select data-it></select>'],
     ['the band of the overlay itself, under its texture', '<button class="overlay-band" data-it></button>'],
@@ -241,7 +273,13 @@ describe('surfaces of the overlay', () => {
     for (const line of ['position: relative;', 'isolation: isolate;', 'background: none;', 'box-shadow: none;'])
       expect(block).toContain(line)
     expect(rule('#app .overlay-pair .card-block::before')).toContain('textures/stone-page.webp')
-    expect(rule('#app .overlay-pair .card-band')).toContain('background: none;')
+    const band = rule('#app .overlay-pair :is(.card-band, .description > .where)')
+    expect(band).toMatch(/background: none;\s*box-shadow: none;\s*text-shadow: inherit;/)
+    // their lower edge is no longer the gold strip
+    expect(rule('#app .overlay-pair .card-band')).toContain('border-bottom: 1px solid var(--gold-deep);')
+    expect(files['./components/overlay/OverlayCardActions.vue']).toMatch(
+      /:deep\(\.card-band\) \{\s*border-bottom: 1px solid var\(--gold-deep\);\s*background: none;\s*box-shadow: none;\s*text-shadow: inherit;/,
+    )
   })
 
   const surface = (html: string) => sample(`<section class="overlay-surface"><div>${html}</div></section>`)
@@ -300,6 +338,38 @@ describe('states and sizes of the textured elements', () => {
     ['the open favourite list', '<div class="window side"><ul class="lists"><li class="on" data-it></li></ul></div>'],
   ])('darkens the metal under %s', (_name, html) => {
     expect(paint(sample(html))).toContain('background: rgba(0, 0, 0, 0.42);')
+  })
+})
+
+describe('tiles of the items of the Transfer tab', () => {
+  const TILES =
+    '#app .tile-grid > li:not(.shown, .picked), #app .item-frame, #app .favourites-view .entries > li:not(.shown, .picked), #app .spare-view .entry:not(.shown)'
+
+
+  it('darkens the stone of the buttons under the texts, more towards the bottom', () => {
+    expect(rule(TILES)).toContain(
+      'linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.72))',
+    )
+  })
+})
+
+describe('blocks of the character sheet', () => {
+  it('fades the veil of a block towards its bottom, for the stone of the window to show', () => {
+    expect(rule('.panel').replace(/\s+/g, ' ')).toContain(
+      'linear-gradient( color-mix(in srgb, var(--well) 82%, transparent), ' +
+        'color-mix(in srgb, var(--well) 62%, transparent) 70%, color-mix(in srgb, var(--well) 34%, transparent) )',
+    )
+  })
+
+  it('lays the strip and the veil from the very edge of a block, over its transparent border', () => {
+    expect(rule('.panel')).toContain('background-origin: border-box;')
+  })
+
+  it('darkens a block inside a block, without a strip nor a shade', () => {
+    const nested = rule('.panel .panel')
+    expect(nested).toContain('background: rgba(0, 0, 0, 0.34);')
+    expect(nested).toContain('box-shadow: none;')
+    expect(nested).not.toContain('url(')
   })
 })
 

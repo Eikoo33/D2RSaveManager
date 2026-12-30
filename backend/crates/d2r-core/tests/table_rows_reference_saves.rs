@@ -178,8 +178,8 @@ fn the_items_of_the_reference_saves_have_the_lines_of_their_rows() {
     );
     assert!(!comparisons.contains_key(&Comparison::Different));
     assert_eq!(comparisons[&Comparison::MissingRoll], ["The Atlantian"]);
-    assert_eq!(comparisons[&Comparison::LeftOut].len(), 45);
-    assert_eq!(comparisons[&Comparison::Same].len(), 215);
+    assert_eq!(comparisons[&Comparison::LeftOut].len(), 47);
+    assert_eq!(comparisons[&Comparison::Same].len(), 230);
 }
 
 /// The tables of uniques and of set items that hold one row only, the one of `item`, with
@@ -312,7 +312,7 @@ fn the_items_left_out_by_the_rows_have_the_lines_of_their_reference_description(
             "Stormrider",
         ]
     );
-    assert_eq!(comparisons[&Comparison::Same].len(), 40);
+    assert_eq!(comparisons[&Comparison::Same].len(), 42);
     assert_eq!(comparisons.len(), 3);
 }
 

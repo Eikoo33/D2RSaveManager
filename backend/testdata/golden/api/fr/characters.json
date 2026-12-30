@@ -10,6 +10,33 @@
     "contentType": "application/json",
     "body": [
       {
+        "id": "/Anjali",
+        "name": "Anjali",
+        "folder": "",
+        "archived": false,
+        "classId": 6,
+        "className": "Assassin",
+        "level": 97,
+        "hardcore": false,
+        "dead": true,
+        "ladder": false,
+        "gameVersion": 3,
+        "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "rotw",
+        "saveVersion": 105,
+        "lastModified": 1767225600000,
+        "gold": 0,
+        "stashGold": 332271,
+        "itemCount": 53,
+        "files": [
+          "Anjali.d2s"
+        ],
+        "error": null,
+        "hasCube": true,
+        "hasMercenary": true,
+        "homonymFolders": []
+      },
+      {
         "id": "/Baltazar",
         "name": "Baltazar",
         "folder": "",

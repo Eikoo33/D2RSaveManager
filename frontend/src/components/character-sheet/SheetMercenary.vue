@@ -8,10 +8,11 @@ import MercenaryCard from './MercenaryCard.vue'
 import StatsPanel from './statistics/StatsPanel.vue'
 
 /**
- * Mercenary tab of the sheet: its card, its doll (none for a mule) and its main statistics (with its defence, its
- * attack rating and its damage), below its resistances and its advanced statistics. Each block also shows the values
- * that its passive skill and the auras change. With two swords, each sword has its attack rating and its damage. The
- * auras of its items are in the side window of the sheet.
+ * Mercenary tab of the sheet: its card, then three blocks, as on the Character tab: its doll with its skills under it
+ * (none for a mule), its main statistics (with its defence, its attack rating and its damage), then its resistances and
+ * its advanced statistics, under the first two or, in a wide tab, beside them (wearer.css). Each block also shows the
+ * values that its passive skill and the auras change. With two swords, each sword has its attack rating and its damage.
+ * The auras of its items are in the side window of the sheet.
  */
 const props = defineProps<{
   character: CharacterInfo
@@ -34,8 +35,11 @@ const emit = defineEmits<{
   /** id of the item clicked in the detail of a value or of the level of its skill */
   pick: [itemId: string]
 }>()
-/** `auras`: the choice of the auras that count, under the main statistics */
-defineSlots<{ auras?(): unknown }>()
+/**
+ * - `skills`: its skills, under the doll, so not for a mule;
+ * - `counted`: the choices of what counts, the auras and the active skills, under the main statistics.
+ */
+defineSlots<{ skills?(): unknown; counted?(): unknown }>()
 
 /** values that its passive skill and the auras change, with the weapon set shown */
 const withSkills = computed(() => props.stats?.withSkills[props.weaponSet])
@@ -49,10 +53,9 @@ const weapons = computed(() =>
     <section class="wearer mercenary">
       <MercenaryCard v-if="mercenary" :mercenary="mercenary" @pick="emit('pick', $event)" />
       <p v-if="stats" class="help-line">{{ t('stats.help') }}</p>
-      <div class="merc-body">
-        <div class="wearer-body">
+      <div class="wearer-body">
+        <div v-if="!mule" class="equipment-column">
           <CharacterLayout
-            v-if="!mule"
             class="wearer-doll"
             part="mercenary"
             :name="character.name"
@@ -63,46 +66,47 @@ const weapons = computed(() =>
             :read-only="readOnly"
             @select="emit('select', $event)"
           />
-          <div v-if="stats" class="stats-columns">
-            <div class="stats-column panel stats-main">
-              <h4 class="panel-title">{{ t('stats.main') }}</h4>
-              <StatsPanel
-                only="main"
-                :base="stats.base"
-                :equipped="stats.equipped"
-                :sources="stats.equippedSources"
-                :defense="stats.defense"
-                :attack-rating="stats.attackRating"
-                :damage="stats.damage ?? []"
-                :with-skills="withSkills"
-                :weapons="weapons"
-                @pick="emit('pick', $event)"
-              />
-              <slot name="auras" />
-            </div>
-          </div>
+          <slot name="skills" />
         </div>
-        <div v-if="stats" class="stats-columns stats-row">
-          <div class="stats-column panel stats-resistances">
-            <h4 class="panel-title">{{ t('stats.resistances') }}</h4>
+        <template v-if="stats">
+          <div class="stats-column panel stats-main">
+            <h4 class="panel-title">{{ t('stats.main') }}</h4>
             <StatsPanel
-              only="resistances"
+              only="main"
               :base="stats.base"
               :equipped="stats.equipped"
               :sources="stats.equippedSources"
+              :defense="stats.defense"
+              :attack-rating="stats.attackRating"
+              :damage="stats.damage ?? []"
               :with-skills="withSkills"
+              :weapons="weapons"
               @pick="emit('pick', $event)"
             />
+            <slot name="counted" />
           </div>
-          <div class="stats-column panel stats-advanced">
-            <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
-            <AdvancedStats
-              :lines="stats.advanced"
-              :with-skills="withSkills?.advanced"
-              @pick="emit('pick', $event)"
-            />
+          <div class="stats-side">
+            <div class="stats-column panel stats-resistances">
+              <h4 class="panel-title">{{ t('stats.resistances') }}</h4>
+              <StatsPanel
+                only="resistances"
+                :base="stats.base"
+                :equipped="stats.equipped"
+                :sources="stats.equippedSources"
+                :with-skills="withSkills"
+                @pick="emit('pick', $event)"
+              />
+            </div>
+            <div class="stats-column panel stats-advanced">
+              <h4 class="panel-title">{{ t('stats.advanced') }}</h4>
+              <AdvancedStats
+                :lines="stats.advanced"
+                :with-skills="withSkills?.advanced"
+                @pick="emit('pick', $event)"
+              />
+            </div>
           </div>
-        </div>
+        </template>
       </div>
     </section>
   </div>
@@ -112,5 +116,11 @@ const weapons = computed(() =>
 <style scoped>
 .help-line {
   margin-bottom: 10px;
+}
+/* its basis is a doll of 6 columns with cells of 34 px: the statistics stay beside it as long as this doll fits. It
+   takes the free room of its line before the resistances, up to the width of the Character tab */
+.mercenary .equipment-column {
+  flex: 999 1 204px;
+  max-width: 272px;
 }
 </style>

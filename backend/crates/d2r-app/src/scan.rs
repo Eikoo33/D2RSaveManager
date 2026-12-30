@@ -4,9 +4,13 @@
 //! The API DTOs filled from a scan are in the files `<topic>_dto`:
 //!
 //! - [`items_dto`]: the items, their pages of results and their facets;
+//! - [`passive_chances_dto`]: the chances that its passive skills share with its items;
+//! - [`passive_skills_dto`]: what the passive skills of a character give beside its statistics;
 //! - [`quests_dto`]: the quests and waypoints of a character;
 //! - [`saves_dto`]: the characters, the shared stashes and the folders;
 //! - [`sets_and_uniques_dto`]: the sets, the unique items and the runewords, with their copies;
+//! - [`skill_buttons_dto`]: the skills of the two buttons of a character, and their values;
+//! - [`mercenary_skills_dto`]: the skills of its mercenary, and their values;
 //! - [`skills_dto`]: the skill trees of a character;
 //! - [`statistics_dto`]: the statistics of a character and of its mercenary.
 
@@ -22,9 +26,12 @@ pub mod item_keys;
 pub mod item_search;
 pub mod items_dto;
 pub mod library;
+pub mod mercenary_skills_dto;
 pub mod mode_entries;
 pub(crate) mod numbered_items;
 pub mod parse_cache;
+pub mod passive_chances_dto;
+pub mod passive_skills_dto;
 pub mod quests_dto;
 pub mod read_queries;
 pub mod recorded_scans;
@@ -34,10 +41,13 @@ pub mod scan_history;
 pub mod scan_scheduler;
 pub mod search_index;
 pub mod sets_and_uniques_dto;
+pub mod sheet_choice;
+pub mod skill_buttons_dto;
 pub mod skills_dto;
 pub mod snapshot;
 pub mod stash_scan;
 pub mod statistics_dto;
+pub mod timed_skills_dto;
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;
@@ -155,6 +165,8 @@ pub(crate) struct Owner<'a> {
     pub(crate) name: &'a str,
     /// Class of a character, none for a stash.
     pub(crate) class_name: Option<&'a str>,
+    /// Identifier of the class of a character, none for a stash.
+    pub(crate) class_id: Option<i32>,
     /// Archive folder, empty for the active owners.
     pub(crate) folder: &'a str,
     /// Name of the owner in its identifier: the name of a character, the file name of a
@@ -199,6 +211,7 @@ impl Owner<'_> {
             owner_id: self.id.to_owned(),
             owner_name: self.name.to_owned(),
             owner_class: self.class_name.map(str::to_owned),
+            owner_class_id: self.class_id,
             folder: self.folder.to_owned(),
             archived: !self.folder.is_empty(),
             location,
@@ -247,6 +260,7 @@ mod tests {
             id: "/Lydia",
             name: "Lydia",
             class_name: None,
+            class_id: None,
             folder: "",
             key_name: "Lydia",
             keys: &ItemKeys::default(),
@@ -303,6 +317,7 @@ mod tests {
             id: "/Lydia",
             name: "Lydia",
             class_name: None,
+            class_id: None,
             folder: "",
             key_name: "Lydia",
             keys: &keys,

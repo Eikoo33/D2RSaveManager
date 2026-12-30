@@ -1,7 +1,7 @@
 {
   "name": "d2r-save-manager-frontend",
   "private": true,
-  "version": "1.10.0-beta",
+  "version": "1.11.0-beta",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -14,18 +14,18 @@
     "user-guide:pdf": "node scripts/user-guide-pdf.mjs"
   },
   "dependencies": {
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "happy-dom": "^21.0.4",
-    "marked": "^18.4.1",
-    "typescript": "~5.9.3",
-    "vite": "^8.4.1",
+    "marked": "^18.4.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.0"
+    "vue-tsc": "3.4.4"
   }
 }

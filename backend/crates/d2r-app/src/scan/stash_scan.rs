@@ -86,6 +86,7 @@ fn readable(source: Source, tabs: &[StashTab], bytes: &[u8], view: ScanView<'_>)
         id: &source.id,
         name: &source.name,
         class_name: None,
+        class_id: None,
         folder: "",
         key_name: &source.file,
         keys,
@@ -1079,6 +1080,7 @@ mod tests {
                 item.owner_id.as_str(),
                 item.owner_name.as_str(),
                 item.owner_class.as_deref(),
+                item.owner_class_id,
                 item.folder.as_str(),
                 item.archived,
             ),
@@ -1086,6 +1088,7 @@ mod tests {
                 OwnerKind::Stash,
                 "/ModernSharedStashSoftCoreV2.d2i",
                 "Shared stash SC",
+                None,
                 None,
                 "",
                 false

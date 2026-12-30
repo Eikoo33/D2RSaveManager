@@ -234,9 +234,7 @@ For a version **below** 97:
 **Front internal**:
 
 - none for the format: `saveVersion` (`frontend/src/api.ts`) is not displayed;
-- for a new `gameVersion` only:
-  - `CharacterCard.vue` shows the "RotW" badge for `gameVersion === 3` only;
-  - `CharacterDetail.vue` shows `gameVersionLabel` (empty for an unknown value).
+- for a new `gameVersion` only: `CharacterDetail.vue` shows `gameVersionLabel` (empty for an unknown value).
 
 ## Procedure
 
@@ -321,7 +319,7 @@ Work in a temporary folder outside the repository, on copies.
 
       | Offset | Field |
       |---|---|
-      | 16 | active weapon |
+      | 16 | weapon set in hand, 4 bytes (`Character.weapon_set_in_hand`): 0 is the tab I of the game, 1 is the tab II |
       | 20 | flags |
       | 24 | class |
       | 25 | stat count |
@@ -330,9 +328,14 @@ Work in a temporary folder outside the repository, on copies.
       | 28 | creation |
       | 32 | last save |
       | 36 | play time |
-      | then | 64 + 16 + 16 + 16 + 3 + 4 bytes skipped, the mercenary fields, the preview, then 8 bytes |
+      | 40 | 16 skill hotkeys, 4 bytes each, skipped |
+      | 104 | the four skill buttons, 4 bytes each: the pair of the set in hand, then the pair of the other set. `Character.skill_buttons` gives them in the order of the tabs |
+      | then | 16 + 16 + 3 + 4 bytes skipped, the mercenary fields, the preview, then 8 bytes |
+
+      Up to 103, the 16-byte legacy name comes after the active weapon. The fields after it lie 16 bytes further: the skill buttons are at 120.
 
    3. Check each field against the value the game shows.
+   4. Check the weapon set in hand with two saves of one character, one with each tab in hand. The number at offset 16 changes. The items of slots 4 and 5 and those of slots 11 and 12 are exchanged, and so are the two pairs of buttons ([rule](../functional/calculation-engine.md#the-two-tabs-of-weapons)).
 4. **Items**: from the `JM` of each file, compare the first item of the pair bit by bit.
    1. An item is read least-significant bit first. `BitReader` (`bit_reader.rs`) is the bit reader of the saves.
    2. Write a temporary failing test that reads the new file and prints `item_error` (code and bit of `UnreadableItem`). It tells where the reading stops.
@@ -531,11 +534,17 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
 
    | Place in the README | Text | What it counts |
    |---|---|---|
-   | introduction | "18 `.d2s` and 3 `.d2i`" | all the reference saves |
-   | introduction | "the 13 characters" | the characters of Reign of the Warlock softcore only. The folders `parse/` and `describe/` hold no other character |
-   | section "Server conditions" | "the 21 reference saves" | all the reference saves |
+   | introduction | "19 `.d2s` and 3 `.d2i`" | all the reference saves |
+   | introduction | "the 14 characters" | the characters of Reign of the Warlock softcore only. The folders `parse/` and `describe/` hold no other character |
+   | section "Server conditions" | "the 22 reference saves" | all the reference saves |
 
-   The README also says "255 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes only when you add a request. A new save does not change it.
+   The README also says "240 names per language" for the requests of the API. This count is the length of the list `API_REQUESTS` of `d2r-replay`. It changes when you add a request. Each character of Reign of the Warlock softcore has its own request, `character-<name>`. To add one for a new character:
+
+   1. Add its name to `API_REQUESTS`, and to `requests()` of `backend/crates/d2r-app/tests/golden_api.rs`.
+   2. Write `character-<name>.json` in `api/en/` and `api/fr/`, with its `request` only. The update mode writes the `response`.
+   3. Update the counts of requests in `backend/crates/d2r-http/tests/contract_golden.rs` and in the tests of `backend/xtask/src/compare.rs`.
+
+   A new character of this mode also changes the counts of two other tests: `backend/crates/d2r-server/tests/restore.rs` and `collection/collection_service/tests.rs` of `d2r-app` (with its `view_tests.rs`).
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical. Check with:
 
    ```bash
@@ -551,9 +560,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
 1. Backend:
    - `backend/crates/d2r-core/src/scan_labels.rs`: `game_version_label`, with a test in the same file;
    - the `gameVersion.*` keys of `translations/en.json` / `fr.json`.
-2. Front end:
-   - `frontend/src/components/characters/CharacterCard.vue`: the badge is shown for `gameVersion === 3` only, with the i18n keys `rotw` / `rotwTitle` of `frontend/src/locales/en.ts` and of every other `locales/<code>.ts`;
-   - its test `CharacterCard.test.ts`.
+2. Front end: nothing. `CharacterDetail.vue` shows the `gameVersionLabel` that the backend sends. A character card does not show the version.
 3. The expansion itself is still derived from `game_version > 1` (`character.rs`): check that it stays true.
 4. A new `gameVersion` is also a new kind of game, with its two game modes: follow [new-game-mode.md](new-game-mode.md).
 

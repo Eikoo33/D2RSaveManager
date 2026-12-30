@@ -16,6 +16,17 @@
       "baseName": "Grand charme",
       "owners": [
         {
+          "itemId": "0457875f",
+          "ownerType": "character",
+          "ownerId": "/Anjali",
+          "ownerName": "Anjali",
+          "ownerClass": "Assassin",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventaire"
+        },
+        {
           "itemId": "85d734cb",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",

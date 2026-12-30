@@ -33,6 +33,7 @@ The folder `archive/` holds old documents that are no longer maintained.
 | [User guide](functional/user-guide.md) | installation, getting started, usage, settings, troubleshooting and known limitations, with screenshots |
 | [Functional specification](functional/functional-specification.md) | what the application does from the user's point of view, as numbered requirements (`EF-…` for a feature, `RG-…` for a rule, `ENF-…` for a quality requirement) |
 | [Business rules](functional/business-rules.md) | the rules of the application and the rules of the game about items, each with its source |
+| [Calculation engine](functional/calculation-engine.md) | how the numbers of the character sheet are computed: the layers, each calculation with its diagram and an example, every rule with its source |
 
 The ideas, features and bugs to come are the tasks of the Backlog board, in the folder [backlog/](../backlog/) at the root of the repository.
 
@@ -63,6 +64,10 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Mockup of the About window and of the new version notice](design/about-window-mockup/README.md) | the mockup kept as the reference of the new About window and of the new version notice |
 | [Mockup of the Favourites sub-tab](design/favourites-mockup/README.md) | the mockup kept as the reference of the new Favourites sub-tab of the Transfer tab |
 | [Mockup of the character sheet](design/character-sheet-mockup/README.md) | the mockup kept as the reference of the new character sheet and of the shared stash sheet |
+| [Mockup of the item card](design/item-card-mockup/README.md) | the mockup kept as the reference of the headers of the item card |
+| [Mockup of the two selected skills](design/selected-skills-mockup/README.md) | the mockup kept as the reference of the Skills block of the character sheet |
+| [Mockup of the blocks of the character sheet](design/sheet-blocks-mockup/README.md) | the mockup kept as the reference of the framed blocks of the character sheet |
+| [Mockup of the cards and of the rows of the characters](design/character-card-mockup/README.md) | the mockup kept as the reference of the card and of the row of a character |
 | [Mockup of the overlay above the game](design/overlay-mockup/README.md) | a first sketch of the small window shown above the game, in four states; nothing of it is built |
 | [Mockup of the first version of the overlay](design/overlay-v1-mockup/README.md) | the reference of the overlay: a clickable page and a screenshot of each state. The page and the windows of the overlay exist. They were tried in the game |
 | [Study of the overlay above the game](design/overlay-study.md) | how the overlay is to be built: technology, architecture, measurements, missing parts, risks. The windows of the overlay exist. They were tried in the game |
@@ -89,6 +94,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 
 | Document | When to follow it |
 |---|---|
+| [Extracting the data of the game](procedures/game-data-extraction.md) | a new version of the game is installed: take out its tables and texts, and see what changed |
 | [Updating the game data after a D2R patch](procedures/game-data-update.md) | after every game patch; the entry point of the other procedures |
 | [Keeping the lists of what only exists in one kind of game](procedures/collection-kind-only-lists.md) | a patch adds uniques, set items or runewords: which ones the collections of the Expansion leave out, and which ones those of Reign of the Warlock leave out |
 | [Adding a new item type or category](procedures/new-item-type.md) | the game adds a type or a category of items |
@@ -99,6 +105,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [New game mode](procedures/new-game-mode.md) | the game adds a kind of game, kept apart from the others like Reign of the Warlock |
 | [Adding a language](procedures/new-language.md) | the application is translated into one more language |
 | [Manual test of the Windows installer](procedures/installer-manual-test.md) | the script of the Windows setup changes: the cases to check by hand on a test account |
+| [Checking the values of the sheet in the game](procedures/game-checks.md) | a character of the list is played: compare its values with the game |
 
 ## Versions
 

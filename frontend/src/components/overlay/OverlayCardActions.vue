@@ -202,7 +202,10 @@ function toggleList(list: string, on: boolean) {
   max-height: none;
 }
 .card-actions .lists-menu :deep(.card-band) {
+  border-bottom: 1px solid var(--gold-deep);
   background: none;
+  box-shadow: none;
+  text-shadow: inherit;
 }
 .card-actions .lists-menu :deep(.line:is(:hover, :focus-within)) {
   background: color-mix(in srgb, var(--gold) 12%, transparent);

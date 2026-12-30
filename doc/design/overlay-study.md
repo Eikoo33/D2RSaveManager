@@ -1582,7 +1582,7 @@ These rules serve the overlay and the ordinary application. Each one goes into [
 | ranges of the values | the columns `min1` to `max12` of `uniqueitems.txt`, `min1` to `max9` of `setitems.txt`, `T1Min1` to `T1Max7` of `runes.txt` | low: the code reads the columns of the three tables |
 | score of the rolls | the ranges | medium: to define with the user, in Backlog task TASK-200 |
 | reference card | the ranges | medium: a second way to describe an item, without a real item |
-| try-on | the [statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer) | high: the whole computing runs again with one item replaced |
+| try-on | the [statistics of a wearer](../functional/calculation-engine.md#statistics-of-a-wearer) | high: the whole computing runs again with one item replaced |
 | runewords that can be made | the runes and the bases of the saves, compared with the recipes of `runes.txt`: see [Runewords that can be made](#runewords-that-can-be-made) | medium: the code reads the runes of a recipe, not its base types |
 | cube upgrades | `cubemain.txt`, the cube recipes of the game, to embed with its licence | low |
 | [spare copies](../functional/business-rules.md#spare-copies) | a choice of the application: the rolls of two copies compared one by one, without a score | low: the rule is written |

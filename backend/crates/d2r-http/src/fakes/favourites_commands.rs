@@ -32,7 +32,10 @@ pub(crate) enum FavouritesCommand {
         list: String,
         id: String,
     },
-    PutInBuffer(String),
+    PutInBuffer {
+        list: String,
+        entry_ids: Vec<String>,
+    },
 }
 
 /// The answers of the favourite lists, and the commands they received.
@@ -41,7 +44,7 @@ pub(crate) struct FakeFavourites {
     pub refusal: Mutex<Option<FavouritesError>>,
     /// What each command answers: every list.
     pub view: FavouritesView,
-    /// What a list put in the buffer answers.
+    /// What the entries of a list put in the buffer answer.
     pub buffered: FavouritesBufferResult,
     /// Each command received.
     pub received: Mutex<Vec<FavouritesCommand>>,
@@ -136,8 +139,12 @@ impl FavouritesCommands for FakeApp {
     fn put_favourites_in_buffer(
         &self,
         list: &str,
+        entry_ids: &[String],
     ) -> Result<FavouritesBufferResult, FavouritesError> {
-        let command = FavouritesCommand::PutInBuffer(list.to_owned());
+        let command = FavouritesCommand::PutInBuffer {
+            list: list.to_owned(),
+            entry_ids: entry_ids.to_vec(),
+        };
         self.favourites.command(command, &self.favourites.buffered)
     }
 }

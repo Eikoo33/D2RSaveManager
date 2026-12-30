@@ -4,12 +4,15 @@
 use std::path::Path;
 
 use d2r_save::bit_reader::BitReader;
-use d2r_save::character::{Character, FIXED_POINT, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
+use d2r_save::character::{
+    Character, FIXED_POINT, QUEST_COUNT, SkillButtons, WAYPOINT_COUNT, read_d2s,
+};
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{TAB_SIZE_OFFSET, TabKind, read_d2i};
+use d2r_save::weapon_set::WeaponSet;
 use d2r_test_tag::tag;
 
 /// Bytes of a save of `backend/testdata/saves/` (copies of real saves).
@@ -23,6 +26,13 @@ fn bytes(name: &str) -> Vec<u8> {
 /// Reads a character of `backend/testdata/saves/`.
 fn read(name: &str) -> Character {
     read_d2s(&bytes(name)).unwrap()
+}
+
+/// The save `bytes` whose header tells that the tab I was in hand: its slots and its buttons are
+/// then read in the order of the file.
+fn with_tab_i_in_hand(mut bytes: Vec<u8>) -> Vec<u8> {
+    bytes[16..20].copy_from_slice(&0_u32.to_le_bytes());
+    bytes
 }
 
 #[tag(integration)]
@@ -419,7 +429,8 @@ const CHARACTERS: [&str; 11] = [
 #[test]
 fn every_item_of_the_reference_characters_occupies_whole_bytes() {
     for file in CHARACTERS {
-        let bytes = bytes(file);
+        // an item read alone keeps the slot of the file, as with the tab I in hand
+        let bytes = with_tab_i_in_hand(bytes(file));
         let character = read_d2s(&bytes).unwrap();
         assert!(!character.items.is_empty(), "{file}");
         for items in [
@@ -737,5 +748,110 @@ fn a_level_1_character_has_no_point_invested() {
         "MuleItemIII.d2s",
     ] {
         assert_eq!(read(name).skills, [0; 30], "{name}");
+    }
+}
+
+/// The names of the reference saves of a character, in alphabetical order.
+fn every_character() -> Vec<String> {
+    let saves = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/saves");
+    let mut names: Vec<String> = std::fs::read_dir(saves)
+        .unwrap()
+        .map(|file| file.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.ends_with(".d2s"))
+        .collect();
+    names.sort();
+    names
+}
+
+#[tag(integration)]
+#[test]
+fn only_anjali_and_clood_were_saved_with_the_tab_ii_in_hand() {
+    let saved_on_ii: Vec<String> = every_character()
+        .into_iter()
+        .filter(|name| read(name).weapon_set_in_hand == WeaponSet::Second)
+        .collect();
+    assert_eq!(saved_on_ii, ["Anjali.d2s", "Clood.d2s"]);
+}
+
+/// The slot and the code of each item in a hand of `character`, by slot.
+fn hands(character: &Character) -> Vec<(u8, &str)> {
+    let mut hands: Vec<(u8, &str)> = character
+        .items
+        .iter()
+        .filter(|item| item.mode == Mode::Equipped)
+        .filter(|item| [4, 5, 11, 12].contains(&item.body_location))
+        .map(|item| (item.body_location, item.code.as_str()))
+        .collect();
+    hands.sort_unstable();
+    hands
+}
+
+/// Seen in the game: the claws of Anjali are on her tab II, the shield of Clood is on his tab I.
+#[tag(integration)]
+#[test]
+fn the_hands_and_the_buttons_are_those_of_the_tabs_of_the_game() {
+    let [anjali, clood] = ["Anjali.d2s", "Clood.d2s"].map(|name| {
+        let in_file = read_d2s(&with_tab_i_in_hand(bytes(name))).unwrap();
+        (read(name), in_file)
+    });
+    let slots = |character: &Character| -> Vec<u8> {
+        hands(character).iter().map(|&(slot, _)| slot).collect()
+    };
+    assert_eq!(
+        (slots(&anjali.1), slots(&anjali.0)),
+        (vec![4, 5], vec![11, 12])
+    );
+    assert_eq!(hands(&clood.1), [(12, "pa9")]);
+    assert_eq!(hands(&clood.0), [(5, "pa9")]);
+    let [first, second] = anjali.1.skill_buttons;
+    assert_eq!(anjali.0.skill_buttons, [second, first]);
+    // Dragon Talon and Attack, on the tab II
+    let [_, on_ii] = anjali.0.skill_buttons;
+    assert_eq!((on_ii.left, on_ii.right), (255, 0));
+}
+
+#[tag(integration)]
+#[test]
+fn reads_the_skill_buttons_of_the_reference_characters() {
+    // left and right of weapon set I, left and right of weapon set II
+    for (file, [left_1, right_1, left_2, right_2]) in [
+        // Blessed Hammer, Concentration, Attack, Attack
+        ("Baltazar.d2s", [112, 113, 0, 0]),
+        // Fist of the Heavens, Holy Shield
+        ("Clood.d2s", [121, 117, 121, 117]),
+        // Attack, Flame Wave
+        ("Eikar.d2s", [0, 398, 0, 0]),
+        // Chain Lightning, Telekinesis
+        ("Ilda.d2s", [53, 43, 53, 43]),
+        // Freezing Arrow, Attack
+        ("Lydia.d2s", [31, 0, 31, 0]),
+        // Berserk, Battle Command
+        ("Picsou.d2s", [152, 155, 152, 155]),
+        // Zeal, Attack
+        ("Qarom.d2s", [106, 0, 0, 0]),
+        // Attack, Strafe
+        ("Valhara.d2s", [0, 26, 0, 26]),
+        ("Mule-OneHand.d2s", [0; 4]),
+        ("TestClassic.d2s", [0; 4]),
+        ("TotoI.d2s", [0; 4]),
+        // versions 99, 97 and 98: the unassigned hotkeys before the buttons are 0xFFFF
+        ("MuleItemIII.d2s", [0; 4]),
+        ("MuleItemV.d2s", [0; 4]),
+        ("MuleItemVI.d2s", [0; 4]),
+    ] {
+        assert_eq!(
+            read(file).skill_buttons,
+            [
+                SkillButtons {
+                    left: left_1,
+                    right: right_1
+                },
+                SkillButtons {
+                    left: left_2,
+                    right: right_2
+                },
+            ],
+            "{file}"
+        );
     }
 }

@@ -3,7 +3,8 @@
 use crate::bit_reader::BitReader;
 use crate::codec_tables::CodecTables;
 use crate::error::{ReadError, Section};
-use crate::item::{ITEM_LIST_MARKER, Item, ItemListSpan, read_item, read_item_list};
+use crate::item::{ITEM_LIST_MARKER, Item, ItemListSpan, Mode, read_item, read_item_list};
+use crate::weapon_set::WeaponSet;
 
 /// Signature at the start of a save (and of each tab of a shared stash).
 pub(crate) const SIGNATURE: u32 = 0xAA55_AA55;
@@ -96,6 +97,16 @@ const STAT_STASH_GOLD: u32 = 15;
 /// A point of life, mana or stamina as the save keeps it: in 256ths (8 bits of fraction).
 pub const FIXED_POINT: u32 = 1 << 8;
 
+/// Skills of the two skill buttons of the game, for one weapon set: `*Id` of `skills.txt`, as
+/// the save keeps them (0 is Attack).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SkillButtons {
+    /// Skill of the left button.
+    pub left: u32,
+    /// Skill of the right button.
+    pub right: u32,
+}
+
 /// Character read from a `.d2s` file.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Character {
@@ -119,6 +130,11 @@ pub struct Character {
     pub game_version: u8,
     /// Date of the last save, in seconds since 1970.
     pub last_save_time: u32,
+    /// The weapon set, a tab of the game, in hand at the last save.
+    pub weapon_set_in_hand: WeaponSet,
+    /// Skill buttons of weapon set I, then of weapon set II: the tabs of the game. The file starts
+    /// with those of the set in hand.
+    pub skill_buttons: [SkillButtons; 2],
     /// Base strength: the points the character has, without the bonuses of its items.
     pub strength: u32,
     /// Base dexterity: the points the character has, without the bonuses of its items.
@@ -169,13 +185,14 @@ pub struct Character {
     /// Active waypoints, by difficulty (Normal, Nightmare, Hell) then waypoint, from the
     /// Rogue Encampment (0) to the Worldstone Keep Level 2 (38).
     pub waypoints: [[bool; WAYPOINT_COUNT]; 3],
-    /// Items of the character.
+    /// Items of the character. The hands of its equipped items are numbered by tab of the game,
+    /// whichever was in hand ([`weapon_set`](crate::weapon_set)).
     pub items: Vec<Item>,
     /// Where the item list of the character lies; none if it could not be read entirely.
     pub item_list: Option<ItemListSpan>,
-    /// Items of the corpses.
+    /// Items of the corpses, on the slots of the file.
     pub corpse_items: Vec<Item>,
-    /// Items of the mercenary.
+    /// Items of the mercenary: it has one weapon set, its hands are always the slots 4 and 5.
     pub merc_items: Vec<Item>,
     /// Where the item list of the mercenary lies; none if the file has none (classic
     /// character, no mercenary) or if it could not be read entirely.
@@ -202,6 +219,8 @@ impl Default for Character {
             ladder: Default::default(),
             game_version: Default::default(),
             last_save_time: Default::default(),
+            weapon_set_in_hand: Default::default(),
+            skill_buttons: Default::default(),
             strength: Default::default(),
             dexterity: Default::default(),
             energy: Default::default(),
@@ -287,7 +306,12 @@ fn read_items(
     version: u32,
     tables: &CodecTables,
 ) -> Result<(), ReadError> {
-    let (items, span) = read_item_list(reader, version, tables)?;
+    let (mut items, span) = read_item_list(reader, version, tables)?;
+    for item in items.iter_mut().filter(|item| item.mode == Mode::Equipped) {
+        item.body_location = character
+            .weapon_set_in_hand
+            .exchange_hands(item.body_location);
+    }
     character.items = items;
     character.item_list = Some(span);
     expect_marker(reader, 16, u32::from(ITEM_LIST_MARKER), Section::Corpses)?;
@@ -336,8 +360,7 @@ fn read_character_section(
     character: &mut Character,
     version: u32,
 ) -> Result<usize, ReadError> {
-    // active weapon
-    reader.read_u32()?;
+    character.weapon_set_in_hand = WeaponSet::in_hand(reader.read_u32()?);
     let legacy_name = if version < 104 {
         reader.read_fixed_string(16)?
     } else {
@@ -354,8 +377,18 @@ fn read_character_section(
     character.last_save_time = reader.read_u32()?;
     // play time
     reader.read_u32()?;
-    // hotkeys and active skills, appearance, town per difficulty, map seed
-    reader.skip_bytes(16 * 4 + 4 * 4 + 16 + 16 + 3 + 4);
+    // hotkeys
+    reader.skip_bytes(16 * 4);
+    for buttons in &mut character.skill_buttons {
+        buttons.left = reader.read_u32()?;
+        buttons.right = reader.read_u32()?;
+    }
+    // the file starts with the pair of the set in hand
+    if character.weapon_set_in_hand == WeaponSet::Second {
+        character.skill_buttons.reverse();
+    }
+    // appearance, town per difficulty, map seed
+    reader.skip_bytes(16 + 16 + 3 + 4);
     // mercenary: dead flag, seed, name, type, experience
     let merc_flags = reader.read_u32()?;
     let merc_seed = reader.read_u32()?;
@@ -500,13 +533,17 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        CLASS_SKILL_COUNT, Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s, read_d2s_without_items,
+        CLASS_SKILL_COUNT, Character, QUEST_COUNT, SkillButtons, WAYPOINT_COUNT, read_d2s,
+        read_d2s_without_items,
     };
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
+    use crate::item::Item;
     use crate::item::tests::{
         LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune, rune_list_span,
     };
+    use crate::item_position::{Placement, place_item};
+    use crate::weapon_set::WeaponSet;
 
     const HARDCORE: u32 = 0x04;
     const DIED: u32 = 0x08;
@@ -538,6 +575,10 @@ mod tests {
         skills: Vec<u8>,
         level: u64,
         last_save_time: u64,
+        /// Tab of the weapon set in hand: 0 for the tab I, 1 for the tab II.
+        active_weapon: u64,
+        /// Words of the skill buttons: left and right of the set in hand, then of the other one.
+        skill_buttons: [u64; 4],
         merc_flags: u64,
         merc_seed: u64,
         merc_name: u64,
@@ -573,6 +614,8 @@ mod tests {
                 skills: vec![0; 2],
                 level: 12,
                 last_save_time: 1_700_000_000,
+                active_weapon: 0,
+                skill_buttons: [0; 4],
                 merc_flags: 0,
                 merc_seed: 0,
                 merc_name: 0,
@@ -602,8 +645,7 @@ mod tests {
                 .write(u64::from(self.version), 32)
                 .write(0, 32)
                 .write(0, 32)
-                // active weapon
-                .write(0, 32);
+                .write(self.active_weapon, 32);
             if self.version < 104 {
                 writer = writer.write_fixed_string(self.legacy_name, 16);
             }
@@ -616,7 +658,14 @@ mod tests {
                 .write(0, 32)
                 .write(self.last_save_time, 32)
                 .write(0, 32)
-                .write_bytes(&[0; 16 * 4 + 4 * 4 + 32 + 3 + 4])
+                // hotkeys, none assigned
+                .write_bytes(&[0xFF; 16 * 4]);
+            for skill in self.skill_buttons {
+                writer = writer.write(skill, 32);
+            }
+            writer = writer
+                // appearance, town per difficulty, map seed
+                .write_bytes(&[0xFF; 32 + 3 + 4])
                 .write(self.merc_flags, 32)
                 .write(self.merc_seed, 32)
                 .write(self.merc_name, 16)
@@ -712,6 +761,8 @@ mod tests {
             ladder: false,
             game_version: 3,
             last_save_time: 1_700_000_000,
+            weapon_set_in_hand: WeaponSet::First,
+            skill_buttons: [SkillButtons { left: 0, right: 0 }; 2],
             strength: 0,
             dexterity: 0,
             energy: 0,
@@ -747,6 +798,108 @@ mod tests {
     #[test]
     fn reads_the_character_of_a_version_105_file() {
         assert_eq!(read_d2s(&D2s::default().bytes()), Ok(expected()));
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn reads_the_skill_buttons_of_each_weapon_set_in_both_header_layouts() {
+        // the header of the versions before 104 holds a name of 16 bytes before the buttons;
+        // the last word uses its high bits: the whole word is kept
+        for version in [97, 103, 104, 105] {
+            let d2s = D2s {
+                version,
+                skill_buttons: [152, 155, 398, 0x8001_0002],
+                ..D2s::default()
+            };
+            assert_eq!(
+                read_d2s(&d2s.bytes()).unwrap().skill_buttons,
+                [
+                    SkillButtons {
+                        left: 152,
+                        right: 155
+                    },
+                    SkillButtons {
+                        left: 398,
+                        right: 0x8001_0002
+                    },
+                ],
+                "version {version}"
+            );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_header_tells_the_weapon_set_in_hand_and_the_buttons_follow_the_tabs() {
+        // the first pair of the file is the one of the set in hand; a value unknown to the game
+        // is read as the tab I
+        let [in_hand, other] =
+            [(152, 155), (398, 36)].map(|(left, right)| SkillButtons { left, right });
+        for version in [97, 103, 104, 105] {
+            for (active_weapon, weapon_set, buttons) in [
+                (0, WeaponSet::First, [in_hand, other]),
+                (1, WeaponSet::Second, [other, in_hand]),
+                (2, WeaponSet::First, [in_hand, other]),
+                (0x0100_0001, WeaponSet::First, [in_hand, other]),
+                (u64::from(u32::MAX), WeaponSet::First, [in_hand, other]),
+            ] {
+                let bytes = D2s {
+                    version,
+                    active_weapon,
+                    skill_buttons: [152, 155, 398, 36],
+                    ..D2s::default()
+                }
+                .bytes();
+                for read in [read_d2s, read_d2s_without_items] {
+                    let character = read(&bytes).unwrap();
+                    assert_eq!(
+                        (character.weapon_set_in_hand, character.skill_buttons),
+                        (weapon_set, buttons),
+                        "version {version}, field {active_weapon}"
+                    );
+                }
+            }
+        }
+    }
+
+    /// A rune worn on the slot `slot` of the file.
+    fn worn(slot: u8) -> Vec<u8> {
+        place_item(&rune(105, 0), 105, Placement::Equipped { slot }).unwrap()
+    }
+
+    /// The body locations of `items`.
+    fn body_locations(items: &[Item]) -> Vec<u8> {
+        items.iter().map(|item| item.body_location).collect()
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn the_hands_of_the_character_alone_are_numbered_by_tab() {
+        // an item in a grid keeps the slot written in the file, whatever it is
+        let mut in_a_grid = worn(4);
+        in_a_grid[4] &= !0b0011_1000;
+        let in_file = [worn(1), worn(4), worn(5), worn(11), worn(12), in_a_grid];
+        let hands = list(&[worn(4), worn(5), worn(11)]);
+        let mercenary = [b"jf".to_vec(), hands.clone(), b"kf\0".to_vec()].concat();
+        let whole = [corpses(std::slice::from_ref(&hands)), mercenary].concat();
+        // the reading that stops after the items of the character numbers them too
+        for (tail, others) in [(whole, vec![4, 5, 11]), (vec![0; 4], vec![])] {
+            for (active_weapon, expected) in [(0, [1, 4, 5, 11, 12, 4]), (1, [1, 11, 12, 4, 5, 4])]
+            {
+                let d2s = D2s {
+                    active_weapon,
+                    merc_seed: 1,
+                    items: list(&in_file),
+                    tail: tail.clone(),
+                    ..D2s::default()
+                };
+                let character = read_d2s(&d2s.bytes()).unwrap();
+                assert_eq!(character.item_error.is_some(), others.is_empty());
+                assert_eq!(body_locations(&character.items), expected);
+                assert_eq!(body_locations(&character.merc_items), others);
+                assert_eq!(body_locations(&character.corpse_items), others);
+            }
+        }
     }
 
     #[tag(unit)]

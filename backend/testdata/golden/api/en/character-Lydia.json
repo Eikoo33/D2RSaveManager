@@ -108,6 +108,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -176,6 +177,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -261,6 +263,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -332,6 +335,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -438,6 +442,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -533,6 +538,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -591,6 +597,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -648,6 +655,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -712,6 +720,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -771,6 +780,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -835,6 +845,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -892,6 +903,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -997,6 +1009,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1057,6 +1070,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1123,6 +1137,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1183,6 +1198,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1242,6 +1258,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1333,6 +1350,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1393,6 +1411,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1452,6 +1471,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1527,6 +1547,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1611,6 +1632,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1679,6 +1701,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1737,6 +1760,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1791,6 +1815,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1860,6 +1885,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1922,6 +1948,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2022,6 +2049,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -2071,6 +2099,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2141,6 +2170,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2199,6 +2229,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2258,6 +2289,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2338,10 +2370,11 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Left hand (swap)",
+          "locationLabel": "Equipped — Left hand (weapon set II)",
           "x": 12,
           "y": 0,
           "contentHash": "9789a442bf13c87a",
@@ -2399,10 +2432,11 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
-          "locationLabel": "Equipped — Right hand (swap)",
+          "locationLabel": "Equipped — Right hand (weapon set II)",
           "x": 11,
           "y": 0,
           "contentHash": "1f20c31ccc7a593f",
@@ -2474,6 +2508,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -2695,6 +2730,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2772,6 +2808,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2821,6 +2858,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2870,6 +2908,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2924,6 +2963,7 @@
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
           "ownerClass": "Amazon",
+          "ownerClassId": 0,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2941,6 +2981,7 @@
         "levelExperience": 2286478756,
         "nextLevelExperience": 2492671933
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -4426,22 +4467,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+35% Deadly Strike",
-              "value": 35,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "/Lydia#5004bf43",
-                  "pieces": null,
-                  "value": 35
-                }
-              ]
-            },
-            {
               "stat": "item_absorbcold_percent",
               "layer": 0,
               "text": "Cold Absorb +20%",
@@ -4470,22 +4495,6 @@
                   "itemId": "/Lydia#3be56f6e",
                   "pieces": null,
                   "value": 1
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "/Lydia#7bc0ee5e",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -4652,22 +4661,6 @@
               ]
             },
             {
-              "stat": "item_deadlystrike",
-              "layer": 0,
-              "text": "+35% Deadly Strike",
-              "value": 35,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Highlord's Wrath",
-                  "itemId": "/Lydia#5004bf43",
-                  "pieces": null,
-                  "value": 35
-                }
-              ]
-            },
-            {
               "stat": "item_absorbcold_percent",
               "layer": 0,
               "text": "Cold Absorb +20%",
@@ -4696,22 +4689,6 @@
                   "itemId": "/Lydia#3be56f6e",
                   "pieces": null,
                   "value": 1
-                }
-              ]
-            },
-            {
-              "stat": "item_pierce",
-              "layer": 0,
-              "text": "+33% Piercing Attack",
-              "value": 33,
-              "numbered": true,
-              "sources": [
-                {
-                  "kind": "item",
-                  "name": "Razortail",
-                  "itemId": "/Lydia#7bc0ee5e",
-                  "pieces": null,
-                  "value": 33
                 }
               ]
             },
@@ -4749,6 +4726,195 @@
             }
           ]
         ],
+        "passiveChances": [
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 51,
+              "text": "51% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 25,
+                  "value": 25,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 2,
+                      "value": 25
+                    }
+                  ]
+                },
+                {
+                  "chance": 35,
+                  "value": 26,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#5004bf43",
+                      "pieces": null,
+                      "value": 35
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 75,
+              "text": "75% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 75,
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 3,
+                      "value": 42
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "/Lydia#7bc0ee5e",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "kind": "criticalStrike",
+              "value": 51,
+              "text": "51% Chance of Critical Strike",
+              "rolls": [
+                {
+                  "chance": 25,
+                  "value": 25,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Critical Strike",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 2,
+                      "value": 25
+                    }
+                  ]
+                },
+                {
+                  "chance": 35,
+                  "value": 26,
+                  "sources": [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#5004bf43",
+                      "pieces": null,
+                      "value": 35
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "pierce",
+              "value": 75,
+              "text": "75% Chance to Pierce",
+              "rolls": [
+                {
+                  "chance": 75,
+                  "value": 75,
+                  "sources": [
+                    {
+                      "kind": "skill",
+                      "name": "Pierce",
+                      "itemId": null,
+                      "pieces": null,
+                      "level": 3,
+                      "value": 42
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Razortail",
+                      "itemId": "/Lydia#7bc0ee5e",
+                      "pieces": null,
+                      "value": 33
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "passiveSkills": [
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 2,
+              "lines": [
+                "24% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 2,
+              "lines": [
+                "31% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 2,
+              "lines": [
+                "24% chance"
+              ]
+            }
+          ],
+          [
+            {
+              "skillId": 13,
+              "name": "Dodge",
+              "level": 2,
+              "lines": [
+                "24% chance"
+              ]
+            },
+            {
+              "skillId": 18,
+              "name": "Avoid",
+              "level": 2,
+              "lines": [
+                "31% chance"
+              ]
+            },
+            {
+              "skillId": 29,
+              "name": "Evade",
+              "level": 2,
+              "lines": [
+                "24% chance"
+              ]
+            }
+          ]
+        ],
+        "timedSkills": [
+          [],
+          []
+        ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 30,
@@ -5084,6 +5250,8 @@
         ],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -5242,6 +5410,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -5398,6 +5568,798 @@
               }
             ],
             "advanced": []
+          }
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 6,
+                "name": "Magic Arrow",
+                "icon": "magicarrow",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 7,
+                "name": "Fire Arrow",
+                "icon": "firearrow",
+                "element": "fire",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 8,
+                "name": "Inner Sight",
+                "icon": "innersight",
+                "element": null,
+                "base": 1,
+                "level": 2,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 11,
+                "name": "Cold Arrow",
+                "icon": "coldarrow",
+                "element": "cold",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 12,
+                "name": "Multiple Shot",
+                "icon": "multipleshot",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 16,
+                "name": "Exploding Arrow",
+                "icon": "explodingarrow",
+                "element": "fire",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 17,
+                "name": "Slow Missiles",
+                "icon": "slowmissiles",
+                "element": null,
+                "base": 1,
+                "level": 2,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 21,
+                "name": "Ice Arrow",
+                "icon": "icearrow",
+                "element": "cold",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 28,
+                "name": "Decoy",
+                "icon": "dopplezon",
+                "element": null,
+                "base": 1,
+                "level": 2,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 31,
+                "name": "Freezing Arrow",
+                "icon": "freezingarrow",
+                "element": "cold",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "element": null,
+                "base": 12,
+                "level": 13,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 31,
+              "savedSkillId": 31,
+              "level": 25,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "otherWeapon",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1519,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 585
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Death Hold",
+                          "itemId": "/Lydia#d4ff5090",
+                          "pieces": null,
+                          "value": 43
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "/Lydia#3be56f6e",
+                          "pieces": null,
+                          "value": 240
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 180
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Penetrate",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 2,
+                          "value": 471
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 3,
+                        "max": 66,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Death Hold",
+                            "itemId": "/Lydia#d4ff5090",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 4
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Razortail",
+                            "itemId": "/Lydia#7bc0ee5e",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fletcher's Grand Charm of Maiming",
+                            "itemId": "/Lydia#a84e3407",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 3
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 6
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Might",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 19,
+                            "origin": "mercenary",
+                            "min": 2,
+                            "max": 41
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Raven Frost",
+                            "itemId": "/Lydia#3be56f6e",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 51,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Highlord's Wrath",
+                            "itemId": "/Lydia#5004bf43",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald Small Charm of Storms",
+                            "itemId": "/Lydia#173a5bd2",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 21
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 6,
+                "name": "Magic Arrow",
+                "icon": "magicarrow",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 7,
+                "name": "Fire Arrow",
+                "icon": "firearrow",
+                "element": "fire",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 1,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 8,
+                "name": "Inner Sight",
+                "icon": "innersight",
+                "element": null,
+                "base": 1,
+                "level": 2,
+                "cell": {
+                  "tree": 2,
+                  "row": 1,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 11,
+                "name": "Cold Arrow",
+                "icon": "coldarrow",
+                "element": "cold",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 12,
+                "name": "Multiple Shot",
+                "icon": "multipleshot",
+                "element": null,
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 2,
+                  "column": 2
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 16,
+                "name": "Exploding Arrow",
+                "icon": "explodingarrow",
+                "element": "fire",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 3,
+                  "column": 3
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 17,
+                "name": "Slow Missiles",
+                "icon": "slowmissiles",
+                "element": null,
+                "base": 1,
+                "level": 2,
+                "cell": {
+                  "tree": 2,
+                  "row": 3,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 21,
+                "name": "Ice Arrow",
+                "icon": "icearrow",
+                "element": "cold",
+                "base": 1,
+                "level": 6,
+                "cell": {
+                  "tree": 1,
+                  "row": 4,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 28,
+                "name": "Decoy",
+                "icon": "dopplezon",
+                "element": null,
+                "base": 1,
+                "level": 2,
+                "cell": {
+                  "tree": 2,
+                  "row": 5,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              },
+              {
+                "id": 31,
+                "name": "Freezing Arrow",
+                "icon": "freezingarrow",
+                "element": "cold",
+                "base": 20,
+                "level": 25,
+                "cell": {
+                  "tree": 1,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "element": null,
+                "base": 12,
+                "level": 13,
+                "cell": {
+                  "tree": 2,
+                  "row": 6,
+                  "column": 1
+                },
+                "aura": false,
+                "buttons": {
+                  "left": false,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 31,
+              "savedSkillId": 31,
+              "level": 25,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "otherWeapon",
+                "hits": [],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 1519,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 585
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Death Hold",
+                          "itemId": "/Lydia#d4ff5090",
+                          "pieces": null,
+                          "value": 43
+                        },
+                        {
+                          "kind": "item",
+                          "name": "Raven Frost",
+                          "itemId": "/Lydia#3be56f6e",
+                          "pieces": null,
+                          "value": 240
+                        },
+                        {
+                          "kind": "dexterity",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 180
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Penetrate",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 2,
+                          "value": 471
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 3,
+                        "max": 66,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Death Hold",
+                            "itemId": "/Lydia#d4ff5090",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 4
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Razortail",
+                            "itemId": "/Lydia#7bc0ee5e",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 10
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Fletcher's Grand Charm of Maiming",
+                            "itemId": "/Lydia#a84e3407",
+                            "pieces": null,
+                            "min": 0,
+                            "max": 3
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 6
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Might",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 19,
+                            "origin": "mercenary",
+                            "min": 2,
+                            "max": 41
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "cold",
+                        "min": 15,
+                        "max": 45,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Raven Frost",
+                            "itemId": "/Lydia#3be56f6e",
+                            "pieces": null,
+                            "min": 15,
+                            "max": 45
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "lightning",
+                        "min": 2,
+                        "max": 51,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Highlord's Wrath",
+                            "itemId": "/Lydia#5004bf43",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 30
+                          },
+                          {
+                            "kind": "item",
+                            "name": "Emerald Small Charm of Storms",
+                            "itemId": "/Lydia#173a5bd2",
+                            "pieces": null,
+                            "min": 1,
+                            "max": 21
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
           }
         ]
       },
@@ -5826,6 +6788,8 @@
         "unusableItems": [],
         "withSkills": [
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -5880,6 +6844,8 @@
             "advanced": []
           },
           {
+            "life": null,
+            "mana": null,
             "stamina": null,
             "resistances": {
               "fire": null,
@@ -5933,7 +6899,204 @@
             ],
             "advanced": []
           }
-        ]
+        ],
+        "skills": {
+          "usable": [
+            {
+              "id": 10,
+              "name": "Jab",
+              "icon": "jab",
+              "element": null,
+              "base": 23,
+              "level": 23,
+              "aura": false
+            },
+            {
+              "id": 98,
+              "name": "Might",
+              "icon": "might",
+              "element": null,
+              "base": 19,
+              "level": 19,
+              "aura": true
+            }
+          ],
+          "attack": {
+            "skillId": 10,
+            "defaultSkillId": 10,
+            "level": 23,
+            "values": [
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 8254,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2680
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5574
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 392,
+                        "max": 438,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 68,
+                            "max": 76
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 140,
+                            "max": 156
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Might",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 19,
+                            "origin": "mercenary",
+                            "min": 149,
+                            "max": 167
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 35,
+                            "max": 39
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              },
+              {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 8254,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 2680
+                        },
+                        {
+                          "kind": "skill",
+                          "name": "Jab",
+                          "itemId": null,
+                          "pieces": null,
+                          "level": 23,
+                          "value": 5574
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 392,
+                        "max": 438,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 68,
+                            "max": 76
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 140,
+                            "max": 156
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Might",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 19,
+                            "origin": "mercenary",
+                            "min": 149,
+                            "max": 167
+                          },
+                          {
+                            "kind": "skill",
+                            "name": "Jab",
+                            "itemId": null,
+                            "pieces": null,
+                            "level": 23,
+                            "min": 35,
+                            "max": 39
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            ]
+          },
+          "aura": {
+            "skillId": 98,
+            "level": 19,
+            "values": {
+              "kind": "none",
+              "hits": [],
+              "converted": null,
+              "ownDamage": null,
+              "damage": [],
+              "perSecond": null
+            }
+          }
+        }
       },
       "mercenary": {
         "name": "Fazel",
@@ -8441,6 +9604,8 @@
             19,
             19
           ],
+          "reachesCharacter": true,
+          "reachesMercenary": true,
           "sources": [],
           "levelSources": []
         }

@@ -10,10 +10,11 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use d2r_save::character::Character;
 use d2r_save::item::ItemStat;
+use serde::Serialize;
 
-use super::{SkillLevel, Source, detail, mercenary_variant_skill_level};
+use super::mercenary_skills::mercenary_skill_at;
+use super::{SkillLevel, Source, detail};
 use crate::game_mode::GameKind;
-use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
 };
@@ -41,6 +42,9 @@ const SKILL_TAB: i32 = 188;
 /// Identifier of `item_aura`, "Level N <aura> Aura When Equipped", the skill in its parameter
 /// and its level in its value.
 const AURA: i32 = 151;
+/// Identifier of `item_charged_skill`, "Level N <skill> (N/N Charges)", its parameter the skill ×
+/// 64 + its level, the charges left in the low byte of its value.
+const CHARGED_SKILL: i32 = 204;
 
 /// The level of a skill of a character.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -67,6 +71,55 @@ pub struct CharacterSkills {
     /// levels of the stats alone, those of a same aura added up, each source a line of the
     /// detail.
     pub auras: Vec<CharacterSkill>,
+    /// The skills its active items cast by themselves or hold in charges, in the order of the
+    /// sources.
+    pub casts: Vec<ItemCast>,
+}
+
+/// What makes an item cast a skill.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CastTrigger {
+    /// An attack (`item_skillonattack`).
+    Attack,
+    /// A hit (`item_skillonhit`), "on striking".
+    Striking,
+    /// A kill (`item_skillonkill`).
+    Kill,
+    /// A hit taken (`item_skillongethit`), "when struck".
+    Struck,
+    /// The wearer, with a charge (`item_charged_skill`).
+    Charges,
+}
+
+impl CastTrigger {
+    /// The trigger of the stat `id`. The casts at a level gained and at the death are left out: they
+    /// are too rare to count.
+    fn of_stat(id: i32) -> Option<CastTrigger> {
+        match id {
+            195 => Some(CastTrigger::Attack),
+            196 => Some(CastTrigger::Kill),
+            198 => Some(CastTrigger::Striking),
+            201 => Some(CastTrigger::Struck),
+            CHARGED_SKILL => Some(CastTrigger::Charges),
+            _ => None,
+        }
+    }
+}
+
+/// A skill that an active item casts by itself or holds in charges.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemCast {
+    /// Identifier of the skill (`*Id` of `skills.txt`).
+    pub skill_id: i32,
+    /// Its level, that of the item: the bonuses to the skills do not raise it.
+    pub level: i64,
+    /// What makes the item cast it.
+    pub trigger: CastTrigger,
+    /// The chance to cast it, in percent, `None` for charges.
+    pub chance: Option<i64>,
+    /// The item, or the set bonus.
+    pub source: Source,
 }
 
 /// What a skill bonus of an item raises.
@@ -176,6 +229,7 @@ pub fn character_skills(
         items,
         bonuses,
         auras: item_auras(&sources),
+        casts: item_casts(&sources),
     }
 }
 
@@ -187,6 +241,19 @@ pub fn mercenary_item_auras(kind: GameKind, character: &Character) -> Vec<Charac
     mercenary_level(kind, character).map_or_else(Vec::new, |mercenary| {
         item_auras(&mercenary_source_stats(kind, character, mercenary))
     })
+}
+
+/// The skills that the items worn by the mercenary of `character` cast by themselves, in the order of
+/// the items: those that it can use, as for [`mercenary_item_auras`]. A mercenary does not use the
+/// charges.
+pub(super) fn mercenary_item_casts(kind: GameKind, character: &Character) -> Vec<ItemCast> {
+    let casts = mercenary_level(kind, character).map_or_else(Vec::new, |mercenary| {
+        item_casts(&mercenary_source_stats(kind, character, mercenary))
+    });
+    let casts = casts.into_iter();
+    casts
+        .filter(|cast| cast.trigger != CastTrigger::Charges)
+        .collect()
 }
 
 /// The auras `sources` give when equipped (`item_aura`), sorted by identifier: the levels of
@@ -212,6 +279,28 @@ fn item_auras(sources: &[(ItemSource, Vec<ItemStat>)]) -> Vec<CharacterSkill> {
             },
         })
         .filter(|aura| aura.level.with_items > 0)
+        .collect()
+}
+
+/// The skills that `sources` cast by themselves or hold in charges, in their order. Their
+/// parameter is the skill × 64 + its level. Without a charge left, the skill cannot be used: it is
+/// left out.
+fn item_casts(sources: &[(ItemSource, Vec<ItemStat>)]) -> Vec<ItemCast> {
+    let stats = sources
+        .iter()
+        .flat_map(|(source, stats)| stats.iter().map(move |stat| (source, stat)));
+    stats
+        .filter_map(|(source, stat)| {
+            let trigger = CastTrigger::of_stat(stat.id)?;
+            let chance = (trigger != CastTrigger::Charges).then_some(i64::from(stat.value));
+            (chance.is_some() || stat.value & 0xFF > 0).then(|| ItemCast {
+                skill_id: stat.layer >> 6,
+                level: i64::from(stat.layer & 0x3F),
+                trigger,
+                chance,
+                source: Source::from(source.clone()),
+            })
+        })
         .collect()
 }
 
@@ -315,6 +404,9 @@ fn skill_level(
     }
 }
 
+/// The position of the skill that sets a mercenary apart: `Skill2` of `hireling.txt`.
+const VARIANT: usize = 1;
+
 /// The skill of the mercenary of `character` that depends on its type (`Skill2` of
 /// `hireling.txt`), at its level with the items it wears: an aura, a passive skill or a skill that
 /// it casts. `None` without a mercenary, or when its type or its experience is unknown.
@@ -323,10 +415,7 @@ pub(super) fn mercenary_skill(
     skills: &SkillsAndClasses,
     character: &Character,
 ) -> Option<CharacterSkill> {
-    let level = mercenary_variant_skill_level(kind, skills, character)?;
-    let mercenary = Mercenaries::game(kind).mercenary(character.mercenary_type?)?;
-    let skill_id = skills.skill_named(&mercenary.variant_skill)?.id;
-    Some(CharacterSkill { skill_id, level })
+    mercenary_skill_at(kind, skills, character, VARIANT)
 }
 
 #[cfg(test)]
@@ -336,7 +425,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{
-        CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills,
+        CastTrigger, CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills,
         mercenary_item_auras,
     };
     use crate::describe::item_describer::ItemDescriber;
@@ -506,8 +595,53 @@ mod tests {
                 items: vec![],
                 bonuses: vec![],
                 auras: vec![],
+                casts: vec![],
             }
         );
+    }
+
+    /// The parameter of a cast is the skill × 64 + its level. A value of charges is those left, and
+    /// the highest number × 256. The casts at a level gained (199) and at the death (197) are left
+    /// out, and so is a skill without a charge left.
+    #[tag(unit)]
+    #[test]
+    fn the_items_give_the_skills_that_they_cast_or_hold_in_charges() {
+        let of = |skill_id: i32, level: i32| skill_id * 64 + level;
+        let first = [
+            (195, of(38, 5), 10),
+            (196, of(39, 6), 20),
+            (197, of(40, 7), 30),
+            (198, of(41, 8), 40),
+            (199, of(42, 9), 50),
+            (201, of(43, 10), 60),
+        ];
+        let charged = [(204, of(44, 11), 20 * 256 + 1), (204, of(45, 12), 20 * 256)];
+        // more skills do not raise the level of a cast
+        let more = (ALL_SKILLS, 0, 3);
+        let items = vec![
+            worn("amu", 2, &charged),
+            worn("cap", 1, &[&first[..], &[more]].concat()),
+        ];
+        let casts = first_set(&amazon(&[], items)).casts;
+        let given: Vec<_> = casts
+            .iter()
+            .map(|cast| (cast.skill_id, cast.level, cast.trigger, cast.chance))
+            .collect();
+        assert_eq!(
+            given,
+            [
+                (38, 5, CastTrigger::Attack, Some(10)),
+                (39, 6, CastTrigger::Kill, Some(20)),
+                (41, 8, CastTrigger::Striking, Some(40)),
+                (43, 10, CastTrigger::Struck, Some(60)),
+                (44, 11, CastTrigger::Charges, None),
+            ]
+        );
+        let sources = casts.into_iter().map(|cast| cast.source);
+        let [helm, amulet] = [Source::Item { index: 1 }, Source::Item { index: 0 }];
+        let mut expected = vec![helm; 4];
+        expected.push(amulet);
+        assert_eq!(sources.collect::<Vec<_>>(), expected);
     }
 
     #[tag(unit)]

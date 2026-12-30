@@ -1,31 +1,38 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { FavouriteList } from '../../../api'
+import type { DescribedItem, FavouriteList } from '../../../api'
 import { confirmDialog } from '../../../dialogs'
-import { createList, deleteList, renameList } from '../../../favourites'
+import { createList, deleteList, itemCount, renameList } from '../../../favourites'
 import { t, tCount } from '../../../i18n'
 import { keepRefusal } from '../../../refusal'
+import BackButton from '../../common/BackButton.vue'
 import BinIcon from '../../common/BinIcon.vue'
+import ButtonIcon from '../../common/ButtonIcon.vue'
+import ItemTypeIcon from '../../common/item-list/ItemTypeIcon.vue'
+import SlottedText from '../../common/SlottedText.vue'
 import ListRename from './ListRename.vue'
 
 /**
  * Window of the lists of the Favourites sub-tab: the lists given, with their number of items and of items not found,
  * the chosen one marked; a click chooses one, ✎ renames it in place (`ListRename`), the bin deletes it after a
- * confirmation. The lists scroll alone; the foot of the window stays in place, with the field that creates a list. A
+ * confirmation. For the lists of an item alone (`filter`), "Show every list" and a box that draws and names the item
+ * come first. The lists scroll alone; the foot of the window stays in place, with the field that creates a list. A
  * refusal of one of these actions is shown between the lists and the foot, until the next one.
  */
 const props = defineProps<{
   /** lists shown, in the order of the API */
   lists: FavouriteList[]
   current: FavouriteList | undefined
-  /** only the lists of an item are given: the number of all the lists */
-  filteredFrom?: number
+  /** only the lists of an item are given: this item, to name and to draw, and the number of all the lists */
+  filter?: { item: DescribedItem; total: number }
 }>()
 const emit = defineEmits<{
   /** name of the list clicked */
   choose: [name: string]
   /** name to follow without a click: the list just created, or the new name of the chosen one */
   follow: [name: string]
+  /** every list is asked, instead of the ones of the item */
+  showAll: []
 }>()
 
 /** number of items of the list not found in the saves */
@@ -62,6 +69,17 @@ function cancelRename() {
   refusal.value = null
 }
 
+/** the lists, which scroll */
+const body = ref<HTMLElement | null>(null)
+/**
+ * the button goes away with the asked item: the lists take its focus, and the next Tab reaches the first button of the
+ * first list (✎)
+ */
+function showAll() {
+  body.value!.focus()
+  emit('showAll')
+}
+
 async function remove(l: FavouriteList) {
   const ok = await confirmDialog(
     t('favourites.deleteTitle'),
@@ -76,10 +94,29 @@ async function remove(l: FavouriteList) {
 <template>
   <aside class="lists-column window side">
     <h2 class="window-title">{{ t('favourites.title') }}</h2>
-    <div class="window-body">
-      <p v-if="filteredFrom && lists.length > 0" class="holding muted">
-        {{ tCount('favourites.holding', lists.length, { n: lists.length, total: filteredFrom }) }}
-      </p>
+    <div v-if="filter" class="item-filter">
+      <BackButton class="show-all" @click="showAll">{{ t('favourites.itemFilterClear') }}</BackButton>
+      <div class="asked-item">
+        <ItemTypeIcon class="picture" :item="filter.item" aria-hidden="true" />
+        <div class="asked-text">
+          <p>
+            <SlottedText :text="t('favourites.itemFilter')">
+              <template #item
+                ><b>{{ filter.item.name }}</b></template
+              >
+            </SlottedText>
+          </p>
+          <p class="holding muted">
+            {{
+              lists.length > 0
+                ? tCount('favourites.holding', lists.length, { n: lists.length, total: filter.total })
+                : t('favourites.itemInNoList')
+            }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div ref="body" class="window-body" tabindex="-1">
       <ul v-if="lists.length > 0" class="lists">
         <li v-for="l in lists" :key="l.name" :class="{ on: l === current }" @click="emit('choose', l.name)">
           <ListRename
@@ -92,7 +129,7 @@ async function remove(l: FavouriteList) {
             <span class="list-text">
               <span class="list-name">{{ l.name }}</span>
               <span class="count">
-                {{ tCount('count.items', l.entries.length, { n: l.entries.length }) }}
+                {{ itemCount(l) }}
                 <span v-if="missing(l) > 0" class="not-found"
                   >· {{ tCount('favourites.notFoundCount', missing(l), { n: missing(l) }) }}</span
                 >
@@ -114,8 +151,7 @@ async function remove(l: FavouriteList) {
           </template>
         </li>
       </ul>
-      <p v-else-if="filteredFrom" class="no-list muted">{{ t('favourites.itemInNoList') }}</p>
-      <p v-else class="empty muted">{{ t('favourites.empty') }}</p>
+      <p v-else-if="!filter?.total" class="empty muted">{{ t('favourites.empty') }}</p>
     </div>
     <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
     <div class="window-foot">
@@ -124,7 +160,10 @@ async function remove(l: FavouriteList) {
           <span class="field-label">{{ t('favourites.newList') }}</span>
           <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
         </label>
-        <button type="submit" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
+        <button type="submit" :disabled="!draft.trim()">
+          <ButtonIcon name="add" />
+          {{ t('favourites.create') }}
+        </button>
       </form>
     </div>
   </aside>
@@ -133,6 +172,48 @@ async function remove(l: FavouriteList) {
 <style scoped>
 .window-body {
   padding: 10px 10px 12px;
+}
+.window-body:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+/* item whose lists alone are shown: its button, then its box. They stay above the lists, which scroll */
+.item-filter {
+  flex: none;
+  padding: 10px 10px 0;
+}
+.show-all {
+  margin-bottom: 8px;
+}
+.asked-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--gold-dim);
+  color: var(--gold-pale);
+  overflow-wrap: anywhere;
+}
+/* the item alone, without the frame of ItemTypeIcon nor the height that it writes on a tall item (inline, hence
+   !important): the image is whole in the same box, whatever its shape */
+.asked-item .picture {
+  width: 40px;
+  height: 52px !important;
+  border: 0;
+  background: none;
+}
+.asked-item .picture :deep(img) {
+  max-width: 100%;
+  max-height: 100%;
+}
+.asked-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.asked-item b {
+  font-weight: 600;
 }
 /* the feet of the lists and of the open list have the same height (FavouritesView): their top lines are level */
 .window-foot {
@@ -220,7 +301,6 @@ ul {
   min-width: 0;
 }
 .holding {
-  margin-bottom: 8px;
   font-size: 12.5px;
 }
 .refused {

@@ -208,7 +208,7 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
     assert_eq!(listed.len(), 1, "{listed:?}");
     let day = listed[0]["day"].as_str().unwrap().to_owned();
     assert!(day.ends_with("-ROTW"), "{day}");
-    assert_eq!(listed[0]["characterCount"], 13, "{listed:?}");
+    assert_eq!(listed[0]["characterCount"], 14, "{listed:?}");
     let copy = copies.join(&day);
     // one dated folder per mode, the Classic characters copied nowhere
     let date = &day[..8];

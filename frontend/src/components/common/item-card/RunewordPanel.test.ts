@@ -1,5 +1,5 @@
 /** @module-tag component */
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type DescribedItem, type RunewordInfo, type SetOwner, type Status } from '../../../api'
 import { store } from '../../../store'
@@ -41,6 +41,12 @@ function deferred<T>() {
   return { promise, resolve }
 }
 
+/** the count of the header: what is seen, then what a screen reader says */
+const count = (w: VueWrapper) => [
+  w.get('.title > .faint > [aria-hidden="true"]').text(),
+  w.get('.title > .faint > .sr-only').text(),
+]
+
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
@@ -66,17 +72,19 @@ describe('copies of a runeword', () => {
     expect(w.get('.runeword-panel').text()).toBe('Loading…')
     pending.resolve(TWO)
     await flushPromises()
-    expect(w.get('.name').text()).toBe('Spirit')
-    expect(w.get('.title > .faint').text()).toBe('Shield · 2 copies')
-    expect(w.get('.name > .type-icon').classes()).toEqual(['type-icon', 'q-runeword', 'small'])
-    expect(w.get('.name > .type-icon + .q-runeword').text()).toBe('Spirit')
+    expect(w.get('.title > :first-child').text()).toBe('Copies')
+    // the family of the bases, discreet, before the number
+    expect(count(w)).toEqual(['Shield · 2', 'Shield · 2 copies'])
+    expect(w.get('.title .note').text()).toBe('Shield ·')
+    expect(w.text()).not.toContain('Spirit')
+    expect(w.find('.type-icon').exists()).toBe(false)
     expect(w.text()).not.toContain('only copy')
     const rows = w.findAll('.owners li')
     expect(rows.map((r) => [r.text(), r.classes()])).toEqual([
       ['Azula · Inventory', []],
-      ['MuleRw · StashMules', ['self']],
+      ['MuleRw · StashMulesArchived in “Mules”', ['self']],
     ])
-    expect(rows[1].getComponent(FolderBadge).text()).toBe('Mules')
+    expect(rows[1].getComponent(FolderBadge).attributes('title')).toBe('Archived in “Mules”')
     expect(rows[0].find('.badge').exists()).toBe(false)
   })
 
@@ -92,7 +100,10 @@ describe('copies of a runeword', () => {
     vi.spyOn(api, 'runeword').mockResolvedValue(TWO)
     const w = mount(RunewordPanel, { props: { item: item(true), readOnly: true } })
     await flushPromises()
-    expect(w.findAll('.owners li').map((o) => o.text())).toEqual(['Azula · Inventory', 'MuleRw · StashMules'])
+    expect(w.findAll('.owners li').map((o) => o.text())).toEqual([
+      'Azula · Inventory',
+      'MuleRw · StashMulesArchived in “Mules”',
+    ])
     expect(w.find('.owner-link').exists()).toBe(false)
     await w.findAll('.owner')[1].trigger('click')
     expect(store.navigate).toBeNull()
@@ -104,7 +115,7 @@ describe('copies of a runeword', () => {
     const w = mount(RunewordPanel, { props: { item: item(true, 'Esprit') } })
     expect(w.text()).toBe('Chargement…')
     await flushPromises()
-    expect(w.get('.title > .faint').text()).toBe('Bouclier · 1 exemplaire')
+    expect(count(w)).toEqual(['Bouclier · 1', 'Bouclier · 1 exemplaire'])
     expect(w.get('.title + .faint').text()).toBe('Seul exemplaire possédé.')
   })
 
@@ -125,7 +136,7 @@ describe('copies of a runeword', () => {
     await flushPromises()
     expect(runeword).toHaveBeenCalledTimes(2)
     expect(w.findAll('.owners li')).toHaveLength(1)
-    expect(w.get('.title > .faint').text()).toBe('Shield · 1 copy')
+    expect(count(w)).toEqual(['Shield · 1', 'Shield · 1 copy'])
   })
 
   it('writes 0 copy in the singular in French', async () => {
@@ -133,7 +144,7 @@ describe('copies of a runeword', () => {
     vi.spyOn(api, 'runeword').mockResolvedValue(info([], 'Esprit', 'Bouclier'))
     const w = mount(RunewordPanel, { props: { item: item(true, 'Esprit'), readOnly: true } })
     await flushPromises()
-    expect(w.get('.title > .faint').text()).toBe('Bouclier · 0 exemplaire')
+    expect(count(w)).toEqual(['Bouclier · 0', 'Bouclier · 0 exemplaire'])
   })
 
   it('ignores the answer for a runeword no longer shown, its name or its family changed', async () => {
@@ -159,7 +170,7 @@ describe('copies of a runeword', () => {
     expect(w.find('.title').exists()).toBe(false)
     third.resolve(info([owner('i9', 'Kara')], 'Insight', 'Weapon'))
     await flushPromises()
-    expect(w.get('.name').text()).toBe('Insight')
+    expect(w.findAll('.owners li').map((r) => r.text())).toEqual(['Kara · Inventory'])
   })
 
   it('empties when the item shown no longer has a runeword', async () => {

@@ -50,30 +50,51 @@ describe('character card', () => {
   ] as const)('agrees with the number of items in %s for %i', (language, n, said) => {
     store.status = { ...store.status!, language }
     const w = mount(CharacterCard, { props: { character: character({ itemCount: n }) } })
-    expect(w.findAll('.tags .badge').map((b) => text(b.text())).at(-1)).toBe(said)
+    expect(w.get('.items').text()).toBe(said)
+    // plain text, not a badge
+    expect(w.find('.badge').exists()).toBe(false)
   })
 
-  it('shows the portrait, the name in the colour of the class, the class, the level, the badges and the date', () => {
+  it('shows the portrait, the name in the colour of the class, the class, the badges, the items and the date', () => {
     const w = mount(CharacterCard, {
       props: {
         character: character({ hardcore: true, dead: true, ladder: true, gameVersion: 3, lastModified: 1 }),
       },
     })
     const img = w.get('img.avatar')
-    expect(img.attributes('alt')).toBe('Amazon')
+    // the class is written next to it: a screen reader reads it once
+    expect(img.attributes('alt')).toBe('')
     expect(img.attributes('title')).toBe('Amazon')
     expect(img.attributes('src')).toContain('amazon')
-    expect(img.attributes('style')).toContain('border-color: #d9b04e')
+    // the bar on the left edge
+    expect(w.get('.portrait').attributes('style')).toContain('border-color: #d9b04e')
     expect(w.get('.name').text()).toBe('Azula')
     expect(w.get('.name').attributes('style')).toContain('color: #d9b04e')
-    expect(text(w.get('.muted').text())).toBe('Amazon · lvl 90')
+    expect(w.get('.class').text()).toBe('Amazon')
     // hardcore: the red banner of the top right corner replaces the badge; the death keeps its own
-    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['Dead', 'Ladder', 'RotW', '3 items'])
+    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['Dead', 'Ladder'])
     expect(w.get('article.card').classes()).toContain('hardcore')
     expect(w.findComponent(HardcoreBanner).exists()).toBe(true)
-    expect(w.get('.badge[title="Reign of the Warlock"]').text()).toBe('RotW')
+    expect(w.get('.items').text()).toBe('3 items')
     expect(w.get('.date').text()).not.toBe('')
     expect(w.find('.homonym').exists()).toBe(false)
+  })
+
+  it.each([
+    ['en', 'lvl 90'],
+    ['fr', 'niv. 90'],
+  ] as const)('writes the level with its number in large, read after the name and the class (%s)', (language, level) => {
+    store.status = { ...store.status!, language }
+    const w = mount(CharacterCard, { props: { character: character() } })
+    expect(w.get('.level').text()).toBe(level)
+    expect(w.get('.level .number').text()).toBe('90')
+    expect(text(w.text())).toMatch(new RegExp(`^Azula ?Amazon ?${level}`))
+  })
+
+  it('gives an unknown class the gold of its name for its bar', () => {
+    const w = mount(CharacterCard, { props: { character: character({ classId: 9, className: '?' }) } })
+    expect(w.get('.portrait').attributes('style')).toContain('border-color: var(--gold)')
+    expect(w.get('.name').attributes('style')).toContain('color: var(--gold)')
   })
 
   it('has no hardcore banner for a softcore character', () => {
@@ -83,12 +104,21 @@ describe('character card', () => {
     expect(w.find('.badge.dead').exists()).toBe(false)
   })
 
-  it('marks a character present in other folders, between the partial badge and the number of items', () => {
+  it('marks a character present in other folders, after the partial badge', () => {
     const w = mount(CharacterCard, {
       props: { character: character({ error: 'boom', homonymFolders: ['', 'Mules'] }) },
     })
-    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['⚠ partial read', '⧉ 3 copies', '3 items'])
+    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['⚠ partial read', '⧉ 3 copies'])
     expect(w.get('.homonym').attributes('title')).toBe('Also in: Active characters, Mules')
+  })
+
+  it.each([
+    ['Azula', []],
+    ['Mule-OneHand', ['long']],
+    ['MuleSocketVIII', ['longest']],
+  ])('writes a long name smaller: %s', (name, steps) => {
+    const w = mount(CharacterCard, { props: { character: character({ name }) } })
+    expect(w.get('.name').classes().filter((c) => c.startsWith('long'))).toEqual(steps)
   })
 
   it('without an image of the class, shows the first two letters of the class name sent by the backend', () => {
@@ -113,7 +143,7 @@ describe('character card', () => {
       props: { character: character({ name: 'MuleA' }) },
       slots: { default: '<span class="badge space">2 free spots</span>' },
     })
-    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['Mule', '2 free spots', '3 items'])
+    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['Mule', '2 free spots'])
   })
 
   it('reflects the selection', () => {

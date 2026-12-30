@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 47,
+      "total": 50,
       "entryTotal": 27,
       "page": 0,
       "size": 100,
@@ -20,6 +20,172 @@
           "key": "unique:120",
           "catalogueKey": "unique:120",
           "items": [
+            {
+              "id": "272c64b5",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+71 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "29% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 29
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 71,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 29,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 6,
+              "contentHash": "6e3502ffbce4a686",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "0c4c3ead",
+              "item": {
+                "name": "Anneau de Nagel",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+55 au score d’attaque",
+                  "Dégâts magiques réduits de 3",
+                  "L’adversaire subit des dégâts de 3",
+                  "28% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 28
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 55,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 28,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 1,
+              "y": 6,
+              "contentHash": "a4561d3997e70724",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "a234c43e",
               "item": {
@@ -92,6 +258,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -174,6 +341,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -256,6 +424,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -337,6 +506,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -429,6 +599,7 @@
               "ownerId": "/Ilda",
               "ownerName": "Ilda",
               "ownerClass": "Sorcière",
+              "ownerClassId": 1,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -511,6 +682,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -527,6 +699,91 @@
           "key": "unique:275",
           "catalogueKey": "unique:275",
           "items": [
+            {
+              "id": "deca34c4",
+              "item": {
+                "name": "Corbeau gelé",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+185 au score d’attaque",
+                  "Ajoute 15 à 45 pts de dégâts de Froid",
+                  "+15 à la Dextérité",
+                  "+40 au Mana",
+                  "Absorption du Froid : +20%",
+                  "Ne peut pas être gelé"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 15,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 185,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "9d9804c57b3de83e",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "3cb77848",
               "item": {
@@ -601,6 +858,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -685,6 +943,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -769,6 +1028,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -853,6 +1113,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -937,6 +1198,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -1021,6 +1283,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1105,6 +1368,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1189,6 +1453,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1273,6 +1538,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "equipped",
@@ -1360,6 +1626,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1441,6 +1708,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1522,6 +1790,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1612,6 +1881,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -1696,6 +1966,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -1780,6 +2051,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -1883,6 +2155,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -1980,6 +2253,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2079,6 +2353,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2166,6 +2441,7 @@
               "ownerId": "/Ilda",
               "ownerName": "Ilda",
               "ownerClass": "Sorcière",
+              "ownerClassId": 1,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2253,6 +2529,7 @@
               "ownerId": "/Ilda",
               "ownerName": "Ilda",
               "ownerClass": "Sorcière",
+              "ownerClassId": 1,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -2340,6 +2617,7 @@
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2427,6 +2705,7 @@
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -2508,6 +2787,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2589,6 +2869,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "stash",
@@ -2666,6 +2947,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -2748,6 +3030,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2837,6 +3120,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2920,6 +3204,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -3017,6 +3302,7 @@
               "ownerId": "/Baltazar",
               "ownerName": "Baltazar",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -3104,6 +3390,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Démoniste",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -3185,6 +3472,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -3266,6 +3554,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "equipped",
@@ -3353,6 +3642,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbare",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3434,6 +3724,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -3509,6 +3800,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3584,6 +3876,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "stash",
@@ -3670,6 +3963,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -3766,6 +4060,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Coffre partagé SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -3842,6 +4137,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3934,6 +4230,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazone",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -4015,6 +4312,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Démoniste",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -4047,27 +4345,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Armures de corps",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -4077,34 +4375,34 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 28
+          "count": 31
         },
         {
           "key": "rare",
@@ -4137,6 +4435,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 4
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 3
         },
         {
           "key": "/Ilda",
@@ -4173,7 +4476,7 @@
         {
           "key": "rin",
           "label": "Anneau",
-          "count": 47
+          "count": 50
         }
       ]
     }

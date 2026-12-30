@@ -8,17 +8,19 @@ use d2r_save::character::Character;
 use d2r_save::item::{Item, Mode};
 
 use super::Source;
+use super::shares::Steps;
 use crate::codec_tables::{Category, CodecTables, ItemBase, ethereal_value};
 use crate::describe::stats::mean_length;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
-    DetailedTotals, ItemSource, StatTotals, WeaponSet, character_counted_items,
-    character_detailed_totals, mercenary_counted, mercenary_items_detailed_totals, mercenary_level,
+    DetailedTotals, ItemSource, SourceTotals, StatTotals, WeaponSet, character_counted_items,
+    character_detailed_totals, character_sheet_totals, mercenary_counted,
+    mercenary_items_detailed_totals, mercenary_level, mercenary_sheet_totals,
 };
 
-/// The kind of a damage.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The kind of a damage, in the order of the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DamageKind {
     /// Physical damage.
     Physical,
@@ -30,6 +32,8 @@ pub enum DamageKind {
     Lightning,
     /// Poison damage, in total over its length.
     Poison,
+    /// Magic damage, of a skill only ([`selected_skill`](super::selected_skill)).
+    Magic,
 }
 
 /// A part of a damage: what `source` gives to its minimum and its maximum.
@@ -52,10 +56,76 @@ pub struct Damage {
     pub min: i64,
     /// The maximum.
     pub max: i64,
-    /// The length of a poison damage, in seconds; `None` for the other kinds.
-    pub seconds: Option<i64>,
+    /// The length of a poison damage, in frames; `None` for the other kinds.
+    pub frames: Option<i64>,
     /// The parts, adding up to the minimum and to the maximum; none at 0 on both.
     pub detail: Vec<DamagePart>,
+}
+
+impl Damage {
+    /// The length of a poison damage, in whole seconds; `None` for the other kinds.
+    pub fn seconds(&self) -> Option<i64> {
+        self.frames
+            .map(|frames| frames.div_euclid(FRAMES_PER_SECOND))
+    }
+
+    /// The length of a poison damage of less than a second, in tenths of a second; `None` for a
+    /// longer one, whose length is read in whole seconds ([`Damage::seconds`]).
+    pub fn tenths(&self) -> Option<i64> {
+        let frames = self.frames.filter(|&frames| frames < FRAMES_PER_SECOND);
+        frames.map(|frames| frames * 10 / FRAMES_PER_SECOND)
+    }
+}
+
+/// A damage in steps: its lines keep their exact values until they are shown.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct DamageSteps {
+    pub(super) kind: DamageKind,
+    /// The length of a poison damage ([`Damage::frames`]).
+    pub(super) frames: Option<i64>,
+    /// The lines, of the minimum then of the maximum.
+    pub(super) steps: Steps<2>,
+}
+
+impl DamageSteps {
+    /// The damage of `kind` whose parts are `lines`, of exact minimum and maximum over `unit`.
+    pub(super) fn of(kind: DamageKind, lines: Vec<(Source, i64, i64)>, unit: i64) -> DamageSteps {
+        let lines = lines.into_iter();
+        let lines = lines.map(|(source, min, max)| (source, [min, max]));
+        DamageSteps {
+            kind,
+            frames: None,
+            steps: Steps::of(lines.collect(), unit),
+        }
+    }
+
+    /// Whether its minimum and its maximum are 0.
+    pub(super) fn is_empty(&self) -> bool {
+        self.steps.bounds() == [0, 0]
+    }
+}
+
+impl From<DamageSteps> for Damage {
+    /// The damage in whole points, the parts at 0 on both bounds left out.
+    fn from(damage: DamageSteps) -> Damage {
+        let [min, max] = damage.steps.bounds();
+        let lines = damage.steps.shared().into_iter();
+        Damage {
+            kind: damage.kind,
+            min,
+            max,
+            frames: damage.frames,
+            detail: lines
+                .filter(|(_, bounds)| *bounds != [0, 0])
+                .map(|(source, [min, max])| DamagePart { source, min, max })
+                .collect(),
+        }
+    }
+}
+
+/// The damages `damages` in whole points.
+pub(super) fn in_whole_points(damages: Vec<DamageSteps>) -> Vec<Damage> {
+    damages.into_iter().map(Damage::from).collect()
 }
 
 /// The damages of the mercenary of `character`; `None` with a weapon it can use in each hand,
@@ -79,13 +149,13 @@ pub(super) fn mercenary_damage_with(
         [right, left] => right.or(left),
     };
     let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
-    Some(mercenary_weapon_damage(
+    Some(in_whole_points(mercenary_weapon_damage(
         kind,
         mercenary,
         weapon.as_ref(),
         &detailed,
         auras,
-    ))
+    )))
 }
 
 /// The damages of a mercenary of type and level `mercenary` with `weapon`, its only weapon or
@@ -93,17 +163,29 @@ pub(super) fn mercenary_damage_with(
 /// `detailed` and what the auras switched on give `auras`.
 pub(super) fn mercenary_weapon_damage(
     kind: GameKind,
-    (mercenary_type, level): (u16, u8),
+    mercenary: (u16, u8),
     weapon: Option<&Weapon>,
     detailed: &DetailedTotals,
     auras: &[(Source, StatTotals)],
-) -> Vec<Damage> {
+) -> Vec<DamageSteps> {
+    let wearer = mercenary_wearer(kind, mercenary, weapon, auras);
+    damages(CodecTables::game(kind), &wearer, detailed)
+}
+
+/// The mercenary of type and level `mercenary` that hits with `weapon`, `None` for bare hands, with
+/// what the auras switched on give `auras`.
+pub(super) fn mercenary_wearer<'a>(
+    kind: GameKind,
+    (mercenary_type, level): (u16, u8),
+    weapon: Option<&Weapon>,
+    auras: &'a [(Source, StatTotals)],
+) -> Wearer<'a> {
     let attributes = Mercenaries::game(kind)
         .attributes(mercenary_type, level)
         .expect("a type with a level has attributes");
     let (hands_min, hands_max) = weapon.map_or(BARE_HANDS_DAMAGE, |_| (0, 0));
     let (min, max) = attributes.damage;
-    let wearer = Wearer {
+    Wearer {
         level,
         strength: attributes.strength,
         dexterity: attributes.dexterity,
@@ -114,8 +196,8 @@ pub(super) fn mercenary_weapon_damage(
         weapon: weapon.map(|weapon| (weapon.index, weapon.damage(true))),
         skills: auras,
         skill_damage: false,
-    };
-    damages(CodecTables::game(kind), &wearer, detailed)
+        flat_damage: true,
+    }
 }
 
 /// The damages of `character` with the weapon set `weapon_set`, without its skills; `None`
@@ -131,13 +213,13 @@ pub fn character_damage(
         [right, left] => right.or(left),
     };
     let detailed = character_detailed_totals(kind, character, weapon_set);
-    Some(weapon_damage(
+    Some(in_whole_points(weapon_damage(
         kind,
         character,
         weapon.as_ref(),
         &detailed,
         &[],
-    ))
+    )))
 }
 
 /// The damages of `character` with `weapon`, its only weapon or one of the two it holds, `None`
@@ -149,11 +231,95 @@ pub(super) fn weapon_damage(
     weapon: Option<&Weapon>,
     detailed: &DetailedTotals,
     skills: &[(Source, StatTotals)],
-) -> Vec<Damage> {
+) -> Vec<DamageSteps> {
+    let wearer = character_wearer(character, weapon, skills);
+    damages(CodecTables::game(kind), &wearer, detailed)
+}
+
+/// The physical damage of `character` that hits with its shield `shield`, the bonuses that count for
+/// it being `detailed` and what its skills and the auras switched on give `skills`.
+///
+/// The flat damage of the items does not count. Verified in the game on Qarom: a charm of 2 of
+/// maximum damage changes nothing to the 3–15 of his Smite. Whether their normal damage counts is to
+/// check in the game.
+pub(super) fn shield_damage(
+    kind: GameKind,
+    character: &Character,
+    shield: &Weapon,
+    detailed: &DetailedTotals,
+    skills: &[(Source, StatTotals)],
+) -> DamageSteps {
+    let wearer = Wearer {
+        flat_damage: false,
+        ..character_wearer(character, Some(shield), skills)
+    };
+    physical(CodecTables::game(kind), &wearer, detailed)
+}
+
+/// The damages of a kick of `character` with `boots`, `None` without boots that count, the bonuses
+/// that count for it being `detailed` and what its skills and the auras switched on give `skills`.
+///
+/// The attributes give a base damage ([`kick_base`]). The percents of the skills and of the items
+/// raise it, that of the strength does not. It is rounded down apart from the damage of the boots,
+/// that is calculated like that of a weapon. Verified in the game on Anjali: 40–53 with 117 % and
+/// 4–10 with 215 % count for 86–115 and 12–31.
+///
+/// Without boots, the flat damage of the items counts without the percent of the strength, which
+/// `armor.txt` gives with the boots: to check in the game.
+pub(super) fn kick_damage(
+    kind: GameKind,
+    character: &Character,
+    boots: Option<&Weapon>,
+    detailed: &DetailedTotals,
+    skills: &[(Source, StatTotals)],
+) -> Vec<DamageSteps> {
+    let tables = CodecTables::game(kind);
+    let wearer = Wearer {
+        damage: (0, 0),
+        attribute_bonuses: boots.map_or((0, 0), Weapon::attribute_bonuses),
+        ..character_wearer(character, boots, skills)
+    };
+    let of_the_boots = physical(tables, &wearer, detailed);
+    let kick = DamageSteps {
+        steps: of_the_boots.steps.and(kick_base(tables, &wearer, detailed)),
+        ..of_the_boots
+    };
+    with_elements(tables, &wearer, detailed, kick)
+}
+
+/// The damage that the attributes of `wearer` give to a kick, raised by the percents of its items
+/// and of its skills, the stats read in `tables`: the strength and the dexterity less 20, divided
+/// by 4 for the minimum and by 3 for the maximum. No table of the game gives it: deduced from
+/// captures of the game.
+fn kick_base(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Steps<2> {
+    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+    let with_items = |base: u32, name: &str| i64::from(base) + detailed.total.get(id(name));
+    let attributes =
+        with_items(wearer.strength, "strength") + with_items(wearer.dexterity, "dexterity");
+    let points = (attributes - 20).max(0);
+    let (min, max) = (points / 4, points / 3);
+    let percent = percent_of_the_items(tables, wearer, detailed);
+    let of_the_items = (Source::Percent, [min * percent.0, max * percent.1]);
+    let skill_percent = id(SKILL_PERCENT);
+    let of_the_skills = wearer.skills.iter().map(|(source, totals)| {
+        let percent = totals.get(skill_percent);
+        (source.clone(), [min * percent, max * percent])
+    });
+    // the lines in hundredths of a point
+    let lines = [(Source::Base, [100 * min, 100 * max]), of_the_items];
+    Steps::of(lines.into_iter().chain(of_the_skills).collect(), 100)
+}
+
+/// `character` that hits with `weapon`, `None` for bare hands, with what its skills give `skills`.
+pub(super) fn character_wearer<'a>(
+    character: &Character,
+    weapon: Option<&Weapon>,
+    skills: &'a [(Source, StatTotals)],
+) -> Wearer<'a> {
     let is_barbarian = character.class_id == BARBARIAN;
     // a barbarian holds a `1or2handed` sword in both hands when the other one is empty
     let base_damage = |weapon: &Weapon| weapon.damage(is_barbarian && !weapon.alone);
-    let wearer = Wearer {
+    Wearer {
         level: character.level,
         strength: character.strength,
         dexterity: character.dexterity,
@@ -162,8 +328,8 @@ pub(super) fn weapon_damage(
         weapon: weapon.map(|weapon| (weapon.index, base_damage(weapon))),
         skills,
         skill_damage: true,
-    };
-    damages(CodecTables::game(kind), &wearer, detailed)
+        flat_damage: true,
+    }
 }
 
 /// The class of the barbarian (`Character.class_id`).
@@ -180,7 +346,7 @@ const BARE_HANDS_DAMAGE: (u32, u32) = (1, 2);
 const BARE_HANDS_BONUSES: (u32, u32) = (100, 0);
 
 /// What the damages of a wearer come from, besides the bonuses of its items.
-struct Wearer<'a> {
+pub(super) struct Wearer<'a> {
     level: u8,
     /// Strength without the items.
     strength: u32,
@@ -200,9 +366,17 @@ struct Wearer<'a> {
     /// 232–323 of fire and 23–333 of lightning count without the 10 % and 15 % of its armour. For
     /// the cold and the poison, deduced from them.
     skill_damage: bool,
+    /// Whether the flat physical damage of its items counts: not when it hits with a shield.
+    flat_damage: bool,
 }
 
 impl Wearer<'_> {
+    /// Its weapon, when `source` is this weapon.
+    fn weapon_of(&self, source: &SourceTotals) -> Option<(usize, (i64, i64))> {
+        self.weapon
+            .filter(|&(index, _)| source.source == ItemSource::Item { index })
+    }
+
     /// The percent that the items of bonuses `detailed` give to the damage of an element by the
     /// stat `id`.
     fn percent_of_items(&self, detailed: &DetailedTotals, id: i32) -> i64 {
@@ -217,13 +391,28 @@ impl Wearer<'_> {
 /// The damages of `wearer` with the bonuses `detailed` of its items, the stats read in
 /// `tables`: those that are not 0, in the order of the game. The magic damage of the items is left
 /// out: it only counts for a skill that deals magic damage (knowledge of the game, not measured).
-fn damages(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Vec<Damage> {
-    let mut damages = vec![physical(tables, wearer, detailed)];
+pub(super) fn damages(
+    tables: &CodecTables,
+    wearer: &Wearer,
+    detailed: &DetailedTotals,
+) -> Vec<DamageSteps> {
+    with_elements(tables, wearer, detailed, physical(tables, wearer, detailed))
+}
+
+/// The physical damage `physical` of `wearer`, then the elemental damages that the bonuses
+/// `detailed` of its items and its skills give, as [`damages`] gives them.
+fn with_elements(
+    tables: &CodecTables,
+    wearer: &Wearer,
+    detailed: &DetailedTotals,
+    physical: DamageSteps,
+) -> Vec<DamageSteps> {
+    let mut damages = vec![physical];
     let [fire, cold, lightning] = ELEMENTS.map(|(kind, min, max, percent)| {
         elemental(tables, wearer, detailed, kind, (min, max, percent))
     });
     damages.extend([fire, cold, lightning, poison(tables, wearer, detailed)]);
-    damages.retain(|damage| damage.min != 0 || damage.max != 0);
+    damages.retain(|damage| !damage.is_empty());
     damages
 }
 
@@ -257,61 +446,49 @@ const ELEMENTS: [(DamageKind, &str, &str, &str); 3] = [
 /// The damage of `kind` the sources of `detailed` then the skills of `wearer` give by their
 /// stats `(min, max, percent)`, read in `tables`. The sum of the sources is raised once by the sum
 /// of their percents and of those of the skills (the elemental masteries), each bound rounded down
-/// once. The damage that a skill gives (an aura) is then added: no percent raises it.
+/// once. The damage that a skill gives, an aura or Enchant, is raised with that of the items,
+/// although the percents already count in it.
 ///
 /// Verified in the game on a character with two weapons: 15–45 of cold and 2–18 of lightning, with
 /// 20 % and 29 % that the two weapons give together, count for 18–54 and 2–23 with each one. Verified
 /// for the masteries on Ilda: 1–6 of fire and 5–67 of lightning, with 100 % and 386 %, count for
 /// 2–12 and 24–325. Verified for the fire of the items on Eikrud: 22–68 with 8 % count for 23–73.
-/// The two kinds of percent together are to check.
+/// Verified for the two kinds of percent and an aura together on a Sorceress who throws: 1–75 of
+/// lightning, 6 % of the items, 422 % of the mastery and Holy Shock 30 count for 10–46896. Her
+/// 140–270 of fire and the 54–79 of Enchant, with 72 % of the mastery, count for 333 at least.
 fn elemental(
     tables: &CodecTables,
     wearer: &Wearer,
     detailed: &DetailedTotals,
     kind: DamageKind,
     (min, max, percent): (&str, &str, &str),
-) -> Damage {
+) -> DamageSteps {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id(min), id(max));
     let line = |source, totals: &StatTotals| (source, totals.get(min_id), totals.get(max_id));
     let items = detailed.sources.iter();
-    let mut lines: Vec<(Source, i64, i64)> = items
+    let items: Vec<(Source, i64, i64)> = items
         .map(|source| line(Source::from(source.source.clone()), &source.totals))
         .collect();
-    let (sum_min, sum_max) = sums(&lines);
+    let of_the_skills = wearer.skills.iter();
+    let of_the_skills = of_the_skills.map(|(source, totals)| line(source.clone(), totals));
+    let raised: Vec<(Source, i64, i64)> = items.iter().cloned().chain(of_the_skills).collect();
+    let (sum_min, sum_max) = sums(&raised);
     let percent_id = id(percent);
-    let share = |percent: i64| {
-        (
-            (sum_min * percent).div_euclid(100),
-            (sum_max * percent).div_euclid(100),
-        )
-    };
-    let mut total_percent = wearer.percent_of_items(detailed, percent_id);
-    let (percent_min, percent_max) = share(total_percent);
-    lines.push((Source::Percent, percent_min, percent_max));
-    // what the skills give of their own, that no percent raises
-    let mut own = (0, 0);
+    // the lines in hundredths of a point
+    let mut lines = times(items, 100);
+    let percent = wearer.percent_of_items(detailed, percent_id);
+    lines.push((Source::Percent, sum_min * percent, sum_max * percent));
     for (source, totals) in wearer.skills {
         let (source, own_min, own_max) = line(source.clone(), totals);
         let percent = totals.get(percent_id);
-        let (share_min, share_max) = share(percent);
-        lines.push((source, own_min + share_min, own_max + share_max));
-        own = (own.0 + own_min, own.1 + own_max);
-        total_percent += percent;
+        lines.push((
+            source,
+            100 * own_min + sum_min * percent,
+            100 * own_max + sum_max * percent,
+        ));
     }
-    let (min, max) = (
-        enhance(sum_min, total_percent) + own.0,
-        enhance(sum_max, total_percent) + own.1,
-    );
-    let (lines_min, lines_max) = sums(&lines);
-    lines.push((Source::Rounding, min - lines_min, max - lines_max));
-    Damage {
-        kind,
-        min,
-        max,
-        seconds: None,
-        detail: parts(lines),
-    }
+    DamageSteps::of(kind, lines, 100)
 }
 
 /// The weapons that `character` can use in its right hand then in its left hand with
@@ -323,6 +500,38 @@ pub(super) fn character_weapons(
 ) -> Option<[Weapon; 2]> {
     let [right, left] = held_weapons(kind, character, weapon_set);
     right.zip(left).map(|(right, left)| [right, left])
+}
+
+/// The bonuses of the items active on `character` with `weapon_set` that count for the values that
+/// its sheet gives once, whatever the weapon: with a weapon that it can use in each hand, the stats
+/// of the left one that act on the hits (`damagerelated`) are left out, but its chances to cast and
+/// its reanimations.
+///
+/// Verified in the game on Anjali, whose two claws give the attack speed and the life stolen of one,
+/// and on Picsou, whose sword only steals life and mana from the right hand. The game does not show
+/// the chances to cast nor the reanimations: that both weapons give them is a choice.
+pub(super) fn sheet_totals(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> DetailedTotals {
+    match character_weapons(kind, character, weapon_set) {
+        Some([_, left]) => character_sheet_totals(kind, character, weapon_set, left.index),
+        None => character_detailed_totals(kind, character, weapon_set),
+    }
+}
+
+/// The same for the items that the mercenary of `character`, of type and level `mercenary`, wears.
+/// Deduced from the character: to check on a mercenary with two swords.
+pub(super) fn sheet_totals_of_the_mercenary(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+) -> DetailedTotals {
+    match mercenary_weapons(kind, character, mercenary) {
+        Some([_, left]) => mercenary_sheet_totals(kind, character, mercenary, left.index),
+        None => mercenary_items_detailed_totals(kind, character, mercenary),
+    }
 }
 
 /// The weapon that `character` can use in its right hand and the one in its left hand with
@@ -350,7 +559,7 @@ pub(super) fn mercenary_weapons(
 
 /// The weapon that the mercenary of `character`, of type and level `mercenary`, can use in its
 /// right hand and the one in its left hand.
-fn mercenary_held_weapons(
+pub(super) fn mercenary_held_weapons(
     kind: GameKind,
     character: &Character,
     mercenary: (u16, u8),
@@ -362,7 +571,7 @@ fn mercenary_held_weapons(
 }
 
 /// A weapon in a hand of a wearer: its index in the items of the wearer, its base and what the
-/// other hand holds.
+/// other hand holds. Also a shield or boots that hit in the place of a weapon.
 pub(super) struct Weapon {
     pub(super) index: usize,
     pub(super) base: &'static ItemBase,
@@ -370,16 +579,32 @@ pub(super) struct Weapon {
     /// The other hand holds nothing: neither a weapon nor a shield, a grimoire or a quiver, even
     /// one the wearer cannot use.
     alone: bool,
+    /// The weapon is thrown, not used in the hand.
+    pub(super) thrown: bool,
 }
 
 impl Weapon {
-    /// The base damage of the weapon as its wearer holds it: in both hands for a weapon of
-    /// both hands (`2handed`) but a `1or2handed` sword its wearer holds in one hand
-    /// (`sword_in_one_hand`), otherwise in one hand; half more for an ethereal weapon, rounded
-    /// down.
+    /// The shield or the boots of base `base`, at `index` in the items of the wearer, that are not
+    /// ethereal, as what hits.
+    pub(super) fn shield_or_boots(index: usize, base: &'static ItemBase) -> Weapon {
+        Weapon {
+            index,
+            base,
+            ethereal: false,
+            alone: false,
+            thrown: false,
+        }
+    }
+
+    /// The base damage of the weapon as its wearer uses it: its damage when it is thrown for a
+    /// thrown weapon; in both hands for a weapon of both hands (`2handed`) but a `1or2handed`
+    /// sword its wearer holds in one hand (`sword_in_one_hand`); otherwise in one hand. Half more
+    /// for an ethereal weapon, rounded down.
     fn damage(&self, sword_in_one_hand: bool) -> (i64, i64) {
         let in_one_hand = sword_in_one_hand && self.base.one_or_two_handed;
-        let (min, max) = if self.base.two_handed && !in_one_hand {
+        let (min, max) = if self.thrown {
+            self.base.throw_damage.unwrap_or_default()
+        } else if self.base.two_handed && !in_one_hand {
             self.base.two_hand_damage
         } else {
             self.base.one_hand_damage
@@ -428,61 +653,39 @@ fn in_hands(
                         base,
                         ethereal: item.flags.is_ethereal(),
                         alone,
+                        thrown: false,
                     })
             })
     })
 }
 
+/// What raises the sum of the flat physical damages.
+struct Raise {
+    source: Source,
+    /// The percent of this sum that it adds, for the minimum and for the maximum.
+    percent: (i64, i64),
+    /// The flat damage that a skill gives with its percent: it is in the sum, raised like that of
+    /// the items. In the tables, no passive skill and no aura gives one: only a selected skill does.
+    flat: (i64, i64),
+}
+
 /// The physical damage of `wearer` with the bonuses `detailed` of its items, the stats read
-/// in `tables`: its own damage, then each source with its flat damage (its maximum damage per
-/// level resolved; the weapon with its base damage raised by its own enhanced damage), all
+/// in `tables`: its own damage, then each source with its flat damage when it counts (its maximum
+/// damage per level resolved; the weapon with its base damage raised by its own enhanced damage), all
 /// raised by the strength and dexterity bonuses, by the enhanced damage of the sources other
-/// than the weapon that add no damage of their own and by its skills, rounded down once. The
+/// than the weapon that add no damage of their own and by its skills, rounded down once. The flat
+/// damage of a selected skill is in the sum too, in the line of its percent (to check). The
 /// normal damage of the sources (`item_normaldamage`) is then added: seen in the game on a
 /// character with two weapons, to check with one weapon and for a mercenary.
-fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
+fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> DamageSteps {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("mindamage"), id("maxdamage"));
-    let (enhanced_min, enhanced_max) = (id("item_mindamage_percent"), id("item_maxdamage_percent"));
-    // `op` 4: the value × the level / 2^`op param`, added to the maximum damage
-    let per_level = tables
-        .stat(id("item_maxdamage_perlevel"))
-        .expect("a stat of the game");
-    let mut lines = vec![(
-        Source::Base,
-        i64::from(wearer.damage.0),
-        i64::from(wearer.damage.1),
-    )];
-    // the enhanced damage of the sources other than the weapon, on the minimum and the maximum
-    let mut percent = (0, 0);
+    let lines = raised_lines(tables, wearer, detailed);
     // the damage that no percent raises, by line
-    let normal_id = id("item_normaldamage");
-    let mut normal = vec![0];
-    for source in &detailed.sources {
-        let totals = &source.totals;
-        let (mut min, mut max) = (
-            totals.get(min_id),
-            totals.get(max_id)
-                + (totals.get(per_level.id) * i64::from(wearer.level))
-                    .div_euclid(1 << per_level.op_param),
-        );
-        let enhanced = (totals.get(enhanced_min), totals.get(enhanced_max));
-        match wearer
-            .weapon
-            .filter(|&(index, _)| source.source == ItemSource::Item { index })
-        {
-            Some((_, (base_min, base_max))) => {
-                min += enhance(base_min, enhanced.0);
-                max += enhance(base_max, enhanced.1);
-            }
-            None => {
-                percent.0 += enhanced_of_the_wearer(enhanced.0, min);
-                percent.1 += enhanced_of_the_wearer(enhanced.1, max);
-            }
-        }
-        lines.push((Source::from(source.source.clone()), min, max));
-        normal.push(totals.get(normal_id));
-    }
+    let normal_id = id(NORMAL_DAMAGE);
+    let of_the_items = detailed.sources.iter();
+    let of_the_items = of_the_items.map(|source| source.totals.get(normal_id));
+    let normal: Vec<i64> = std::iter::once(0).chain(of_the_items).collect();
     // the percent an attribute gives: its bonus × the attribute with the items / 100
     let percent_of = |bonus: u32, base: u32, name: &str| {
         let attribute = i64::from(base) + detailed.total.get(id(name));
@@ -491,49 +694,123 @@ fn physical(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) ->
     let (strength_bonus, dexterity_bonus) = wearer.attribute_bonuses;
     let strength = percent_of(strength_bonus, wearer.strength, "strength");
     let dexterity = percent_of(dexterity_bonus, wearer.dexterity, "dexterity");
-    let (sum_min, sum_max) = sums(&lines);
-    let share = |(min, max): (i64, i64)| {
-        (
-            (sum_min * min).div_euclid(100),
-            (sum_max * max).div_euclid(100),
-        )
-    };
+    let percent = percent_of_the_items(tables, wearer, detailed);
     let skill_percent = id(SKILL_PERCENT);
-    let skills = wearer.skills.iter();
-    let skills = skills.map(|(source, totals)| (source.clone(), totals.get(skill_percent)));
-    let percents: Vec<(Source, (i64, i64))> = [
-        (Source::Strength, (strength, strength)),
-        (Source::Dexterity, (dexterity, dexterity)),
-        (Source::Percent, percent),
+    let skills = wearer.skills.iter().map(|(source, totals)| {
+        let percent = totals.get(skill_percent);
+        Raise {
+            source: source.clone(),
+            percent: (percent, percent),
+            flat: (totals.get(min_id), totals.get(max_id)),
+        }
+    });
+    let without_flat = |source, percent| Raise {
+        source,
+        percent,
+        flat: (0, 0),
+    };
+    let raises: Vec<Raise> = [
+        without_flat(Source::Strength, (strength, strength)),
+        without_flat(Source::Dexterity, (dexterity, dexterity)),
+        without_flat(Source::Percent, percent),
     ]
     .into_iter()
-    .chain(skills.map(|(source, percent)| (source, (percent, percent))))
+    .chain(skills)
     .collect();
-    let (percent_min, percent_max) = percents.iter().fold((0, 0), |(min, max), (_, percent)| {
-        (min + percent.0, max + percent.1)
-    });
-    for (source, percent) in percents {
-        let (min, max) = share(percent);
-        lines.push((source, min, max));
+    let (mut sum_min, mut sum_max) = sums(&lines);
+    for Raise { flat, .. } in &raises {
+        (sum_min, sum_max) = (sum_min + flat.0, sum_max + flat.1);
     }
+    // the lines in hundredths of a point
+    let mut lines = times(lines, 100);
+    lines.extend(raises.into_iter().map(|raise| {
+        let min = 100 * raise.flat.0 + sum_min * raise.percent.0;
+        let max = 100 * raise.flat.1 + sum_max * raise.percent.1;
+        (raise.source, min, max)
+    }));
     for (line, normal) in lines.iter_mut().zip(&normal) {
-        line.1 += normal;
-        line.2 += normal;
+        line.1 += 100 * normal;
+        line.2 += 100 * normal;
     }
-    let normal: i64 = normal.iter().sum();
-    let (min, max) = (
-        enhance(sum_min, percent_min) + normal,
-        enhance(sum_max, percent_max) + normal,
-    );
-    let (lines_min, lines_max) = sums(&lines);
-    lines.push((Source::Rounding, min - lines_min, max - lines_max));
-    Damage {
-        kind: DamageKind::Physical,
-        min,
-        max,
-        seconds: None,
-        detail: parts(lines),
-    }
+    DamageSteps::of(DamageKind::Physical, lines, 100)
+}
+
+/// The statistic of the damage that no percent raises ("+400 Damage" of Grief).
+const NORMAL_DAMAGE: &str = "item_normaldamage";
+
+/// The normal damage of the bonuses `detailed`, that no percent raises, read in `tables`.
+pub(super) fn normal_damage(tables: &CodecTables, detailed: &DetailedTotals) -> i64 {
+    let id = tables.stat_id(NORMAL_DAMAGE).expect("a stat of the game");
+    detailed.total.get(id)
+}
+
+/// The physical damage of `wearer` that the percents raise, but the flat damage of its skills: its
+/// own damage, then the one of each source of `detailed`, read in `tables`.
+pub(super) fn raised_lines(
+    tables: &CodecTables,
+    wearer: &Wearer,
+    detailed: &DetailedTotals,
+) -> Vec<(Source, i64, i64)> {
+    let (own_min, own_max) = wearer.damage;
+    let own = (Source::Base, i64::from(own_min), i64::from(own_max));
+    let of_the_items = detailed.sources.iter().map(|source| {
+        let totals = &source.totals;
+        let (mut min, mut max) = if wearer.flat_damage {
+            flat_damage(tables, wearer, totals)
+        } else {
+            (0, 0)
+        };
+        if let Some((_, (base_min, base_max))) = wearer.weapon_of(source) {
+            let enhanced = enhanced_damage(tables, totals);
+            min += enhance(base_min, enhanced.0);
+            max += enhance(base_max, enhanced.1);
+        }
+        (Source::from(source.source.clone()), min, max)
+    });
+    std::iter::once(own).chain(of_the_items).collect()
+}
+
+/// The flat physical damage that `totals` give to `wearer`, its maximum damage per level resolved.
+fn flat_damage(tables: &CodecTables, wearer: &Wearer, totals: &StatTotals) -> (i64, i64) {
+    let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
+    // `op` 4: the value × the level / 2^`op param`, added to the maximum damage
+    let per_level = tables
+        .stat(id("item_maxdamage_perlevel"))
+        .expect("a stat of the game");
+    let of_the_level =
+        (totals.get(per_level.id) * i64::from(wearer.level)).div_euclid(1 << per_level.op_param);
+    (
+        totals.get(id("mindamage")),
+        totals.get(id("maxdamage")) + of_the_level,
+    )
+}
+
+/// The enhanced damage of `totals`, on the minimum and on the maximum.
+fn enhanced_damage(tables: &CodecTables, totals: &StatTotals) -> (i64, i64) {
+    let percent = |name: &str| totals.get(tables.stat_id(name).expect("a stat of the game"));
+    (
+        percent("item_mindamage_percent"),
+        percent("item_maxdamage_percent"),
+    )
+}
+
+/// The enhanced damage of the sources of `detailed` other than the weapon of `wearer`, on the
+/// minimum and on the maximum.
+fn percent_of_the_items(
+    tables: &CodecTables,
+    wearer: &Wearer,
+    detailed: &DetailedTotals,
+) -> (i64, i64) {
+    let sources = detailed.sources.iter();
+    let others = sources.filter(|source| wearer.weapon_of(source).is_none());
+    others.fold((0, 0), |(min, max), source| {
+        let flat = flat_damage(tables, wearer, &source.totals);
+        let enhanced = enhanced_damage(tables, &source.totals);
+        (
+            min + enhanced_of_the_wearer(enhanced.0, flat.0),
+            max + enhanced_of_the_wearer(enhanced.1, flat.1),
+        )
+    })
 }
 
 /// What the enhanced damage `percent` of a source other than the weapon gives to the wearer
@@ -555,7 +832,7 @@ fn enhance(value: i64, percent: i64) -> i64 {
 }
 
 /// The sums of the minimum and of the maximum parts of `lines`.
-fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
+pub(super) fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
     lines
         .iter()
         .fold((0, 0), |(min, max), (_, part_min, part_max)| {
@@ -563,12 +840,11 @@ fn sums(lines: &[(Source, i64, i64)]) -> (i64, i64) {
         })
 }
 
-/// The parts `lines`, those at 0 on both bounds left out.
-fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
+/// The parts `lines`, each bound multiplied by `factor`.
+pub(super) fn times(lines: Vec<(Source, i64, i64)>, factor: i64) -> Vec<(Source, i64, i64)> {
+    let lines = lines.into_iter();
     lines
-        .into_iter()
-        .filter(|&(_, min, max)| min != 0 || max != 0)
-        .map(|(source, min, max)| DamagePart { source, min, max })
+        .map(|(source, min, max)| (source, min * factor, max * factor))
         .collect()
 }
 
@@ -586,46 +862,48 @@ fn parts(lines: Vec<(Source, i64, i64)>) -> Vec<DamagePart> {
 /// 200 give 67. Verified with two poisons in the sockets of one weapon: 154 over 125 frames and 143
 /// over 179 give 176. Verified with a percent, with bare hands: 175 over 6 seconds and 25 % give
 /// 218.
-fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> Damage {
+///
+/// A skill (Venom) adds its own damage per frame to that of the items: the percents raise the sum,
+/// although they already count in it. This is the rule of the other elements, to check in the game
+/// for the poison. The skill gives its length to every poison in the place of the average: this
+/// rule comes from the name of its statistic, to check in the game.
+fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> DamageSteps {
     let id = |name: &str| tables.stat_id(name).expect("a stat of the game");
     let (min_id, max_id) = (id("poisonmindam"), id("poisonmaxdam"));
     let sources = || detailed.sources.iter();
     let lengths: Vec<i64> = sources()
         .flat_map(|source| source.poison_lengths.iter().copied())
         .collect();
-    let average = mean_length(&lengths);
-    // `percent` % of the damage per frame `rate` over the average length
-    let share =
-        |rate: i64, percent: i64| (rate * average.unwrap_or(0) * percent).div_euclid(256 * 100);
-    let total = |id: i32| -> i64 { sources().map(|source| source.totals.get(id)).sum() };
-    let (total_min, total_max) = (total(min_id), total(max_id));
-    let percent = wearer.percent_of_items(detailed, id("passive_pois_mastery"));
-    let (min, max) = (
-        share(total_min, 100 + percent),
-        share(total_max, 100 + percent),
-    );
-    let mut lines: Vec<(Source, i64, i64)> = sources()
+    let override_id = id("skill_poison_override_length");
+    let mut of_the_skills = wearer.skills.iter();
+    let of_a_skill = of_the_skills
+        .find_map(|(_, totals)| Some(totals.get(override_id)).filter(|&frames| frames != 0));
+    let average = of_a_skill.or_else(|| mean_length(&lengths));
+    let frames = average.unwrap_or(0);
+    let items: Vec<(Source, i64, i64)> = sources()
         .map(|source| {
             (
                 Source::from(source.source.clone()),
-                share(source.totals.get(min_id), 100),
-                share(source.totals.get(max_id), 100),
+                source.totals.get(min_id) * frames,
+                source.totals.get(max_id) * frames,
             )
         })
         .collect();
-    lines.push((
-        Source::Percent,
-        share(total_min, percent),
-        share(total_max, percent),
-    ));
-    let (lines_min, lines_max) = sums(&lines);
-    lines.push((Source::Rounding, min - lines_min, max - lines_max));
-    Damage {
-        kind: DamageKind::Poison,
-        min,
-        max,
-        seconds: average.map(|frames| frames.div_euclid(FRAMES_PER_SECOND)),
-        detail: parts(lines),
+    let of_the_skills = wearer.skills.iter().map(|(source, totals)| {
+        let bound = |id| totals.get(id) * frames;
+        (source.clone(), bound(min_id), bound(max_id))
+    });
+    let of_the_skills: Vec<(Source, i64, i64)> = of_the_skills.collect();
+    let raised: Vec<(Source, i64, i64)> = items.iter().chain(&of_the_skills).cloned().collect();
+    let (min, max) = sums(&raised);
+    let percent = wearer.percent_of_items(detailed, id("passive_pois_mastery"));
+    // the lines in hundredths of a 256th of a point
+    let mut lines = times(items, 100);
+    lines.push((Source::Percent, min * percent, max * percent));
+    lines.extend(times(of_the_skills, 100));
+    DamageSteps {
+        frames: average,
+        ..DamageSteps::of(DamageKind::Poison, lines, 256 * 100)
     }
 }
 
@@ -633,7 +911,7 @@ fn poison(tables: &CodecTables, wearer: &Wearer, detailed: &DetailedTotals) -> D
 const FRAMES_PER_SECOND: i64 = 25;
 
 /// The slots of the hands of the weapon set `weapon_set`; a mercenary only has the set I.
-fn hands(weapon_set: WeaponSet) -> [u8; 2] {
+pub(super) fn hands(weapon_set: WeaponSet) -> [u8; 2] {
     match weapon_set {
         WeaponSet::First => [4, 5],
         WeaponSet::Second => [11, 12],
@@ -787,7 +1065,7 @@ mod tests {
                 kind: DamageKind::Physical,
                 min: 208,
                 max: 232,
-                seconds: None,
+                frames: None,
                 detail: vec![part(Source::Base, 68, 76), part(Source::Strength, 140, 156),],
             }]
         );
@@ -910,8 +1188,8 @@ mod tests {
         // (67 + 0 + 1, 74 + 3 + 4) = (68, 81); strength 216: 162 %; dexterity 167: 125.25 %,
         // rounded down; 68 × 162 % = 110.16, 81 × 162 % = 131.22; 68 × 125 % = 85,
         // 81 × 125 % = 101.25; 68 × 49 % = 33.32, 81 × 49 % = 39.69; in total
-        // 68 × 436 % = 296.48 and 81 × 436 % = 353.16: the parts rounded down on their own
-        // miss 1 on the maximum
+        // 68 × 436 % = 296.48 and 81 × 436 % = 353.16: the point that the maximums miss goes to
+        // the 0.69 of the enhanced damage
         assert_eq!(
             physical(&hiring(vec![dagger, cap, ring])),
             (
@@ -923,8 +1201,7 @@ mod tests {
                     part(Source::Item { index: 2 }, 0, 3),
                     part(Source::Strength, 110, 131),
                     part(Source::Dexterity, 85, 101),
-                    part(Source::Percent, 33, 39),
-                    part(Source::Rounding, 0, 1),
+                    part(Source::Percent, 33, 40),
                 ]
             )
         );
@@ -1040,7 +1317,7 @@ mod tests {
             kind,
             min,
             max,
-            seconds: None,
+            frames: None,
             detail,
         }
     }
@@ -1205,7 +1482,7 @@ mod tests {
                 // 139.1, 612 × 100 / 256 = 239.1
                 min: 139,
                 max: 239,
-                seconds: Some(4),
+                frames: Some(100),
                 detail: vec![
                     part(Source::Item { index: 1 }, 39, 39),
                     part(Source::Item { index: 0 }, 100, 200),
@@ -1260,11 +1537,29 @@ mod tests {
                 of_the_weapon(DamageKind::Cold, 100, 200),
                 of_the_weapon(DamageKind::Lightning, 23, 333),
                 Damage {
-                    seconds: Some(4),
+                    frames: Some(100),
                     ..of_the_weapon(DamageKind::Poison, 100, 200)
                 },
             ]
         );
+    }
+
+    /// 25 frames in a second. The tenths are only there under a second.
+    #[tag(unit)]
+    #[test]
+    fn a_length_is_in_whole_seconds_then_in_tenths_under_a_second() {
+        let lengths = |frames| {
+            let poison = Damage {
+                frames,
+                ..elemental(DamageKind::Poison, 1, 2, Vec::new())
+            };
+            (poison.seconds(), poison.tenths())
+        };
+        assert_eq!(lengths(None), (None, None));
+        assert_eq!(lengths(Some(10)), (Some(0), Some(4)));
+        assert_eq!(lengths(Some(24)), (Some(0), Some(9)));
+        assert_eq!(lengths(Some(25)), (Some(1), None));
+        assert_eq!(lengths(Some(90)), (Some(3), None));
     }
 
     /// Checked in the game on Urdyl with bare hands: a charm of 175 poison damage over 6 seconds
@@ -1283,7 +1578,7 @@ mod tests {
                 kind: DamageKind::Poison,
                 min: 218,
                 max: 218,
-                seconds: Some(6),
+                frames: Some(150),
                 detail: vec![
                     part(Source::Item { index: 0 }, 175, 175),
                     part(Source::Percent, 43, 43),
@@ -1343,12 +1638,12 @@ mod tests {
                 // over 75 frames: 200 and 400 × 75 / 256 × 110 % = 64.45 and 128.9
                 min: 64,
                 max: 128,
-                seconds: Some(3),
+                frames: Some(75),
                 detail: vec![
                     part(Source::Item { index: 0 }, 29, 58),
                     part(Source::Item { index: 1 }, 29, 58),
-                    part(Source::Percent, 5, 11),
-                    part(Source::Rounding, 1, 1),
+                    // 5.9 and 11.7
+                    part(Source::Percent, 6, 12),
                 ],
             }]
         );
@@ -1423,7 +1718,7 @@ mod tests {
                     // (63 + 92) × 330 % = 511.5, (70 + 822) × 330 % = 2943.6
                     min: 511,
                     max: 2943,
-                    seconds: None,
+                    frames: None,
                     detail: vec![
                         part(Source::Base, 63, 70),
                         part(insight.clone(), 92, 822),
@@ -1435,7 +1730,7 @@ mod tests {
                     kind: DamageKind::Poison,
                     min: 75,
                     max: 75,
-                    seconds: Some(5),
+                    frames: Some(125),
                     detail: vec![part(insight, 75, 75)],
                 },
             ]
@@ -1481,7 +1776,10 @@ mod tests {
             .expect("no weapon in each hand");
         assert_eq!(damages.len(), 1, "a physical damage alone");
         let damage = damages.remove(0);
-        assert_eq!((damage.kind, damage.seconds), (DamageKind::Physical, None));
+        assert_eq!(
+            (damage.kind, damage.seconds()),
+            (DamageKind::Physical, None)
+        );
         (damage.min, damage.max, damage.detail)
     }
 
@@ -1872,7 +2170,7 @@ mod tests {
                         // 1 × 154 % = 1.54, (2 + 1) × 154 % = 4.62
                         min: 1,
                         max: 4,
-                        seconds: None,
+                        frames: None,
                         detail: vec![
                             part(Source::Base, 1, 2),
                             part(ring.clone(), 0, 1),
@@ -1909,7 +2207,7 @@ mod tests {
                     // 108 × 836 % = 902.88, 744 × 836 % = 6219.84
                     min: 902,
                     max: 6219,
-                    seconds: None,
+                    frames: None,
                     detail: vec![
                         // Harlequin Crest: "Adds 10-30 damage"
                         item(31, 10, 30),

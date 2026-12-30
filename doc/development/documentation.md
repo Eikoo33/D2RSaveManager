@@ -20,8 +20,9 @@ Each fact lives in the document of its level. The other levels link to it and do
 | Level | Documents | What it holds | What it never holds |
 |---|---|---|---|
 | business | [business-rules.md](../functional/business-rules.md) | the rule of the game or of the domain, true without the application, with its source: a game table and its columns, "save format", "D2R behaviour", "outside sources" | setting keys, API codes, trigger or result codes, DTO fields, crate or function names, repository paths, id formats, messages of the application |
+| business | [calculation-engine.md](../functional/calculation-engine.md) | the rules that compute the statistics, the damage, the skills and the auras of the character sheet: the layers of the engine, each calculation with its source, its examples and its degree of proof | the same as above. The rules on the items themselves are in business-rules.md |
 | functional | [functional-specification.md](../functional/functional-specification.md), [ui-design.md](../technical/ui-design.md) for the visual choices | what the application does: the `EF-` / `RG-` / `ENF-` requirements, screens, messages in both languages, refusals named by their meaning | API codes, DTO fields, setting keys (a setting is named by its label in the interface), storage file names, game table columns, crate or function names |
-| technical | `doc/technical/`, `doc/development/`, `doc/procedures/`, `doc/installation/` | code, API codes, DTO fields, setting keys, byte layouts, commands | a game rule or formula that the business rules hold: one line and a link instead |
+| technical | `doc/technical/`, `doc/development/`, `doc/procedures/`, `doc/installation/` | code, API codes, DTO fields, setting keys, byte layouts, commands | a game rule or formula that the business rules or the calculation engine hold: one line and a link instead |
 
 How the levels are tied together:
 

@@ -80,6 +80,8 @@ The markers of a `.d2s` named below:
 | `chronicle.rs` | `read_chronicle` | reads the body of a Chronicle tab instead of an item list (layout: [The Chronicle tab](../technical/architecture.md#the-chronicle-tab)) |
 | `item_position.rs` | `StoragePage` | the grids an item can be written to: `Inventory` page 0, `Cube` 3, `Stash` 4 |
 | `item_position.rs` | `Placement` | where an item is written: `Stored { page, x, y }` or `Equipped { slot }` |
+| `item_position.rs` | `Placement::in_file` | the slot of the file for a hand given by tab |
+| `weapon_set.rs` | `WeaponSet::exchange_hands` | exchanges the slots 4 / 11 and 5 / 12 between the file and [the tabs of the game](../functional/calculation-engine.md#the-two-tabs-of-weapons) |
 | `item_position.rs` | `position_fields` | values and widths of the position fields to write |
 | `item_position.rs` | `LAST_CELL` | the last column or row that fits in 4 bits: 15 |
 | `item_position.rs` | `SLOTS` | the slots that can be written: `1..=12` |
@@ -122,7 +124,7 @@ The 64-byte header of a `.d2i` tab:
 | `src/placement/occupancy.rs` | `character_occupancy` | the grid of a location of a character, and its taken cells |
 | `src/placement/occupancy.rs` | `stash_occupancy` | the same for `StashTab(n)`: the n-th normal tab |
 | `src/placement/occupancy.rs` | `has_cube` | whether the character has a Horadric Cube in its inventory or personal stash, so that its cube is a grid |
-| `src/placement/equipment.rs` | `Slot`, `Slot::ALL` | the 12 slots, 1 to 12 |
+| `src/placement/equipment.rs` | `Slot`, `Slot::ALL` | the 12 slots, 1 to 12. The hands are numbered by tab of the game: 4 and 5 for the tab I, 11 and 12 for the tab II |
 | `src/placement/equipment.rs` | `Slot::code` | the body location code of the slot (see below) |
 | `src/placement/equipment.rs` | `accepted_slot_numbers` | the slots that accept an item type, sent as `DescribedItem.equipSlots` |
 | `src/placement/equipment.rs` | `check_equip`, `first_free_slot` | whether a slot takes an item, and the first free slot that does; also the mercenary slots |
@@ -140,7 +142,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `head` | head |
 | `neck` | neck |
 | `tors` | torso |
-| `rarm` / `larm` | right / left hand, and the swap hands |
+| `rarm` / `larm` | right / left hand of the two weapon sets |
 | `rrin` / `lrin` | right / left ring |
 | `belt` | belt |
 | `feet` | feet |
@@ -200,7 +202,6 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `dollSlots.ts` | `SLOTS` | the character doll: 8 × 7 cells, slot numbers per weapon set |
 | `dollSlots.ts` | `MERC_SLOTS` | the mercenary doll: 6 × 5 |
 | `components/common/item-layout/CharacterLayout.vue` | `grid(...)` calls | the character layout: equipment doll, mercenary doll, grids `inventory` 10 × 4, `cube` 3 × 4, `stash` 10 × 10 |
-| `weaponSets.ts` | `hasSecondWeaponSet(items)` | whether slots 11 / 12 hold an item: the Transfer tab then shows the choice of the weapon set. Used by `CharacterLayout.vue` only (`hasSwap`). The sheet of a character does not use it |
 | `ownerLabel.ts` | `slotName(slot)` | the name of an equipment slot, from `SLOTS` |
 | `itemPlace.ts` | `itemPlace(record)`, `GRID` | the place written on a row of the Items tab of a sheet: the slot of a worn item, the column and the row of an item in a grid, nothing elsewhere. `GRID` lists the locations that are grids |
 | `components/common/item-list/SheetItems.vue` | `ORDER` | the groups of the item list of a character: `equipped`, `mercenary`, `inventory`, `belt`, `cube`, `stash`, `corpse`, `golem`, `cursor`, `other` |
@@ -582,12 +583,14 @@ First ask the user:
 2. **`d2r-save`** (`backend/crates/d2r-save/src/item_position.rs`): widen `SLOTS` (`1..=12`). Test first, in its `tests` module:
    - add the new slot to `PLACEMENTS`, the list of positions each test item is moved to. The test checks that bits 35 to 52 are written and that nothing else changed;
    - add it to the out-of-range test.
+
+   A slot that belongs to a weapon set also goes into `WeaponSet::exchange_hands` (`weapon_set.rs`), if the game exchanges it in the save with the weapons.
 3. **`d2r-core`**:
    1. `placement/equipment.rs`:
-      - a `Slot` variant, numbered as in the saves;
+      - a `Slot` variant, numbered as `read_d2s` gives it;
       - `Slot::ALL`: its length changes (`[Slot; 13]`);
       - `Slot::code`;
-      - `other_hand`, if it is a hand;
+      - `other_hand` and `weapon_set`, if it is a hand;
       - whether a mercenary can use it: the `mercenary_slots` and `MercenarySlot` lists.
 
       Tests first, in its `tests` module:
@@ -609,7 +612,7 @@ First ask the user:
    - `item_move/move_error_reports.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
    - `scan/character_scan.rs`: nothing, since the scan serves hidden equipped items for any `Equipped(_)`. Add a test with an item on the new slot if a reference save has one.
 5. **Contract**:
-   - `MoveDestination.slot` and the slot of the series item: `maximum: 12` → new maximum, and the descriptions "1 head … 12 left swap hand";
+   - `MoveDestination.slot` and the slot of the series item: `maximum: 12` → new maximum, and the descriptions "1 head … 12 left hand of weapon set II";
    - the description of `ItemRecord.x`;
    - golden files only if a reference save or a golden request uses the new slot.
 6. **Front end**:
@@ -619,7 +622,6 @@ First ask the user:
    | `dollSlots.ts` | an entry in `SLOTS`: `key`, `locations: [13]`, `x`, `y`, `w`, `h` on the 8 × 7 doll. Enlarge `DOLL_COLS` / `DOLL_ROWS` if there is no room. An entry in `MERC_SLOTS` too, if the mercenary uses it |
    | `locales/en.ts` / `fr.ts` | `layout.slot.<key>` |
    | `ownerLabel.ts` | nothing: it finds the name through `SLOTS` |
-   | `weaponSets.ts` `hasSecondWeaponSet` | its code tests slots 11 and 12 to show the weapon-set buttons I / II in the Transfer tab. The sheet of a character shows them without this test. A new slot of weapon set II: add its number there. Any other slot: nothing |
    | `itemPlace.ts` (the place on a row of the Items tab of the sheet) | nothing: it finds the name with `slotName` |
 
    Tests first:
@@ -629,7 +631,7 @@ First ask the user:
    - `ItemMoveDialog.test.ts`: preview on the doll.
 7. **Documents**:
    - `data-model.md` slot table;
-   - `business-rules.md` "Equipment slots", "Active items", "Where an item lies" (1 to 12);
+   - `business-rules.md` "Equipment slots", "Where an item lies" (1 to 12), and `calculation-engine.md` "Active items";
    - `functional-specification.md` ([`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06));
    - `api.md`, if a parameter description changes;
    - `CLAUDE.md` "Item positions" (the slot list);
@@ -758,7 +760,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 
 | Document | What to write |
 |---|---|
-| [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items", "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
+| [business-rules.md](../functional/business-rules.md) | "Grids", "Where an item lies" (modes, pages, slots, lists of a `.d2s`), "Equipment slots", "Active items" (in `calculation-engine.md`), "Shared stashes" (tab types), the item move bullets (sources, destinations); each with its source (save format, table and column, or "deduced from the game") |
 | [functional-specification.md](../functional/functional-specification.md) | `EF-COF-*` (stash tabs, layout), `EF-PERS-*` (character layout), [`RG-DEP-03`](../functional/functional-specification.md#rg-dep-03) / [`RG-DEP-04`](../functional/functional-specification.md#rg-dep-04) / [`RG-DEP-05`](../functional/functional-specification.md#rg-dep-05) / [`RG-DEP-06`](../functional/functional-specification.md#rg-dep-06) (sources, destinations, grids, slots), [`RG-MULE-01`](../functional/functional-specification.md#rg-mule-01) (free room), [`EF-SCAN-02`](../functional/functional-specification.md#ef-scan-02) (formats) |
 | [data-model.md](../technical/data-model.md) | values of `location`, meaning of `x` / `y`, slot table, `OccupiedCells`, `StashInfo`, `MoveDestination` |
 | [api.md](../technical/api.md) | the move destinations and their errors; `StashInfo` fields of `/stashes` |

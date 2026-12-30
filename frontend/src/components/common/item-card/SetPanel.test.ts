@@ -101,8 +101,10 @@ describe('items of a set', () => {
     expect(w.get('.set-panel').text()).toBe('Loading…')
     pending.resolve(SIGHT)
     await flushPromises()
-    expect(w.get('.title .q-set').text()).toBe("Cathan's Traps")
+    expect(w.get('.title > :first-child').text()).toBe("Cathan's Traps")
     expect(w.get('.title .faint').text()).toBe('2 of 3 owned')
+    // a title like the others, not the colour of a set
+    expect(w.find('.title .q-set').exists()).toBe(false)
     const members = w.findAll('.member')
     const shown = members.map((m) => [m.get('.m-name').text(), m.get('.m-head .faint').text(), m.classes('current')])
     expect(shown).toEqual([
@@ -115,9 +117,9 @@ describe('items of a set', () => {
     const owners = members[0].findAll('.owners li')
     expect(owners.map((o) => [o.text(), o.classes()])).toEqual([
       ['Azula · Inventory', []],
-      ['MuleSet · Tab 2Mules', ['self']],
+      ['MuleSet · Tab 2MulesArchived in “Mules”', ['self']],
     ])
-    expect(owners[1].getComponent(FolderBadge).text()).toBe('Mules')
+    expect(owners[1].getComponent(FolderBadge).attributes('title')).toBe('Archived in “Mules”')
     expect(owners[0].find('.badge').exists()).toBe(false)
     expect(members[1].find('.owners').exists()).toBe(false)
     expect(members[1].get('.none').text()).toBe('Not owned')
@@ -165,7 +167,7 @@ describe('items of a set', () => {
     ])
     expect(w.findAll('.owners li').map((o) => o.text())).toEqual([
       'Azula · Inventory',
-      'MuleSet · Tab 2Mules',
+      'MuleSet · Tab 2MulesArchived in “Mules”',
       'Kara · Equipped',
     ])
     expect(w.find('.owner-link').exists()).toBe(false)
@@ -187,9 +189,9 @@ describe('items of a set', () => {
     await flushPromises()
     await w.setProps({ item: item('4') })
     await flushPromises()
-    expect(w.get('.title .q-set').text()).toBe("Sigon's Complete Steel")
+    expect(w.get('.title > :first-child').text()).toBe("Sigon's Complete Steel")
     await w.setProps({ item: item('3', 11) })
-    expect(w.get('.title .q-set').text()).toBe("Cathan's Traps")
+    expect(w.get('.title > :first-child').text()).toBe("Cathan's Traps")
     expect(w.findAll('.member.current').map((m) => m.get('.m-name').text())).toEqual(["Cathan's Seal"])
     expect(set.mock.calls).toEqual([['3'], ['4']])
   })
@@ -216,9 +218,9 @@ describe('items of a set', () => {
     await flushPromises()
     first.resolve(SIGHT)
     await flushPromises()
-    expect(w.get('.title .q-set').text()).toBe("Sigon's Complete Steel")
+    expect(w.get('.title > :first-child').text()).toBe("Sigon's Complete Steel")
     await w.setProps({ item: item('3') })
-    expect(w.get('.title .q-set').text()).toBe("Cathan's Traps")
+    expect(w.get('.title > :first-child').text()).toBe("Cathan's Traps")
     expect(set).toHaveBeenCalledTimes(2)
   })
 
@@ -244,7 +246,7 @@ describe('items of a set', () => {
       await flushPromises()
       expect(w.get('.set-panel').text()).toBe('')
       await w.setProps({ item: item('3') })
-      expect(w.get('.title .q-set').text()).toBe("Cathan's Traps")
+      expect(w.get('.title > :first-child').text()).toBe("Cathan's Traps")
       expect(api.set).toHaveBeenCalledTimes(2)
     })
   })

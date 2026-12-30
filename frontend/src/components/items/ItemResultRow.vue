@@ -60,7 +60,7 @@ const emit = defineEmits<{ select: [] }>()
             :name="record.ownerName"
             :item-id="record.id"
           />
-          <template v-if="record.archived">{{ ' ' }}<FolderBadge>{{ record.folder }}</FolderBadge></template>
+          <template v-if="record.archived">{{ ' ' }}<FolderBadge :folder="record.folder" /></template>
         </div>
         <div class="faint small">{{ record.locationLabel }}</div>
       </div>

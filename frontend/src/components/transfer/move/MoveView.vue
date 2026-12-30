@@ -40,7 +40,7 @@ import RefusedDrop, { type DropRefusal } from './RefusedDrop.vue'
  * takes the items dragged onto it; an item of the buffer dropped on a cell is moved there the same way, then
  * removed from the buffer. The panel of the favourites puts a list in the buffer. The hovering of an item opens its
  * floating card (`hoverCards.ts`): an item of the buffer, of a grid, or the first copy of a favourite. The next
- * item replaces it, unless it is pinned. It closes by itself 1 second after the pointer has left the item and the
+ * item replaces it, unless it is pinned. It closes by itself 0.5 second after the pointer has left the item and the
  * card, and the item stays marked. An item just moved opens none while the pointer stays on it. The message of
  * a drop offers for a moment to undo it (`moveUndo.ts`): a second move puts the item back to its place of origin. The
  * owner chosen on each side is remembered per game mode (`shownOwners.ts`): both come back at the next opening of the
@@ -143,7 +143,10 @@ function windowOf(source: Source): Element {
 /** tiles shown in the window of a source: those of a closed tab of a stash are left out */
 const tilesOf = (source: Source) =>
   [...windowOf(source).querySelectorAll<HTMLElement>('[data-item-id]')].filter((tile) => tile.checkVisibility())
-/** floating cards of the hovered items: beside their grid or their doll, or beside their tile */
+/**
+ * floating cards of the hovered items: beside their grid or their doll, beside their tile in the buffer, or above the
+ * favourites panel, whose tiles and buttons stay in view
+ */
 const {
   cards,
   shownId,
@@ -157,6 +160,7 @@ const {
   describe,
   openers: tilesOf,
   anchor: '.grid, .entry',
+  above: (source) => ('favourite' in source ? windowOf(source) : undefined),
   keep: '.tile, .entry',
   idAt,
 })

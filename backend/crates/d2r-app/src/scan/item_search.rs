@@ -351,6 +351,7 @@ mod tests {
             owner_id: "/Azula".to_owned(),
             owner_name: "Azula".to_owned(),
             owner_class: Some("Warlock".to_owned()),
+            owner_class_id: Some(7),
             folder: String::new(),
             archived: false,
             location: Location::Inventory,

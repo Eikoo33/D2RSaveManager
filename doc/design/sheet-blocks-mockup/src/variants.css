@@ -1,0 +1,20 @@
+/* A: plate of dark stone set in the window, bevelled, a gold hairline inside */
+[data-v=a] .panel{border:1px solid #000;border-radius:3px;padding:14px 16px;
+ background:linear-gradient(rgba(10,9,8,.5),rgba(10,9,8,.68)),#141210 TEX(stone-page) 0 0/512px 512px;
+ box-shadow:inset 0 0 0 1px rgba(201,164,92,.34),inset 0 1px 0 2px rgba(255,255,255,.05),inset 0 0 34px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6)}
+/* B: frame of worn metal around a dark hollow, a rivet at each corner */
+[data-v=b] .panel{position:relative;border:7px solid transparent;border-radius:4px;padding:11px 12px;
+ background:linear-gradient(#0f0d0c,#13110f) padding-box,linear-gradient(rgba(201,164,92,.16),rgba(0,0,0,.12)),#3a332a TEX(metal-worn) 0 0/512px 512px border-box;
+ background-origin:padding-box,border-box,border-box;background-clip:padding-box,border-box,border-box;
+ box-shadow:inset 0 0 0 1px #000,inset 0 3px 14px rgba(0,0,0,.8),0 0 0 1px #000,0 0 0 2px rgba(138,109,59,.55),0 3px 8px rgba(0,0,0,.7)}
+[data-v=b] .panel::after{content:'';position:absolute;inset:-7px;pointer-events:none;
+ --r:radial-gradient(circle at 40% 35%,#f0d9a0 0 1px,#a6834a 1.8px,#4a3820 2.8px,transparent 3.3px);
+ background:var(--r) 0 0/8px 8px,var(--r) 100% 0/8px 8px,var(--r) 0 100%/8px 8px,var(--r) 100% 100%/8px 8px;background-repeat:no-repeat}
+/* C: no box: the block opens with a gold strip and fades into the stone of the window */
+[data-v=c] .panel{border:0;border-radius:0;padding:13px 14px 14px;
+ background:TEX(gold-trim) left top/128px 3px repeat-x,linear-gradient(90deg,rgba(0,0,0,.0),rgba(0,0,0,0)),linear-gradient(rgba(8,7,6,.82),rgba(8,7,6,.62) 70%,rgba(8,7,6,.34));
+ box-shadow:0 6px 14px -8px rgba(0,0,0,.9)}
+[data-v=a] .panel{background:linear-gradient(rgba(12,10,8,.5),rgba(12,10,8,.66)),#26221d TEX(stone-button) 0 0/256px 256px;box-shadow:inset 0 0 0 1px #000,inset 0 2px 0 rgba(255,255,255,.16),inset 2px 0 0 rgba(255,255,255,.06),inset 0 -2px 0 rgba(0,0,0,.7),0 0 0 1px rgba(138,109,59,.7),0 4px 10px rgba(0,0,0,.75)}
+/* a block inside a block: a quiet plate, never the frame again */
+:is([data-v=a],[data-v=b],[data-v=c]) .panel .panel{border:0;border-radius:3px;padding:10px 12px;background:rgba(0,0,0,.34);box-shadow:inset 0 0 0 1px rgba(138,109,59,.32)}
+[data-v=b] .panel .panel::after{content:none}

@@ -239,6 +239,7 @@ mod tests {
             owner_id: format!("{folder}/{owner_name}"),
             owner_name: owner_name.to_owned(),
             owner_class: owner_class.map(str::to_owned),
+            owner_class_id: owner_class.map(|_| 7),
             folder: folder.to_owned(),
             archived: !folder.is_empty(),
             location: Location::Inventory,

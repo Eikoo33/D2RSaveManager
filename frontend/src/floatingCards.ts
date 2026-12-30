@@ -12,7 +12,7 @@ import {
 import { config } from './config'
 import type { Offset } from './draggableCard'
 import { emptiesSearch, floatingAround, openWindows } from './escape'
-import { floatingPlace, measureFloating, raisedPlace, type Place } from './floatingPlace'
+import { floatingPlace, GAP, measureFloating, raisedPlace, type FloatingMeasures, type Place } from './floatingPlace'
 
 /** card open on a page: its item, whatever the page shows, told apart by its id */
 export interface FloatingCard<T> {
@@ -27,8 +27,8 @@ export interface FloatingCard<T> {
   place: Place
   /** height of the card for which this place has been chosen, in px */
   height: number
-  /** top of its anchor for that place, in px */
-  anchorTop: number
+  /** what the card follows, for that place, in px: its floor, or the top of its anchor when it has none */
+  level: number
   /** move by its band since then */
   offset: Ref<Offset>
   /** drawn when its page was read again: it is drawn again at the same place */
@@ -45,6 +45,8 @@ export interface CardsPage {
   opener: (id: string) => HTMLElement | null | undefined
   /** element beside which the card opens, from the one that opens it */
   anchor: (opener: HTMLElement | null | undefined) => Element
+  /** window above which the card of this item opens, without ever covering it; none: it opens beside its anchor */
+  above?: (id: string) => Element | undefined
   /** selector of what can be clicked outside the cards without closing them: what opens a card, at least */
   keep: string
   /** the page does not scroll: a card that follows its anchor stays in the window */
@@ -52,9 +54,6 @@ export interface CardsPage {
   /** what Escape closes, instead of the front card; tells whether it has closed something */
   onEscape?: () => boolean
 }
-
-/** gap between a card and its anchor, in px */
-const GAP = 10
 
 /**
  * Floating item cards of a page, several at the same time. A click on an item calls `open`, which replaces the card not
@@ -65,7 +64,8 @@ const GAP = 10
  * closes the cards that are not pinned. A page that no longer draws its cards keeps them open, and finds them again as
  * they were; meanwhile neither Escape nor a click closes them. A page that has read its items again calls `refresh`: the
  * cards of the items still there stay as they were. It calls `hold` before a reading that takes the cards away. A card
- * that grows goes up to stay in the window. A page that moves its items calls `follow`: the cards stay beside them.
+ * that grows goes up to stay in the window. A page that moves its items calls `follow`: the cards stay beside them, or
+ * above the window that `above` gives.
  */
 export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
   /** open cards, the oldest one first */
@@ -81,6 +81,11 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     cards.value.reduce<FloatingCard<T> | null>((top, c) => (top && top.rank > c.rank ? top : c), null),
   )
   const lastUnpinned = () => cards.value.filter((c) => !c.pinned).at(-1)
+
+  /** measures of a drawn card, beside or above this anchor */
+  const measure = (card: FloatingCard<T>, el: HTMLElement, anchor: Element) =>
+    measureFloating(el, anchor, page.origin(), page.bar?.(), page.above?.(card.item.id))
+  const levelOf = ({ floor, anchor }: FloatingMeasures) => floor ?? anchor.top
 
   function bringToFront(card: FloatingCard<T>) {
     if (card !== front.value) card.rank = ++lastRank
@@ -102,7 +107,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
       rank: ++lastRank,
       place: { left: '0px', top: '0px' },
       height: 0,
-      anchorTop: 0,
+      level: 0,
       offset: ref(null),
       held: false,
     })
@@ -147,7 +152,7 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
    * by itself (`useDraggableCard`).
    */
   function keepInside(card: FloatingCard<T>, el: HTMLElement) {
-    const measures = measureFloating(el, el, page.origin(), page.bar?.())
+    const measures = measure(card, el, el)
     // less than a pixel is the rounding of the browser
     if (card.offset.value || measures.card.height < card.height + 1) return
     card.place = raisedPlace(card.place, measures)
@@ -159,35 +164,39 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
    * height beside it, even out of view, and takes the side that has room; on a `still` page, it goes up to stay in the
    * window. A card that has been moved stays, like the one whose opener is not drawn. A page out of the document
    * (another tab) has no place to give.
+   * A card above a window follows the top of this window, and never covers it, even with less space than before.
    */
   function follow() {
     if (!page.origin().isConnected) return
     for (const [card, el] of drawn) {
       if (card.offset.value) continue
       const opener = page.opener(card.item.id)
+      const measures = measure(card, el, opener ? page.anchor(opener) : el)
       if (opener) {
-        const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
-        const top = parseFloat(card.place.top) + measures.anchor.top - card.anchorTop
+        const top = parseFloat(card.place.top) + levelOf(measures) - card.level
         card.place = { left: floatingPlace({ ...measures, gap: GAP }).left, top: `${Math.max(0, top)}px` }
-        card.anchorTop = measures.anchor.top
+        card.level = levelOf(measures)
       }
-      if (page.still) card.place = raisedPlace(card.place, measureFloating(el, el, page.origin(), page.bar?.()))
+      if (!page.still && measures.floor === undefined) continue
+      card.place = raisedPlace(card.place, measures)
+      // with more space than before, the card grows, then goes up
+      card.height = measures.card.height
     }
   }
 
   /**
-   * Card just drawn: placed beside its anchor, unless it had been moved before the page took it away, or it is back
-   * after a new read. It takes the focus from what has opened it, not from the control that shows it again; after a new
-   * read, the card that had the focus has it again, unless something else took it meanwhile.
+   * Card just drawn: placed beside its anchor, or above its window, unless it had been moved before the page took it
+   * away, or it is back after a new read. It takes the focus from what has opened it, not from the control that shows it
+   * again; after a new read, the card that had the focus has it again, unless something else took it meanwhile.
    */
   function onDrawn(card: FloatingCard<T>, el: HTMLElement) {
     const opener = page.opener(card.item.id)
     if (!card.offset.value && !card.held) {
       const taken = cards.value.filter((c) => drawn.has(c) && !c.offset.value).map((c) => c.place)
-      const measures = measureFloating(el, page.anchor(opener), page.origin(), page.bar?.())
+      const measures = measure(card, el, page.anchor(opener))
       card.place = floatingPlace({ ...measures, gap: GAP, taken })
       card.height = measures.card.height
-      card.anchorTop = measures.anchor.top
+      card.level = levelOf(measures)
     }
     card.held = false
     drawn.set(card, el)
@@ -205,7 +214,8 @@ export function useFloatingCards<T extends { id: string }>(page: CardsPage) {
     const zIndex = cards.value.filter((c) => c.rank <= card.rank).length
     return {
       tabindex: -1,
-      style: { ...card.place, zIndex } as StyleValue,
+      // `--card-limit`: the blocks of the card share this height out (.in-view of style.css)
+      style: { ...card.place, zIndex, '--card-limit': card.place.maxHeight } as StyleValue,
       offset: card.offset,
       pinned: card.pinned,
       onPin: () => {

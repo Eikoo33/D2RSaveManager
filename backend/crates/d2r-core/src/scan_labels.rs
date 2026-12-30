@@ -14,7 +14,8 @@ use crate::translations::{text, text_with};
 /// Where an item lies, as the scan files it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Location {
-    /// Worn by the character, with the slot number of the game (1 head … 12 left swap hand).
+    /// Worn by the character, with the slot number (1 head … 12 left hand of the
+    /// weapon set II).
     Equipped(u8),
     /// In the belt.
     Belt,
@@ -109,7 +110,8 @@ impl Location {
     }
 }
 
-/// Name of the body slot `slot` (1 head … 12 left swap hand) in `language`; a slot outside
+/// Name of the body slot `slot` (1 head … 12 left hand of the weapon set II) in
+/// `language`; a slot outside
 /// the game values (damaged file) is unknown, `?`.
 pub fn slot_name(slot: u8, language: Language) -> &'static str {
     usize::from(slot)
@@ -326,8 +328,8 @@ mod tests {
                 "Equipped — Belt",
                 "Equipped — Feet",
                 "Equipped — Gloves",
-                "Equipped — Right hand (swap)",
-                "Equipped — Left hand (swap)"
+                "Equipped — Right hand (weapon set II)",
+                "Equipped — Left hand (weapon set II)"
             ]
         );
         assert_eq!(
@@ -343,8 +345,8 @@ mod tests {
                 "Équipé — Ceinture",
                 "Équipé — Pieds",
                 "Équipé — Mains",
-                "Équipé — Main droite (arme secondaire)",
-                "Équipé — Main gauche (arme secondaire)"
+                "Équipé — Main droite (jeu d'armes II)",
+                "Équipé — Main gauche (jeu d'armes II)"
             ]
         );
     }

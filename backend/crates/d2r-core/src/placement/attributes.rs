@@ -1,10 +1,10 @@
 //! Effective strength and dexterity of a wearer: its base values raised by the stats of the
 //! items that are active on it, as the game counts them for the requirements of an item.
 //!
-//! - the character: the items it wears on slots 1 to 10 (the hands 4 and 5 hold the weapons
-//!   in use; the other weapon set, on slots 11 and 12, does not count) and the charms of its
-//!   inventory (not those of its personal stash or of its cube); its mercenary's items do not
-//!   count;
+//! - the character: the items it wears on slots 1 to 3 and 6 to 10, those of the hands of the
+//!   weapon set asked for (slots 4 and 5 for the set I, 11 and 12 for the set II) and the charms
+//!   of its inventory (not those of its personal stash or of its cube); its mercenary's items do
+//!   not count;
 //! - the mercenary: its base values from `hireling.txt` at its level, and the items it wears.
 //!
 //! An active item gives its own stats, its runeword stats, the stats of the items in its
@@ -26,10 +26,11 @@ use std::collections::{BTreeMap, HashSet};
 
 use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+pub use d2r_save::weapon_set::WeaponSet;
 
-use crate::codec_tables::{Category, CodecTables};
+use crate::codec_tables::{Category, CodecTables, StatDef};
 use crate::describe::item_describer::ItemDescriber;
-use crate::describe::required_attributes::required_attributes;
+use crate::describe::required_attributes::{RequiredAttributes, required_attributes};
 use crate::describe::stats::poison_lengths;
 use crate::game_mode::GameKind;
 use crate::gems::Socketed;
@@ -56,16 +57,6 @@ pub struct Attributes {
     pub dexterity: Attribute,
 }
 
-/// The weapon set a character uses: its hands are the slots 4 and 5 (set I) or the slots 11
-/// and 12 (set II).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum WeaponSet {
-    /// Set I: the weapons of the slots 4 and 5.
-    First,
-    /// Set II: the weapons of the slots 11 and 12.
-    Second,
-}
-
 /// The bonuses of the active items of a wearer, summed by stat identifier
 /// (`itemstatcost.txt`) and by layer (the parameter of the stat: the skill of an aura, the
 /// skill and the level of a chance to cast; 0 for a stat without layer), the "per character level" stats already resolved into the stat
@@ -75,8 +66,9 @@ pub enum WeaponSet {
 pub struct StatTotals {
     /// The sums, by stat and layer.
     sums: BTreeMap<(i32, i32), i64>,
-    /// The part of the sum of a stat that a "per character level" stat gives.
-    per_level: BTreeMap<i32, i64>,
+    /// The part of the sum of a stat and layer that a "per character level" stat gives, before it is
+    /// rounded down, in eighths of a point ([`EIGHTHS`]).
+    per_level: BTreeMap<(i32, i32), i64>,
 }
 
 impl StatTotals {
@@ -87,7 +79,40 @@ impl StatTotals {
 
     /// The value of the stat `id` without what a "per character level" stat gives to it.
     pub(crate) fn without_per_level(&self, id: i32) -> i64 {
-        self.get(id) - self.per_level.get(&id).copied().unwrap_or_default()
+        let per_level = self.per_level.range((id, i32::MIN)..=(id, i32::MAX));
+        let points = per_level.map(|(_, eighths)| eighths.div_euclid(EIGHTHS));
+        self.get(id) - points.sum::<i64>()
+    }
+
+    /// The stats that a "per character level" stat gives, each with its layer.
+    pub(crate) fn given_per_level(&self) -> impl Iterator<Item = (i32, i32)> {
+        self.per_level.keys().copied()
+    }
+
+    /// The value of `stat`, a stat and its layer, before what a "per character level" stat gives to
+    /// it is rounded down, in eighths of a point ([`EIGHTHS`]).
+    pub(crate) fn in_eighths(&self, stat: (i32, i32)) -> i64 {
+        let [points, per_level] =
+            [&self.sums, &self.per_level].map(|values| values.get(&stat).copied().unwrap_or(0));
+        points * EIGHTHS + per_level.rem_euclid(EIGHTHS)
+    }
+
+    /// These totals before what the "per character level" stats give is rounded down, every value in
+    /// eighths of a point ([`EIGHTHS`]).
+    pub(crate) fn all_in_eighths(&self) -> StatTotals {
+        let sums = self.sums.keys().map(|&stat| (stat, self.in_eighths(stat)));
+        let per_level = self.per_level.iter();
+        StatTotals {
+            sums: sums.collect(),
+            per_level: per_level
+                .map(|(&stat, eighths)| (stat, eighths * EIGHTHS))
+                .collect(),
+        }
+    }
+
+    /// Replaces the value of `stat`, a stat and its layer, by `value`.
+    pub(crate) fn set(&mut self, stat: (i32, i32), value: i64) {
+        self.sums.insert(stat, value);
     }
 
     /// The layers of the stat `id` that the active items give, each with its summed value,
@@ -101,8 +126,8 @@ impl StatTotals {
         for (&key, value) in &more.sums {
             *self.sums.entry(key).or_default() += value;
         }
-        for (&id, value) in &more.per_level {
-            *self.per_level.entry(id).or_default() += value;
+        for (&key, value) in &more.per_level {
+            *self.per_level.entry(key).or_default() += value;
         }
     }
 
@@ -225,10 +250,14 @@ pub fn mercenary_totals(kind: GameKind, character: &Character) -> Option<StatTot
     Some(mercenary_items_totals(kind, character, mercenary))
 }
 
-/// Strength and dexterity of `character`, with the bonuses of the items active on it (weapon
-/// set I).
-pub fn character_attributes(kind: GameKind, character: &Character) -> Attributes {
-    let totals = character_totals(kind, character, WeaponSet::First);
+/// Strength and dexterity of `character`, with the bonuses of the items active on it when it uses
+/// the weapon set `weapon_set`.
+pub fn character_attributes(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Attributes {
+    let totals = character_totals(kind, character, weapon_set);
     raise((character.strength, character.dexterity), &totals)
 }
 
@@ -365,19 +394,30 @@ impl WearerProfile {
     }
 
     /// Whether the wearer, its base values raised by the items `others`, has the complete
-    /// strength and dexterity `item` requires, read in the tables of `kind`.
+    /// strength and dexterity `candidate` requires, the set bonuses read in the tables of `kind`.
     fn is_strong_enough<'a>(
         &self,
         kind: GameKind,
-        item: &Item,
-        others: impl Iterator<Item = (usize, &'a Item)>,
+        candidate: &Candidate,
+        others: impl Iterator<Item = &'a Candidate<'a>>,
     ) -> bool {
-        let required = required_attributes(ItemDescriber::game(kind), item);
+        let required = &candidate.required;
         if required.strength.or(required.dexterity).is_none() {
             return true;
         }
-        let raw = source_stats(kind, others);
-        let totals = resolve(kind, raw.iter().flat_map(|(_, stats)| stats), self.level);
+        let others: Vec<&Candidate> = others.collect();
+        let items: Vec<&Item> = others.iter().map(|other| other.item).collect();
+        let worn_pieces = set_pieces(&items);
+        let of_the_items = others.iter().flat_map(|other| &other.raises);
+        let of_the_pieces = items
+            .iter()
+            .flat_map(|item| own_set_bonuses(kind, item, &worn_pieces));
+        let of_the_sets = whole_set_bonuses(kind, &items, &worn_pieces).into_iter();
+        let of_the_sets: Vec<ItemStat> = of_the_sets
+            .flat_map(|(_, _, properties)| property_stats(ItemDescriber::game(kind), properties))
+            .collect();
+        let stats = of_the_items.chain(of_the_pieces).chain(&of_the_sets);
+        let totals = resolve(kind, stats, self.level);
         let Attributes {
             strength,
             dexterity,
@@ -387,6 +427,39 @@ impl WearerProfile {
         };
         meets(required.strength, strength.effective)
             && meets(required.dexterity, dexterity.effective)
+    }
+}
+
+/// An active item whose requirements are checked against what the other ones give.
+struct Candidate<'a> {
+    /// Its index in the items of its owner.
+    index: usize,
+    item: &'a Item,
+    /// The strength and the dexterity it requires.
+    required: RequiredAttributes,
+    /// Those of its stats that raise the strength or the dexterity, set bonuses excepted.
+    raises: Vec<ItemStat>,
+}
+
+impl<'a> Candidate<'a> {
+    /// The item `item` at `index`, read with `describer`.
+    fn new(describer: ItemDescriber<'_>, index: usize, item: &'a Item) -> Candidate<'a> {
+        let is_one = |id: i32| id == STRENGTH || id == DEXTERITY;
+        let raises_one_by_level = |stat: &ItemStat| {
+            let definition = describer.codec.stat(stat.id);
+            definition
+                .filter(|definition| definition.op == PER_LEVEL_OP)
+                .and_then(|definition| describer.codec.stat_id(&definition.op_stat1))
+                .is_some_and(is_one)
+        };
+        Candidate {
+            index,
+            item,
+            required: required_attributes(describer, item),
+            raises: given_stats(describer, item)
+                .filter(|stat| is_one(stat.id) || raises_one_by_level(stat))
+                .collect(),
+        }
     }
 }
 
@@ -400,25 +473,30 @@ fn counted<'a>(
 ) -> Vec<(usize, &'a Item)> {
     // the required level is read in the tables of the kind of game, as the move reads it
     let describer = ItemDescriber::game(kind);
-    let mut counted: Vec<(usize, &Item)> = active
+    let mut counted: Vec<Candidate> = active
         .filter(|(_, item)| wearer.has_level_and_class(&describer, item))
+        .map(|(index, item)| Candidate::new(describer, index, item))
         .collect();
     // each round but the last drops an item: as many rounds as items reach the fixed point
     for _ in 0..counted.len() {
-        let kept: Vec<(usize, &Item)> = counted
+        let kept: Vec<bool> = counted
             .iter()
-            .copied()
-            .filter(|&(index, item)| {
-                let others = counted.iter().copied().filter(|&(other, _)| other != index);
-                wearer.is_strong_enough(kind, item, others)
+            .map(|candidate| {
+                let others = counted.iter();
+                let others = others.filter(|other| other.index != candidate.index);
+                wearer.is_strong_enough(kind, candidate, others)
             })
             .collect();
-        if kept.len() == counted.len() {
+        if kept.iter().all(|&kept| kept) {
             break;
         }
-        counted = kept;
+        let mut kept = kept.into_iter();
+        counted.retain(|_| kept.next().unwrap_or_default());
     }
+    let counted = counted.into_iter();
     counted
+        .map(|candidate| (candidate.index, candidate.item))
+        .collect()
 }
 
 /// Identifier of the strength stat (`itemstatcost.txt`).
@@ -429,6 +507,9 @@ const DEXTERITY: i32 = 2;
 const NON_CLASS_SKILL: i32 = 97;
 /// Identifier of `item_allskills`, "+N to all skills".
 const ALL_SKILLS: i32 = 127;
+/// The unit of a stat per character level before it is rounded down: an eighth of a point, the
+/// smallest `op param` of the game being 1 and the largest 3.
+pub(crate) const EIGHTHS: i64 = 8;
 /// `op` of `itemstatcost.txt` of a stat that gives another one per character level: the
 /// value × the level / 2^`op param`, added to the stat named by `op stat1` (`item_hp_perlevel`,
 /// `item_strength_perlevel`, `item_resist_fire_perlevel`, `item_find_magic_perlevel`...).
@@ -487,7 +568,32 @@ pub(crate) fn character_hit_totals(
     other: usize,
 ) -> DetailedTotals {
     let raw = character_source_stats(kind, character, weapon_set);
-    hit_totals(kind, raw, other, character.level)
+    hit_totals(kind, raw, &[other], character.level)
+}
+
+/// The bonuses of the items active on `character` with `weapon_set` that count for what its sheet
+/// gives once, the weapon of its left hand being the item `left` ([`sheet_totals`]).
+pub(crate) fn character_sheet_totals(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    left: usize,
+) -> DetailedTotals {
+    let raw = character_source_stats(kind, character, weapon_set);
+    sheet_totals(kind, raw, left, character.level)
+}
+
+/// The bonuses of the items active on `character` with `weapon_set` that count for it when it
+/// hits without its weapons, the items `weapons`: with its shield or with its boots
+/// ([`hit_totals`]).
+pub(crate) fn character_totals_without_weapons(
+    kind: GameKind,
+    character: &Character,
+    weapon_set: WeaponSet,
+    weapons: &[usize],
+) -> DetailedTotals {
+    let raw = character_source_stats(kind, character, weapon_set);
+    hit_totals(kind, raw, weapons, character.level)
 }
 
 /// The bonuses of the items that count for the mercenary of `character`, of type and level
@@ -500,27 +606,62 @@ pub(crate) fn mercenary_hit_totals(
     other: usize,
 ) -> DetailedTotals {
     let raw = mercenary_source_stats(kind, character, mercenary);
-    hit_totals(kind, raw, other, mercenary.1)
+    hit_totals(kind, raw, &[other], mercenary.1)
 }
 
-/// The bonuses of the stats `raw` by source that count for the hits of a weapon of a wearer of
-/// `level`, its other weapon being the item `other`: the stats of the other weapon that act on
-/// the hits (`damagerelated`, read in the tables of `kind`) are left out.
+/// The bonuses of the items that count for what the sheet of the mercenary of `character`, of type
+/// and level `mercenary`, gives once, the weapon of its left hand being the item `left`
+/// ([`sheet_totals`]).
+pub(crate) fn mercenary_sheet_totals(
+    kind: GameKind,
+    character: &Character,
+    mercenary: (u16, u8),
+    left: usize,
+) -> DetailedTotals {
+    let raw = mercenary_source_stats(kind, character, mercenary);
+    sheet_totals(kind, raw, left, mercenary.1)
+}
+
+/// The bonuses of the stats `raw` by source that count for a hit of a wearer of `level`, its
+/// weapons that do not hit being the items `others`: their stats that act on the hits
+/// (`damagerelated`, read in the tables of `kind`) are left out.
 fn hit_totals(
     kind: GameKind,
-    mut raw: Vec<(ItemSource, Vec<ItemStat>)>,
-    other: usize,
+    raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    others: &[usize],
     level: u8,
+) -> DetailedTotals {
+    totals_without(kind, raw, others, level, |stat| stat.damage_related)
+}
+
+/// The bonuses of the stats `raw` by source that count for what the sheet of a wearer of `level`
+/// gives once, the weapon of its left hand being the item `left`: like [`hit_totals`] for the right
+/// hand, but the left weapon keeps what it does by itself ([`StatDef::acts_by_itself`]).
+fn sheet_totals(
+    kind: GameKind,
+    raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    left: usize,
+    level: u8,
+) -> DetailedTotals {
+    totals_without(kind, raw, &[left], level, |stat| {
+        stat.damage_related && !stat.acts_by_itself()
+    })
+}
+
+/// The bonuses of the stats `raw` by source of a wearer of `level`, without the stats of the items
+/// `items` that `is_left_out` finds, read in the tables of `kind`.
+fn totals_without(
+    kind: GameKind,
+    mut raw: Vec<(ItemSource, Vec<ItemStat>)>,
+    items: &[usize],
+    level: u8,
+    is_left_out: impl Fn(&StatDef) -> bool,
 ) -> DetailedTotals {
     let tables = CodecTables::game(kind);
     for (source, stats) in &mut raw {
-        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if *index == other)
+        if matches!(source, ItemSource::Item { index } | ItemSource::OwnSetBonus { index } if items.contains(index))
         {
-            stats.retain(|stat| {
-                tables
-                    .stat(stat.id)
-                    .is_none_or(|definition| !definition.damage_related)
-            });
+            stats.retain(|stat| !tables.stat(stat.id).is_some_and(&is_left_out));
         }
     }
     totals_of(kind, &raw, level)
@@ -636,9 +777,9 @@ fn resolve<'a>(kind: GameKind, stats: impl Iterator<Item = &'a ItemStat>, level:
                 let raised = tables
                     .stat_id(&definition.op_stat1)
                     .expect("the game names the stat of a per level stat");
-                let value = (value * i64::from(level)).div_euclid(1 << definition.op_param);
-                *totals.per_level.entry(raised).or_default() += value;
-                (raised, value)
+                let eighths = value * i64::from(level) * EIGHTHS / (1 << definition.op_param);
+                *totals.per_level.entry((raised, layer)).or_default() += eighths;
+                (raised, eighths.div_euclid(EIGHTHS))
             }
             _ => (id, value),
         };
@@ -843,6 +984,39 @@ mod tests {
         totals.add(&totals.clone());
         assert_eq!(both(&totals), (254, 14));
         assert_eq!(totals.without_per_level(ENERGY), 0);
+        assert_eq!(totals.given_per_level().collect::<Vec<_>>(), [(LIFE, 0)]);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_total_keeps_the_eighths_of_a_stat_per_level() {
+        // at level 81: 7 points and 12 / 8 per level, 121.5; 3 / 2 per level, 121.5
+        let stats = [
+            stat(LIFE, 7),
+            stat(LIFE_PER_LEVEL, 12),
+            stat(ATTACK_RATING_PER_LEVEL, 3),
+            stat(ENERGY, 5),
+        ];
+        let totals = resolve(GameKind::Warlock, stats.iter(), 81);
+        let of = |id| (totals.get(id), totals.in_eighths((id, 0)));
+        assert_eq!(of(LIFE), (128, 128 * 8 + 4));
+        assert_eq!(of(ATTACK_RATING), (121, 121 * 8 + 4));
+        assert_eq!(of(ENERGY), (5, 40));
+        // −1.125 is −2 and 0.875
+        let lost = resolve(GameKind::Warlock, [stat(LIFE_PER_LEVEL, -1)].iter(), 9);
+        assert_eq!((lost.get(LIFE), lost.in_eighths((LIFE, 0))), (-2, -9));
+    }
+
+    /// At level 81: 7 points and 121.5 of life, in eighths. The 7 points alone are the part that is
+    /// not per level.
+    #[tag(unit)]
+    #[test]
+    fn all_the_values_in_eighths_keep_apart_what_the_level_gives() {
+        let stats = [stat(LIFE, 7), stat(LIFE_PER_LEVEL, 12), stat(ENERGY, 5)];
+        let totals = resolve(GameKind::Warlock, stats.iter(), 81).all_in_eighths();
+        let both = |id| (totals.get(id), totals.without_per_level(id));
+        assert_eq!(both(LIFE), (7 * 8 + 972, 7 * 8));
+        assert_eq!(both(ENERGY), (40, 40));
     }
 
     /// Stat `id` of `value`.
@@ -895,7 +1069,7 @@ mod tests {
 
     /// Strength and dexterity of `character`.
     fn of(character: &Character) -> Attributes {
-        character_attributes(GameKind::Warlock, character)
+        character_attributes(GameKind::Warlock, character, WeaponSet::First)
     }
 
     /// Strength and dexterity of these base and effective values.
@@ -1398,6 +1572,18 @@ mod tests {
 
     #[tag(unit)]
     #[test]
+    fn a_bonus_per_level_counts_for_the_requirements_of_the_other_items() {
+        // 7/8 per level at level 50: 43, which make the 125 strength of the War Boots
+        let boots = || worn("xhb", 9, &[(DEXTERITY, 5)]);
+        let items = |eighths| vec![boots(), worn("amu", 2, &[(STRENGTH_PER_LEVEL, eighths)])];
+        let of_items = |eighths| of(&character(items(eighths)));
+        assert_eq!(of_items(7), attributes((82, 125), (40, 45)));
+        // 37 with 6/8
+        assert_eq!(of_items(6), attributes((82, 119), (40, 40)));
+    }
+
+    #[tag(unit)]
+    #[test]
     fn an_item_of_another_class_does_not_count() {
         // a barbarian helm on an amazon
         let items = vec![worn("ba1", 1, &[(STRENGTH, 5)])];
@@ -1515,7 +1701,7 @@ mod tests {
         assert!(character_unusable(expansion, &character, WeaponSet::First).is_empty());
         assert!(mercenary_unusable(expansion, &character).is_empty());
         assert_eq!(
-            character_attributes(expansion, &character),
+            character_attributes(expansion, &character, WeaponSet::First),
             attributes((82, 82), (40, 40))
         );
         assert_eq!(
@@ -1528,7 +1714,7 @@ mod tests {
             ..character
         };
         assert_eq!(
-            character_attributes(GameKind::Warlock, &level_99),
+            character_attributes(GameKind::Warlock, &level_99, WeaponSet::First),
             attributes((82, 97), (40, 40))
         );
     }

@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-27T20:43:23Z'
+updated_date: '2026-12-28T16:41:05Z'
 labels:
   - backend
   - game-data
@@ -70,4 +71,8 @@ The maximum of the Cudgel is 129 = 18 + 21 + 90 (1 per level). The owned Cudgel 
 Open points, to ask the user when the task is launched:
 - what the reference card shows for a chance to cast whose level depends on the item level (nothing, a range "level 1 to 20", a sentence);
 - whether the ethereal rules are already applied by the whole description of the reference card, or still left out.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-28 | Chance to cast whose level depends on the item level: the card shows the possible range (example: level 14 to 19), from the lowest to the highest level that the item can have, with the formula checked in the game | user |
 <!-- SECTION:NOTES:END -->

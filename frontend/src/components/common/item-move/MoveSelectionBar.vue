@@ -6,6 +6,8 @@ import { addToFavouriteList, favourites, followFavourites } from '../../../favou
 import { t, tCount } from '../../../i18n'
 import { clearPicks, pickCount, pickedItems } from '../../../selection'
 import FavouriteListMenu from '../item-list/FavouriteListMenu.vue'
+import ButtonIcon from '../ButtonIcon.vue'
+import SelectAllButton from '../SelectAllButton.vue'
 import ItemMoveDialog from './ItemMoveDialog.vue'
 
 /** owner shown: its API id and the name written on the button */
@@ -53,9 +55,7 @@ function addTo(list: string, create = false) {
 <template>
   <div v-if="always || !nothingPicked" class="move-selection">
     <span class="count">{{ tCount('pick.count', pickCount(), { n: pickCount() }) }}</span>
-    <button type="button" class="small" :disabled="nothingPicked" :title="t('pick.clearHint')" @click="clearPicks">
-      {{ t('chars.unselectAll') }}
-    </button>
+    <SelectAllButton :disabled="nothingPicked" :title="t('pick.clearHint')" @click="clearPicks" />
     <button
       type="button"
       class="small"
@@ -63,6 +63,7 @@ function addTo(list: string, create = false) {
       :title="t('pick.moveHint')"
       @click="moving = { items: pickedItems(), owner: '' }"
     >
+      <ButtonIcon name="move" />
       {{ t('move.to') }}
     </button>
     <button
@@ -72,28 +73,32 @@ function addTo(list: string, create = false) {
       :title="t('pick.moveToOwnerHint', { owner: otherOwner.name })"
       @click="moving = { items: pickedItems(), owner: otherOwner.id }"
     >
+      <ButtonIcon name="move" />
       {{ t('pick.moveToOwner', { owner: otherOwner.name }) }}
     </button>
-    <span ref="root" class="add-to-list-menu">
-      <button
-        type="button"
-        class="small add-to-list"
-        :disabled="nothingPicked"
-        :title="t('favourite.addSelectionHint')"
-        aria-haspopup="menu"
-        :aria-expanded="dropdown.open.value"
-        @click="dropdown.open.value ? dropdown.close() : dropdown.show()"
-      >
-        {{ t('favourite.addSelection') }}
-      </button>
-      <FavouriteListMenu
-        v-if="dropdown.open.value"
-        :lists="favourites.lists"
-        @add="addTo"
-        @create="(name) => addTo(name, true)"
-        @escape="dropdown.close"
-      />
-    </span>
+    <div class="add-to-list-place">
+      <span ref="root">
+        <button
+          type="button"
+          class="small add-to-list"
+          :disabled="nothingPicked"
+          :title="t('favourite.addSelectionHint')"
+          aria-haspopup="menu"
+          :aria-expanded="dropdown.open.value"
+          @click="dropdown.open.value ? dropdown.close() : dropdown.show()"
+        >
+          <ButtonIcon name="addToList" />
+          {{ t('favourite.addSelection') }}
+        </button>
+        <FavouriteListMenu
+          v-if="dropdown.open.value"
+          :lists="favourites.lists"
+          @add="addTo"
+          @create="(name) => addTo(name, true)"
+          @escape="dropdown.close"
+        />
+      </span>
+    </div>
   </div>
   <ItemMoveDialog v-if="moving" :items="moving.items" :owner="moving.owner" @close="moving = null" />
 </template>
@@ -101,13 +106,24 @@ function addTo(list: string, create = false) {
 <style scoped>
 .move-selection {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
   padding: 6px 12px;
   border: 1px solid var(--gold-dim);
 }
-/* the menu of the lists opens under its button */
-.add-to-list-menu {
+/* every button at the height of "Unselect all" */
+.move-selection button.small {
+  padding: 7px 10px;
+}
+/* the menu of the lists (264 px) opens under its button, from its left. The place of the button takes the rest of the
+   line: when less than the menu is left, the menu ends with the line instead, so that it never goes out of the bar */
+.add-to-list-place {
   position: relative;
+  flex: 1 1 auto;
+}
+.add-to-list-place :deep(.menu) {
+  right: auto;
+  left: min(0px, 100% - 264px);
 }
 </style>

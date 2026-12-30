@@ -4,6 +4,7 @@ import { api, instantMs } from '../../api'
 import { backups, nothingCopied, runBackup, triggerLabel } from '../../backups'
 import { formatDate, t, tCount } from '../../i18n'
 import { toastError } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 // State window of the Backups tab: the last and the next backups, the immediate backup with its result, and the backup
 // folder. The tab reads the state (backups.ts); this window only shows it.
@@ -99,7 +100,10 @@ async function openFolder() {
         <p v-if="!automatic" class="automatic-off field-hint">{{ t('backup.off') }}</p>
       </template>
 
-      <button type="button" class="run" :disabled="!!blocked" @click="backUpNow">{{ t('backup.runNow') }}</button>
+      <button type="button" class="run" :disabled="!!blocked" @click="backUpNow">
+        <ButtonIcon name="backUp" />
+        {{ t('backup.runNow') }}
+      </button>
       <p v-if="blocked" class="run-reason field-hint">{{ blocked }}</p>
       <template v-if="ended">
         <p v-if="copied" class="run-result copied">
@@ -119,6 +123,7 @@ async function openFolder() {
           :title="folderBlocked || undefined"
           @click="openFolder"
         >
+          <ButtonIcon name="openFolder" />
           {{ t('restore.openFolder') }}
         </button>
         <p v-if="openError" class="open-error error-text">{{ openError }}</p>
@@ -159,6 +164,10 @@ async function openFolder() {
 /* at the bottom of the window, whatever its height */
 .folder {
   margin-top: auto;
+}
+/* aligned on its text, its line would be 1 px higher than the button */
+.open-folder {
+  vertical-align: top;
 }
 .open-error {
   margin: 6px 0 0;

@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import type { CharacterInfo, CharacterStats, ItemRecord } from '../../api'
+import { isEnchanted } from '../../damageText'
 import { t } from '../../i18n'
 import AdvancedStats from './statistics/AdvancedStats.vue'
 import CharacterLayout from '../common/item-layout/CharacterLayout.vue'
 import LegendRow from '../common/LegendRow.vue'
 import StatsPanel from './statistics/StatsPanel.vue'
+import WeaponExchange from './WeaponExchange.vue'
 
 /**
- * Character tab of the sheet, in three blocks: the doll (none for a mule), the main statistics (with the defence, the
- * attack rating and the damage), then the resistances and the advanced statistics, under the first two or, in a wide
- * window, beside them. Each block also shows the values that the passive skills and the auras change. With two weapons
- * in hand, each weapon has its attack rating and its damage. A legend explains the colours of the values. A save that
- * could not be read has only the doll.
+ * Character tab of the sheet, in three blocks: the doll with the skills of the buttons under it (none for a mule), the
+ * main statistics (with the defence, the attack rating and the damage), then the resistances and the advanced
+ * statistics, under the first two or, in a wide window, beside them (wearer.css). Each block also shows the values that
+ * the passive skills and the auras change. With two weapons in hand, each weapon has its attack rating and its damage.
+ * A button of the doll then simulates their exchange, and a notice under the doll says so. A legend explains the
+ * colours of the values. A save that could not be read has only the doll.
  */
 defineProps<{
   character: CharacterInfo
@@ -27,16 +30,23 @@ defineProps<{
   selectedId?: string
   /** sheet of a backup copy */
   readOnly?: boolean
+  /** the two weapons of the set shown are exchanged: `stats` holds the simulated values */
+  exchanged: boolean
 }>()
 const emit = defineEmits<{
   /** item clicked on the doll */
   select: [item: ItemRecord]
   /** id of the item clicked in the detail of a value */
   pick: [itemId: string]
+  /** the simulation of the weapon set shown starts or stops */
+  exchange: []
 }>()
 
-/** `auras`: the choice of the auras that count, under the main statistics */
-defineSlots<{ auras?(): unknown }>()
+/**
+ * - `skills`: the skills of the two buttons, under the doll, so not for a mule;
+ * - `counted`: the choices of what counts, the auras and the active skills, under the main statistics.
+ */
+defineSlots<{ skills?(): unknown; counted?(): unknown }>()
 
 /** colours of the values, in the order of the legend */
 const COLOURS = ['raised', 'lowered', 'capped'] as const
@@ -51,21 +61,32 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
         >
         <template #help>{{ t('stats.help') }}</template>
       </LegendRow>
-      <section class="wearer character">
-        <CharacterLayout
-          v-if="!mule"
-          class="wearer-doll"
-          part="equipment"
-          :name="character.name"
-          :items="items"
-          :hidden-items="hiddenItems"
-          :weapon-set="weaponSet"
-          hide-weapon-sets
-          :selected-id="selectedId"
-          :unusable="stats.unusableItems"
-          :read-only="readOnly"
-          @select="emit('select', $event)"
-        />
+      <section class="wearer character wearer-body">
+        <div v-if="!mule" class="equipment-column">
+          <CharacterLayout
+            class="wearer-doll"
+            part="equipment"
+            :name="character.name"
+            :items="items"
+            :hidden-items="hiddenItems"
+            :weapon-set="weaponSet"
+            hide-weapon-sets
+            :selected-id="selectedId"
+            :unusable="stats.unusableItems"
+            :read-only="readOnly"
+            :exchanged="exchanged"
+            @select="emit('select', $event)"
+          >
+            <template v-if="stats.twoWeapons?.[weaponSet]" #hands>
+              <WeaponExchange :exchanged="exchanged" @toggle="emit('exchange')" />
+            </template>
+          </CharacterLayout>
+          <p v-if="exchanged" class="simulation" role="status">
+            <strong>{{ t('exchange.simulation') }}</strong>
+            {{ t('exchange.notice') }}
+          </p>
+          <slot name="skills" />
+        </div>
         <!-- a save that could not be read has no class: its values are unknown, the API gives zeros -->
         <template v-if="character.classId >= 0">
           <div class="stats-column panel stats-main">
@@ -80,10 +101,11 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               :damage="stats.damage[weaponSet] ?? []"
               :with-skills="stats.withSkills[weaponSet]"
               :weapons="stats.twoWeapons?.[weaponSet]"
+              :enchanted="isEnchanted(stats.timedSkills[weaponSet])"
               :points="{ stat: stats.unusedStatPoints, skill: stats.unusedSkillPoints }"
               @pick="emit('pick', $event)"
             />
-            <slot name="auras" />
+            <slot name="counted" />
           </div>
           <div class="stats-side">
             <div class="stats-column panel stats-resistances">
@@ -102,6 +124,8 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
               <AdvancedStats
                 :lines="stats.advanced[weaponSet]"
                 :with-skills="stats.withSkills[weaponSet]?.advanced"
+                :passive-chances="stats.passiveChances[weaponSet]"
+                :passive-skills="stats.passiveSkills[weaponSet]"
                 @pick="emit('pick', $event)"
               />
             </div>
@@ -112,36 +136,8 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
   </div>
 </template>
 
+<style scoped src="./wearer.css"></style>
 <style scoped>
-/* the doll and the statistics on a row, the resistances and the advanced statistics on the next one; in
-   a wide sheet, a single row, the resistances above the advanced statistics. A narrow window puts each block under the
-   previous one */
-.character {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-/* cells of 34 px, the largest of CharacterLayout */
-.wearer-doll {
-  flex: 0 1 272px;
-  margin-bottom: 0;
-}
-/* fixed widths, so that the values stay close to their labels; they only shrink when they are alone on their row */
-.stats-main,
-.stats-advanced {
-  flex: 0 1 340px;
-}
-.stats-side {
-  flex: 1 1 440px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 16px;
-}
-.stats-resistances {
-  flex: 0 1 440px;
-}
 /* sample of a colour of the values, before its words */
 .sample {
   width: 11px;
@@ -155,5 +151,15 @@ const COLOURS = ['raised', 'lowered', 'capped'] as const
 }
 .capped {
   background: var(--gold);
+}
+/* the weapons are exchanged: a dark band closed by a gold bar on its left */
+.simulation {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: var(--selection-bar) solid var(--gold);
+  background: color-mix(in srgb, var(--black) 34%, transparent);
+}
+.simulation strong {
+  color: var(--gold);
 }
 </style>

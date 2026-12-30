@@ -16,6 +16,17 @@
       "baseName": "Anneau",
       "owners": [
         {
+          "itemId": "deca34c4",
+          "ownerType": "character",
+          "ownerId": "/Anjali",
+          "ownerName": "Anjali",
+          "ownerClass": "Assassin",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Anneau gauche"
+        },
+        {
           "itemId": "3cb77848",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",

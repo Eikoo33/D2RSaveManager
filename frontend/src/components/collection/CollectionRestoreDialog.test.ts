@@ -13,6 +13,7 @@ import { collection } from '../../collection'
 import { dialog } from '../../dialogs'
 import { formatDate, formatDay } from '../../i18n'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import CollectionRestoreDialog from './CollectionRestoreDialog.vue'
 import source from './CollectionRestoreDialog.vue?raw'
 import popWindow from '../common/PopWindow.vue?raw'
@@ -466,6 +467,7 @@ describe('choice between two dated collections', { tags: ['component'] }, () => 
     ])
     const ok = choice.get<HTMLButtonElement>('.restore-choice')
     expect(ok.text()).toBe('Restore')
+    expect(ok.getComponent(ButtonIcon).props('name')).toBe('restore')
     expect(ok.element.disabled).toBe(true)
     expect(w.get<HTMLButtonElement>('.copy').element.disabled).toBe(true)
     await choice.get('input[value="replace"]').setValue()

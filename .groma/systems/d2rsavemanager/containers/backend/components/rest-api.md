@@ -57,6 +57,9 @@ groma:
       file: backend/crates/d2r-http/src/router/collection.rs
     - scanner: rust
       file: backend/crates/d2r-http/src/router/data.rs
+    - scanner: rust
+      file: backend/crates/d2r-http/src/router/character.rs
+      symbol: sheet
   technology: Rust, crate d2r-http, axum
 description: The /api/* routes, their parameters, views and errors
 ---

@@ -23,6 +23,7 @@ use d2r_app::scan::read_queries::{
     character, characters, runeword_info, set_info, stash, unique_info,
 };
 use d2r_app::scan::search_index::{ItemPageSize, ItemQuery, Scope, Sort, matching};
+use d2r_app::scan::sheet_choice::SheetChoice;
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::DEFAULT_MULE_REGEX;
@@ -34,6 +35,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind;
 use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
+use d2r_core::statistics::button_choice::AskedButtons;
 use d2r_test_tag::tag;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
@@ -170,6 +172,7 @@ fn requests() -> Vec<Request> {
         ),
     ];
     for name in [
+        "Anjali",
         "Baltazar",
         "Clood",
         "Eikar",
@@ -206,6 +209,37 @@ fn requests() -> Vec<Request> {
             "character-Valhara-auras-some",
             "/api/character",
             &[("name", "Valhara"), ("auras", "item:122,mercenaryItem:113")],
+        ),
+        get(
+            "character-Qarom-skills",
+            "/api/character",
+            &[
+                ("name", "Qarom"),
+                ("auras", ""),
+                ("leftSkill2", "97"),
+                ("rightSkill2", "98"),
+                ("timedSkills", "117"),
+            ],
+        ),
+        get(
+            "character-Picsou-timed-skills",
+            "/api/character",
+            &[("name", "Picsou"), ("timedSkills", "149,138")],
+        ),
+        get(
+            "character-Picsou-exchanged-hands",
+            "/api/character",
+            &[("name", "Picsou"), ("exchangedHands1", "true")],
+        ),
+        get(
+            "character-Anjali-timed-skills",
+            "/api/character",
+            &[("name", "Anjali"), ("timedSkills", "267")],
+        ),
+        get(
+            "character-Ilda-mercenary-timed-skills",
+            "/api/character",
+            &[("name", "Ilda"), ("mercenaryTimedSkills", "267i,278i")],
         ),
         get(
             "character-Archive-Lydia",
@@ -434,6 +468,31 @@ fn golden_text<B: Serialize>(request: &Request, body: B) -> String {
     serde_json::to_string_pretty(&file).unwrap() + "\n"
 }
 
+/// The choice of the sheet that the parameters of `request` make.
+fn sheet_choice(request: &Request) -> SheetChoice {
+    let skill = |name| Some(request.param(name)?.parse().unwrap());
+    let asked = |left, right| AskedButtons {
+        left: skill(left),
+        right: skill(right),
+    };
+    SheetChoice {
+        auras: request.param("auras"),
+        buttons: [
+            asked("leftSkill1", "rightSkill1"),
+            asked("leftSkill2", "rightSkill2"),
+        ],
+        mercenary_skill: skill("mercenarySkill"),
+        timed_skills: SheetChoice::timed_skills_of(
+            &request.param("timedSkills").unwrap_or_default(),
+        ),
+        mercenary_timed_skills: SheetChoice::timed_skills_of(
+            &request.param("mercenaryTimedSkills").unwrap_or_default(),
+        ),
+        exchanged_hands: ["exchangedHands1", "exchangedHands2"]
+            .map(|name| request.param(name).as_deref() == Some("true")),
+    }
+}
+
 /// The golden text of the answer to `request`, by the use cases on `snapshot`.
 fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request) -> String {
     let param = |name| request.param(name).unwrap();
@@ -449,7 +508,7 @@ fn answer(snapshot: &Snapshot, _describer: &ItemDescriber<'_>, request: &Request
                 snapshot,
                 &request.param("folder").unwrap_or_default(),
                 &param("name"),
-                request.param("auras").as_deref(),
+                &sheet_choice(request),
             )
             .unwrap(),
         ),

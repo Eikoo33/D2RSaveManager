@@ -143,7 +143,7 @@ function matched(one: string[], other: string[]): [number?, number?][] {
 const HEAD = ['name', 'runes', 'base', 'meta']
 const LINES = ['defense', 'durability', 'quantity', 'class', 'dexterity', 'strength', 'level', 'unidentified']
 const auto = (names: string[]) => names.map((name) => `[${name}] auto`)
-/** line that opens the text of a card, below its band and the four lines of its place */
+/** line that opens the text of a card, below its band and the five lines of its place */
 const TEXT = ['[text picture] auto', ...auto(HEAD)]
 
 /** rows of two folded cards: their band, and what `compact` leaves of the text */
@@ -169,7 +169,7 @@ export function cardPair(copy: ItemRecord, other: ItemRecord, against: Against):
   }
   const rolls = Math.max(...items.map((item) => item.rolls?.length ?? 0))
   const rows = [
-    '[band] var(--band) [place] repeat(4, auto)',
+    '[band] var(--band) [place] repeat(5, auto)',
     ...TEXT,
     ...auto(LINES),
     ...listRows('properties', '6px', []),

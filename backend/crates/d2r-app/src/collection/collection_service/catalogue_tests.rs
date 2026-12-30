@@ -287,9 +287,12 @@ fn the_copies_of_the_reference_saves_are_those_the_item_search_groups() {
             None => left_out.push(group.key),
         }
     }
-    // three sunder charms of the Expansion, which the catalogue of the mode leaves out
+    // four sunder charms of the Expansion, which the catalogue of the mode leaves out
     left_out.sort();
-    assert_eq!(left_out, ["unique:401", "unique:402", "unique:406"]);
+    assert_eq!(
+        left_out,
+        ["unique:401", "unique:402", "unique:403", "unique:406"]
+    );
     // an exclusion alone keeps every entry
     let counted: Vec<CatalogueMatch> = search(&found(&[]), &snapshot, "-nosuchname")
         .into_iter()

@@ -79,7 +79,7 @@ const COLOURS: Allowed = {
     '#5fd6cc': TURQUOISE,
   },
   BackupHistory: { '#6b2f2a': 'border of the red badge of a git error' },
-  CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW },
+  CharacterCard: { 'rgba(0, 0, 0, 0.35)': SHADOW, '#fff': 'number of the level, over the portrait' },
   CharacterDetail: {
     '#3a2d20': PORTRAIT,
     '#19140f': PORTRAIT,
@@ -240,7 +240,7 @@ describe('Skills tab and its summary, 250 px wide', () => {
 
   it('keeps the summary beside the trees only where their columns have 76 px, otherwise puts it under them', () => {
     // three trees of three columns of 76 px, with their margins and their frame, the borders shared
-    const trees = 3 * (3 * 76 + 2 * px('SkillTreesPanel', '.tree', 'padding-inline') + 2) - 2
+    const trees = 3 * (3 * 76 + 2 * px('SkillTreesPanel', '.tree', '--side') + 2) - 2
     const summary = px('CharacterDetail', '.body', '--preview-width')
     const gap = px('CharacterDetail', '.body.beside-trees', '--column-gap')
     // the query counts the 10 px of the scroll bar
@@ -257,19 +257,68 @@ describe('Skills tab and its summary, 250 px wide', () => {
     // three columns of 60 px in each tree
     const trees = 3 * 182 - 2
     expect(source('SkillTreesPanel')).toContain(`@container skill-trees (width < ${trees}px)`)
-    expect(rule('SkillTreesPanel', '.tree + .tree')).toContain('margin-left: -1px;')
+    // columns of 181 px: each tree is 1 px wider, over the border of the next one
+    expect(rule('SkillTreesPanel', '.trees')).toContain('padding-right: 1px;')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('margin-right: -1px;')
     // narrower, they wrap, all three of the same width
-    expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*\.tree \{\s*flex: 0 0 182px;/)
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 544px\) \{[^@]*grid-template-columns: repeat\(2, 181px\);/)
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 363px\) \{[^@]*?grid-template-columns: 181px;/)
     // width of the sheet at 1100 px, without its scroll bar
     expect(552).toBeGreaterThanOrEqual(trees)
+  })
+
+  it('draws a gold line between two trees side by side, from their gold strip, fading out at the very bottom', () => {
+    const line = rule('SkillTreesPanel', '.tree + .tree::before')
+    // over the border that the two trees share
+    expect(line).toMatch(/position: absolute;\s*inset: 0 auto 0 -1px;\s*width: 2px;/)
+    expect(line).toContain('background: linear-gradient(var(--gold) 85%, transparent);')
+    expect(rule('SkillTreesPanel', '.tree')).toContain('position: relative;')
+  })
+
+  it('draws no line at the left of a tree that starts a row', () => {
+    const css = source('SkillTreesPanel')
+    // two trees on a row, then one; at the same specificity, the query wins by coming after the line
+    const two = css.indexOf('(width < 544px)')
+    const one = css.indexOf('(width < 363px)')
+    expect(css.slice(two, one)).toMatch(/\.tree:nth-child\(3\)::before \{\s*content: none;/)
+    expect(css.slice(one)).toMatch(/^[^@]*?\.tree \+ \.tree::before \{\s*content: none;/)
+    expect(css.indexOf('.tree + .tree::before')).toBeLessThan(two)
+  })
+
+  it('puts the title of a tree on a band as wide as the tree, whatever its side padding, closed by a thin line', () => {
+    const band = rule('SkillTreesPanel', '.tree .panel-title')
+    // 2 px of the 12 px of padding of a block stay above it, for the gold strip
+    expect(rule('SkillTreesPanel', '.tree')).toContain('padding-inline: var(--side);')
+    expect(band).toContain('margin: -10px calc(-1 * var(--side)) 10px;')
+    expect(source('SkillTreesPanel')).toMatch(/\(width < 580px\) \{\s*\.tree \{\s*--side: 0px;/)
+    expect(band).toContain('border-bottom: 1px solid var(--gold-dim);')
+    expect(band).toContain('color: var(--gold-pale);')
+    // the frame of the skills of the items keeps the plain title of a block
+    expect(rule('SkillTreesPanel', '.item-skills .panel-title')).toMatch(/^\s*text-align: center;\s*$/)
+  })
+
+  it('gives the bands of a row the height of the highest one, its title centred, so that the first icons align', () => {
+    // each tree takes its two rows, title and skills, from the grid that the trees share
+    expect(rule('SkillTreesPanel', '.trees')).toMatch(/display: grid;[^}]*grid-auto-rows: auto 1fr;/)
+    expect(rule('SkillTreesPanel', '.tree')).toMatch(/display: grid;\s*grid-row: span 2;\s*grid-template-rows: subgrid;/)
+    expect(rule('SkillTreesPanel', '.tree .panel-title')).toMatch(/display: grid;\s*align-content: center;/)
+  })
+
+  it('lightens the background of the middle tree a little, under the veil of its block', () => {
+    expect(rule('SkillTreesPanel', '.tree:nth-child(2)')).toMatch(
+      /^\s*background-color: color-mix\(in srgb, var\(--gold\) 4\.5%, transparent\);\s*$/,
+    )
+  })
+
+  it('stops the trees at rows of about 110 px, under the band of their title', () => {
+    expect(rule('SkillTreesPanel', '.trees')).toContain('max-height: 722px;')
   })
 
   it('spreads the trees over the free width and height of the tab, never narrower nor lower than their cells', () => {
     expect(rule('SkillTreesPanel', '.skill-trees')).toContain('flex: 1 0 auto;')
     expect(rule('SkillTreesPanel', '.trees-block')).toContain('flex: 1 0 auto;')
     expect(rule('SkillTreesPanel', '.trees')).toContain('flex: 1 0 auto;')
-    expect(rule('SkillTreesPanel', '.tree')).toContain('flex: 1 1 0;')
-    expect(rule('SkillTreesPanel', '.tree')).toContain('min-width: 182px;')
+    expect(rule('SkillTreesPanel', '.trees')).toContain('grid-template-columns: repeat(3, minmax(181px, 1fr));')
     expect(rule('SkillTreesPanel', '.grid')).toContain(
       'grid-template: repeat(6, minmax(84px, 1fr)) / repeat(3, minmax(0, 1fr));',
     )
@@ -282,6 +331,11 @@ describe('Skills tab and its summary, 250 px wide', () => {
     expect(rule('SkillTreesPanel', '.name')).not.toContain('overflow-wrap')
     // columns under 62 px (window of 1100 px): "Concentration" and "Immobilisation", side by side, would touch
     expect(source('SkillTreesPanel')).toMatch(/\(width < 562px\) \{[^@]*\.tree \.name \{\s*letter-spacing: -0\.2px;/)
+  })
+
+  // no arrow passes behind a name: it starts under it (SkillTreesPanel.test.ts) and goes round the skills on its way
+  it('draws no background under the name of a skill: the one of its block fades', () => {
+    expect(rule('SkillTreesPanel', '.name')).not.toContain('background')
   })
 
   it('lays the level on the corner of its icon: it shows its composition and is clicked like the icon', () => {
@@ -414,6 +468,26 @@ describe('elements that float', () => {
   })
 })
 
+describe('badge of an archive folder', () => {
+  it('is never wider than its place: a long text is shortened, on one line', () => {
+    // the sentence for a screen reader is out of the flow: it stays with its badge when a list scrolls
+    expect(rule('FolderBadge', '.badge')).toMatch(/position: relative;\s*box-sizing: border-box;\s*max-width: 100%;/)
+    expect(rule('FolderBadge', '.folder-name')).toMatch(/overflow: hidden;\s*text-overflow: ellipsis;/)
+  })
+
+  it('takes a part of the line of a copy at most: the owner stays readable before a long folder', () => {
+    expect(rule('CopyList', '.owners .badge')).toMatch(/flex: none;\s*max-width: 50%;/)
+    // less in a collection entry, whose line also has the class of the owner
+    expect(rule('CollectionEntryDetail', '.copies .badge')).toContain('max-width: 40%;')
+  })
+})
+
+describe('button that puts an archived character back in the game', () => {
+  it('wraps its label at 40 % of the header, its icon (17 px) and their gap (8 px) not counted', () => {
+    expect(rule('CharacterDetail', '.restore')).toContain('max-width: calc(40% + 25px);')
+  })
+})
+
 describe('card of an item, a column of blocks', () => {
   /** body of a rule of style.css; its selector is at the start of a line */
   const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]
@@ -423,11 +497,10 @@ describe('card of an item, a column of blocks', () => {
     expect(shared('.card-block')).not.toContain('radius')
   })
 
-  it('rounds its blocks and the chips of its lists only when it floats', () => {
+  it('rounds its blocks only when it floats', () => {
     const floating = shared('.card-column.floating > .card-block')
     expect(floating).toContain('border-radius: var(--radius-float);')
     expect(floating).toContain('box-shadow: var(--shadow-float);')
-    expect(shared('.card-column.floating .chip-list > li')).toContain('border-radius: var(--radius-float);')
   })
 
   it.each([
@@ -453,22 +526,60 @@ describe('card of an item, a column of blocks', () => {
     expect(rule('ReferenceItemText', '.set.q-set-bonus')).toContain('color: var(--q-set-bonus);')
   })
 
-  it('shows the favourite lists on three lines at most, then scrolls, never cutting a line', () => {
+  it('shows four favourite lists at most, then scrolls, never cutting a line', () => {
     const px = (text: string, property: string) => Number(new RegExp(`\\b${property}: (\\d+)px;`).exec(text)?.[1])
     const lists = rule('ItemFavouriteLists', '.lists')
-    const chip = rule('ItemFavouriteLists', '.lists > li')
-    expect(lists).toMatch(/box-sizing: content-box;[^}]*overflow-y: auto;/)
-    expect(px(lists, 'max-height')).toBe(3 * px(chip, 'height') + 2 * px(shared('.chip-list'), 'gap'))
-    expect(chip).toContain('white-space: nowrap;')
+    const line = rule('ItemFavouriteLists', '.lists > li')
+    expect(lists).toContain('overflow-y: auto;')
+    expect(px(lists, 'max-height')).toBe(4 * px(line, 'height'))
+    expect(line).toContain('white-space: nowrap;')
   })
 
-  it('keeps its close button in the corner of its band, docked or floating', () => {
-    expect(rule('ItemCardColumn', '.where.closable')).toContain('position: relative;')
+  it('shortens a long name of a favourite list, never over its number of items', () => {
+    expect(rule('ItemFavouriteLists', '.link')).toMatch(/min-width: 0;\s*overflow: hidden;\s*text-overflow: ellipsis;/)
+    expect(rule('ItemFavouriteLists', '.size')).toMatch(/flex: none;\s*margin-left: auto;/)
+  })
+
+  it('draws the lines of the favourite lists behind the gold line of the copies', () => {
+    const line = 'border-left: 2px solid var(--gold-deep);'
+    expect(rule('CopyList', '.owners')).toContain(line)
+    expect(rule('ItemFavouriteLists', '.lists')).toContain(line)
+  })
+
+  it('keeps its buttons in the corner of its band, docked or floating, over the shared plate', () => {
+    const band = rule('CardPlace', '.where')
+    expect(band).toContain('position: relative;')
+    // the metal and its gold strip are in textures.css: a background or a border here would hide them
+    expect(band).not.toMatch(/background|border/)
+  })
+
+  it('leaves the room of its buttons to the first line alone: the next ones take the whole width', () => {
+    expect(rule('ItemCardColumn', '.where.closable')).toContain('--tools: 26px;')
+    expect(rule('ItemCardColumn', '.where.pinnable')).toContain('--tools: 54px;')
+    expect(rule('ItemCardColumn', '.where.foldable')).toContain('--tools: 82px;')
+    const room = rule('CardPlace', '.lines::before')
+    // the buttons end where the second line starts (padding of 9 px, line of 20 px): no text runs under them
+    expect(rule('CardTools', '.tools')).toMatch(/top: 8px;[^}]*height: 21px;/)
+    expect(room).toMatch(/float: right;\s*width: var\(--tools, 0\);\s*height: 20px;/)
+    expect(source('ItemCardColumn') + source('CardPlace')).not.toContain('padding-right')
+  })
+
+  it('draws a smaller portrait in a narrow card, for its lines to keep their room', () => {
+    expect(source('CardPlace')).toMatch(/\.where \{[^}]*container: item-band \/ inline-size;/)
+    expect(rule('OwnerPortrait', '.owner-portrait')).toMatch(/width: 64px;\s*height: 84px;/)
+    const narrow = source('OwnerPortrait').split('@container item-band (width <= 290px) {')[1]
+    expect(narrow).toMatch(/\.owner-portrait \{\s*width: 52px;\s*height: 68px;/)
+  })
+
+  it('wraps a long name of item or of owner inside its band, and shortens the one of a folder', () => {
+    expect(rule('CardPlace', '.lines')).toMatch(/min-width: 0;\s*overflow-wrap: anywhere;/)
+    expect(source('CardPlace')).toMatch(/<FolderBadge class="folder" :folder="place\.folder" \/>/)
   })
 
   it('never cuts nor scrolls the description, unless the page limits its height (.card-beside, .in-view)', () => {
     expect(rule('ItemCardColumn', '.description')).toContain('flex: none;')
-    expect(source('ItemCardColumn') + source('ItemTooltip') + source('itemText')).not.toContain('overflow')
+    const styles = ['ItemCardColumn', 'CardPlace', 'ItemTooltip', 'itemText'].map(source).join()
+    expect(styles).not.toMatch(/overflow(-[xy])?:/)
   })
 
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
@@ -495,8 +606,8 @@ describe('card of an item docked beside a list', () => {
 
   it('takes the height of the copies before the one of the description', () => {
     const block = body(css, '.card-beside > .card-column > .card-block')
-    // a title band alone is 38 px high: lower, the block would scroll for nothing
-    expect(block).toMatch(/flex: 0 1000 auto;\s*min-height: 38px;\s*overflow-y: auto;/)
+    // a header alone is 39 px high: lower, the block would scroll for nothing
+    expect(block).toMatch(/flex: 0 1000 auto;\s*min-height: 39px;\s*overflow-y: auto;/)
     expect(body(css, '.card-beside > .card-column > .description')).toMatch(/flex-shrink: 1;\s*min-height: 160px;/)
     // the copies scroll under their title
     expect(body(css, '.card-beside > .card-column > .card-block > ul')).toMatch(/min-height: 0;\s*overflow-y: auto;/)
@@ -505,7 +616,8 @@ describe('card of an item docked beside a list', () => {
 
   it('keeps the favourite lists whole beside a list, without the height kept for two copies', () => {
     expect(body(css, '.card-beside > .card-column > .item-favourite-lists')).toMatch(/flex: none;\s*min-height: 0;/)
-    expect(css).toContain('.card-block:not(.item-favourite-lists):has(> .card-band + *)')
+    const copies = '.card-beside > .card-column > .card-block:not(.item-favourite-lists):has(> .card-band + *)'
+    expect(body(css, copies)).toContain('min-height: 94px;')
   })
 
   it('hides the status marks of the rows in a narrow window, only while a card is open', () => {
@@ -545,10 +657,19 @@ describe('floating card kept inside a page that never scrolls as a whole', () =>
   const card = (selector: string) => css.split(`\n.card-column.in-view > ${selector} {`)[1]?.split('}')[0] ?? ''
 
   it('takes the height of the rolls first, then of the description, then of the favourite lists', () => {
-    expect(card('.card-block')).toMatch(/flex: 0 1000000 auto;\s*min-height: min\(93px, 25cqh\);/)
+    expect(card('.card-block')).toMatch(/flex: 0 1000000 auto;\s*min-height: min\(93px, 0\.24 \* var\(--shared\)\);/)
     expect(card('.description')).toMatch(/flex-shrink: 1000;\s*min-height: 0;/)
-    expect(card('.description:not(:has(> .folded))')).toContain('min-height: min(160px, 40cqh);')
-    expect(card('.item-favourite-lists')).toMatch(/flex-shrink: 1;\s*min-height: min\(78px, 20cqh\);/)
+    expect(card('.description:not(:has(> .folded))')).toContain('min-height: min(210px, 0.5 * var(--shared));')
+    expect(card('.item-favourite-lists')).toMatch(/flex-shrink: 1;\s*min-height: min\(78px, 0\.2 \* var\(--shared\)\);/)
+  })
+
+  it('shares out its height less the tabs and the gaps: the lowest card fits too', () => {
+    const column = css.split('\n.card-column.in-view {')[1].split('}')[0]
+    expect(column).toContain('--shared: calc(var(--card-limit, 100cqh) - 60px);')
+  })
+
+  it('keeps the tabs at the height of their line, out of the parts that give their height', () => {
+    expect(card('.card-tabs')).toMatch(/flex: none;\s*min-height: 0;/)
   })
 
   it('scrolls each part under its band, which stays in view with the owner and the buttons', () => {

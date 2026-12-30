@@ -6,16 +6,17 @@
 
 use d2r_save::character::Character;
 
-use super::{Bonuses, Detail, closed};
+use super::damage::{sheet_totals, sheet_totals_of_the_mercenary};
+use super::shares::shared_lines;
+use super::{Bonuses, Detail, Source, detail};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
-use crate::describe::stat::shown_value;
+use crate::describe::stat::shown_fraction;
+use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
 use crate::language::Language;
-use crate::placement::attributes::{
-    StatTotals, WeaponSet, character_detailed_totals, mercenary_items_detailed_totals,
-    mercenary_level,
-};
+use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
+use crate::string_table::StringTable;
 
 /// A line of the advanced statistics: the sum of a statistic, never 0.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,14 +38,15 @@ pub struct AdvancedLine {
 }
 
 /// The advanced statistics of `character` with the items of `weapon_set`, their texts in
-/// `language`.
+/// `language`. With two weapons, those that act on the hits count for the right hand only,
+/// but the chances to cast and the reanimations.
 pub fn character_advanced_lines(
     kind: GameKind,
     character: &Character,
     weapon_set: WeaponSet,
     language: Language,
 ) -> Vec<AdvancedLine> {
-    let detailed = character_detailed_totals(kind, character, weapon_set);
+    let detailed = sheet_totals(kind, character, weapon_set);
     advanced_lines(kind, &detailed.into(), language)
 }
 
@@ -56,7 +58,7 @@ pub fn mercenary_advanced_lines(
     language: Language,
 ) -> Option<Vec<AdvancedLine>> {
     let mercenary = mercenary_level(kind, character)?;
-    let detailed = mercenary_items_detailed_totals(kind, character, mercenary);
+    let detailed = sheet_totals_of_the_mercenary(kind, character, mercenary);
     Some(advanced_lines(kind, &detailed.into(), language))
 }
 
@@ -72,18 +74,23 @@ pub(super) fn advanced_lines(
     for stat in CodecTables::game(kind).advanced_stats() {
         for (layer, value) in bonuses.total.layers(stat.id) {
             let sign = describer.shown_sign(stat, value);
-            let in_text = |value| sign * shown_value(stat.desc_func, value);
-            let shown = in_text(value);
+            let (exact, unit) = shown_fraction(stat.desc_func, value);
+            let shown = sign * (exact / unit);
             if shown == 0 {
                 continue;
             }
             let Some(summed) = describer.summed_stat_text(stat.id, layer, value, language) else {
                 continue;
             };
-            let parts = bonuses
-                .sources
-                .iter()
-                .map(|(source, totals)| (source.clone(), in_text(on_layer(totals, stat.id, layer))))
+            // a percentage is rounded toward 0, like its text: the lines of a negative sum are shared
+            // without its sign
+            let without_sign = bonuses.sources.iter().map(|(source, totals)| {
+                let (exact, _) = shown_fraction(stat.desc_func, on_layer(totals, stat.id, layer));
+                (source.clone(), value.signum() * exact)
+            });
+            let parts = shared_lines(without_sign.collect(), unit)
+                .into_iter()
+                .map(|(source, part)| (source, shown.signum() * part))
                 .collect();
             lines.push(AdvancedLine {
                 stat: &stat.name,
@@ -91,11 +98,46 @@ pub(super) fn advanced_lines(
                 value: shown,
                 text: summed.text,
                 numbered: summed.numbered,
-                detail: closed(parts, shown),
+                detail: detail(parts),
             });
         }
     }
     lines
+}
+
+/// The speeds that the skills and the auras give (`itemstatcost.txt`), each one with the key of its
+/// text in the descriptions of the skills (`skilldesc.txt`).
+const SPEEDS: [(&str, &str); 2] = [
+    ("attackrate", "StrSkill106"),
+    ("velocitypercent", "StrSkill89"),
+];
+
+/// The lines of the speeds that `skills` give (passive skills, auras, skills with a duration), their
+/// texts in `language`. These speeds are
+/// not those of the items (`item_fasterattackrate`, `item_fastermovevelocity`), so they are lines of
+/// their own. The values of several sources add up: no table says it, to check in the game.
+pub(super) fn speed_lines(
+    tables: &CodecTables,
+    skills: &[(Source, StatTotals)],
+    language: Language,
+) -> Vec<AdvancedLine> {
+    let speeds = SPEEDS.into_iter().map(|(stat, key)| {
+        let id = tables.stat_id(stat).expect("a stat of the game");
+        let given = skills.iter();
+        let given = given.map(|(source, totals)| (source.clone(), totals.get(id)));
+        let detail = detail(given.collect());
+        let value = detail.iter().map(|part| part.value).sum();
+        let text = StringTable::game().get(key, language);
+        AdvancedLine {
+            stat,
+            layer: 0,
+            value,
+            text: format(text, &[Arg::Int(value)]),
+            numbered: true,
+            detail,
+        }
+    });
+    speeds.filter(|line| line.value != 0).collect()
 }
 
 /// The value of `totals` for the statistic `id` with the parameter `layer`, 0 without it.
@@ -123,12 +165,19 @@ mod tests {
 
     const STRENGTH: i32 = 0;
     const DAMAGE_REDUCED: i32 = 34;
+    const LIFE_STOLEN: i32 = 60;
+    const MANA_STOLEN: i32 = 62;
+    const LIGHT: i32 = 89;
+    const CAST_RATE: i32 = 105;
     const PHYSICAL_RESIST: i32 = 36;
     const MAGIC_FIND: i32 = 80;
     const RUN_WALK: i32 = 96;
     const AURA: i32 = 151;
     const REANIMATE: i32 = 155;
     const FLEE: i32 = 112;
+    const CRUSHING_BLOW: i32 = 136;
+    const CAST_ON_ATTACK: i32 = 195;
+    const CAST_ON_KILL: i32 = 196;
     const CAST_ON_HIT: i32 = 198;
     const CAST_WHEN_STRUCK: i32 = 201;
     const MAGIC_FIND_PER_LEVEL: i32 = 240;
@@ -148,12 +197,19 @@ mod tests {
         for (id, name) in [
             (STRENGTH, "strength"),
             (DAMAGE_REDUCED, "normal_damage_reduction"),
+            (LIFE_STOLEN, "lifedrainmindam"),
+            (MANA_STOLEN, "manadrainmindam"),
+            (LIGHT, "item_lightradius"),
+            (CAST_RATE, "item_fastercastrate"),
             (PHYSICAL_RESIST, "damageresist"),
             (MAGIC_FIND, "item_magicbonus"),
             (RUN_WALK, "item_fastermovevelocity"),
             (AURA, "item_aura"),
             (REANIMATE, "item_reanimate"),
             (FLEE, "item_howl"),
+            (CRUSHING_BLOW, "item_crushingblow"),
+            (CAST_ON_ATTACK, "item_skillonattack"),
+            (CAST_ON_KILL, "item_skillonkill"),
             (CAST_ON_HIT, "item_skillonhit"),
             (CAST_WHEN_STRUCK, "item_skillongethit"),
             (MAGIC_FIND_PER_LEVEL, "item_find_magic_perlevel"),
@@ -313,7 +369,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_statistic_per_level_counts_in_its_target_with_a_part_for_the_rounding() {
+    fn a_statistic_per_level_counts_in_its_target_and_its_sources_share_the_missing_point() {
         // at level 50, each ring gives 2 / 8 per level, 12.5: 25 together, 12 each alone
         let per_level = [(MAGIC_FIND_PER_LEVEL, 0, 2)];
         let character = amazon(vec![ring(6, &per_level), ring(7, &per_level)]);
@@ -330,16 +386,15 @@ mod tests {
         assert_eq!(
             lines[0].detail,
             detail(&[
-                (Source::Item { index: 0 }, 12),
+                (Source::Item { index: 0 }, 13),
                 (Source::Item { index: 1 }, 12),
-                (Source::Rounding, 1),
             ])
         );
     }
 
     #[tag(unit)]
     #[test]
-    fn a_statistic_in_128ths_is_in_percent_like_its_text_with_a_part_for_the_rounding() {
+    fn a_statistic_in_128ths_is_in_percent_like_its_text_and_its_sources_share_the_missing_point() {
         let flee = |parts: [i32; 2]| {
             let [first, second] = parts.map(|value| [(FLEE, 0, value)]);
             lines(&amazon(vec![ring(6, &first), ring(7, &second)]))
@@ -347,20 +402,32 @@ mod tests {
                 .map(|line| (line.value, line.text, line.detail))
                 .collect::<Vec<_>>()
         };
-        // 20 / 128 is 15 %, 10 / 128 is 7 %
+        // 20 / 128 is 15.6 %, 10 / 128 is 7.8 %
         assert_eq!(
             flee([10, 10]),
             [(
                 15,
                 "Hit Causes Monster to Flee +15%".to_owned(),
                 detail(&[
-                    (Source::Item { index: 0 }, 7),
+                    (Source::Item { index: 0 }, 8),
                     (Source::Item { index: 1 }, 7),
-                    (Source::Rounding, 1),
                 ])
             )]
         );
-        // 1 / 128 is 0 %: neither its part nor a rounding at 0
+        // a negative percentage is rounded toward 0 too: −30 / 128 is −23.4 %, −20 / 128 is
+        // −15.6 %, −10 / 128 is −7.8 %
+        let negative = flee([-20, -10]);
+        assert_eq!(
+            (negative[0].0, &negative[0].2),
+            (
+                -23,
+                &detail(&[
+                    (Source::Item { index: 0 }, -15),
+                    (Source::Item { index: 1 }, -8),
+                ])
+            )
+        );
+        // 1 / 128 is 0.8 %, and 65 / 128 is 50.8 %: the line of the first is left out
         assert_eq!(
             flee([64, 1]),
             [(
@@ -567,6 +634,75 @@ mod tests {
         );
     }
 
+    /// A barbarian of level 50 and its barbarian mercenary (type 38), with the same two swords: the
+    /// one of the right hand has the statistics `right`, the other one `left`.
+    fn with_two_swords(right: &[(i32, i32, i32)], left: &[(i32, i32, i32)]) -> Character {
+        let sword = |slot, stats| Item {
+            code: "flc".to_owned(),
+            ..ring(slot, stats)
+        };
+        let swords = vec![sword(5, left), sword(4, right)];
+        Character {
+            class_id: 4,
+            strength: 200,
+            dexterity: 200,
+            has_mercenary: true,
+            mercenary_type: Some(38),
+            mercenary_experience: Some(110_609_912),
+            merc_items: swords.clone(),
+            ..amazon(swords)
+        }
+    }
+
+    /// The advanced lines of the mercenary of `character`, in English.
+    fn lines_of_the_mercenary(character: &Character) -> Vec<AdvancedLine> {
+        mercenary_advanced_lines(GameKind::Warlock, character, Language::En).expect("a mercenary")
+    }
+
+    /// The game shows none of these lines: each weapon casts and reanimates by itself.
+    #[tag(unit)]
+    #[test]
+    fn both_weapons_give_their_chances_to_cast_and_their_reanimations() {
+        let nova = 48 * 64 + 7;
+        let of_a_weapon = |chance| {
+            [
+                (REANIMATE, RETURNED, chance),
+                (CAST_ON_ATTACK, nova, chance),
+                (CAST_ON_KILL, nova, chance),
+                (CAST_ON_HIT, nova, chance),
+                (CRUSHING_BLOW, 0, chance),
+            ]
+        };
+        let character = with_two_swords(&of_a_weapon(4), &of_a_weapon(3));
+        for lines in [lines(&character), lines_of_the_mercenary(&character)] {
+            let values: Vec<_> = lines
+                .iter()
+                .map(|line| (stat_id(line), line.value))
+                .collect();
+            assert_eq!(
+                values,
+                [
+                    (CRUSHING_BLOW, 4),
+                    (REANIMATE, 7),
+                    (CAST_ON_ATTACK, 7),
+                    (CAST_ON_KILL, 7),
+                    (CAST_ON_HIT, 7),
+                ]
+            );
+        }
+    }
+
+    /// Deduced from the character: no capture shows this screen for a mercenary with two swords.
+    #[tag(unit)]
+    #[test]
+    fn the_right_sword_of_a_mercenary_alone_gives_what_acts_on_the_hits() {
+        let of_a_sword = |stolen| [(LIFE_STOLEN, 0, stolen), (CAST_RATE, 0, stolen)];
+        let character = with_two_swords(&of_a_sword(7), &of_a_sword(5));
+        let lines = lines_of_the_mercenary(&character);
+        assert_eq!(line_of(&lines, "lifedrainmindam"), Some((7, 1)));
+        assert_eq!(line_of(&lines, "item_fastercastrate"), Some((12, 2)));
+    }
+
     /// The reference character `bytes` (`backend/testdata/saves/`).
     fn reference(bytes: &[u8]) -> Character {
         d2r_save::character::read_d2s(bytes).expect("a reference save")
@@ -601,6 +737,87 @@ mod tests {
                 (189, 0, 300),
             ]
         );
+    }
+
+    /// The value and the number of sources of the statistic `stat` among `lines`, `None` without a
+    /// line.
+    fn line_of(lines: &[AdvancedLine], stat: &str) -> Option<(i64, usize)> {
+        let line = lines.iter().find(|line| line.stat == stat)?;
+        Some((line.value, line.detail.len()))
+    }
+
+    /// The capture of Anjali with her weapon set II, two Mosaic: +60 % of attack speed, 40 of them
+    /// from her helm and gloves, 7 % of life stolen, and 100 % for the charges, 50 from each claw.
+    #[tag(integration)]
+    #[test]
+    fn the_right_claw_alone_gives_what_acts_on_the_hits_of_the_reference_assassin() {
+        let anjali = reference(include_bytes!("../../../../testdata/saves/Anjali.d2s"));
+        let lines =
+            character_advanced_lines(GameKind::Warlock, &anjali, WeaponSet::Second, Language::En);
+        let of = |stat| line_of(&lines, stat);
+        assert_eq!(of("item_fasterattackrate"), Some((60, 3)));
+        assert_eq!(of("lifedrainmindam"), Some((7, 1)));
+        assert_eq!(of("item_charge_noconsume"), Some((100, 2)));
+    }
+
+    /// Two captures of Picsou, in memory, the two weapons exchanged: one gives 9 % of life and of
+    /// mana stolen, and −2 to the light radius, the other 50 % of cast rate.
+    #[tag(unit)]
+    #[test]
+    fn a_weapon_gives_what_acts_on_the_hits_in_the_right_hand_only() {
+        let in_hands = |leech_slot: u8, caster: u8| {
+            let leech = [(LIFE_STOLEN, 0, 9), (MANA_STOLEN, 0, 9), (LIGHT, 0, -2)];
+            let weapon = |code: &str, slot, stats| Item {
+                code: code.to_owned(),
+                ..ring(slot, stats)
+            };
+            Character {
+                class_id: 4,
+                strength: 200,
+                dexterity: 200,
+                ..amazon(vec![
+                    weapon("flc", leech_slot, &leech),
+                    weapon("wnd", caster, &[(CAST_RATE, 0, 50)]),
+                ])
+            }
+        };
+        for (weapon_set, right, left) in [(WeaponSet::First, 4, 5), (WeaponSet::Second, 11, 12)] {
+            let of = |character: &Character| {
+                let kind = GameKind::Warlock;
+                let lines = character_advanced_lines(kind, character, weapon_set, Language::En);
+                let lines = lines.iter().map(|line| (stat_id(line), line.value));
+                lines.collect::<Vec<_>>()
+            };
+            let both = [(LIGHT, -2), (CAST_RATE, 50)];
+            assert_eq!(
+                of(&in_hands(right, left)),
+                [&[(LIFE_STOLEN, 9), (MANA_STOLEN, 9)][..], &both].concat()
+            );
+            assert_eq!(of(&in_hands(left, right)), both);
+        }
+    }
+
+    /// A weapon alone gives all its statistics, whatever its hand, as beside a shield.
+    #[tag(unit)]
+    #[test]
+    fn a_weapon_alone_gives_what_acts_on_the_hits_in_either_hand() {
+        let item = |code: &str, slot, stats| Item {
+            code: code.to_owned(),
+            ..ring(slot, stats)
+        };
+        let axe = |slot| item("hax", slot, &[(LIFE_STOLEN, 0, 9)]);
+        for items in [
+            vec![axe(4)],
+            vec![axe(5)],
+            vec![axe(4), item("buc", 5, &[])],
+            vec![axe(5), item("buc", 4, &[])],
+        ] {
+            let character = Character {
+                strength: 200,
+                ..amazon(items)
+            };
+            assert_eq!(line_of(&lines(&character), "lifedrainmindam"), Some((9, 1)));
+        }
     }
 
     /// Valhara, an Amazon, with her weapon set II: her bow (item 40, runeword Hustle) gives

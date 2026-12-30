@@ -212,6 +212,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -395,6 +396,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -484,6 +486,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -556,6 +559,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -653,6 +657,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -750,6 +755,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -811,6 +817,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -872,6 +879,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -955,6 +963,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1060,6 +1069,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1131,6 +1141,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1203,6 +1214,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1309,6 +1321,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1367,6 +1380,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1464,6 +1478,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1561,6 +1576,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1658,6 +1674,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1725,6 +1742,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1822,6 +1840,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1923,6 +1942,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -2011,6 +2031,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2099,6 +2120,7 @@
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
           "ownerClass": "Sorceress",
+          "ownerClassId": 1,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -2118,6 +2140,7 @@
         "levelExperience": 0,
         "nextLevelExperience": 500
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -2592,6 +2615,19 @@
           [],
           []
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
+        "timedSkills": [
+          [],
+          []
+        ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 6,
@@ -2693,6 +2729,250 @@
         "withSkills": [
           null,
           null
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 75,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 75
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 75,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 75
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 75,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 75
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 75,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 75
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          }
         ]
       },
       "mercenaryStats": null,

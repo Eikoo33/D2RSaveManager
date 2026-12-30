@@ -18,6 +18,7 @@ import { stubResizeObserver } from '../../../resizeObserver.fixture'
 import { copy, LONG_SPARE, LOW_RING, MULE_CREST, OLD_CREST, SPARE, STORED, WORN } from '../../../spare.fixture'
 import { spareCopies, spareSending } from '../../../spareCopies'
 import { store } from '../../../store'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import SpareView from './SpareView.vue'
 
 enableAutoUnmount(afterEach)
@@ -126,6 +127,11 @@ describe('SpareView, the two lists', () => {
     expect(better.get('.place').text()).toBe('MuleTwo · Equipped — Head')
     expect(texts(better, '.spare-values > *')[1]).toBe('Defense: 102 Eikar · Equipped — Head')
     expect(better.find('.buffer-toggle').exists()).toBe(true)
+  })
+
+  it('has on its button the icon of every "Put in the buffer"', async () => {
+    const icon = (await open()).get('.put-all').getComponent(ButtonIcon)
+    expect(icon.props('name')).toBe('buffer')
   })
 
   it('has a title without a number when the spare copies take no cell, and still puts them in the buffer', async () => {
@@ -360,7 +366,7 @@ describe('SpareView, floating cards', () => {
     const w = await open()
     await rows(w, 'spare')[1].trigger('mouseenter')
     const names = w.findAll('.item-card .card').map((card) => texts(card, '.item-favourite-lists li'))
-    expect(names).toEqual([[], ['Build']])
+    expect(names).toEqual([[], ['★Build1 item']])
   })
 
   it('folds, pins and closes a pair as a whole', async () => {

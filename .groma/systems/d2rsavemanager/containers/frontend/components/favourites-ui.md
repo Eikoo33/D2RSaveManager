@@ -20,11 +20,18 @@ groma:
       file: frontend/src/components/common/item-list/FavouriteListMenu.vue
     - scanner: vue
       file: frontend/src/components/common/item-list/FavouriteMark.vue
+    - scanner: vue
+      file: frontend/src/components/transfer/FavouriteTick.vue
+    - scanner: typescript
+      file: frontend/src/favouriteTicks.ts
+      symbol: useFavouriteTicks
+    - scanner: vue
+      file: frontend/src/favouriteTicks.ts
   technology: Vue, TypeScript
 description: The shared favourite lists and their buttons, marks, lists box and panel
 ---
 
-The favourites module holds the lists for every view, reads them when the first view that follows them opens and again when the saves revision changes, and sends each change to the favourites routes (each route answers every list). Around it: the ★ and + buttons at the end of item rows (sheets, Items tab), with the menu of lists to tick or create one, also used by the selection bar of the move; the gold ★ mark of an item that is in a list; the read-only box under an item card that names every list the item is in; and the collapsible favourites panel under the move buffer, which puts the chosen list in the buffer and then shows the buffer.
+The favourites module holds the lists for every view, reads them when the first view that follows them opens and again when the saves revision changes, and sends each change to the favourites routes (each route answers every list). Around it: the ★ and + buttons at the end of item rows (sheets, Items tab), with the menu of lists to tick or create one, also used by the selection bar of the move; the gold ★ mark of an item that is in a list; the read-only box under an item card that names every list the item is in; the collapsible favourites panel under the move buffer; and the ticks, shared by this panel and the Favourites sub-tab, which choose the items of a list to put in the buffer.
 
 ## Relationships
 

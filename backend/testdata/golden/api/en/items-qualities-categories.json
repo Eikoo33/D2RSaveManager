@@ -76,6 +76,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Warlock",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -133,6 +134,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-2",
@@ -193,6 +195,7 @@
               "ownerId": "/MuleItemIII",
               "ownerName": "MuleItemIII",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -253,6 +256,7 @@
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -313,6 +317,7 @@
               "ownerId": "/MuleItemVI",
               "ownerName": "MuleItemVI",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -370,6 +375,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-2",
@@ -432,6 +438,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-2",
@@ -492,6 +499,7 @@
               "ownerId": "/MuleItemIII",
               "ownerName": "MuleItemIII",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -552,6 +560,7 @@
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -612,6 +621,7 @@
               "ownerId": "/MuleItemVI",
               "ownerName": "MuleItemVI",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -873,6 +883,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -920,29 +931,29 @@
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 159
+          "count": 167
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 64
+          "count": 66
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 24
+          "count": 27
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 8
+          "count": 11
         },
         {
           "key": "crafted",
@@ -952,7 +963,7 @@
         {
           "key": "magic",
           "label": "Magic",
-          "count": 3
+          "count": 4
         },
         {
           "key": "superior",

@@ -235,17 +235,17 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 5695, in 202 files | 100% | empty |
-| Rust backend | 4421 passed, 3 ignored (`measure_scan` and `measure_store_queries`, run by hand on a copy of the saves, and `native_windows`, which starts WebView2) | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
+| Front end | 4888, in 188 files | 100% | empty |
+| Rust backend | 4155 passed, 2 ignored (`measure_a_cold_then_a_warm_scan` and `count_the_queries_of_a_scan`, run by hand on a copy of the saves), and `native_windows`, which starts WebView2 | 100%, except four files of `d2r-overlay` that act on the desktop of the user | coverage: these four files. Mutations and layers: empty |
 
 Number of tests of each type:
 
 | Type | Front end | Rust backend |
 | --- | ---: | ---: |
-| `unit` | 906 | 3622 |
-| `component` | 3362 | — |
-| `integration` | 1427 | 748 |
-| `golden` | — | 52 |
+| `unit` | 698 | 3306 |
+| `component` | 3033 | — |
+| `integration` | 1157 | 796 |
+| `golden` | — | 53 |
 | `measure` | — | 2 |
 
 These tables give the last figures validated by the runners, and nothing else. Whoever adds or removes tests replaces the figures.
@@ -476,6 +476,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | Qarom | 105 | added with the user's approval: Paladin of level 83, points in the auras Might, Holy Fire, Resist Fire and Salvation, an act 2 mercenary with Might |
 | Baltazar | 105 | added with the user's approval: Paladin of level 86, points in the auras Blessed Aim, Concentration, Vigor and Defiance, Harlequin Crest and Magefist worn without the strength they need |
 | Clood | 105 | added with the user's approval: Paladin of level 91, points in 14 auras, Resist Fire, Resist Lightning, Holy Shock and Conviction among them, 9 skill points and 10 stat points not spent |
+| Anjali | 105 | added with the user's approval: Assassin of level 97, points in Dragon Talon and Dragon Tail, two claws with Mosaic, an act 2 mercenary with Holy Freeze |
 | MuleItemIII | 99 | |
 | MuleItemVI | 98 | |
 | MuleItemV | 97 | |
@@ -531,6 +532,7 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
   - `statValues(over)`: statistics of a wearer;
   - `characterStats()`: statistics of a character.
 - `src/characterSheet.fixture.ts` serves the tests of the character sheet: `CharacterDetail` and its tabs `SheetOverview`, `SheetCharacter`, `SheetMercenary` and `SheetItems`. These tests open the whole sheet, then the tab.
+- `src/selectedSkills.fixture.ts` serves the tests of the Skills block: skills, damages, hits, buttons and skills of a mercenary.
 - `src/stashSheet.fixture.ts` serves the tests of the shared stash sheet: `StashDetail` and its tabs `StashOverview` and `StashStacks`. These tests open the whole sheet.
 - `src/backups.fixture.ts` serves the tests of the windows of the Backups tab. `backupOverview(over)` is a state of the backups.
 - `src/favourites.fixture.ts` serves the tests of the Favourites sub-tab: entries, lists, their view and a page of search results.
@@ -542,9 +544,11 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 - `src/resizeObserver.fixture.ts` serves the tests of the floating cards and of the height of the overlay. happy-dom has a `ResizeObserver` but never calls it. `stubResizeObserver()` replaces it until `vi.unstubAllGlobals()`:
   - `resized(el)` tells the observers of an element that its size has changed;
   - `isObserved(el)` tells whether the element is still watched.
-- `src/intersectionObserver.fixture.ts` serves the tests of the long lists. happy-dom has no `IntersectionObserver`. `stubIntersectionObserver()` gives one until `vi.unstubAllGlobals()`:
-  - `seen()` tells that the watched elements have come into view, and `seen(false)` that they have left it. An observer never says the same thing twice, like in a browser;
-  - `count()` gives the number of elements still watched.
+- `src/intersectionObserver.fixture.ts` serves the tests of the long lists and of the Items tab. happy-dom has an `IntersectionObserver`, but never calls it. `stubIntersectionObserver()` replaces it until `vi.unstubAllGlobals()`. An observer never says the same thing twice, like in a browser. A test tells the observers where their element is in one of two ways:
+  - with `stubIntersectionObserver(isInside)`, the function `isInside(target, options)` tells whether the element is in the zone watched. `nextFrame()` looks at the elements again. It tells the observers what has changed;
+  - without `isInside`, `seen()` tells that the watched elements have come into view, and `seen(false)` that they have left it.
+
+  `observers()` gives the number of observers that still watch an element.
 - `LONG_SPARE` of `src/spare.fixture.ts` has 50 rows in each list. A list draws 20 of them at first. `OverlayLists.test.ts`, `FavouriteEntries.test.ts`, `BufferPanel.test.ts` and `FavouritesPanel.test.ts` make their own lists of 50 rows.
 - `src/components/overlay/OverlayApp.test.ts` tests **the page of the overlay** through `OverlayApp`, in two ways:
   - As in a window of the overlay. The test provides `window.ipc` and reads the messages that the page posts.
@@ -588,7 +592,7 @@ Five test files guard the graphic base of the front end. They test no module of 
 
 | Test file | What it reads | What it guards |
 |---|---|---|
-| `src/style.test.ts` | `style.css`, `overlayListPart.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, the two cards side by side of the Sort out sub-tab, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it |
+| `src/style.test.ts` | `style.css`, `overlayListPart.css`, `index.html`, `assets/frame.svg` and every component, as text (`?raw` imports) | the shared rules: palette, contrast of the texts, the two cards side by side of the Sort out sub-tab, fonts, frame of the windows and of the dialogs, buttons, scroll bars, tabs, recessed grids, marks of the items, the width of the vertical gold bar of a selection, the card of the overlay never wider than its window, the tiles of the buffer and of "Move to…" and the rows of the Favourites sub-tab, a tile dimmed by a filter, the one-column body of the sheets in a narrow window, the bar under the tabs, the widths of the blocks of the Character tab, the Items tab, the blocks of the acts and the rows of the quests of the character sheet, the narrow list of the characters beside an open sheet, the cards of the characters, the sizes of their names on a card and on a row, the page with a settings column, the page of the Backups tab, the page of the Scans tab and the height of its list, the page of the Collection tab, its wall and the cards over it, what makes a checkbox shown on hover visible |
 | `src/localStyles.test.ts` | `style.css`, `App.vue`, every component and every style sheet of `components/`, whatever their folder, as text | the local styles of each component: no colour, rounded corner nor font outside the variables, except the allowed literals. In `style.css`: the shared look of what floats and of the item card, docked beside a list or not, or kept inside the sub-tabs of Transfer. The rows of the Items tab in a narrow window. The Skills tab of the character sheet: the width under which its summary goes under the trees, and the trees that fill the free room. The underline of the values and of the item names that open something. In every style sheet: no size in a rule for the hover |
 | `src/windows.test.ts` | the views of the tabs, mounted while every API call is pending | the windows of each tab: which blocks have the class `window`, the title of each, which ones are side windows (class `side`), and no window inside a window |
 | `src/screen.test.ts` | `style.css` and every component, as text | the zoom of the page: its steps, `zoom` applied once on `#app`, only the frame of a window cancels it, `--screen-width` and `--screen-height`, no `vh` nor `vw` in a component |
@@ -625,6 +629,8 @@ The lists of these tests are exact sets, like the ledgers:
 | `--error` | 5.6:1 |
 | `--charm` | 3:1 |
 
+- On the metal of a card and of a row of a character, it checks a floor of 4.5:1. It covers the eight class colours, `--muted`, `--faint` and `--gold`. The background is the lightest pixel of the tile, under the lightest end of the veil of `textures.css`.
+- On a white portrait under its veil, it checks the same floor for the text of the level of a card.
 - On `--panel`, it also checks the order of the three ranks of the text. `--text` has more contrast than `--muted`. `--muted` has more contrast than `--faint`.
 - Keep these floors when you change one of these colours or backgrounds. The measured ratios are in [ui-design.md, Contrast of the texts](../technical/ui-design.md#contrast-of-the-texts).
 
@@ -659,9 +665,9 @@ A third test, `leaves the colour of a status mark to the mark itself, not to its
 | the tiles | the layer uses every file of `assets/textures/`, and no other image. The folder holds seven files |
 | the order of the style sheets | `main.ts` and `overlay.ts` import `textures.css` on the line after `style.css` |
 | the sizes | each tile is drawn at its size in px. The band follows the height of its title and the slot the width of its cell. The layer uses no unit of the window nor a `--screen-` variable |
-| the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider |
+| the elements with a texture | each sample gets the tile expected: the page, the header, a window, a side window, a title strip, the title of a dialog, a card band, a button, the main button, a grid of items, a floating card, a divider, a block of the character sheet |
 | the elements of the overlay with a texture | each sample gets the tile expected: the band and the heads, their gold edge, the content of the panel, the head of a card, the content of a card |
-| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a panel, a menu, a toast, a docked card, a field, the band of the overlay itself |
+| the surfaces without a texture | each sample gets no background from the layer: a tab, an icon button, the buffer button, a chip, a choice of a view selector, a `danger` button, the body and the foot of a dialog, a menu, a toast, a docked card, a field, the band of the overlay itself |
 | the surfaces of the overlay | a surface has no background of its own. Only `OverlayTexture`, the plate of the buttons and the veil read `--overlay-opacity` |
 | the text buttons of the overlay | their plate is on their `::before` layer. Their list of flat buttons is the one of the application |
 | the icon buttons of the overlay | the icon buttons of a head have no plate, even under the pointer |

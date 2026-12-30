@@ -155,6 +155,7 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
         owner_id: owner_id.to_owned(),
         owner_name: owner_name.to_owned(),
         owner_class: Some("Warlock".to_owned()),
+        owner_class_id: Some(7),
         folder: folder.to_owned(),
         archived: !folder.is_empty(),
         location: Location::Inventory,
@@ -450,6 +451,58 @@ async fn a_character_without_name_is_refused_naming_the_parameter_before_any_sca
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(answer.body, missing_parameter("name"));
     assert!(app.scanned_with.lock().unwrap().is_empty());
+}
+
+#[tag(unit)]
+#[tokio::test]
+async fn a_choice_of_a_sheet_that_cannot_be_read_is_refused_before_any_scan() {
+    for (parameter, message) in [
+        (
+            "leftSkill1=Smite",
+            "Invalid value of leftSkill1: 'Smite' (integer expected)",
+        ),
+        (
+            "rightSkill2=1.5",
+            "Invalid value of rightSkill2: '1.5' (integer expected)",
+        ),
+        (
+            "mercenarySkill=Jab",
+            "Invalid value of mercenarySkill: 'Jab' (integer expected)",
+        ),
+        (
+            "exchangedHands1=1",
+            "Invalid value of exchangedHands1: '1' (true or false expected)",
+        ),
+        (
+            "exchangedHands2=yes",
+            "Invalid value of exchangedHands2: 'yes' (true or false expected)",
+        ),
+    ] {
+        let app = Arc::new(FakeApp::new());
+        let answer = get(&app, &format!("/api/character?name=Lydia&{parameter}")).await;
+        assert_eq!(answer.status, 400, "{parameter}");
+        assert_eq!(answer.body["code"], "BAD_REQUEST");
+        assert_eq!(answer.body["message"], message);
+        assert!(app.scanned_with.lock().unwrap().is_empty());
+    }
+}
+
+/// An empty value chooses nothing.
+#[tag(unit)]
+#[tokio::test]
+async fn an_empty_choice_of_a_sheet_is_no_choice() {
+    let app = app_with(Language::En, characters_snapshot(Language::En));
+    for choice in [
+        "leftSkill1=&mercenarySkill=",
+        "timedSkills=",
+        "timedSkills=shout,-1",
+        "mercenaryTimedSkills=",
+        "mercenaryTimedSkills=fade,-1",
+        "exchangedHands1=&exchangedHands2=",
+    ] {
+        let answer = get(&app, &format!("/api/character?name=bad&{choice}")).await;
+        assert_eq!(answer.status, 200, "{choice}");
+    }
 }
 
 /// A shared stash of the root, `error` as its error.

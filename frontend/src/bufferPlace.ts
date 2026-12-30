@@ -3,7 +3,7 @@ import type { BufferedItem, CharacterInfo, ItemRecord, StashInfo } from './api'
 /** where an item is, as its card shows it: its owner, its place, and its id to open the sheet of the owner on it */
 export type ItemPlace = Pick<
   ItemRecord,
-  'id' | 'ownerType' | 'ownerId' | 'ownerName' | 'ownerClass' | 'folder' | 'archived' | 'locationLabel'
+  'id' | 'ownerType' | 'ownerId' | 'ownerName' | 'ownerClass' | 'ownerClassId' | 'folder' | 'archived' | 'locationLabel'
 >
 
 /**
@@ -20,6 +20,7 @@ export function bufferPlace(entry: BufferedItem, characters: CharacterInfo[], st
     ownerId: entry.ownerId,
     ownerName: owner?.name ?? entry.ownerId,
     ownerClass: character?.className ?? null,
+    ownerClassId: character?.classId ?? null,
     folder: entry.folder,
     archived: character?.archived ?? false,
     locationLabel: entry.locationLabel,

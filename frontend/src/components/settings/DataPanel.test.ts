@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type DataImportInspection, type Status } from '../../api'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import DataImportDialog from './DataImportDialog.vue'
 import DataPanel from './DataPanel.vue'
 
@@ -98,6 +99,7 @@ describe('Data tab', () => {
     const click = vi.spyOn(link.element, 'click').mockImplementation(() => {})
     const button = w.get('.export button.primary')
     expect(button.text()).toBe('Export the data…')
+    expect(button.getComponent(ButtonIcon).props('name')).toBe('exportFile')
     expect(w.get('.export .field-hint').text()).toBe('One zip file, downloaded by the browser.')
     await button.trigger('click')
     expect(click).toHaveBeenCalledOnce()
@@ -131,6 +133,9 @@ describe('Data tab', () => {
     expect(w.get('.files code').text()).toBe('logs')
     const button = w.get('.files button')
     expect(button.text()).toBe('Open the logs folder')
+    const icon = button.getComponent(ButtonIcon)
+    expect(icon.props('name')).toBe('openFolder')
+    expect(icon.element.parentElement).toBe(button.element)
     await button.trigger('click')
     await flushPromises()
     expect(openFolder).toHaveBeenCalledOnce()
@@ -148,6 +153,7 @@ describe('Data tab', () => {
     const click = vi.spyOn(input.element, 'click')
     const button = w.get('.import button')
     expect(button.text()).toBe('Import data…')
+    expect(button.getComponent(ButtonIcon).props('name')).toBe('importFile')
     await button.trigger('click')
     expect(click).toHaveBeenCalledOnce()
   })

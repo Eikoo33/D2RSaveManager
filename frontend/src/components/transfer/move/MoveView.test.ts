@@ -172,6 +172,7 @@ beforeEach(() => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
       stats: characterStats(),
       mercenaryStats: null,
       mercenary: null,
@@ -860,6 +861,7 @@ describe('Transfer tab: drop on its own place', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const w = await open()
     // slots of the doll: right hand, then head
@@ -908,6 +910,7 @@ describe('Transfer tab: drop on its own place', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const w = await open()
     await dragTo(tile(w, 'Helm'), panels(w)[0].findAll('.slot')[0])
@@ -919,8 +922,8 @@ describe('Transfer tab: drop on its own place', () => {
 const itemCard = (w: VueWrapper) => w.get('.move-view > .item-cards > .item-card')
 const cardName = (w: VueWrapper) => itemCard(w).find('.tooltip .name')
 
-/** lines of the band at the top of the card */
-const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip > div').map((d) => d.text())
+/** lines of the band at the top of the card, after the name of the item */
+const bandLines = (w: VueWrapper) => itemCard(w).findAll('.where.grip .lines > div + div').map((d) => d.text())
 /** translation of the card */
 const cardMove = (w: VueWrapper) => (itemCard(w).element as HTMLElement).style.transform
 /** moves the card by its band, 20 px to the right and 15 px down: it follows */
@@ -1006,7 +1009,7 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(bufferEntry(w, 'Ruby Small Charm').get('.owner').text()).toBe('Lydia (Old)')
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
     expect(bandLines(w)[0]).toBe('Owner: Lydia (Amazon)')
-    expect(itemCard(w).get('.where .badge.archived').text()).toBe('Archived in “Old”')
+    expect(itemCard(w).get('.where .badge.archived').attributes('title')).toBe('Archived in “Old”')
   })
 
   it('names the shared stash of an item of the buffer in the band, and opens it', async () => {
@@ -1077,6 +1080,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [potion],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const w = await open()
     await tile(w, 'Super Healing Potion').trigger('mouseenter')
@@ -1092,6 +1096,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     const entries = [{ ...CHARM, itemId: SHAKO.id }, { ...CHARM, reference: 'x' }]
     bufferRead.mockResolvedValue(bufferView({ entries }))
@@ -1170,6 +1175,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     store.revision++
     await flushPromises()
@@ -1181,6 +1187,7 @@ describe('Transfer tab: card of the hovered items', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     store.revision++
     await flushPromises()
@@ -1219,7 +1226,7 @@ describe('Transfer tab: card of the hovered items', () => {
     expect(cardName(w).text()).toBe('Harlequin Crest')
     expect(bandLines(w).slice(0, 2)).toEqual(['Owner: Azula (Sorceress)', 'Location: Personal stash'])
     const lists = itemCard(w).get('.item-favourite-lists')
-    expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
+    expect(lists.findAll('li button').map((b) => b.text())).toEqual(['Build'])
     expect(itemCard(w).get('.description').element.nextElementSibling).toBe(lists.element)
     favouritesRead.mockResolvedValue(favourite([]))
     store.revision++
@@ -1242,7 +1249,12 @@ describe('Transfer tab: hover of an item that has just been moved', () => {
   /** the Shako in the first tab of the shared stash, under its new id, where the answer of the move puts it */
   const ARRIVED = { ...SHAKO, id: '/Shared.d2i#7', ownerId: '/Shared.d2i', location: 'stash-tab-1', x: 4, y: 2 }
   const read = (items: ItemRecord[]) => ({ items, hiddenCells: [], hiddenItems: [] })
-  const sheet = (items: ItemRecord[]) => ({ character: CHARACTERS[0], ...read(items), inventoryCarryConflicts: [] })
+  const sheet = (items: ItemRecord[]) => ({
+    character: CHARACTERS[0],
+    ...read(items),
+    inventoryCarryConflicts: [],
+    weaponSetInHand: 1,
+  })
   /** the next readings give the Shako in the shared stash */
   const arrivesInStash = () => {
     characterSheet.mockResolvedValue(sheet([RING]))
@@ -1504,16 +1516,29 @@ describe('Transfer tab: hover of an item that has just been moved', () => {
 })
 
 describe('Transfer tab: several floating cards', () => {
+  /** favourite of the panel, whose copy is in a stash */
+  const FAVOURITE = {
+    id: '0000beef',
+    name: 'Shako',
+    quality: 'unique',
+    code: 'uap',
+    category: 'helm',
+    copies: [rec(8, 'Harlequin Crest', 'stash')],
+  }
   /** boxes of the page: the tab, then on the left the inventory and the buffer, on the right the stash */
   function rect(this: Element): DOMRect {
     if (this.matches('.card-column')) return new DOMRect(0, 0, 300, cardHeight)
     if (this.matches('.move-view')) return new DOMRect(0, 100, 1440, 800)
+    if (this.matches('.favourites-panel')) return new DOMRect(12, 760 + down, 1416, 128)
+    if (this.matches('.favourites-panel .entry')) return new DOMRect(tileLeft, 820 + down, 220, 60)
     if (this.matches('.buffer-panel .entry')) return new DOMRect(610, 250 + down, 220, 64)
     if (this.matches('.owner-panel:first-child .cells')) return new DOMRect(20 + across, 300 + down, 300, 120)
     if (this.matches('.owner-panel:last-child .cells')) return new DOMRect(1000, 700 + down, 340, 340)
     return new DOMRect()
   }
   let cardHeight = 200
+  /** left side of the tile of the favourites panel */
+  let tileLeft = 0
   /** move of the grids and of the buffer tiles since the opening of the tab */
   let across = 0
   let down = 0
@@ -1522,6 +1547,7 @@ describe('Transfer tab: several floating cards', () => {
   beforeEach(() => {
     endItemDrag()
     cardHeight = 200
+    tileLeft = 480
     across = 0
     down = 0
     resize = stubResizeObserver()
@@ -1586,6 +1612,42 @@ describe('Transfer tab: several floating cards', () => {
     // no room on the right of the stash, nor under its top
     await hoverTile(w, 'Amulet')
     expect(places(w)).toEqual([['690px', '600px']])
+  })
+
+  describe('card of a favourite', () => {
+    /** the tab with the favourites panel open, whose tile is hovered */
+    async function hovered() {
+      favouritesRead.mockResolvedValue({ lists: [{ name: 'Build', entries: [FAVOURITE] }] })
+      localStorage.setItem('favouritesPanel', 'open')
+      const w = await page()
+      await w.get('.favourites-panel .entry').trigger('mouseenter')
+      await flushPromises()
+      return w
+    }
+
+    // the panel starts at 660 px in the tab: 10 px above it, a card of 200 px starts at 450 px
+    it('opens above the panel, level with its tile', async () => {
+      const w = await hovered()
+      expect(places(w)).toEqual([['480px', '450px']])
+      expect(cards(w)[0]!.element.style.maxHeight).toBe('650px')
+    })
+
+    it('stays in the window above the last tile on the right', async () => {
+      tileLeft = 1200
+      expect(places(await hovered())).toEqual([['1140px', '450px']])
+    })
+
+    it('goes up when it grows, and never covers the panel, whose top it follows', async () => {
+      const w = await hovered()
+      cardHeight = 500
+      resize.resized(cards(w)[0]!.element)
+      await flushPromises()
+      expect(places(w)).toEqual([['480px', '150px']])
+      down = 30
+      resize.resized(w.get('.transfer').element)
+      await flushPromises()
+      expect(places(w)).toEqual([['480px', '180px']])
+    })
   })
 
   it('raises a card that grows, so that it stays in the window', async () => {
@@ -1689,6 +1751,7 @@ describe('Transfer tab: several floating cards', () => {
         hiddenCells: [],
         hiddenItems: [],
         inventoryCarryConflicts: [{ itemIds: [SHAKO.id, RING.id] }],
+        weaponSetInHand: 1,
       })
       down = 40
       store.revision++
@@ -1780,6 +1843,7 @@ describe('Transfer tab: several floating cards', () => {
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     })
     store.revision++
     await flushPromises()
@@ -1803,7 +1867,7 @@ describe('Transfer tab: several floating cards', () => {
       await flushPromises()
     }
 
-    it('closes the card after 1 second, leaves the item picked and marked, opens it on return', async () => {
+    it('closes the card after 0.5 second with the mark of its item, which stays picked, opens it on return', async () => {
       const w = await page()
       const shako = () => w.get('.tile[title="Shako"]')
       await pointAt(shako())
@@ -1812,12 +1876,12 @@ describe('Transfer tab: several floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Shako'])
       await pointAt(w.get('.transfer'))
-      await wait(999)
+      await wait(499)
       expect(names(w)).toEqual(['Shako'])
       await wait(1)
       expect(names(w)).toEqual([])
       expect(isPicked(SHAKO.id)).toBe(true)
-      expect(marked(w)).toEqual(['Shako'])
+      expect(marked(w)).toEqual([])
       await pointAt(shako())
       expect(names(w)).toEqual(['Shako'])
     })
@@ -1827,14 +1891,17 @@ describe('Transfer tab: several floating cards', () => {
       const entry = () => w.get('.buffer-panel .entry')
       await pointAt(entry())
       await pointAt(w.get('.transfer'))
-      await wait(500)
+      await wait(250)
       await pointAt(entry())
+      await click(entry().element)
       await wait(5000)
+      expect(entry().attributes('aria-current')).toBe('true')
       expect(names(w)).toEqual(['Ruby Small Charm'])
       await pointAt(w.get('.transfer'))
-      await wait(1000)
+      await wait(500)
       expect(names(w)).toEqual([])
-      expect(entry().attributes('aria-current')).toBe('true')
+      expect(entry().classes()).not.toContain('shown')
+      expect(entry().attributes('aria-current')).toBeUndefined()
       expect(moveBuffer.entries).toHaveLength(1)
       await pointAt(entry())
       expect(names(w)).toEqual(['Ruby Small Charm'])
@@ -1851,12 +1918,13 @@ describe('Transfer tab: several floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Harlequin Crest'])
       await pointAt(w.get('.transfer'))
-      await wait(1000)
+      await wait(500)
       expect(names(w)).toEqual([])
-      expect(row().attributes('aria-current')).toBe('true')
+      expect(row().classes()).not.toContain('shown')
+      expect(row().attributes('aria-current')).toBeUndefined()
     })
 
-    it('closes a tall card kept inside a lower window, after 1 second or with Escape', async () => {
+    it('closes a tall card kept inside a lower window, after 0.5 second or with Escape', async () => {
       cardHeight = 700
       const w = await page()
       const amulet = () => w.get('.tile[title="Amulet"]')
@@ -1867,11 +1935,11 @@ describe('Transfer tab: several floating cards', () => {
       await flushPromises()
       expect(places(w)).toEqual([['690px', '0px']])
       await pointAt(w.get('.transfer'))
-      await wait(999)
+      await wait(499)
       expect(names(w)).toEqual(['Amulet'])
       await wait(1)
       expect(names(w)).toEqual([])
-      expect(marked(w)).toEqual(['Amulet'])
+      expect(marked(w)).toEqual([])
       await pointAt(amulet())
       expect(places(w)).toEqual([['690px', '0px']])
       await press('Escape')
@@ -1879,20 +1947,24 @@ describe('Transfer tab: several floating cards', () => {
       expect(marked(w)).toEqual([])
     })
 
-    it('keeps a pinned card', async () => {
+    it('keeps a pinned card and the mark of its item, which it gets back when the card in front closes', async () => {
       const w = await page()
       await pointAt(w.get('.tile[title="Shako"]'))
       await pin(w, 0)
       await pointAt(w.get('.transfer'))
       await wait(5000)
       expect(names(w)).toEqual(['Shako'])
+      expect(marked(w)).toEqual(['Shako'])
+      await pointAt(w.get('.tile[title="Ring"]'))
+      expect(marked(w)).toEqual(['Ring'])
+      await pointAt(w.get('.transfer'))
+      await wait(500)
+      expect(marked(w)).toEqual(['Shako'])
     })
   })
 
   it('takes its cards away with the tab, where Escape no longer closes them, and finds them again', async () => {
-    const entry = { id: '0000beef', name: 'Shako', quality: 'unique', code: 'uap', category: 'helm' }
-    const copy = rec(8, 'Harlequin Crest', 'stash')
-    favouritesRead.mockResolvedValue({ lists: [{ name: 'Build', entries: [{ ...entry, copies: [copy] }] }] })
+    favouritesRead.mockResolvedValue({ lists: [{ name: 'Build', entries: [FAVOURITE] }] })
     localStorage.setItem('favouritesPanel', 'open')
     const w = await page()
     await hoverTile(w, 'Shako')
@@ -1900,7 +1972,7 @@ describe('Transfer tab: several floating cards', () => {
     await w.get('.favourites-panel .entry').trigger('mouseenter')
     await flushPromises()
     expect(names(w)).toEqual(['Shako', 'Harlequin Crest'])
-    // folded: the favourite is no longer drawn, its card opens again beside the whole tab
+    // folded: the favourite is no longer drawn, its card opens again above the panel, at the left of the tab
     await w.get('.favourites-panel .fold').trigger('click')
     await w.setProps({ shown: false })
     await flushPromises()
@@ -1910,7 +1982,7 @@ describe('Transfer tab: several floating cards', () => {
     expect(names(w)).toEqual(['Shako', 'Harlequin Crest'])
     expect(places(w)).toEqual([
       ['330px', '200px'],
-      ['0px', '0px'],
+      ['0px', '450px'],
     ])
   })
 })
@@ -1949,6 +2021,7 @@ describe('Transfer tab: undo of a drop', () => {
       character: CHARACTERS[0],
       ...readSave(AZULA),
       inventoryCarryConflicts: [],
+      weaponSetInHand: 1,
     }))
     stashItems.mockImplementation(async () => readSave(STASH))
     moveItem.mockImplementation(async (id: string, contentHash: string, dest: MoveDestination) => {

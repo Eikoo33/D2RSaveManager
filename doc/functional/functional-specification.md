@@ -16,7 +16,7 @@ D2R Save Manager is a **local** manager for the saves of *Diablo II: Resurrected
 - find a mule that still has room;
 - regularly back up the saves into dated folders, with an optional git commit and push;
 - move items between characters and shared stashes, or inside a save (section 4.14);
-- keep named lists of favourite items and put a whole list in the move buffer (section 4.16);
+- keep named lists of favourite items and put the ones they tick in the move buffer (section 4.16);
 - see the statistics of a character and of its mercenary, base and with their items, and the requirements of an item (sections 4.2 and 4.5).
 
 Out of scope:
@@ -171,10 +171,13 @@ The interface is a web application, served on the user's machine by the backend,
 ### 4.2 Characters
 
 - <a id="ef-pers-01"></a>**EF-PERS-01** List of characters. Without an open character sheet, the list has the full width and shows cards. Beside an open character sheet, it is narrow and shows one row per character ([`EF-PERS-07`](#ef-pers-07)). Each card shows:
-  - the class portrait;
-  - the name in the class colour;
-  - the level;
-  - the badges Hardcore (and dead), Ladder, *Reign of the Warlock* and Mule;
+  - the class portrait, with the level on it;
+  - the name in the class colour:
+    - a name of 12 characters or more is written smaller, to keep one line;
+    - a name that still does not fit wraps. It is never cut;
+  - the class;
+  - the badges Dead (hardcore character), Ladder and Mule;
+  - the banner of a hardcore character ([`EF-MOD-04`](#ef-mod-04));
   - a "⚠ partial read" badge ([EF-SCAN-03](#ef-scan-03));
   - the number of items;
   - the date of the save;
@@ -241,9 +244,9 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Tab | Content | Requirement |
     |---|---|---|
-    | **Overview** | the filter, the dolls and the grids of the layout, every item at once | below |
-    | **Character** | its level and its experience, its equipment doll and its statistics | [`EF-PERS-08`](#ef-pers-08) |
-    | **Mercenary** | its card, its doll, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
+    | **Overview** | the filter, the dolls and the grids of the layout, every item at once, then a summary of the key values | below, [`EF-PERS-14`](#ef-pers-14) |
+    | **Character** | its level and its experience, its equipment doll, the skills of its two buttons and its statistics | [`EF-PERS-08`](#ef-pers-08) |
+    | **Mercenary** | its card, its doll, its skills, its statistics and its auras. No tab without a mercenary | [`EF-PERS-09`](#ef-pers-09), [`EF-PERS-10`](#ef-pers-10), [`EF-PERS-11`](#ef-pers-11) |
     | **Skills** | the skill trees | [`RG-SKL-01`](#rg-skl-01) |
     | **Quests and Waypoints** | the quests or the waypoints, per difficulty | [`RG-QUE-01`](#rg-que-01) |
     | **Items** | the filter and the list of the items | below |
@@ -276,7 +279,9 @@ The interface is a web application, served on the user's machine by the backend,
     - It is shown even when the second set is empty. With the empty set, the equipment doll shows empty hands. The values are then those with bare hands.
     - It is never shown for a mule.
     - It is not shown for a save that cannot be read. It is shown for a save read in part ([`EF-SCAN-03`](#ef-scan-03)).
-    - The sheet opens on set I. It goes back to set I when another character is opened.
+    - Set I is the tab I of the game, and set II its tab II ([The two tabs of weapons](calculation-engine.md#the-two-tabs-of-weapons)).
+    - The name of a hand of set II gives the set: "Right hand (weapon set II)" / « Main droite (jeu d'armes II) ». The name of a hand of set I does not: "Right hand" / « Main droite ».
+    - The sheet opens on the set in hand at the last save. This set has the same number as in the game. The sheet does the same when another character is opened.
     - The sheet keeps the set chosen as long as it shows the same character. A change of tab or a new scan does not change it.
   - **Filter**: a text, shared by the Overview and the Items tab. An item matches when its name, its base or its properties hold every word of the text. Case and accents do not count. "œ" and "oe" are the same text, and so are "æ" and "ae". The apostrophes `’` and `'` are the same too ([business-rules.md](business-rules.md#ligatures-in-the-searched-text)).
 
@@ -319,7 +324,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Items | a card docked at the right of the list |
     | Skills, Quests and Waypoints | none |
 
-    The docked card gives the owner, the place and the size of the item. Its ✕ closes it. Escape closes it with every other card. The list then takes the whole width.
+    The docked card gives the name of the item, its owner, its place and its size. For an archived character, it also gives the archive folder. It shows no portrait. The portrait of the character is already at the top of the sheet. Its ✕ closes it. Escape closes it with every other card. The list then takes the whole width.
 
   - **Side window**: three tabs have a side window.
 
@@ -371,15 +376,11 @@ The interface is a web application, served on the user's machine by the backend,
     - After the ✕, when the filter hides the item, the arrows go on from the last title clicked since its choice. If there is none, or if the filter leaves no item of this place, they start at the first row.
 
 - <a id="ef-pers-07"></a>**EF-PERS-07** An open sheet reduces the list to a narrow column of fixed width. The sheet takes the rest of the width. Closing the sheet brings the cards back over the full width.
-  - **Characters**: each character takes one row. From left to right:
-    1. a small portrait of the class;
-    2. the name in the class colour;
-    3. the class, in small;
-    4. the alert marks, listed below;
-    5. the free spots of a mule, during a room search ([`EF-MULE-04`](#ef-mule-04));
-    6. the level;
-    7. the checkbox ([`EF-PERS-04`](#ef-pers-04)).
-  - **Long name**: the class gives up its room first. It is hidden when too little room is left. The tooltip of the portrait names the class.
+  - **Characters**: each character takes one row. A small portrait of the class is on its left. The checkbox ([`EF-PERS-04`](#ef-pers-04)) is on its right. Between them, the row has two lines:
+    1. the name in the class colour;
+    2. the class, the level, the alert marks listed below, then the free spots of a mule during a room search ([`EF-MULE-04`](#ef-mule-04)).
+  - **Long name**: a name of 12 characters or more is written smaller, to keep one line.
+  - **Nothing is cut**: a name that still does not fit wraps. The marks and the free spots that do not fit go on one more line. The row then grows.
   - **Alert marks**: each one is a sign, explained by its tooltip.
 
     | Sign | Meaning |
@@ -388,8 +389,8 @@ The interface is a web application, served on the user's machine by the backend,
     | ⚠ | save read only in part ([EF-SCAN-03](#ef-scan-03)) |
     | ⧉ | the name is also in another folder ([`RG-ARC-06`](#rg-arc-06)) |
 
-  - **Not on a row**: Hardcore, Ladder, *Reign of the Warlock*, Mule, the number of items and the date. The cards show them.
-  - **Open character**: its row has a gold line on its left.
+  - **Not on a row**: Hardcore, Ladder, Mule, the number of items and the date. The cards show them.
+  - **Open character**: its row has a gold frame.
 
 - <a id="ef-pers-08"></a>**EF-PERS-08** Statistics of the character, in two or three columns:
 
@@ -397,9 +398,9 @@ The interface is a web application, served on the user's machine by the backend,
   |---|---|
   | **Base** | the values of the save, without items |
   | **With its items** | with the items counted by [`RG-PERS-01`](#rg-pers-01) |
-  | **With the skills** ("With skills" / « Avec compétences ») | with its items, its passive skills and the auras that count ([`RG-PERS-03`](#rg-pers-03)) |
+  | **With the skills** ("With skills" / « Avec compétences ») | with its items, its passive skills, the auras that count ([`RG-PERS-03`](#rg-pers-03)) and its active skills ([`RG-PERS-10`](#rg-pers-10)) |
 
-  The column "With the skills" shows only when a passive skill or an aura changes a value of these columns.
+  The column "With the skills" shows only when a skill or an aura changes a value of these columns.
 
   - **Statistics shown**:
 
@@ -409,10 +410,10 @@ The interface is a web application, served on the user's machine by the backend,
     | Maxima | maximum life, mana and stamina ([`RG-PERS-04`](#rg-pers-04)) |
     | Combat | defense, attack rating, damage ([`RG-PERS-07`](#rg-pers-07)) |
     | Resistances | fire, cold, lightning and poison, for the three difficulties side by side ([`RG-PERS-02`](#rg-pers-02)) |
-    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of day in the game. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
+    | Advanced statistics ("Advanced statistics" / « Statistiques avancées ») | the lines of the Advanced Stats screen of the game: speeds, magic and gold find, reductions… The application leaves out the statistics that vary with the time of day in the game. No item gives them. It adds the auras, the chances to cast and the reanimations ([`RG-PERS-06`](#rg-pers-06)) |
 
   - **Resistances**: one column each for Normal, Nightmare and Hell. Each cell gives the value with its items, then the base in parentheses. The header of the table says it: "with items (base)" / « avec objets (base) ». The maximum resistance is shown by each label. An aura can raise the maximum. The bonus of an aura that is not active can raise it too ([`RG-PERS-03`](#rg-pers-03)). The label then shows the raised maximum. A row "With skills" / « Avec compétences » follows a resistance when a skill or an aura changes it in at least one difficulty. The row also shows when only the detail changes. Example: a resistance that was already at its maximum. The other resistances have no such row.
-  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line opens its detail by source.
+  - **Advanced statistics**: one line of text per statistic. They have no base column. The lines of the items come first. The lines that a skill or an aura changes or adds come next. Their title is "With skills" / « Avec compétences ». The title shows only when there is such a line. A click on a line of these two groups opens its detail by source. For a character, a last group gives the passive skills whose effect no other value shows. Its title is "Passive skills" / « Compétences passives ». Its rows have no detail. Without such a skill, there is no title ([`RG-PERS-06`](#rg-pers-06)).
   - **Languages**: each text follows one of the two languages ([`EF-LANG-01`](#ef-lang-01)). The rule is the same for the mercenary.
 
     | Text | Language |
@@ -420,21 +421,27 @@ The interface is a web application, served on the user's machine by the backend,
     | the names of the statistics and of the resistances | item language |
     | the names of the types of damage ("Fire damage" / « Dégâts de feu ») | item language |
     | the maximum of a resistance | item language |
-    | the lines of the advanced statistics | item language |
+    | the lines of the advanced statistics, passive skills included | item language |
     | the names of the skills, of the auras and of the items | item language |
     | the titles of the blocks and the headings of the columns | interface language |
     | the legend | interface language |
-    | the words of the choice of the auras ("None" / « Aucune » included) | interface language |
+    | the words of the choice of the auras and of the active skills | interface language |
+    | in the Skills block: the names of the values, of the shapes and of Holy Shield | item language |
+    | in the Skills block: the title, "Left" and "Right", the levels and the sentences | interface language |
     | the other words of a detail | interface language |
 
   - **Two weapons**: each weapon has its own attack rating and its own damage, under its name. A click on the name opens the card of the weapon ([`RG-PERS-07`](#rg-pers-07)).
+  - **Exchange of the two weapons**: a button simulates it ([`EF-PERS-15`](#ef-pers-15)).
+  - **Skills of the two buttons**: a block under the equipment doll ([`RG-PERS-08`](#rg-pers-08)).
   - **Choice of the auras**: it is under the main statistics ([`RG-PERS-03`](#rg-pers-03)).
+  - **Choice of the active skills**: it is under the choice of the auras ([`RG-PERS-10`](#rg-pers-10)).
   - **Weapon set**: it is chosen in the bar under the tabs ([`EF-PERS-05`](#ef-pers-05)). Switching the set switches these values:
     - the values "with its items";
     - the values "with the skills";
     - the damage;
+    - the skills of the two buttons;
     - the advanced statistics.
-  - **Save that cannot be read**: the tab shows no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
+  - **Save that cannot be read**: the tab shows no skills, no statistics, no resistances and no advanced statistics. The values of the character are not known. The tab also hides the legend of the colours and its help sentence. The equipment doll stays, except for a mule. The sheet of a mule never draws the equipment, so this tab is then empty. The error stays at the top of the sheet.
   - **Save read in part** ([`EF-SCAN-03`](#ef-scan-03)): the statistics are shown. They only count the items read.
   - **Unused points**: the items do not change them. Their number is written once, in gold above 0.
   - **Detail**: a value with its items or with the skills gives its detail by source ([`RG-PERS-05`](#rg-pers-05)).
@@ -443,16 +450,16 @@ The interface is a web application, served on the user's machine by the backend,
     | Colour | Meaning (en / fr) |
     |---|---|
     | blue | "Raised by items or skills" / « Augmenté par les objets ou les compétences » |
-    | red | "Lowered by items" / « Diminué par les objets » |
+    | red | "Lowered by items or skills" / « Diminué par les objets ou les compétences » |
     | gold | "At its maximum" / « À son maximum » |
 
     A value with its items is compared with the base. A value with the skills is compared with the value with its items.
 
     Two values do not follow the blue and the red:
-    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)).
+    - A damage has the colour that the game gives it, with its items and with the skills ([`EF-PERS-09`](#ef-pers-09)). When Enchant is active, a damage of the character that counts it is red, whatever its other elements ([rule](calculation-engine.md#colour-of-the-damage)). Two damages count Enchant: the damage "With skills" and the damage of a skill that hits with the weapon. The damage of Dragon Talon and of Dragon Flight is physical only. It has the colour of the damage of the normal attack, with the same weapon set ([rule](calculation-engine.md#colour-of-the-damage)). The damage of Vengeance has this colour too when the normal attack has an elemental damage. Otherwise it is blue, because Vengeance adds cold.
     - A resistance at its maximum is gold, even when it is raised or lowered.
 
-    No passive skill nor aura that counts lowers a value. So the legend of the red only names the items.
+    An active skill can lower a value. Example: Berserk brings the defense to 0.
 
   - **Level and experience**: the bar under the tabs shows the level, an experience bar and the percent reached towards the next level.
   - **Placement**: in the **Character** tab of the sheet ([`EF-PERS-05`](#ef-pers-05)), in this order:
@@ -466,15 +473,18 @@ The interface is a web application, served on the user's machine by the backend,
     The mercenary's are in the **Mercenary** tab. Nothing of it is collapsible.
 
 - <a id="ef-pers-09"></a>**EF-PERS-09** Statistics of the mercenary, when the character has a mercenary whose type and experience are known.
-  - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
+  - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](calculation-engine.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
-  - **With the skills**: with its items, its passive skill and the auras that count ([`RG-PERS-03`](#rg-pers-03)). The values have the same places as those of the character. The column, the rows and the lines show only when its passive skill or an aura changes a value.
-  - **Choice of the auras**: it is under the main statistics. It is the same choice as on the Character tab.
+  - **With the skills**: with its items, its passive skill, the auras that count ([`RG-PERS-03`](#rg-pers-03)) some active skills of the character and the active skills that its items cast ([`RG-PERS-10`](#rg-pers-10)). The values have the same places as those of the character. The column, the rows and the lines show only when a skill or an aura changes a value.
+  - **Skills**: a block under the equipment doll ([`RG-PERS-09`](#rg-pers-09)).
+  - **Choice of the auras**: it is under the main statistics. It lists only the auras that have an effect on the mercenary. It is the same choice as on the Character tab.
+  - **Choice of the active skills**: it is under the choice of the auras. It offers only the skills that change the values of the mercenary. It is the same choice as on the Character tab ([`RG-PERS-10`](#rg-pers-10)).
+  - **Choice of the active skills of the mercenary**: it is under the previous one. It offers the skills that the items of the mercenary cast ([`RG-PERS-10`](#rg-pers-10)).
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Advanced statistics**: the lines given by the items it wears ([`RG-PERS-06`](#rg-pers-06)). An aura of its items appears in this panel and in the side window.
   - **Defense**: base and with its items. Its detail gives its composition, source by source ([`RG-PERS-05`](#rg-pers-05)).
   - **Attack rating**: base and with its items. Its detail gives its composition, like the defense.
-  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](business-rules.md#magic-damage-of-the-items)). A bonus such as "+x% to Fire Skill Damage" does not raise the damage of a mercenary. The game shows this for the fire and the lightning. The same rule is deduced for the cold and the poison ([rule](business-rules.md#elements-of-a-mercenary)).
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration). The magic damage of the items does not count ([rule](calculation-engine.md#magic-damage-of-the-items)). A bonus such as "+x% to Fire Skill Damage" does not raise the damage of a mercenary. The game shows this for the fire and the lightning. The same rule is deduced for the cold and the poison ([rule](calculation-engine.md#elements-of-a-mercenary)).
     - It has the same colour as in the game. The first case that applies gives the colour:
 
       | Damage that counts | Colour |
@@ -485,26 +495,29 @@ The interface is a web application, served on the user's machine by the backend,
       | fire | red |
       | physical only | the usual colour of the text |
 
-      The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](business-rules.md#colour-of-the-damage)).
+      For the character only, an active Enchant comes before all these cases. The damage that counts it is red. The Enchant of the character does not reach the mercenary. The largest element does not decide. Example: a damage with fire 13–46, lightning 1–30 and cold 3–7 is blue ([rule](calculation-engine.md#colour-of-the-damage)).
     - The line is written as one value when its minimum equals its maximum.
     - Its detail gives:
       - each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"). The name of the type is in the item language;
       - under the physical damage, its sources (base, items, strength…);
       - under each other type, its sources (items, set bonuses, auras), with their minimum and maximum. The line of an aura also gives its level and where it comes from;
-      - a rounding line at the end of a type. Each line of the type is rounded down on its own. The rounding line appears when these lines do not add up to the damage of the type. The physical damage and the poison can have it. The fire, cold and lightning damage of a mercenary never has it, because no percent raises this damage;
-      - the total.
+      - the total. The lines of each type are in whole points and add up exactly to the damage of the type ([rule](calculation-engine.md#whole-points-of-the-parts));
     - The bonus "+400 Damage" of Grief and the poison of several items follow the rules of the character. The game confirms the rule of the poison for a mercenary. The bonus of Grief is to check for a mercenary.
-    - Rules in [business-rules.md](business-rules.md#damage-of-the-mercenary).
+    - Rules in [business-rules.md](calculation-engine.md#damage-of-the-mercenary).
   - **Two swords**: a Barbarian can hold two swords. When it can use both, each sword has its own attack rating and its own damage.
     - These values replace the single attack rating and the single damage.
     - The sword of the right hand comes first.
     - The name of each sword is above its values. A click on the name opens the card of the sword ([`EF-PERS-12`](#ef-pers-12)).
     - No skill counts, except the auras. A sword has values with the skills only when an aura changes them.
-    - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](business-rules.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
+    - The game confirms the damage of each sword and the order of the two swords. The bonus "+400 Damage" of a sword such as Grief is to check ([rules](calculation-engine.md#two-weapons-of-a-mercenary)). The game does not show the attack rating of a mercenary. So the attack rating of each sword cannot be checked.
   - **Layout**:
     1. its identity card;
-    2. a first row: its equipment doll, then a **Statistics** panel, with its defense, its attack rating and its damage;
-    3. a second row: **Resistances** and **Advanced statistics** side by side, one under the other on a narrow window.
+    2. its equipment doll with its skills under it;
+    3. a **Statistics** panel, with its defense, its attack rating and its damage;
+    4. **Resistances**;
+    5. **Advanced statistics**.
+
+    The blocks have the same places as in the **Character** tab. In a wide window, the resistances and the advanced statistics are at the right of the statistics. In a narrower window, they go under the statistics.
 
     Its auras are in the side window ([`EF-PERS-11`](#ef-pers-11)).
 
@@ -541,10 +554,10 @@ The interface is a web application, served on the user's machine by the backend,
     - no weapon-set rows.
   - **Close the detail**: "Close" / « Fermer », or a click on the chosen aura again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character. Choosing an item keeps it.
-  - **Rules**: [business-rules.md](business-rules.md) ("Item auras of the mercenary").
+  - **Rules**: [calculation-engine.md](calculation-engine.md#item-auras-of-the-mercenary) ("Item auras of the mercenary").
 
 - <a id="ef-pers-12"></a>**EF-PERS-12** Floating item cards of the Overview, Character and Mercenary tabs. A click on an item opens its card over the sheet, beside the grid or the doll of the item. A click on the name of an item opens its card too, in three places: the detail of a value ([`RG-PERS-05`](#rg-pers-05)), the values of two weapons in hand ([`RG-PERS-07`](#rg-pers-07)) and the auras of the mercenary ([`EF-PERS-11`](#ef-pers-11)).
-  - **Content**: the card is a column of rounded blocks. Its top band gives the owner, the place and the size of the item. Under the band come:
+  - **Content**: the card is a column of rounded blocks. Its top band shows the portrait of the owner. Beside it, the band gives the name of the item, its owner, its place, its size and the folder of an archived owner. Under the band come:
     1. the description, never cut;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
     3. one tab at a time: its copies, its rolls or the pieces of its set ([EF-OBJ-02](#ef-obj-02)).
@@ -578,7 +591,7 @@ The interface is a web application, served on the user's machine by the backend,
     | the name of the base, when it differs from the name of the item | shown |
     | the line with the quality, the type, the tier and the level of the item | shown |
     | the grip, the fold button, the pin and ✕ | shown |
-    | the owner, the place, the size and the archive folder | hidden |
+    | in the band: the portrait, the name of the item, the owner, the place, the size and the archive folder | hidden |
     | the defence, the durability, the quantity and the requirements | hidden |
     | the line of an unidentified item | hidden |
     | the properties and the set bonuses | hidden |
@@ -637,9 +650,61 @@ The interface is a web application, served on the user's machine by the backend,
   - They fill the height of the browser window. The content of each one scrolls inside its frame. A higher screen shows more rows.
   - The windows of the locations and of the list have a fixed width. An open sheet takes the rest.
 
+- <a id="ef-pers-14"></a>**EF-PERS-14** Summary of the key values of a character, at the bottom of the Overview tab. It has five parts, in this order:
+
+  | Part (en / fr) | Values |
+  |---|---|
+  | "Survival" / « Survie » | life, mana, defense |
+  | "Hell res." / « Rés. Enfer » | the resistances to fire, cold, lightning and poison in Hell |
+  | "Left button" / « Bouton gauche » | the skill of the left button, its level and its values |
+  | "Right button" / « Bouton droit » | the same for the right button |
+  | "Speed and luck" / « Vitesses et chance » | the bonuses of the items to the attack speed, the cast rate, the run/walk speed and the chance of magic items |
+
+  - **Values**: those of the Character tab ([`EF-PERS-08`](#ef-pers-08)). The summary shows the value with the skills. When there is none, it shows the value with the items. The summary follows the weapon set shown. It also follows the auras, the active skills and the skills of the buttons that the user chooses.
+  - **Speeds**: the speeds that a skill or an aura gives are not added. They keep their own lines in the advanced statistics of the Character tab ([`RG-PERS-06`](#rg-pers-06)).
+  - **Colours of the resistances**: a negative one is red. One at its maximum is gold.
+  - **Other colours**: those of the Character tab.
+  - **Skill of a button**: the values of its card, with fewer words.
+
+    | Skill | What the summary shows |
+    |---|---|
+    | Attack | no level |
+    | with one weapon | the attack rating, then the damage |
+    | with two weapons | the attack rating, then the damage of each weapon under its name. When the two attack ratings differ, there is one per weapon |
+    | a spell | its damage, without an attack rating. With several types of damage, one line per type |
+    | a damage that lasts | the damage per second, then the damage dealt at once |
+    | a part of the damage dealt as another type | nothing more. This part is only on the card of the skill, on the Character tab |
+    | a skill with a damage of its own | "Damage of the skill itself", after the damage of the weapons |
+    | without a value | its name and its level only |
+
+  - **Languages**: the titles of the parts and the levels are in the interface language. The names of the rows, of the skills and of the weapons are in the item language.
+  - **Place**: under the inventory and the personal stash, at the right of the mercenary. In a narrow window, the columns wrap. The summary then goes under all the grids, and its parts wrap too.
+  - **Read only**: a click on the summary does nothing. The detail of a value is on the Character tab.
+  - **No summary**: a mule and a save that cannot be read have none. The sheet of a backup has one.
+
+- <a id="ef-pers-15"></a>**EF-PERS-15** Simulated exchange of the two weapons in hand, in the Character tab. The hand of a weapon changes the values of the character. This simulation shows them with the two weapons exchanged. It never writes a save.
+  - **Button**: it stands on the equipment doll, between the right hand and the armor. Its sign is ⇄. It is there when the weapon set shown has two weapons that the character can use ([`RG-PERS-07`](#rg-pers-07)). It is on the sheet of a backup too.
+  - **Tooltip**: it says what a click does, in the interface language.
+
+    | State | Text (en / fr) |
+    |---|---|
+    | no simulation | "Simulate the exchange of the two weapons: the values of this tab are computed again. Your saves are not modified." / « Simuler l'échange des deux armes : les valeurs de cet onglet sont recalculées. Vos sauvegardes ne sont pas modifiées. » |
+    | simulation | "Stop the simulation: put the two weapons back in place." / « Arrêter la simulation : remettre les deux armes à leur place. » |
+
+  - **During the simulation**:
+    - each weapon is drawn in the hand of the other one;
+    - all the values of the tab count the exchange: the statistics, the resistances, the advanced statistics, the skills and their details;
+    - a notice under the doll says "Simulation. The two weapons are exchanged. Your saves are not modified." / « Simulation. Les deux armes sont échangées. Vos sauvegardes ne sont pas modifiées. ».
+  - **Choices**: the auras, the active skills and the skills of the buttons count in the simulation as they do without it.
+  - **Other tabs**: they keep the real equipment and the real values.
+  - **Items**: a weapon keeps its real slot. A click on it opens its own card.
+  - **Weapon set**: each weapon set is simulated apart. The simulation of a set is still there when the user comes back to it.
+  - **End**: a second click puts the weapons back. The simulation of a set also stops when a new scan no longer finds two usable weapons in it. The application does not remember the simulation. A sheet opened again, or another character, starts with the real equipment.
+  - **Failure**: when the simulated values cannot be read, the tab shows the real equipment and the real values. A message gives the error.
+
 - <a id="rg-pers-01"></a>**RG-PERS-01** Items counted in the statistics "with its items": the active items of [`RG-DEP-08`](#rg-dep-08), as in the game.
   - **For the character**:
-    - the items it wears, with the weapon set displayed: set I is the hands of slots 4 and 5, set II those of slots 11 and 12;
+    - the items it wears, with the weapon set displayed. Set I is the tab I of the game, and set II its tab II;
     - the charms of its inventory;
     - the own set bonuses, and those of the whole set by the pieces active in that set;
     - the runeword bonuses;
@@ -649,7 +714,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Only usable items count** (checked in the game): when the wearer does not meet the level, class, strength or dexterity of an item, the item gives nothing, not even as a piece of its set.
     - Its strength and dexterity are counted without the item's own bonus.
     - Dropping one item can make another one drop.
-  - **Detail**: [business-rules.md](business-rules.md) ("Active items", "Statistics of a wearer", "Mercenaries").
+  - **Detail**: [calculation-engine.md](calculation-engine.md) ("Active items", "Statistics of a wearer", "Base of a mercenary").
 
 - <a id="rg-pers-02"></a>**RG-PERS-02** Resistances.
   - **Per difficulty**: each resistance is shown for Normal, Nightmare and Hell, with the penalty of the difficulty applied to the base value plus the items:
@@ -664,9 +729,9 @@ The interface is a web application, served on the user's machine by the backend,
   - **Caps**: the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
 
 - <a id="rg-pers-03"></a>**RG-PERS-03** Passive skills, masteries and auras.
-  - **Two values**: the values "with its items" never count the skills. The passive skills of the character, the passive skill of the mercenary and the auras give a second value, "with the skills".
-  - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set.
-  - **When it exists**: a statistic has a value with the skills only when a passive skill or an aura changes it.
+  - **Two values**: the values "with its items" never count the skills. The passive skills of the character, the passive skill of the mercenary, the auras and the active skills give a second value, "with the skills".
+  - **Weapon set**: each weapon set has its own value with the skills. The level of a skill is the one that the Skills tab shows with this set. An active Battle Command raises it ([`RG-PERS-10`](#rg-pers-10)). The Skills tab does not count Battle Command.
+  - **When it exists**: a statistic has a value with the skills only when a passive skill, an aura or an active skill ([`RG-PERS-10`](#rg-pers-10)) changes it.
   - **Which skills**: a passive skill counts when it asks for no weapon and its level with the items is 1 or more. A skill without a point invested counts too when the items raise it.
   - **Masteries of a weapon**: the mastery of a weapon asks for a type of weapon. It counts when the character holds a weapon of this type and can use it. With bare hands, no mastery counts. With two weapons, each weapon has its own mastery ([`RG-PERS-07`](#rg-pers-07)).
   - **What they change**:
@@ -678,53 +743,46 @@ The interface is a web application, served on the user's machine by the backend,
     | defense | Iron Skin |
     | attack rating | Penetrate, and the mastery of the weapon |
     | damage | the mastery of the weapon |
-    | fire damage of the items | Fire Mastery |
-    | lightning damage of the items | Lightning Mastery |
+    | fire damage of the items, of Holy Fire and of Enchant | Fire Mastery |
+    | lightning damage of the items and of Holy Shock | Lightning Mastery |
     | advanced statistics | Warmth, Fire Mastery, Lightning Mastery, Cold Mastery |
 
+  - **Lines of the passive skills**: some passive skills have an effect that no value of the sheet shows. A group of its own lists them under the advanced statistics of the character ([`RG-PERS-06`](#rg-pers-06)).
   - **Auras that can count**: an aura can count when it helps the character or its mercenary. It must also change a value of the sheet.
 
     | Where the aura comes from | Before any choice |
     |---|---|
-    | the character: a skill with at least one point | it does not count |
+    | the character: a skill of level 1 or more, by its points or by its items | it counts with a weapon set when the right skill button of this set holds it ([`RG-PERS-08`](#rg-pers-08)) |
     | an item of the character | it counts |
     | the mercenary, dead or alive | it counts |
     | an item of the mercenary | it counts |
 
     - They change the attack rating, the damage, the defense, the resistances and their maximums, the maximum stamina and some advanced statistics.
-    - Blessed Aim, Resist Fire, Resist Cold and Resist Lightning also give the character a smaller bonus when they are not active. This bonus depends on the points invested ([details](business-rules.md#what-an-aura-gives-when-it-is-not-active)). It counts without any choice.
+    - Blessed Aim, Resist Fire, Resist Cold and Resist Lightning also give the character a smaller bonus when they are not active. This bonus depends on the points invested ([details](calculation-engine.md#what-an-aura-gives-when-it-is-not-active)). It counts without any choice.
     - An aura can help only the character, or only its mercenary. Example: the Holy Freeze of a mercenary changes nothing for the character.
-    - Rules: [Auras that act on a character](business-rules.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](business-rules.md#auras-that-act-on-the-mercenary).
+    - Rules: [Auras that act on a character](calculation-engine.md#auras-that-act-on-a-character) and [Auras that act on the mercenary](calculation-engine.md#auras-that-act-on-the-mercenary).
 
-  - **Choice of the auras**: the user chooses the auras that count, under the main statistics of the Character and Mercenary tabs.
-
-    | Part (en / fr) | Choice |
-    |---|---|
-    | "Active aura of the character" / « Aura active du personnage » | "None" / « Aucune », or one aura |
-    | "Other auras" / « Autres auras » | each aura is ticked or not |
-
-    - A character has one active aura at a time.
-    - Each line gives the name of the aura, its level and where it comes from. The name in parentheses is the one who carries the aura. For an item, the parentheses also give its place on the equipment.
+  - **Choice of the auras**: the user chooses the auras of the items and of the mercenary that count. The choice is under the main statistics of the Character and Mercenary tabs, in the part "Other auras" / « Autres auras ». Each aura is ticked or not.
+    - A character has one active aura of its own at a time. This list does not show it. It follows the skill buttons.
+    - **Auras of the list**: each tab lists an aura under two conditions. The aura has an effect on the wearer of the tab with one of the two weapon sets at least. It has a level with the weapon set shown. Examples:
+      - the Holy Shock that an item gives to the character is not on the Mercenary tab;
+      - the Holy Freeze of the mercenary is not on the Character tab;
+      - an aura that only a weapon of the weapon set II gives is not listed while the sheet shows the weapon set I.
+    - An aura that is not listed keeps its tick. It comes back in the other tab or with the other set.
+    - Each line gives the name of the aura, its level and where it comes from. The last parentheses name the one who carries the aura. For an item, they also give its place on the equipment.
 
       | Where the aura comes from | Example (en / fr) |
       |---|---|
-      | a skill of the character | "Holy Fire · lvl 29 · skill (Qarom)" / « Feu sacré · niv. 29 · compétence (Qarom) » |
-      | an item of the character | "Fanaticism · lvl 1 · Mania (Valhara, right hand, weapon set II)" / « Fanatisme · niv. 1 · Mania (Valhara, main droite, jeu d'armes II) » |
+      | an item of the character | "Fanaticism · lvl 1 (weapon set II) · Mania (Valhara, right hand)" / « Fanatisme · niv. 1 (jeu d'armes II) · Mania (Valhara, main droite) » |
       | the mercenary | "Might · lvl 18 · mercenary (Ilzan)" / « Puissance · niv. 18 · mercenaire (Ilzan) » |
       | an item of the mercenary | "Concentration · lvl 20 · Pride (Ilzan, right hand)" / « Concentration · niv. 20 · Fierté (Ilzan, main droite) » |
 
-    - The line gives the weapon set only for a weapon or a shield of the character.
-    - When several items give the same aura, the line names each one with its place.
+    - When several items give the same aura, the line names each one with its place. It leaves out the items in the hands of the other weapon set.
     - The line does not name the items that only raise the level of an aura.
     - The level is blue when an item gives the aura.
-    - The level can be different with each weapon set. The line then gives both: "lvl 29 (weapon set I) · lvl 31 (weapon set II)" / « niv. 29 (jeu d'armes I) · niv. 31 (jeu d'armes II) ».
-    - **Aura of the other weapon set**: an item can give an aura with one weapon set only. While the sheet shows the other set, the line of this aura is greyed and cannot be clicked. The tooltip says why: "This aura comes from weapon set II. Show this set to choose it." / « Cette aura vient du jeu d'armes II. Affichez ce jeu pour la choisir. »
-      - No value shown counts this aura.
-      - Its box is greyed and keeps its tick. The choice can be changed again when the sheet shows the right set.
-      - Another item can give the same aura with the set shown. The line then stays normal.
-      - The mercenary has a single set. So its own aura and those of its items are never greyed.
-    - A part without an aura is not shown. Without any aura, there is no choice.
-    - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](business-rules.md#auras-in-town)):
+    - The level is the one of the weapon set shown. The line names this set when the other set gives another level or does not give the aura: "lvl 30 (weapon set II)" / « niv. 30 (jeu d'armes II) ».
+    - Without any aura to list, there is no block.
+    - The values are always those outside town. In town, the game does not count the own aura of a mercenary. It counts the auras of the mercenary's items for the mercenary, but not for the character. A choice of auras gives the values of the town ([details](calculation-engine.md#auras-in-town)):
 
       | Values in town | Auras to untick |
       |---|---|
@@ -738,34 +796,30 @@ The interface is a web application, served on the user's machine by the backend,
     - A chosen aura can disappear, for example with an item. It is then ignored. It counts again when it comes back.
     - The sheet of a backup offers the same choice. It shares the choice of the character of the same name, in the same folder.
 
+  - **Skills with a duration**: a skill that is cast counts when the user says that it is active ([`RG-PERS-10`](#rg-pers-10)). Example: Battle Orders.
   - **Left out** (limits of the application, see § 7):
-    - Throwing Mastery. The sheet does not give the values of a thrown weapon.
-    - Weapon Block. The sheet does not show the chance to block of a weapon.
-    - The lower requirements that Levitation Mastery gives a Warlock. The game may let him use a weapon that the application shows as unusable.
+    - The attack rating and the damage of Throwing Mastery. The statistics do not give the values of a thrown weapon. They count only for a throwing skill of the buttons ([`RG-PERS-08`](#rg-pers-08)).
+    - The lower requirements that Levitation Mastery gives a Warlock. A line gives their percent, but the application does not apply it. The game may let him use a weapon that the application shows as unusable.
     - The auras that only act on the enemies, such as Conviction.
     - The effects of an aura that no value of the sheet shows, such as the life that Prayer gives back.
-    - The speeds that Vigor and Fanaticism give. The sheet shows speeds, but only those of the items.
     - The length of the poison that Cleansing shortens. The formula of the game data does not give the number that the game describes.
-    - The skills that are cast, such as Battle Orders (Backlog task TASK-205).
-    - The chances that the sheet does not show, such as Critical Strike or Dodge (Backlog task TASK-206).
-    - Increased Speed. The sheet has no value that it changes.
     - The skills that give a statistic to the summoned creatures, such as Summon Resist.
     - The skills without a passive statistic in the game data, such as Skeleton Mastery or Lycanthropy.
-  - **Known difference**: the skill Warmth raises the mana regeneration. For the reference character Ilda, the application gives a higher value than the game. Her items raise her Warmth. No other character was checked. The rule of the game is not known ([details](business-rules.md#warmth-does-not-agree-with-the-game)).
-  - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count.
+  - **Warmth**: this skill raises the mana regeneration by its invested points only. The levels that the items add do not count, as in the game. The detail shows the invested points as the level ([details](calculation-engine.md#warmth-counts-the-invested-points-only)).
+  - **Mercenary**: its values with the skills count the auras and its passive skill. Only a Barbarian with two swords has a passive skill. This skill is Iron Skin. It raises the defense of the mercenary. The skills that it casts do not count. Some skills that the character casts count ([`RG-PERS-10`](#rg-pers-10)).
   - **Interface**: the Character and Mercenary tabs show the values with the skills beside or under the values with the items ([`EF-PERS-08`](#ef-pers-08), [`EF-PERS-09`](#ef-pers-09)). The detail names the skill or the aura. For a passive skill, it gives the level. For an active aura, it gives the level and tells where the aura comes from. For an aura that is not active, it says "passive bonus" and gives the points invested, not the level. Sometimes a resistance changes for one reason alone: its maximum is higher. Its detail then names no skill and no aura.
-  - **Rules**: [Passive skills in the statistics](business-rules.md#passive-skills-in-the-statistics).
+  - **Rules**: [Passive skills in the statistics](calculation-engine.md#passive-skills-in-the-statistics).
 
 - <a id="rg-pers-04"></a>**RG-PERS-04** Life, mana and stamina.
   - **Base**: the maxima of the save.
   - **With the items**:
     - the life, mana and stamina bonuses of the items are added;
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
-    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina));
-    - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](business-rules.md#percent-of-the-life-and-of-the-mana)).
-  - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana.
+    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](calculation-engine.md#life-mana-and-stamina));
+    - a percent of the maximum life or mana raises the base and the bonuses of the items. It does not raise what the vitality or the energy gives. It does not raise the bonuses "based on character level" either ([rule](calculation-engine.md#percent-of-the-life-and-of-the-mana)).
+  - **With the skills**: the maximum stamina has a second value with the skill Increased Stamina or the aura Vigor ([`RG-PERS-03`](#rg-pers-03)). They give a percent of the stamina of the save and of the stamina bonus of the items. They do not raise the stamina that the vitality of the items gives. No passive skill and no aura changes the maximum life nor the maximum mana. Some [skills with a duration](#rg-pers-10) change them.
   - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
-  - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
+  - **Exact formula**: [calculation-engine.md](calculation-engine.md) ("Statistics of a wearer").
 
 - <a id="rg-pers-05"></a>**RG-PERS-05** Detail by source: a value "with its items" or "with the skills" gives its detail. The detail has one line per source. The lines add up to the value. Only a value that has a detail is underlined.
   - **Opening**:
@@ -802,9 +856,9 @@ The interface is a web application, served on the user's machine by the backend,
 
        The base points are the points invested in the aura, without the items. The bonus depends on these points, not on the level.
 
-    9. a rounding line, when the lines rounded down on their own do not add up to the value;
-    10. for a resistance, the penalty of the difficulty and the cap;
-    11. a "Total" line closes the detail.
+    9. for a resistance, the penalty of the difficulty and the cap;
+    10. a "Total" line closes the detail.
+  - **Whole points**: every line is a whole number. The lines add up exactly to the value shown. The points that the decimals make go to the lines with the largest decimals ([rule](calculation-engine.md#whole-points-of-the-parts)).
   - **Text without a number**: some advanced statistics show no number, for example "Monster Fire Immunity is Sundered". Their detail only names the sources. It shows neither value nor total.
   - **Left out**: a line at 0 (the "Anya's quest" line included). A value without any line shows no detail.
   - **Charm sources**: the whole line (name and value) is coloured:
@@ -816,25 +870,43 @@ The interface is a web application, served on the user's machine by the backend,
     | Annihilus | yellow |
 
   - **Level of the mercenary's variant skill** ([`EF-PERS-10`](#ef-pers-10)): the same detail: its base level, then each item and set bonus that adds levels (+ all skills, + that skill), and a "Total" line.
-  - **Computation**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
+  - **Computation**: [calculation-engine.md](calculation-engine.md) ("Statistics of a wearer").
 
 - <a id="rg-pers-06"></a>**RG-PERS-06** Advanced statistics of the character and of its mercenary. They are the lines of the Advanced Stats screen of the game, with the differences below.
   - **Lines of the game**: the application shows the statistics of this screen. The strength, the life and the resistances are not on it.
-  - **Lines left out by the application**: the statistics that vary with the time of day in the game. This is a choice of the application.
+  - **Lines left out by the application**: the statistics that vary with the time of day in the game. This is a choice of the application. No item of the game gives them, so no line is missing ([rule](calculation-engine.md#advanced-statistics-left-out)).
   - **Lines added by the application**: the auras, the chances to cast and the reanimations. The game does not show these lines on its screen. This is a choice of the application.
   - **Mana regeneration of the mercenary**: a weapon with the runeword Insight gives the Meditation aura to the mercenary. The game counts this aura in the line "Regenerate Mana" of the mercenary. The application does not count it.
   - **Order**: the order of the game.
   - **Text**: the text of the game, in the item language. Its value is the sum of the active items ([`RG-PERS-01`](#rg-pers-01)).
-  - **With the skills**: a passive skill or an aura can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
+  - **Two weapons in hand**: some statistics of a weapon act on its hits only, such as the attack speed and the life stolen. They count for the weapon of the right hand only, as in the game. The other statistics of the two weapons add up. The chances to cast a spell and the reanimations of both weapons stay too. The two swords of a mercenary follow the same rule. This is deduced from the character ([details](calculation-engine.md#what-the-sheet-gives-once)).
+  - **With the skills**: a passive skill, an aura or an active skill can change a line or add one. This gives a second value, apart from the sum of the items ([`RG-PERS-03`](#rg-pers-03)).
+  - **Passive skills**: a group of its own gives what the passive skills of the character do and no other value shows. Example: the chance of Dodge.
+    - Each skill has its name, its level with the items, then its lines. The texts are those of the game, in the item language.
+    - A skill counts from level 1, by its points or by its items.
+    - A skill that asks for a type of weapon counts when the character holds such a weapon and can use it. Weapon Block asks for a claw in each hand.
+    - A skill that gives nothing is not listed.
+    - The mercenary has no such group. Its only passive skill, Iron Skin, is in its defense.
+    - Rules: [Lines of the passive skills](calculation-engine.md#lines-of-the-passive-skills).
+  - **Speeds of the skills**: the passive skills, the auras that act on the wearer and the active skills ([`RG-PERS-10`](#rg-pers-10)) can give an attack speed and a speed of movement. Each of the two speeds has its line, with its detail. These speeds are not those of the items. The game has no line for them. The application does not add them to the speeds of the items. Rules: [Speeds of the skills](calculation-engine.md#speeds-of-the-skills).
+  - **Critical strike and pierce**: when a passive skill of the character gives such a chance, one line groups the skills and the items.
+    - The critical strike of a thrown weapon has a line of its own. Only Throwing Mastery gives it.
+    - A critical strike is made of successive rolls: Critical Strike, the mastery of the weapon, then the Deadly Strike of the items. A roll only counts when the ones before it failed. The line gives the whole chance and the part of each roll.
+    - A hit uses one weapon. With two weapons, each one counts its own mastery, its own Deadly Strike and its own pierce. When their chances differ, each weapon has its line, with its name. The right hand comes first. When they are the same, there is one line.
+    - The chances to pierce add up, at most 100 %.
+    - The game shows the part of the items alone, on two lines: Deadly Strike and Piercing Attack. It shows no total with the skills. So the whole chances are a computation of the application. They cannot be read in the game.
+    - The line replaces those of the skills. It also replaces the line Deadly Strike or Piercing Attack of the items. With two weapons, these two lines are those of the right hand. They stay when the right hand has no such chance. The line of a thrown weapon does not replace Deadly Strike: this chance also acts on the hits in the hand.
+    - Without such a skill, the line of the items stays among the advanced statistics. This is always the case of the mercenary.
+    - Rules: [Critical strike and pierce](calculation-engine.md#critical-strike-and-pierce).
   - **Sum of 0**: a statistic whose sum is 0 has no line. A sum that the text would show as 0 has no line either. A panel without any line shows a dash.
   - **Auras**: one line per skill. The levels of the same aura are added. The line gives the name and the level of the aura. Its effect is not in the lines of the items. It counts in the values with the skills ([`RG-PERS-03`](#rg-pers-03)).
   - **Chances to cast**: one line per skill and level of the skill. The chances of the same skill at the same level are added.
   - **Reanimation**: one line per monster. The chances to reanimate the same monster are added.
-  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set.
-  - **Rules**: [Advanced statistics](business-rules.md#advanced-statistics).
+  - **Weapon set**: the lines of the character follow the weapon set displayed. The mercenary has a single set. The auras of the character depend on the weapon set of the character. So the lines of the mercenary with the skills follow this set. The group of the passive skills and the chances of critical strike and of pierce follow the weapon set displayed too.
+  - **Rules**: [Advanced statistics](calculation-engine.md#advanced-statistics).
 
 - <a id="rg-pers-07"></a>**RG-PERS-07** Defense, attack rating and damage of the character. They are under its main statistics. They follow the weapon set displayed. Each one has one line. With two weapons, each weapon has its own line of attack rating and its own line of damage.
-  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill, a mastery or an aura changes them ([`RG-PERS-03`](#rg-pers-03)).
+  - **Skills**: the values with its items count no skill, no mastery and no aura. The defense, the attack rating and the damage have a second value when a passive skill, a mastery, an aura or an active skill changes them ([`RG-PERS-03`](#rg-pers-03), [`RG-PERS-10`](#rg-pers-10)).
   - **Defense and attack rating**: base and with its items. Their detail gives, in this order:
     1. the base;
     2. each item, followed by its own set bonuses;
@@ -845,24 +917,23 @@ The interface is a web application, served on the user's machine by the backend,
        - each passive skill, with its level;
        - then each bonus of an aura that is not active, with the points invested in the aura;
        - then each active aura, with its level;
-    7. for the attack rating only, the rounding.
-  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). For a character, the fire, cold and lightning damage can have a rounding line too. In a value with the skills, the detail has more lines:
+       - then each active skill, with its level.
+  - **Damage**: the total of every type, on one line. It has the same look and the same detail as the damage of the mercenary ([`EF-PERS-09`](#ef-pers-09)). In a value with the skills, the detail has more lines:
     - one line for the mastery of the weapon;
-    - one line for each aura that raises the physical damage;
+    - one line for each aura, then for each active skill, that raises the physical damage;
     - one line for Fire Mastery and one for Lightning Mastery, each under its element;
     - one line for each aura that adds elemental damage, such as the fire damage of Holy Fire. This line is under the type of this damage. It comes after these lines:
       1. the items and the set bonuses;
       2. the skill damage bonus of the items;
-      3. Fire Mastery or Lightning Mastery.
-
-      A rounding line can come after the auras.
-  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](business-rules.md#percent-of-an-element)).
-    - An aura can give elemental damage, such as the fire damage of Holy Fire. In the application, the bonus does not raise this damage. Fire Mastery and Lightning Mastery do not raise it either. These two points are to check in the game.
-  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](business-rules.md#computation)). With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. It does not show the damage of the aura itself.
+      3. Fire Mastery or Lightning Mastery;
+    - one line for each active skill that adds elemental damage, such as Enchant or Venom. This line is under the type of this damage, after the auras.
+  - **Skill damage of an element**: the items can give "+x% to Cold Skill Damage". The same bonus exists for the fire, the lightning and the poison. It raises the damage of its element. It has a line under this element, after the items. With two weapons, the bonus of each weapon counts for both ([rule](calculation-engine.md#percent-of-an-element)).
+    - An aura can give elemental damage, such as the fire damage of Holy Fire. The bonus raises this damage too. So do Fire Mastery and Lightning Mastery. These percents count twice in this damage ([rule](calculation-engine.md#percent-of-the-element-of-an-aura)). The game confirms it for Holy Shock.
+  - **Difference with the game**: the game shows one line per skill of the two mouse buttons. When both skills are Attack, it shows two identical lines of attack rating and two identical lines of damage. When the right skill is an aura, the second damage line gives the damage of the aura itself. This is deduced from captures of a character with bare hands ([rule](calculation-engine.md#computation)). With two weapons, the game shows two lines per button, one per weapon. With one weapon or bare hands, the application shows one line of each. With two weapons, it shows two of each. The skills of the two buttons, and the damage of the aura itself, are in the block of the skills ([`RG-PERS-08`](#rg-pers-08)).
   - **Weapon that the character cannot use**: it does not count.
     - If the character can use the weapon of the other hand, only this other weapon has values. The game does the same.
     - If the character holds no weapon that it can use, it has bare hands.
-  - **Two-handed sword of a Barbarian**: a Barbarian can hold this sword in one hand. Its damage depends on his other hand ([rule](business-rules.md#two-handed-sword-of-a-barbarian)).
+  - **Two-handed sword of a Barbarian**: a Barbarian can hold this sword in one hand. Its damage depends on his other hand ([rule](calculation-engine.md#two-handed-sword-of-a-barbarian)).
     - If the other hand is empty, the sword has its two-hand damage.
     - If the other hand holds an item, the sword has its one-hand damage. This item can be a shield or a second weapon.
     - The sword keeps its one-hand damage even if he cannot use the item of the other hand. This item counts for nothing else.
@@ -873,7 +944,8 @@ The interface is a web application, served on the user's machine by the backend,
     |---|---|
     | Blade Mastery | confirmed by the game, with one weapon and with two |
     | Claw Mastery | confirmed by the game, with two claws |
-    | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery, Levitation Mastery | to check |
+    | Levitation Mastery | confirmed by the game, with a staff |
+    | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery | to check |
 
   - **Two weapons**: this case applies when the character holds a weapon in each hand and can use both. Each weapon then has its own attack rating and its own damage, as in the game. The weapon of the right hand comes first, as in the game.
     - What a weapon adds to the hits counts for this weapon alone.
@@ -885,36 +957,214 @@ The interface is a web application, served on the user's machine by the backend,
 
     | Value | What is to check |
     |---|---|
-    | defense | the base of the Paladin |
     | defense | the enhanced defense of an own set bonus |
-    | defense with the skills | the percent of an aura such as Defiance, and its sum with Iron Skin |
+    | defense with the skills | the sum of the percent of an aura, such as Defiance, with that of Iron Skin |
     | attack rating | the percent bonus per level of the items |
-    | attack rating | that the bonuses against demons do not count |
     | attack rating | that the bonuses per level against demons or undead do not count |
     | attack rating with the skills | the percent of the items together with that of Penetrate |
-    | attack rating and damage with an unusable weapon and an empty other hand | the values. The game confirms them only with an item in the other hand |
+    | attack rating with the skills | the percent of an aura together with that of the items or of a mastery |
     | attack rating and damage with an unusable weapon | that no mastery of a weapon counts |
     | damage with bare hands | that the bonus "+400 Damage" is added after the percents |
-    | lines of attack rating and of damage | with two weapons: one line per skill of the two mouse buttons |
+    | damage | the two-handed sword of a Barbarian with a weapon or a grimoire that he cannot use in the other hand. The game confirms the case of the shield |
     | damage of every kind | the limits of the exception for an item that gives enhanced damage and adds damage |
-    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with a mastery |
-    | damage of an element | the bonus "+x% to Fire Skill Damage" of the items together with an elemental aura |
-    | damage of an element | Fire Mastery or Lightning Mastery together with an elemental aura |
+    | damage of the fire | the bonus "+x% to Fire Skill Damage" of the items together with Fire Mastery |
+    | damage of an element | the bonus "+x% to Fire Skill Damage" or "+x% to Cold Skill Damage" of the items together with Holy Fire or Holy Freeze |
+    | damage of the fire | Fire Mastery together with Holy Fire |
     | magic damage of the items | that it does not count for a normal attack |
-    | attack rating and damage | Axe Mastery, Mace Mastery, Pole Arm Mastery, Spear Mastery and Levitation Mastery |
+    | attack rating and damage | Axe Mastery, Mace Mastery, Pole Arm Mastery and Spear Mastery |
     | attack rating and damage | that Levitation Mastery counts for a bow or a crossbow |
     | attack rating and damage | that Blade Mastery, Axe Mastery and Spear Mastery count for a weapon that can be thrown |
-    | weapon that the character cannot use | that Levitation Mastery lowers the requirements of the items. The application does not lower them |
-    | damage with the skills | the percent of an aura together with that of a mastery |
+    | weapon that the character cannot use | that Levitation Mastery lets him use the weapon. The game shows lower requirements. The application does not lower them |
     | damage with the skills | the fire or the cold damage of an aura together with that of the items |
     | poison damage | a poison with two different damages |
     | poison damage | an item with a poison of its own and one in a socket |
     | poison damage | an item with several poisons, worn with another poison |
     | damage and attack rating with two weapons | the other bonuses of a weapon, such as the strength. They count for both weapons |
     | damage and attack rating with two weapons | the bonuses of a whole set. They count for both weapons |
-    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
+    | damage and attack rating with two weapons | what a weapon adds to its own hits, other than the enhanced damage, the fire damage, the bonus "+400 Damage" and the percent bonus of the attack rating |
 
-  - **Rules**: [Defense of the character](business-rules.md#defense-of-the-character), [Attack rating of the character](business-rules.md#attack-rating-of-the-character), [Damage of the character](business-rules.md#damage-of-the-character).
+  - **Rules**: [Defense of the character](calculation-engine.md#defense-of-the-character), [Attack rating of the character](calculation-engine.md#attack-rating-of-the-character), [Damage of the character](calculation-engine.md#damage-of-the-character).
+
+- <a id="rg-pers-08"></a>**RG-PERS-08** Skills of the two buttons of the character. The application gives the values of the two skills that a character has selected, as the Character screen of the game does.
+  - **Weapon set**: each weapon set has its own left skill and its own right skill.
+  - **By default**: they are the skills of the save. The character may no longer be able to use one of them. Attack then replaces it.
+  - **Choice**: the user can ask for another skill on each button, among those that the button accepts. The application ignores a skill that the character cannot use there.
+  - **Aura**: the aura of the right button is the active aura of the character. It changes every value with the skills of this weapon set. The values of the mercenary change too ([`RG-PERS-03`](#rg-pers-03)).
+  - **Values of a skill**:
+
+    | Skill | What is given |
+    |---|---|
+    | it hits with a weapon, or with bare hands | its attack rating and its damage. With two weapons, those of each weapon that the skill uses. For Berserk, the game shows the attack rating of each weapon, but only the damage of the right hand. The application shows both damages, by choice. The game shows no attack rating for some skills, such as Guided Arrow. The application then gives none |
+    | Smite | the damage of the shield. The game shows no attack rating |
+    | a kick: Dragon Talon, Dragon Flight | its attack rating and its physical damage alone, with boots or without. This damage has the [colour of the normal attack](calculation-engine.md#colour-of-the-damage) |
+    | a kick: Dragon Tail | its attack rating and its damage, with boots or without. The damage is physical, fire, and the elemental damages of the items, the auras and the active skills, one line per type. With ethereal boots, a kick has only its attack rating |
+    | a skill whose damage is not known | its attack rating when the game shows one, as for a kick with ethereal boots. Otherwise nothing, as for Hunger |
+    | a skill that adds its own damage to the weapon, such as an elemental arrow | its attack rating and the total damage |
+    | Leap Attack, Charged Strike, Lightning Strike, Poison Javelin, Plague Javelin, Lightning Fury | the values of the hits, and the own damage of the skill apart |
+    | a spell | its damage, one line per type |
+    | Holy Fire, Holy Freeze, Holy Shock, Sanctuary | the damage of the aura around the character, one line per type |
+    | a spell whose damage lasts | its average damage per second. Some of these spells also deal a damage at once, such as Flame Wave. It is then given too |
+    | a skill without the weapon it needs, such as Charged Strike with bare hands | no value. The application says that another weapon is needed |
+    | any other skill | no value |
+
+    The rule lists the [skills without a value](calculation-engine.md#skills-without-a-value), with the reason of each.
+
+  - **Auras of the items**: an item can give one of the four auras above when equipped. The application gives its damage around the character too, for each weapon set. An aura that the user leaves out has no value ([`RG-PERS-03`](#rg-pers-03)). Neither has one that the right button holds at the same level or at a higher one.
+  - **Detail**: each value comes with its sources, as in [`RG-PERS-05`](#rg-pers-05). A synergy has its own line, with the points invested in the other skill.
+  - **Shape of a Druid**: some skills need the shape of a werewolf or of a werebear. When the character can use the skill in both, the values are those of the active shape ([`RG-PERS-10`](#rg-pers-10)). Without an active shape, they are those of the werewolf.
+  - **Holy Shield**: the save does not tell whether it is active. Its damage counts in Smite only when Holy Shield is one of the active skills ([`RG-PERS-10`](#rg-pers-10)).
+  - **Interface**: the block "Skills" / « Compétences » of the Character tab, under the equipment doll. It has one card per button, for the weapon set shown.
+    - **Card**: the icon, the name and the level of the skill, the points invested in it, then its values. The level is the one that the values count. An active Battle Command raises it ([`RG-PERS-10`](#rg-pers-10)). A sentence replaces the values when there is none. For an aura, a sentence says that it is active.
+    - **Auras of the items**: an item can give an aura that deals a damage around the character, such as Holy Shock. Such an aura has its own card "Aura", after those of the two buttons. The card gives the name of the aura, its level and its damage, one line per type, with their sources.
+      - A sentence says what the damage is: "Damage around the character. The maximum is for the closest enemies." / « Dégâts autour du personnage. Le maximum vaut pour les ennemis les plus proches. »
+      - The card shows only an aura that counts with the weapon set shown. The user removes it by unticking the aura in "Other auras" ([`RG-PERS-03`](#rg-pers-03)).
+      - Sanctuary is an exception. It changes no value of the sheet, so "Other auras" has no checkbox for it. So the user cannot remove its card ([rule](calculation-engine.md#aura-that-an-item-gives)).
+      - The right button can hold the same aura, Sanctuary included. The aura with the highest level acts. At the same level, it is the one of the button. When the button wins, the card of the item does not show.
+      - There is no other skill to choose on this card.
+    - **Active skill that changes the values**: a sentence above the values tells what they count. For Smite, it tells whether they count Holy Shield. For a skill that a Druid can use in both shapes, it names the shape that counts. It also names the block where the user chooses.
+    - **Menu**: a click on the skill opens the skills that the button accepts. They are in groups: Attack and the throws, each tree of the class, then the skills that come only from the items. Their levels count the items, but not Battle Command.
+    - **Keyboard**: the arrows or Tab go from skill to skill, Enter chooses, Escape closes the menu.
+    - **Way back**: the link "Back to the skills of the game" / « Reprendre celles du jeu » gives the buttons of both weapon sets back to the save. It also makes all the active skills of the character inactive ([`RG-PERS-10`](#rg-pers-10)). Its tooltip says so. Those of the mercenary stay. The link shows when a skill was changed or when an active skill is ticked. It changes neither the choice of the auras nor the cards of the auras of the items.
+    - **Memory**: the browser remembers the choices for each character.
+    - **Mule**: its sheet has no such block.
+    - **Sheet of a backup**: the block is there too, with the same choices.
+  - **Rules**: [Skills of the two buttons](calculation-engine.md#skills-of-the-two-buttons) and [Values of a selected skill](calculation-engine.md#values-of-a-selected-skill).
+- <a id="rg-pers-09"></a>**RG-PERS-09** Skills of the mercenary. The application gives the values of the skills of a mercenary. The type and the experience of the mercenary must be known.
+  - **List**: all the skills of its type, with their levels. The items that it wears raise these levels.
+  - **Attack skill**: one skill at a time has its values. Without a choice, it is the first one that deals damage. The weapon and the items do not change this default skill. Example: a rogue without a bow shows its first arrow skill. The application then says that this skill needs another weapon. When no skill deals damage, the default skill is the first one of the list.
+  - **Choice**: the user can ask for another skill of the mercenary. The application ignores a skill that the mercenary does not have. The save holds no choice for a mercenary.
+  - **Aura**: it is always active, so there is nothing to choose. The application gives the damage that Holy Freeze deals around the mercenary. The other auras have no damage. The user can [count this aura or not](#rg-pers-03) in the statistics. This choice does not change the damage around the mercenary.
+  - **Values**: they are those of a skill of a character ([`RG-PERS-08`](#rg-pers-08)). They start from the attack rating and from the damage of the mercenary. The auras that act on it count.
+  - **Weapon sets**: the mercenary has one set of weapons. Its values can still differ with the weapon set of the character, because the auras of the character differ.
+  - **Limit**: an item of the mercenary can raise the damage of an element, such as "+x% to Fire Skill Damage". A skill of this element then has no damage. An arrow keeps its attack rating.
+  - **Interface**: the block "Skills" / « Compétences » of the Mercenary tab, under the equipment doll. It looks like the one of the character ([`RG-PERS-08`](#rg-pers-08)). Its values follow the weapon set of the character shown.
+    - **Card "Attack" / « Attaque »**: the attack skill. A click on it opens the attack skills of the mercenary.
+    - **Card "Aura"**: the aura, without a menu. A sentence says that it is always active. A mercenary without an aura has no such card.
+    - **Level**: the level that the values count, then the level without the items in parentheses. The first one counts the items and an active Battle Command of the character.
+    - **Way back**: the link "Back to the default skill" / « Revenir à la compétence par défaut ». It shows only when another skill is chosen. It changes neither the skills of the character nor the active skills of the character and of the mercenary.
+    - **Memory**: the browser remembers the choice with those of the character. Another mercenary may not have the chosen skill. The card then shows the default skill.
+    - **Mule**: its sheet has no such block.
+  - **To check in the game**: every value. The game does not show the attack rating of a mercenary.
+  - **Rules**: [Skills of the mercenary](calculation-engine.md#skills-of-the-mercenary).
+
+- <a id="rg-pers-10"></a>**RG-PERS-10** Skills with a duration. A character can cast some skills on itself, such as Battle Orders or Fade. They change its values for some time. The save does not tell which ones are active.
+  - **List**: the skills that the character can have active and that change a value of the sheet. They come from its points or from its items. An item can also cast a skill by itself or hold it in charges. Example: Fortitude casts Chilling Armor.
+
+    | Skill | Condition to be in the list |
+    |---|---|
+    | every skill | it has a level of 1 or more with one of the two weapon sets |
+    | Holy Shield | the character holds a shield with the weapon set shown |
+    | a hex of the Warlock | the character holds a weapon other than a claw with the weapon set shown |
+    | Frenzy | the character holds a melee weapon in each hand with the weapon set shown |
+    | Feral Rage, Maul, Mark of the Wolf, Mark of the Bear | the skill of the shape that they ask for is in the list |
+    | a skill that an item casts by itself, on an attack, on striking, on a kill or when struck | the item counts for the character: it wears the item and can use it, or it carries the charm |
+    | a skill that an item holds in charges | the same. The item has a charge left |
+
+  - **Skill of the character and of an item**: the list offers both. They cannot be active together. The user chooses one of them. The line of the item gives the name of the item, what casts the skill and the chance.
+
+  - **Before any choice**: none is active.
+  - **Choice**: several skills can be active together. The choice holds for the character, for its mercenary and for both weapon sets. The application ignores a skill that is not in the list.
+  - **Level**: a skill stays active after a change of weapons. The application takes the highest level that the two weapon sets give. Example: Call to Arms in the weapon set II gives its Battle Orders to both sets.
+  - **Difference with the game**: the game keeps the level of the weapon set in hand at the cast. The save does not tell this set. So the application can show a higher value than the game. This happens when the skill was cast with the weaker set ([rule](calculation-engine.md#weapon-set-that-gives-the-level)).
+  - **Level of a skill that an item casts**: it is the level that the item gives. Nothing raises it. When several items cast the same skill, the highest level counts.
+  - **Skills that exclude each other**: some skills cannot be active together, such as Fade and Burst of Speed. The application tells which ones. When the choice holds two of them, the first one of the list counts.
+  - **Shape**: Feral Rage, Maul and the two marks have no effect without their shape.
+  - **What they change**: every value with the skills ([`RG-PERS-03`](#rg-pers-03)). They also change:
+    - the maximum life and the maximum mana;
+    - the speeds of the advanced statistics ([`RG-PERS-06`](#rg-pers-06));
+    - the values of the selected skills ([`RG-PERS-08`](#rg-pers-08)).
+  - **Mercenary**: Shout, Battle Orders and Battle Command also change its values. The other skills of the character do not.
+  - **Skills that the items of the mercenary cast**: the application offers them in a list of their own. Example: Treachery casts Fade and Venom.
+    - The list holds the skills that an item worn by the mercenary casts on an attack, on striking, on a kill or when struck. The mercenary must be able to use the item.
+    - The skills that an item holds in charges are not in the list. A mercenary does not use them.
+    - None is active before any choice. The skills that exclude each other follow the same rule as for the character.
+    - An active skill changes the values of the mercenary alone. Its level is the one that the item gives.
+    - The points and the masteries of the character do not count.
+    - The active skills of the character that reach the mercenary count too. The same skill can come from the character and from an item of the mercenary. It then counts once, at the highest level.
+    - Without a mercenary or without such an item, the list is empty.
+  - **Detail**: each active skill has its own line, with its name and its level ([`RG-PERS-05`](#rg-pers-05)).
+  - **Length of a poison**: an active Venom makes a poison last 0.4 second. The application gives a length under one second in tenths of a second.
+  - **Left out**:
+    - the skills whose effect has no value on the sheet, such as Bone Armor ([list](calculation-engine.md#skills-with-a-duration-without-a-value));
+    - the skills that an item casts at a new level or at the death.
+  - **Interface**: the block "Active skills" / « Compétences actives » of the Character tab, under the choice of the auras. It has one line per skill of the list.
+    - **Line**: the name of the skill, then its level. When the level comes from the weapon set that is not shown, the line names this set: "Battle Orders · lvl 6 (weapon set II)".
+    - **Skill of an item**: when an item casts the skill or holds charges of it, the line names the item, then what triggers the skill. Example: "Chilling Armor · lvl 15 · Fortitude, 20% when struck" / « Armure de gel · niv. 15 · Fortitude, 20 % quand vous êtes touché ». When the character has the skill too, there are two lines. The one of the character comes first, then the one of the item. Only one of the two can be active.
+
+      | What triggers the skill | English | French |
+      |---|---|---|
+      | an attack | "20% on attack" | « 20 % à l'attaque » |
+      | a hit on an enemy | "35% on striking" | « 35 % en touchant » |
+      | the death of an enemy | "30% on kill" | « 30 % en tuant » |
+      | a hit on the character | "20% when struck" | « 20 % quand vous êtes touché » |
+      | the player, with the charges of the item | "charges" | « charges » |
+
+    - **Tooltip of the title**: "The save does not tell which skills are active. Choose the ones to count." / « La sauvegarde ne dit pas quelles compétences sont actives. Choisissez celles à compter. »
+    - **Control of a line**:
+
+      | Skill | Control |
+      |---|---|
+      | it excludes no skill of the block | a checkbox |
+      | it excludes another skill of the block | a radio button, in the group of these skills |
+      | it needs a shape (Feral Rage, Maul, Mark of the Wolf, Mark of the Bear) | a checkbox under the line of its shape |
+
+    - **Group**: the skills that exclude each other are together in a frame, under the checkboxes. Its first choice is "None" / « Aucune », or « Aucun » for the hexes. This choice makes every skill of the group inactive.
+    - **Heading of a group**: it names the group, then gives the rule.
+
+      | Skills | English | French |
+      |---|---|---|
+      | Frozen Armor, Shiver Armor, Chilling Armor | "Cold armors: only one at a time" | « Armures de froid : une seule à la fois » |
+      | Burst of Speed, Fade | "Shadow disciplines: only one at a time" | « Disciplines de l'ombre : une seule à la fois » |
+      | Werewolf, Werebear, Delirium | "Shapes: only one at a time" | « Métamorphoses : une seule à la fois » |
+      | the three hexes | "Hexes: only one at a time" | « Maléfices : un seul à la fois » |
+      | the same skill from the character and from an item, outside these groups | "Venom: only one source at a time" | « Venin : une seule source à la fois » |
+      | another group | "Only one at a time" | « Une seule à la fois » |
+
+    - **Shape in the block**: ticking a skill that needs a shape also chooses this shape. Leaving the shape unticks the skill. When the character has only one of the two shapes, this shape has a checkbox. The rules are the same.
+    - **Two skills of a group in the choice**: this happens after these steps:
+      1. A skill leaves the list.
+      2. The user picks another one of its group.
+      3. The first skill comes back.
+
+      The application then selects the one that comes first in the list.
+    - **Skill without its shape in the choice**: the choice of the browser can hold a skill without the shape that it needs. The line of the skill is then ticked and greyed. It gives the reason: "Needs Werewolf active" / « Demande Hurleur nocturne actif ».
+    - **Mercenary tab**: the block "Active skills of the character" / « Compétences actives du personnage » offers only the skills that change the values of the mercenary.
+    - **Skills that the items of the mercenary cast**: the Mercenary tab has a second block, "Active skills of the mercenary" / « Compétences actives du mercenaire ». Example: the Fade and the Venom of Treachery.
+      - It works like the block of the character. It has the same lines, the same groups and the same memory.
+      - It has a choice of its own. This choice changes only the values of the mercenary.
+      - When a hit on the mercenary triggers the skill, the text is "20% when struck" / « 20 % quand il est touché ».
+      - The weapon set is never named, because the mercenary has only one.
+      - Without such an item, there is no second block.
+    - **Change**: the application computes the values again. The former values stay until the new ones are there.
+    - **Memory**: the browser remembers the choice, per game mode, per folder and per character. The sheet of a backup shares it, as for the auras ([`RG-PERS-03`](#rg-pers-03)).
+    - **Untick them all**: the link "Back to the skills of the game" of the Character tab unticks all the active skills of the character ([`RG-PERS-08`](#rg-pers-08)). The ones of the mercenary stay ticked. The user unticks them in their block.
+    - **Skill that disappears**: a skill can leave the list, for example with its item. It is ticked again when it comes back.
+    - **Nothing to choose**: without a skill in the list, there is no block.
+  - **To check in the game**: these rules come from the game data. The game confirms these points for Enchant:
+    - its attack rating;
+    - its fire damage together with Fire Mastery;
+    - the red of the damage.
+
+    It confirms these values for other skills:
+    - the life, the mana and the stamina with Battle Orders;
+    - the defense with Shout, Holy Shield, Cloak of Shadows and the three cold armors;
+    - Battle Command, when it is cast before the other skills;
+    - the damage with Venom, together with the poison and the poison skill damage of the items;
+    - the attack rating with Hex Bane;
+    - the life with Consume.
+
+    It also confirms these points for the skills of the items:
+    - the defense of the Chilling Armor that Fortitude casts;
+    - the poison of the Venom that Arachnid Mesh holds in charges;
+    - the level that the item gives. The bonuses to the skills do not raise it. This holds for a cast and for the charges.
+
+    The other rules are to check, among them:
+    - Battle Command, when it is cast after another skill;
+    - the synergies and the masteries that count for the skill of an item;
+    - the two marks of Metamorphosis;
+    - Delirium;
+    - the skills that the items of the mercenary cast, except Venom and Fade. The game confirms these two.
+  - **Rules**: [Skills with a duration](calculation-engine.md#skills-with-a-duration).
 
 - <a id="rg-que-01"></a>**RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.
   - **Tab**: **Quests and Waypoints** of the character sheet ("Quêtes et points de passage" in French), not for mules:
@@ -952,7 +1202,7 @@ The interface is a web application, served on the user's machine by the backend,
     - its state and reward in each difficulty, in words.
   - **Waypoints**: the summary is the same in both views.
   - **Legend**: it explains the marks of the view shown. It is under the summary or the detail.
-  - **Back to the summary**: the "← Summary" button, or a click on the chosen row again.
+  - **Back to the summary**: the "Summary" button, or a click on the chosen row again.
   - **Forgotten**: the choice is forgotten when showing the other view, leaving the tab or changing character.
 
 - <a id="rg-skl-01"></a>**RG-SKL-01** Skill trees (feature "Skill trees", Backlog task TASK-15).
@@ -992,7 +1242,7 @@ The interface is a web application, served on the user's machine by the backend,
     | Language | Texts |
     |---|---|
     | item language | the texts that come from the game: tree and skill names, the element of a skill, the item names and set-bonus lines of the compositions |
-    | interface language | the tab name, the choice of the weapon set, the "← Summary" button, the summary titles and labels, the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items") |
+    | interface language | the tab name, the choice of the weapon set, the "Summary" button, the summary titles and labels, the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items") |
 
 - <a id="rg-skl-02"></a>**RG-SKL-02** Level of a skill: with the weapon set displayed, the points invested plus the skill bonuses of the items the character can use. These are the same items and set bonuses as its statistics ([`RG-PERS-01`](#rg-pers-01)).
   - **Bonuses counted**, the partial and full set bonuses included (the "+3 to Sorceress Skill Levels" of the full Tal Rasha's Wrappings):
@@ -1009,7 +1259,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Aura from an item**: an aura that an active item gives when equipped ("Level 1 Fanaticism Aura When Equipped") is listed among the skills from items, even for a skill of the class.
     - Its level is the level of the item alone: no skill bonus raises it.
     - The levels of a same aura given by several items add up, its composition one line per item.
-  - **Rules and sources**: [business-rules.md](business-rules.md), "Skills".
+  - **Rules and sources**: [calculation-engine.md](calculation-engine.md), "Skills and auras", and [business-rules.md](business-rules.md), "Skills".
 
 - <a id="rg-skl-03"></a>**RG-SKL-03** Summary and detail of the skills. They are in the side window of the **Skills** tab ([`EF-PERS-05`](#ef-pers-05)). This tab never shows the card of an item.
   - **Summary**, shown by default:
@@ -1025,7 +1275,7 @@ The interface is a web application, served on the user's machine by the backend,
     - points invested;
     - level with weapon sets I and II, the displayed one highlighted;
     - the composition of the displayed level. A skill at level 0 has none.
-  - **Back to the summary**: "← Summary" / « ← Résumé », or a click on the chosen skill again.
+  - **Back to the summary**: "Summary" / « Résumé », or a click on the chosen skill again.
   - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
   - **Item links**: in the summary and in the composition, the name of an item is a link. A click opens the **Items** tab with that item selected and its card shown, as the rows of the set and unique panels. A whole-set bonus is not a link.
 
@@ -1043,7 +1293,7 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-mule-04"></a>**EF-MULE-04** Room search: the "Free space" / "Place libre" list keeps only the mules of the current folder where the chosen size still fits.
   - The mules are sorted from the most free to the least free. The "Sort" list is disabled during the room search.
   - A card shows the shape of the size and "N free spots" / "N places libres".
-  - A row shows the shape and the number alone, just before the level. Its tooltip gives the full sentence.
+  - A row shows the shape and the number alone, after the class and the level. Its tooltip gives the full sentence.
   - When no mule has room, the list says "No mule has room for a 2×2 item." / "Aucune mule n’a de place pour un objet 2×2.", with the chosen size.
   - When the filter by name hides every mule that has room, the list says "No character matches." / "Aucun personnage ne correspond." instead.
 
@@ -1174,9 +1424,9 @@ The interface is a web application, served on the user's machine by the backend,
     3. then 10 less for an ethereal item, at least 0;
     4. then the highest with its socketed items.
 
-    No requirement when 0. The game confirms the order of steps 2 and 3. Two cases are deduced from the game, to check:
+    No requirement when 0. The game confirms the order of steps 2 and 3, and the −15 % of a Hel rune in a body armour. Two cases are still to check:
     - a Hel rune in the socket of an item without a runeword;
-    - the −15 % of a Hel rune in a helm, a body armour or a shield.
+    - the −15 % of a Hel rune in a helm or a shield.
 
     The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity).
   - **Class**: the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language.
@@ -1197,6 +1447,7 @@ The interface is a web application, served on the user's machine by the backend,
   - A mule has the badge "Mule" after its name, in the copies and in the set.
 
   The boxes:
+  - Every box of the copies has the title "Copies" / "Exemplaires". The number of copies is on the right;
   - **Set**: all the pieces of the set and the number of pieces owned. Each piece shows its holders and its location, archives included.
   - **Copies of a set piece** owned several times: its copies and their holders. A single copy has no such box, because the band of the card already tells where it is.
   - **Copies of a unique**: all its copies and their holders. The current copy is highlighted.
@@ -1234,7 +1485,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
   - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
 
-- <a id="ef-obj-06"></a>**EF-OBJ-06** Tab "Copies" of a runeword: a box of its copies, exactly like the box of a unique.
+- <a id="ef-obj-06"></a>**EF-OBJ-06** Tab "Copies" of a runeword: a box of its copies, exactly like the box of a unique. The kind of the bases comes before the number ("Shields · 2" / "Boucliers · 2").
   - It lists every copy made in a base of the same kind ([`RG-OBJ-06`](#rg-obj-06)), the copy of the card included, with their holders.
   - The current copy is highlighted.
   - The copies are sorted: active holders first, then by holder name. "œ" is sorted as "oe" and "æ" as "ae" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
@@ -1384,7 +1635,14 @@ The interface is a web application, served on the user's machine by the backend,
   - **Sort**: by name, quality, owner or required level. In the names of the items and of the owners, "œ" is sorted as "oe" and "æ" as "ae". So "Œil" is among the names in "O", not after "Z" ([business-rules.md](business-rules.md#ligatures-in-the-sorted-names)).
   - **Count**, above the results: the number of items and the number of rows, "12 items · 7 rows" / "12 objets · 7 lignes". A group of copies counts as one row, open or not.
   - **Foot**, always visible under the results: "7 of 7 rows shown" / "7 lignes affichées sur 7".
-  - **Next page**: when rows remain, the foot also holds "Show more (N remaining)" / "Afficher plus (N restants)". It adds the next rows to the list. The added rows stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
+  - **Next page**: the list shows 150 rows at first. The next 150 rows load by themselves, a little before the user reaches the end of the list. This goes on until the list shows every row.
+    - The end can come near without a scroll: a group closes, the window gets higher, or the rows do not fill the list.
+    - One page loads at a time.
+    - Nothing loads during a search, just after typing, nor while another tab is shown.
+    - The rows shown, the scroll position, the open groups and the chosen item stay.
+    - The foot follows each load. While rows remain, it holds "Show more (N remaining)" / "Afficher plus (N restants)". This button loads the next rows at once.
+  - **Back from another tab**: the list keeps its position ([EF-NAV-03](#ef-nav-03)). The return loads no more rows. When a new search has answered meanwhile, the list is at its top.
+  - **Added rows**: they stay when the results are read again after a scan. They also stay after a change of the buffer under "In the buffer only" ([EF-DEP-06](#ef-dep-06)).
   - **After a new search that failed**: an error message takes the place of the rows. The same message shows when the first search of the tab fails.
     - The rows and the counts of the former search disappear. The card of its item closes.
     - The foot stays, but it is empty.
@@ -1395,7 +1653,8 @@ The interface is a web application, served on the user's machine by the backend,
       - the text, a filter or the sort changes;
       - a scan finds a change;
       - an item enters or leaves the buffer, under "In the buffer only".
-  - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example. The same applies when "Show more" fails.
+  - **When the same results cannot be read again**: the rows stay, and an error message shows. This can happen after a scan, for example. The same applies when the next page fails to load.
+  - **After a failure**: the error shows once. The next rows no longer load by themselves. They do again after a "Show more", a new search or a new reading that succeeds.
   - **"Show more" just after typing**: the interface searches a new text after a short wait. During this wait, "Show more" searches the new text at once. Its results replace the former rows.
 
 - <a id="ef-rech-05"></a>**EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The copies of a runeword are those of [`RG-OBJ-06`](#rg-obj-06). So a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
@@ -1407,7 +1666,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-rech-06"></a>**EF-RECH-06** Choice of an item in the results.
   - **Mouse**: a click on a row chooses its item and shows its card ([EF-RECH-10](#ef-rech-10)).
-  - **Keyboard**: ↑ / ↓ go through the rows and through the copies of the groups. The list scrolls to the chosen row.
+  - **Keyboard**: ↑ / ↓ go through the rows and through the copies of the groups. The list scrolls to the chosen row. The next rows load when ↓ comes near the end ([EF-RECH-04](#ef-rech-04)).
 
     | Case | What the arrows do |
     |---|---|
@@ -1436,7 +1695,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   - **Click after the arrows**: a click on another row does not close a group that an arrow opened. This group closes the next time an arrow leaves it. A click on its banner closes it at once.
   - **Look**: the row of the chosen item has a gold highlight. The banner of a closed group that holds the chosen copy has it too.
-  - **New search**: the list starts again with its first page of rows. The choice stays when this page holds the item. Otherwise the card closes, even if "Show more" would bring the item back.
+  - **New search**: the list goes back to its top, with its first page of rows. The choice stays when this page holds the item. Otherwise the card closes, even if a next page would bring the item back.
   - **Help line** above the results: "Click a row to see the item. ↑ ↓ to navigate." / "Cliquez sur une ligne pour voir l'objet. ↑ ↓ pour naviguer.".
 
 - <a id="ef-rech-07"></a>**EF-RECH-07** Windows of the Items tab. The tab holds two windows side by side: "Search" / "Recherche" and "Items" / "Objets".
@@ -1464,7 +1723,15 @@ The interface is a web application, served on the user's machine by the backend,
 
 - <a id="ef-rech-10"></a>**EF-RECH-10** Card of the chosen item. It is a column at the right of the rows, inside the window "Items". It cannot be moved.
   - **Without a chosen item**, there is no column. The rows take the whole width.
-  - **Top band**: the owner, the location and the size of the item, and the folder of an archived owner.
+  - **Top band**: the portrait of the owner on the left. On the right, one line each:
+    1. "Item:" / "Objet :", the name of the item in the colour of its quality;
+    2. "Owner:" / "Propriétaire :", a link to its sheet, with its class;
+    3. "Location:" / "Emplacement :";
+    4. "Inventory size:" / "Taille dans l'inventaire :";
+    5. for an archived owner, the name of the folder. Its tooltip is "Archived in “x”" / "Archivé dans « x »".
+
+    A shared stash has a drawing of a chest in place of the portrait.
+  - **Long folder name**: wherever the application shows the badge of an archive folder, a name that is too long ends with "…". Its tooltip gives it whole.
   - **Blocks**, under each other:
     1. the description;
     2. the favourite lists that hold the item ([EF-FAV-03](#ef-fav-03)). An item in no list has no such block;
@@ -1488,6 +1755,14 @@ The interface is a web application, served on the user's machine by the backend,
 - <a id="ef-nav-01"></a>**EF-NAV-01** Every character or stash name is a link, always underlined with a thin line. It opens the Characters tab on the right folder, scrolls the card into view and opens the sheet.
 
 - <a id="ef-nav-02"></a>**EF-NAV-02** From an item (result, card, set / unique box), the link also selects the item. It expands its location or opens the stash tab.
+
+- <a id="ef-nav-03"></a>**EF-NAV-03** Each tab of the header comes back where the user left it. Every area that scrolls keeps its position: the lists, the windows, the open sheet, the card of an item.
+  - **Same content only**: an area starts at its top when its content was replaced meanwhile. Examples:
+    - another game mode;
+    - another folder;
+    - another favourite list;
+    - a tab of the sheet that is gone.
+  - **Request from another tab**: a link can ask for a character, a stash, an item or a favourite list. The tab it opens does not take its former position. It shows what the user asked for.
 
 ### 4.8 Archiving characters
 
@@ -1993,7 +2268,7 @@ Moving items between saves, and inside one save.
     - Every box of the list stays visible while one of its items is picked.
     - Ctrl+click on a movable row picks or unpicks it without showing its card.
   - **In the Transfer tab**: a click on an item tile picks or unpicks it.
-  - **Marks**: gold marks the item shown and the picked items. The item shown is the one whose card is displayed. In the Transfer tab, it can keep the mark after its card has closed ([EF-DEP-04](#ef-dep-04)).
+  - **Marks**: gold marks the item shown and the picked items. The item shown is the one whose card is displayed. The mark goes away with the card.
 
     | Item | Its row in a list | Its tile in a grid or on a doll |
     |---|---|---|
@@ -2025,7 +2300,11 @@ Moving items between saves, and inside one save.
     - A click on a tile excludes it, or includes it again.
     - An excluded item is not moved and stays picked. It gives back to the others the cell or the slot it took.
   - **Preview of the series** ([RG-DEP-12](#rg-dep-12)), as soon as a place is chosen:
-    - it draws only that place: its grid, or the equipment doll of the character or of the mercenary (weapon set II when an arriving slot is 11 or 12);
+    - it draws only that place: its grid, or the equipment doll of the character or of the mercenary;
+    - the doll of the character shows one weapon set. The first case that applies gives it:
+      1. an item arrives in a hand of set II: set II;
+      2. an item arrives in a hand of set I: set I;
+      3. no item arrives in a hand: the set in hand at the last save;
     - it shows the items already there, and the arriving items at their cells or slots of arrival, outlined in cyan;
     - an arriving item can be dragged to another cell or slot of the preview: the preview is then asked again with that choice, and the next items are placed after it;
     - the real moves use the cell or slot of each item's preview, so that each item lands where shown.
@@ -2077,6 +2356,7 @@ Moving items between saves, and inside one save.
   - **Grids of a character** ([RG-DEP-04](#rg-dep-04)), in two columns:
     1. the equipment, with the mercenary below it;
     2. the inventory, the personal stash below it, then the cube.
+  - **Weapon set of a character**: a choice I / II beside the title of the equipment. It is always there, even when set II is empty. So the user can drop a first weapon there. A character opens on the set in hand at the last save. A mule shows no equipment here, so it has no choice.
   - **Grids of a shared stash**: a bar of tabs. The first one is **Overview** ("Overview" / "Vue d'ensemble"). Then comes one tab per normal tab of the stash, empty ones included.
     - A stash opens on Overview.
     - Overview shows the 10 × 10 grids of all the normal tabs together. It does not show the tabs of the gems, of the runes and of the materials.
@@ -2127,23 +2407,24 @@ Moving items between saves, and inside one save.
   - **After a move**: the owners are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
   - **Floating cards**: hovering an item opens its card over the windows. This works on a grid, on a doll, in the buffer and in the Favourites panel. A favourite opens the card of its first copy.
     - **Content**: the band, the description, the favourite lists that hold the item, then its rolls ([EF-OBJ-07](#ef-obj-07)). The card shows no copies.
-    - **Band**: it gives the owner of the item, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
-    - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer or of the Favourites panel, it opens beside its tile.
-    - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it, inside the window. A card moved by the user keeps its place. A scroll does not move the cards.
+    - **Band**: it shows the portrait of the owner, or a chest for a shared stash. It gives the name of the item, its owner, its place and its size in the inventory ("Inventory size: 2 × 3 cells" / "Taille dans l'inventaire : 2 × 3 cases"). For an archived owner, it also gives the archive folder. The name of the owner is a link.
+    - **Place at the opening**: the card opens beside the grid or the doll of the item. For an item of the buffer, it opens beside its tile.
+    - **Card of a favourite**: for an item of the Favourites panel, the card opens just above the panel, level with its tile. It does not cover the tiles nor the buttons of the panel, unless the user moves it. When the card is taller than the space above the panel, its description scrolls. The band and the favourite lists stay visible.
+    - **Grid that moves**: the grid or the tile moves when the window changes its size, when a message comes above the grids, or when the buffer changes. The card stays beside it, inside the window. The card of a favourite stays above the panel. A card moved by the user keeps its place. A scroll does not move the cards.
     - **Tab of a shared stash**: when the tab of the item closes, its card stays where it is. The card goes up only when the window becomes too low for it. The card still closes by itself, like any other card. If the tab opens again before the card closes, the card is beside its grid.
-    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one focused or opened last. When a card closes, the mark depends on the case:
+    - **Highlight**: the item of one card is marked in gold, wherever the sub-tab draws it. This card is the one in front, focused or opened last. Without an open card, no item has this mark. When a card closes, the mark depends on the case:
 
       | Case | Mark |
       |---|---|
-      | the card in front closes by itself | its item keeps the mark. The mark then goes to the item of the next card that opens or comes to the front |
-      | a card behind another one closes by itself | its item gets no mark |
-      | ✕ or Escape closes a card | its item keeps no mark |
+      | the card in front closes, by itself or not | its item loses the mark at the same time |
+      | the card in front closes while another card is open, a pinned one for example | the mark goes to the item of the card now in front |
+      | a card behind another one closes | the mark does not change |
 
-    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 1 second. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
-      - The mouse can come back on the item or on the card within this second. The card then stays. The count starts again the next time the mouse leaves.
+    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 0.5 second. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
+      - The mouse can come back on the item or on the card within this time. The card then stays. The count starts again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. A click of the mouse can also leave the focus there. This focus does not count.
-      - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
+      - The gold mark of the item goes away with the card. The gold frame and the tick stay on an item picked for a move or ticked for the buffer.
       - The card opens again as soon as the mouse comes back on the item. A click there ticks or unticks the item, as usual.
       - When the card closes, a keyboard focus outside it does not move. A focus left inside it by a click is lost.
       - Escape can empty a search field. This does not change the count.
@@ -2173,7 +2454,7 @@ Moving items between saves, and inside one save.
 
     | Event | Result |
     |---|---|
-    | the mouse leaves the item and its card | the card closes 1 second later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
+    | the mouse leaves the item and its card | the card closes 0.5 second later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
     | a drag starts | the card without a pin closes and does not come back. The pinned cards stay |
     | the item is no longer there after a move or a scan | its card closes |
     | the side of the item shows another owner | its card closes |
@@ -2406,7 +2687,7 @@ Moving items between saves, and inside one save.
     - The rule of the two-handed weapon comes before the rule of the two weapons.
     - This table applies when the item goes to a free hand. An item dragged onto a taken slot gives "This slot already holds an item.", if the slot accepts the type of the item. If not, the first two rows of the table of the rules give the message.
     - The other classes cannot hold a grimoire next to a two-handed weapon. Only a barbarian with a one-or-two-handed sword can. Its other hand takes the grimoire, with the class warning.
-  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). It chooses the first one that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused. The table gives the message, for every class and for the mercenary:
+  - **Slot chosen by "Move to…"**: the server goes through the slots in the order of their numbers (1 to 12). For a character, the two hands of one weapon set come last. It is the set that was not in hand at the last save. The server chooses the first slot that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused. The table gives the message, for every class and for the mercenary:
 
     | Slots that take the type of the item | Message |
     |---|---|
@@ -2475,8 +2756,14 @@ Moving items between saves, and inside one save.
   - **Compared with the effective values**: as in the game, with the **effective** strength and dexterity of the wearer. The warning gives the effective value and the base value.
     - Character: its points given, plus the bonuses of its **active items**.
     - Mercenary: the values of its type and level, plus the bonuses of the items it wears only (neither the charms nor the items of the character).
-  - **Active items of the character**: the items it wears on slots 1 to 10 and the charms of its inventory. They do not include the other weapon set (slots 11 and 12), the charms of its personal stash or cube, nor the items of its mercenary.
-  - **Weapons in use**: taken to be those of slots 4 and 5. This is a hypothesis, not checked in the game. The game exchanges the two weapon sets in the save when they are switched. The active-set field of the save only tells which tab, I or II, is shown.
+  - **Active items of the character**: the items it wears, with one weapon set, and the charms of its inventory. They do not include the other weapon set, the charms of its personal stash or cube, nor the items of its mercenary.
+  - **Weapon set of the check** ([The two tabs of weapons](calculation-engine.md#the-two-tabs-of-weapons)):
+
+    | The item goes to | Weapon set of the check |
+    |---|---|
+    | a hand | the weapon set of this hand |
+    | another slot | the weapon set in hand at the last save |
+
   - **What an active item gives**:
     - its own strength and dexterity, and "+all attributes";
     - the bonuses per character level;
@@ -2558,7 +2845,7 @@ Moving items between saves, and inside one save.
     | the same item twice | "The item is already in the buffer." / "L'objet est déjà dans le tampon." |
     | an item whose save changed since the last scan, another item being at its place | the message of the move ([RG-DEP-11](#rg-dep-11)) |
 
-    When a favourite list is put in the buffer, an item changed since the last scan is counted as not found.
+    When favourites are put in the buffer, an item changed since the last scan is counted as not found.
   - **At each read**, each reference is looked for in its save, then in the save of the same name in the other archive folders. The character may have been archived since.
 
     | Reference | Result | Message (en / fr) |
@@ -2628,7 +2915,7 @@ Moving items between saves, and inside one save.
     - a folder button, to open the folder of the backup ([EF-RST-03](#ef-rst-03));
     - a bin button, to delete the backup ([EF-RST-04](#ef-rst-04)).
   - **Characters of a backup.** A click on a backup lists its characters inside the Restore window, in place of the backups.
-    - The characters are simple rows, grouped by folder. The active characters come first, then the archive folders.
+    - The characters are simple rows, grouped by folder. They look like the rows of the narrow list ([`EF-PERS-07`](#ef-pers-07)). The active characters come first, then the archive folders.
     - The archive folders are sorted by name. The order is the alphabetical order of the browser.
     - Above them, the window shows:
       - the way back, "All backups" / "Tous les backups";
@@ -2814,8 +3101,8 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - An empty list shows "This list is empty." / "Cette liste est vide." instead.
     - The items are in the order of the list. A new item goes at the end. An item put back by "Undo" takes its place again ([EF-FAV-07](#ef-fav-07)).
     - Each item has one row. The rows are described below.
-    - The foot has the button "Put in the buffer" / "Mettre dans le tampon" ([EF-FAV-05](#ef-fav-05)). A sentence beside it says what the button does: "Puts the 2 items found in the buffer of the Move sub-tab. The list is unchanged." / "Met les 2 objets trouvés dans le tampon du sous-onglet Déplacer. La liste ne change pas.".
-    - The button is disabled when no item of the list is found. The sentence then says "No item of this list is found in the saves." / "Aucun objet de cette liste n'est trouvé dans les sauvegardes.".
+    - A click on the row of an item found ticks it ([EF-FAV-09](#ef-fav-09)). The links and the buttons of the row keep their role, and never tick it. "Select all" and "Unselect all" are at the right of the first line.
+    - The foot has the button "Put in the buffer" / "Mettre dans le tampon" ([EF-FAV-05](#ef-fav-05)). A sentence beside it says what the button does, or why it is disabled ([EF-FAV-09](#ef-fav-09)). In a narrow window, the sentence is above the button.
   - **Row of an item found**:
     - its image, and its name in the colour of its quality;
     - one line per copy: the owner, then the place ("Bob (Mules) · Inventory"). The line is a link. It opens the owner on the item;
@@ -2825,24 +3112,24 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Row of a duplicated identifier** ([RG-FAV-05](#rg-fav-05)): it also has:
     - `×N`;
     - the duplicate mark on its image;
-    - "Duplicated identifier: the first copy goes to the buffer" / "Identifiant en double : le premier exemplaire va au tampon". In a narrow window, this sentence is only in the tooltip of `×N`.
+    - "Duplicated identifier: the first copy goes to the buffer" / "Identifiant en double : le premier exemplaire va au tampon". In a narrow window, this sentence is only in the tooltip of the row.
   - **Row of an item not found** ([RG-FAV-03](#rg-fav-03)). Only its image is dimmed. Its texts stay readable. It has no buffer button. It shows:
     - "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". `{place}` is the owner and the place where a scan last found it, as in "Bob (Mules) · Equipment — Head". The equipment slot has the same name as on the doll;
     - "Not found" / "Introuvable" alone, when no scan ever found it;
-    - "Destroyed, or hidden by ⚙ Settings. ⟳ rereads the saves." / "Détruit, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.";
+    - "No longer in the saves, or hidden by ⚙ Settings. ⟳ rereads the saves." / "Absent des sauvegardes, ou masqué par ⚙ Réglages. ⟳ relit les sauvegardes.";
     - the button "Remove from the list" / "Retirer de la liste".
   - **Window "Add items"**. Its title names the open list: "Add items · to {list}" / "Ajouter des objets · à {list}". Without an open list, the title is "Add items" / "Ajouter des objets" alone. Its search field uses the engine of the Items tab, with the syntax of [EF-RECH-02](#ef-rech-02).
     - A blank field searches nothing. The window then says "Type a name or a property." / "Saisissez un nom ou une propriété." under the field.
     - A search gives the number of items found: "41 results" / "41 résultats". This number counts every copy.
     - Under it, the window shows the first 20 groups of copies ([EF-RECH-05](#ef-rech-05)). An item without another copy is a group of one. Each copy has its row, so the window can hold more than 20 rows.
     - A row shows the image, the name, the owner and the place of the copy. An archived owner is followed by its archive folder, as in "Bob (Mules) · Inventory".
-    - A click on the row adds the item to the open list. Its button "+ Add" / "+ Ajouter" does the same. Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
-    - A result already in the open list has no "+ Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". The tooltip of the row says "Already in the list" / "Déjà dans la liste". The row is not greyed, and its click does nothing.
+    - A click on the row adds the item to the open list. Its button "Add" / "Ajouter" does the same. Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
+    - A result already in the open list has no "Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". The tooltip of the row says "Already in the list" / "Déjà dans la liste". The row is not greyed, and its click does nothing.
     - An item may be in any number of lists. A result that is only in other lists is an ordinary result.
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
     - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
-    - It closes by itself once the mouse has been off the row and off the card for 1 second, as in Move. The row keeps its gold background when its card was in front.
+    - It closes by itself once the mouse has been off the row and off the card for 0.5 second, as in Move. The gold background of the row goes away with the card. A ticked row keeps its gold.
     - It stays while the keyboard focus is on the row or inside the card.
     - The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.
@@ -2875,11 +3162,12 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
     The read-only sheet of a backup carries neither the buffer mark nor the ★ mark ([EF-RST-02](#ef-rst-02)).
   - **Box under the card** (TASK-26): under the **card** of an item in at least one list, a separate framed box names every list that holds it.
-    - It is titled "★ Favourite lists" / "★ Listes de favoris", with the number of lists: "1 list" / "1 liste", "3 lists" / "3 listes".
-    - It shows one label per list, in the order of the lists. The labels take three lines at most, then they scroll.
+    - Its title is "Favourite lists" / "Listes de favoris". The number of lists stands alone on the right. A screen reader reads "1 list" / "1 liste", "3 lists" / "3 listes".
+    - It shows one line per list, in the order of the lists. A line holds a gold ★, the name of the list and its number of items ("12 items" / "12 objets").
+    - It shows four lines at most. Beyond four, the lines scroll.
     - It comes right after the description, before the set or the copies.
     - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move, Transfer › Favourites and Transfer › Sort out.
-    - A click on a label opens the Favourites sub-tab on this list, among the lists of the item ([EF-FAV-08](#ef-fav-08)).
+    - A click on a name opens the Favourites sub-tab on this list, among the lists of the item ([EF-FAV-08](#ef-fav-08)).
     - It changes no list. It follows the card.
     - No box for an item in no list.
 
@@ -2893,11 +3181,11 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
       - under the name, the owner of its first copy. An archived owner is followed by its folder: "Bob (Mules)";
       - its place on the line below;
     - an item without copy has a greyed tile, with "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". This text names the owner where it was last seen, and its place is on the line below. Without a last place, the tile shows "Not found" / "Introuvable" alone;
-    - "Put in the buffer", disabled when no item of the list is found.
+    - "Select all", "Unselect all" and "Put in the buffer", in the strip of the panel. A click on the tile of an item found ticks it ([EF-FAV-09](#ef-fav-09)).
   - **Hover**: hovering a found item opens the floating card of its first copy ([EF-DEP-04](#ef-dep-04)).
   - **Refusal** of "Put in the buffer": it stays shown in the panel until another list is chosen or the next put.
 
-- <a id="ef-fav-05"></a>**EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its found items to the buffer ([RG-FAV-06](#rg-fav-06)). The buffer is in the Move sub-tab, above the panel. The Favourites sub-tab does not show it. A message sums up the outcome. Each part shows only when it names items:
+- <a id="ef-fav-05"></a>**EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its ticked items to the buffer ([EF-FAV-09](#ef-fav-09), [RG-FAV-06](#rg-fav-06)). The buffer is in the Move sub-tab, above the panel. The Favourites sub-tab does not show it. A message sums up the outcome. It speaks of the ticked items only. Each part shows only when it names items:
 
   | Part | Message (en / fr) |
   |---|---|
@@ -2939,15 +3227,52 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Refusal of "Undo"**: the window of the open list shows the message of the server. When the list of the item is not on the screen, an error toast shows it instead.
 
 - <a id="ef-fav-08"></a>**EF-FAV-08** Lists of one item. The menu of the star and the box under the card open the Favourites sub-tab on the lists of an item ([EF-FAV-03](#ef-fav-03)).
-  - **Strip**: "Lists of {item}" / "Listes de {item}", then the button "Show every list" / "Montrer toutes les listes". This button ends the view.
-  - **Window of the lists**: it shows only the lists that hold the item. "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet." is written above them.
-  - **Item in no list**: "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open. When no list exists at all, the window says "No favourite list yet." / "Aucune liste de favoris pour le moment." instead.
+  - **Window of the lists**: it shows only the lists that hold the item. Above them, from top to bottom:
+    1. the button "Show every list" / "Montrer toutes les listes". It ends the view;
+    2. a box: "Lists of {item}" / "Listes de {item}", then "2 of 5 lists hold this item." / "2 listes sur 5 contiennent cet objet.". The picture of the item is on the left of these two lines. The picture stays when the item leaves its last list.
+
+    The button and the box stay in place while the lists scroll. Once the button is pressed, the keyboard goes on from the first list.
+  - **Item in no list**: the button and the box stay. The box says "This item is in no list." / "Cet objet n'est dans aucune liste.". No list is open. When no list exists at all, the window says "No favourite list yet." / "Aucune liste de favoris pour le moment." too, under the box.
   - **Open list**: the first of these that applies:
     1. the list clicked in the box under the card;
     2. the list already open, when it holds the item;
     3. the first list shown.
-  - **Row of the item**: it has a gold outline in the open list.
+  - **Row of the item**: it has a gold outline in the open list. This outline is thicker than the frame of the other rows.
   - **New list**: a list created in this view does not hold the item. Every list comes back, and the new one opens.
+
+- <a id="ef-fav-09"></a>**EF-FAV-09** Ticking the items to put in the buffer, in the Favourites sub-tab and in the Favourites panel.
+  - **Tick**: a click on an item found ticks it. A second click unticks it. With the keyboard, Tab reaches the item, then Enter or Space does the same.
+  - **Look**: a ticked item has the look of a picked item of the grids. It has a gold frame, a gold background and a small gold tick. An item without a tick shows no empty box.
+  - **An item not found** cannot be ticked.
+  - **Buttons**:
+
+    | Button | What it does | Disabled when |
+    |---|---|---|
+    | "Select all" / "Tout cocher" | ticks every item found of the list | every item found is ticked, or none is found |
+    | "Unselect all" / "Tout décocher" | unticks everything | nothing is ticked |
+    | "Put in the buffer (2)" / "Mettre dans le tampon (2)" | puts the ticked items in the buffer ([EF-FAV-05](#ef-fav-05)). Its label gives their number. Without a tick, it has no number | nothing is ticked |
+
+  - **Sentence about "Put in the buffer"**: it is beside the button in the Favourites sub-tab. It is the tooltip of the button in the panel.
+
+    | Case | Sentence (en / fr) |
+    |---|---|
+    | two items are ticked | "Puts the 2 ticked items in the buffer of the Move sub-tab. The list does not change." / "Met les 2 objets cochés dans le tampon du sous-onglet Déplacer. La liste ne change pas." |
+    | nothing is ticked | "Click the items to put in the buffer." / "Cliquez sur les objets à mettre dans le tampon." |
+    | no item of the list is found | "No item of this list is found in the saves." / "Aucun objet de cette liste n'est trouvé dans les sauvegardes." |
+
+  - **When the ticks go**:
+
+    | Event | Ticks |
+    |---|---|
+    | the application starts | nothing is ticked |
+    | another list opens, or the open list is renamed | all go |
+    | an item leaves the list, or is no longer found | its tick goes, and does not come back with the item |
+    | "Put in the buffer" succeeds | all go |
+    | "Put in the buffer" is refused | all stay |
+    | another tab or sub-tab is shown, then this one again | all stay |
+    | the panel is collapsed, then opened again | all stay |
+
+  - The sub-tab and the panel each have their own ticks. These ticks are not the picks of an item move ([EF-DEP-02](#ef-dep-02)). So the pick bar does not count them.
 
 - <a id="rg-fav-01"></a>**RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.
   - **Kept with the identifier**: the name, base, quality, image and size of the item, and where it was last seen (owner, archive folder, place).
@@ -2961,7 +3286,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   | compact item (no game identifier: runes, gems, potions…) | "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts)." |
   | hidden item while the setting hides them ([RG-OBJ-01](#rg-obj-01)) | "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages)." |
 
-- <a id="rg-fav-03"></a>**RG-FAV-03** An item no longer in the saves (destroyed, or hidden by the setting) stays in its list.
+- <a id="rg-fav-03"></a>**RG-FAV-03** An item stays in its list when it is no longer in the saves. It also stays when the setting hides it.
   - It is marked "Not found", with its name, its dimmed image and the last place it was seen in. That place is unknown when no scan has found the entry since it was kept.
   - Only the user removes it, after a confirmation ([EF-FAV-07](#ef-fav-07)). It cannot be put back: an addition needs an item of the saves.
   - The copies are those of the last scan: an item moved since is found again at the next scan.
@@ -2979,10 +3304,10 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - "Invalid list name: “{name}”" / "Nom de liste invalide : « {name} »";
     - "Name reserved by Windows: “{name}”" / "Nom réservé par Windows : « {name} »".
 
-- <a id="rg-fav-05"></a>**RG-FAV-05** An identifier held by several items (duplicated item) shows every copy (`×N`). Putting the list in the buffer takes the first copy, in the order of the scan, and says so ([EF-FAV-05](#ef-fav-05)).
+- <a id="rg-fav-05"></a>**RG-FAV-05** An identifier held by several items (duplicated item) shows every copy (`×N`). Putting the item in the buffer takes the first copy, in the order of the scan, and says so ([EF-FAV-05](#ef-fav-05)).
 
-- <a id="rg-fav-06"></a>**RG-FAV-06** Putting a list in the buffer:
-  - adds its found items to the current buffer, never replaces it;
+- <a id="rg-fav-06"></a>**RG-FAV-06** Putting the ticked items of a list in the buffer:
+  - adds them to the current buffer, never replaces it;
   - skips those already in it;
   - reports the others: not found, or refused by the buffer as a source the move does not take ([RG-DEP-03](#rg-dep-03));
   - leaves the list unchanged;
@@ -3018,7 +3343,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git | warning |
   | git that cannot be started | warning |
-  | each item moved or put into the move buffer: the item, where it was, where it goes | information |
+  | each item moved or put into the move buffer: the item, where it was, where it goes. A hand of a character is named with its weapon set | information |
+  | each sending of favourites to the move buffer ([EF-FAV-05](#ef-fav-05)). The log gives the list and four numbers: the items asked, added, already there and not found | information |
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
   | the collection of a game mode that cannot be read, its file left untouched | warning |
@@ -3391,7 +3717,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | Case | What happens |
   |---|---|
   | the collection of the mode is not started | the scan starts it when it found saves of the mode ([EF-COL-01](#ef-col-01)) |
-  | an item found disappears (sold, lost, destroyed) | it stays found |
+  | an item found disappears from the saves | it stays found |
   | the collection cannot be written | its new finds are kept and written at the next scan |
   | the collection cannot be read | nothing is recorded until the application restarts |
 
@@ -3469,7 +3795,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   |---|---|
   | missing | never found: shown greyed, with its name. A rune made in the Horadric Cube is missing too, though the saves hold it ([EF-COL-09](#ef-col-09)). A missing unique or set item opens its card ([EF-COL-07](#ef-col-07)) |
   | owned | found, and at least one copy is in the saves of the last scan |
-  | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
+  | no longer owned | found, but no copy is in the saves any more: shown with a discreet mark |
 
   A found entry gives the date of the find, its origin (the game's Chronicle, a scan, or found before the collection started) and, for a find of the Chronicle, what dropped it.
 
@@ -3767,7 +4093,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | Found during the pause | Counts |
     |---|---|
     | an item still in the saves | never: it joins the items held at the start |
-    | an item sold or dropped during the pause | never |
+    | an item no longer in the saves at the resume | never |
     | a rune picked up during the pause | never |
     | a find of the Chronicle dated in the pause | never, even later |
 
@@ -4567,7 +4893,7 @@ The overlay is a small window above Diablo II: Resurrected. The application star
     - An item whose save cannot be read stays in the buffer. A message names it and its file. The ✕ of this message removes the item.
   - **What stays in the application**:
     - create, rename or delete a list;
-    - put a list in the buffer;
+    - put the ticked items of a list in the buffer;
     - empty the buffer;
     - move an item.
 
@@ -4775,7 +5101,6 @@ API errors are rendered in the interface language.
 
 - The statistics of a character leave out some skills and some effects of the auras. The list is in [`RG-PERS-03`](#rg-pers-03).
 - The statistics of a mercenary leave out the skills that it casts. They also leave out the effects of the auras that the statistics of a character leave out. The sheet of a mercenary has neither stamina nor mana. So the stamina of Vigor and the mana regeneration of Meditation do not count for it ([`RG-PERS-03`](#rg-pers-03)).
-- The mana regeneration of a character with the skill Warmth can be higher than in the game. This was seen on one character ([`RG-PERS-03`](#rg-pers-03)).
 - The game may let a Warlock use a weapon that the application shows as unusable. Levitation Mastery lowers the requirements of his items. The application does not count this ([`RG-PERS-03`](#rg-pers-03)).
 - The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
 - The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).

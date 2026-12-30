@@ -23,22 +23,27 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * their right, the docked card of the chosen item. The filter, shared with the Overview, and the folded groups belong
  * to the sheet, which keeps them when the tab changes.
  */
-const props = defineProps<{
-  items: ItemRecord[]
-  /** groups of the list, in order, by the location of their items; those of a character by default */
-  places?: { key: string; label: string }[]
-  /** writes after its name the quantity of a stack */
-  quantities?: boolean
-  /** the items are being read */
-  loading: boolean
-  /** tells whether a group is folded, by its location */
-  isCollapsed: (group: string) => boolean
-  selected: ItemRecord | null
-  /** wearer of the chosen item, for the requirements written on its card */
-  wearer?: Wearer
-  /** sheet of a backup copy: no picking, no buffer and no favourites */
-  readOnly?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    items: ItemRecord[]
+    /** groups of the list, in order, by the location of their items; those of a character by default */
+    places?: { key: string; label: string }[]
+    /** writes after its name the quantity of a stack */
+    quantities?: boolean
+    /** the items are being read */
+    loading: boolean
+    /** tells whether a group is folded, by its location */
+    isCollapsed: (group: string) => boolean
+    selected: ItemRecord | null
+    /** wearer of the chosen item, for the requirements written on its card */
+    wearer?: Wearer
+    /** sheet of a backup copy: no picking, no buffer and no favourites */
+    readOnly?: boolean
+    /** portrait of the owner on the card of the chosen item */
+    portrait?: boolean
+  }>(),
+  { portrait: true },
+)
 const emit = defineEmits<{
   select: [item: ItemRecord]
   toggleGroup: [group: string]
@@ -202,6 +207,7 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
       :place="selected"
       :wearer="wearer"
       :read-only="readOnly"
+      :portrait="portrait"
       @close="closeCard"
     />
   </div>

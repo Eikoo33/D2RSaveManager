@@ -14,6 +14,7 @@ use crate::inbound::RestoreCommands;
 use crate::scan::library::ScanSettings;
 use crate::scan::read_queries;
 use crate::scan::saves_dto::{CharacterDetail, CharacterInfo};
+use crate::scan::sheet_choice::SheetChoice;
 use crate::scan::snapshot::Snapshot;
 use crate::settings::Settings;
 
@@ -60,10 +61,10 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
         day: &str,
         folder: &str,
         name: &str,
-        auras: Option<&str>,
+        choice: &SheetChoice,
     ) -> Result<CharacterDetail, RestoreError> {
         let snapshot = self.backup_snapshot(day)?;
-        read_queries::character(&snapshot, folder, name, auras).map_err(|_| {
+        read_queries::character(&snapshot, folder, name, choice).map_err(|_| {
             RestoreError::CharacterNotFound {
                 name: name.to_owned(),
                 day: day.to_owned(),

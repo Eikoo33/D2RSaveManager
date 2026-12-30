@@ -107,6 +107,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -176,6 +177,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -248,6 +250,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -318,6 +321,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -393,6 +397,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -450,6 +455,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -516,6 +522,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -587,6 +594,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -693,6 +701,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -760,6 +769,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -843,6 +853,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -911,6 +922,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -984,6 +996,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1072,6 +1085,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1143,6 +1157,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1205,6 +1220,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1261,6 +1277,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1332,6 +1349,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1401,6 +1419,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1457,6 +1476,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1526,6 +1546,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1605,6 +1626,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1677,6 +1699,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1747,6 +1770,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1815,6 +1839,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "stash",
@@ -1885,6 +1910,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "inventory",
@@ -1939,6 +1965,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -1993,6 +2020,7 @@
           "ownerId": "/MuleItemIII",
           "ownerName": "MuleItemIII",
           "ownerClass": "Barbarian",
+          "ownerClassId": 4,
           "folder": "",
           "archived": false,
           "location": "equipped",
@@ -2012,6 +2040,7 @@
         "levelExperience": 0,
         "nextLevelExperience": 500
       },
+      "weaponSetInHand": 1,
       "stats": {
         "unusedStatPoints": 0,
         "unusedSkillPoints": 0,
@@ -2486,6 +2515,19 @@
           [],
           []
         ],
+        "passiveChances": [
+          [],
+          []
+        ],
+        "passiveSkills": [
+          [],
+          []
+        ],
+        "timedSkills": [
+          [],
+          []
+        ],
+        "mercenaryTimedSkills": [],
         "defense": [
           {
             "base": 5,
@@ -2602,6 +2644,266 @@
         "withSkills": [
           null,
           null
+        ],
+        "skillButtons": [
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Hand Axe",
+                    "itemId": "cba7adb6",
+                    "attackRating": {
+                      "value": 85,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 85
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Hand Axe",
+                            "itemId": "cba7adb6",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 6
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": "Hand Axe",
+                    "itemId": "cba7adb6",
+                    "attackRating": {
+                      "value": 85,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 85
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 3,
+                        "max": 7,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "item",
+                            "name": "Hand Axe",
+                            "itemId": "cba7adb6",
+                            "pieces": null,
+                            "min": 3,
+                            "max": 6
+                          },
+                          {
+                            "kind": "strength",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 0,
+                            "max": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          },
+          {
+            "usable": [
+              {
+                "id": 0,
+                "name": "Attack",
+                "icon": "attack",
+                "element": null,
+                "base": 0,
+                "level": null,
+                "cell": null,
+                "aura": false,
+                "buttons": {
+                  "left": true,
+                  "right": true
+                }
+              }
+            ],
+            "left": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 85,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 85
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "right": {
+              "skillId": 0,
+              "savedSkillId": 0,
+              "level": null,
+              "shapes": [],
+              "shape": null,
+              "holyShield": null,
+              "values": {
+                "kind": "hits",
+                "hits": [
+                  {
+                    "name": null,
+                    "itemId": null,
+                    "attackRating": {
+                      "value": 85,
+                      "sources": [
+                        {
+                          "kind": "base",
+                          "name": null,
+                          "itemId": null,
+                          "pieces": null,
+                          "value": 85
+                        }
+                      ]
+                    },
+                    "damage": [
+                      {
+                        "kind": "physical",
+                        "min": 1,
+                        "max": 2,
+                        "seconds": null,
+                        "sources": [
+                          {
+                            "kind": "base",
+                            "name": null,
+                            "itemId": null,
+                            "pieces": null,
+                            "min": 1,
+                            "max": 2
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "converted": null,
+                "ownDamage": null,
+                "damage": [],
+                "perSecond": null
+              }
+            },
+            "auras": []
+          }
         ]
       },
       "mercenaryStats": null,

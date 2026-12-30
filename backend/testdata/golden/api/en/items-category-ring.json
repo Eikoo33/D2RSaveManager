@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 47,
+      "total": 50,
       "entryTotal": 27,
       "page": 0,
       "size": 100,
@@ -85,6 +85,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -166,6 +167,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "stash",
@@ -242,6 +244,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -339,6 +342,7 @@
               "ownerId": "/Baltazar",
               "ownerName": "Baltazar",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -435,6 +439,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -516,6 +521,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -597,6 +603,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -678,6 +685,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "equipped",
@@ -770,6 +778,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -852,6 +861,7 @@
               "ownerId": "/Valhara",
               "ownerName": "Valhara",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -933,6 +943,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Warlock",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1019,6 +1030,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1106,6 +1118,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1187,6 +1200,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1268,6 +1282,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1350,6 +1365,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -1427,6 +1443,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1508,6 +1525,7 @@
               "ownerId": "/Clood",
               "ownerName": "Clood",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1601,6 +1619,7 @@
               "ownerId": "/Ilda",
               "ownerName": "Ilda",
               "ownerClass": "Sorceress",
+              "ownerClassId": 1,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -1688,6 +1707,7 @@
               "ownerId": "/Ilda",
               "ownerName": "Ilda",
               "ownerClass": "Sorceress",
+              "ownerClassId": 1,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1775,6 +1795,7 @@
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "inventory",
@@ -1862,6 +1883,7 @@
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -1955,6 +1977,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -1971,6 +1994,172 @@
           "key": "unique:120",
           "catalogueKey": "unique:120",
           "items": [
+            {
+              "id": "272c64b5",
+              "item": {
+                "name": "Nagelring",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+71 to Attack Rating",
+                  "Magic Damage Reduced by 3",
+                  "Attacker Takes Damage of 3",
+                  "29% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 29
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 71,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 29,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 6,
+              "contentHash": "6e3502ffbce4a686",
+              "compact": false,
+              "duplicateId": false
+            },
+            {
+              "id": "0c4c3ead",
+              "item": {
+                "name": "Nagelring",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 49,
+                "levelReq": 7,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+55 to Attack Rating",
+                  "Magic Damage Reduced by 3",
+                  "Attacker Takes Damage of 3",
+                  "28% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 28
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 55,
+                    "min": 50,
+                    "max": 75,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 3,
+                    "value": 28,
+                    "min": 15,
+                    "max": 30,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 120,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 1,
+              "y": 6,
+              "contentHash": "a4561d3997e70724",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "a234c43e",
               "item": {
@@ -2043,6 +2232,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2125,6 +2315,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2207,6 +2398,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2296,6 +2488,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2379,6 +2572,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2395,6 +2589,91 @@
           "key": "unique:275",
           "catalogueKey": "unique:275",
           "items": [
+            {
+              "id": "deca34c4",
+              "item": {
+                "name": "Raven Frost",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 45,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+185 to Attack Rating",
+                  "Adds 15-45 cold damage",
+                  "+15 to Dexterity",
+                  "+40 to Mana",
+                  "Cold Absorb +20%",
+                  "Cannot Be Frozen"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
+                "rolls": [
+                  {
+                    "place": "properties",
+                    "line": 2,
+                    "value": 15,
+                    "min": 15,
+                    "max": 20,
+                    "inRange": true
+                  },
+                  {
+                    "place": "properties",
+                    "line": 0,
+                    "value": 185,
+                    "min": 150,
+                    "max": 250,
+                    "inRange": true
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 275,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Anjali",
+              "ownerName": "Anjali",
+              "ownerClass": "Assassin",
+              "ownerClassId": 6,
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "9d9804c57b3de83e",
+              "compact": false,
+              "duplicateId": false
+            },
             {
               "id": "/Lydia#3be56f6e",
               "item": {
@@ -2469,6 +2748,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -2553,6 +2833,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -2637,6 +2918,7 @@
               "ownerId": "/Qarom",
               "ownerName": "Qarom",
               "ownerClass": "Paladin",
+              "ownerClassId": 3,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -2721,6 +3003,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2805,6 +3088,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2889,6 +3173,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -2973,6 +3258,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -3057,6 +3343,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -3141,6 +3428,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "equipped",
@@ -3216,6 +3504,7 @@
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3291,6 +3580,7 @@
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
               "ownerClass": "Amazon",
+              "ownerClassId": 0,
               "folder": "Archive",
               "archived": true,
               "location": "stash",
@@ -3394,6 +3684,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -3491,6 +3782,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -3583,6 +3875,7 @@
               "ownerId": "/Ilda",
               "ownerName": "Ilda",
               "ownerClass": "Sorceress",
+              "ownerClassId": 1,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -3670,6 +3963,7 @@
               "ownerId": "/Eikar",
               "ownerName": "Eikar",
               "ownerClass": "Warlock",
+              "ownerClassId": 7,
               "folder": "",
               "archived": false,
               "location": "equipped",
@@ -3757,6 +4051,7 @@
               "ownerId": "/Picsou",
               "ownerName": "Picsou",
               "ownerClass": "Barbarian",
+              "ownerClassId": 4,
               "folder": "",
               "archived": false,
               "location": "stash",
@@ -3847,6 +4142,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -3931,6 +4227,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -4015,6 +4312,7 @@
               "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
               "ownerName": "Shared stash SC",
               "ownerClass": null,
+              "ownerClassId": null,
               "folder": "",
               "archived": false,
               "location": "stash-tab-1",
@@ -4047,27 +4345,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 142
+          "count": 164
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 47
+          "count": 50
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 34
+          "count": 44
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 31
+          "count": 33
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 28
+          "count": 30
         },
         {
           "key": "shld",
@@ -4077,34 +4375,34 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 29
+          "count": 33
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 22
+          "count": 25
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 20
+          "count": 22
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 120
+          "count": 124
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 26
+          "count": 27
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 28
+          "count": 31
         },
         {
           "key": "rare",
@@ -4137,6 +4435,11 @@
           "key": "Archive/Lydia",
           "label": "Lydia (Archive)",
           "count": 4
+        },
+        {
+          "key": "/Anjali",
+          "label": "Anjali",
+          "count": 3
         },
         {
           "key": "/Ilda",
@@ -4173,7 +4476,7 @@
         {
           "key": "rin",
           "label": "Ring",
-          "count": 47
+          "count": 50
         }
       ]
     }

@@ -30,6 +30,10 @@ groma:
       file: frontend/src/setInfo.ts
     - scanner: vue
       file: frontend/src/setInfo.ts
+    - scanner: vue
+      file: frontend/src/components/common/item-card/BandCount.vue
+    - scanner: vue
+      file: frontend/src/components/common/owner/OwnerPortrait.vue
   technology: Vue
 description: The card of the chosen item, with its copies, its set or runeword and its favourite lists
 ---

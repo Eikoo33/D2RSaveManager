@@ -17,6 +17,7 @@ import {
   spareToBuffer,
   toBufferText,
 } from '../../../spareCopies'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import ItemPairCard from '../../common/item-card/ItemPairCard.vue'
 import GrowingRows from '../../common/item-list/GrowingRows.vue'
 import SpareOutcome from '../../common/item-list/SpareOutcome.vue'
@@ -159,6 +160,7 @@ onDeactivated(() => (active.value = false))
             :disabled="spareSending.running || !spare.length"
             @click="spareToBuffer"
           >
+            <ButtonIcon name="buffer" />
             {{ toBufferText() }}
           </button>
         </div>

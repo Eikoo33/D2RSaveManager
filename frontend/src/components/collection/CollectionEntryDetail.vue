@@ -94,7 +94,7 @@ const place = (c: CollectionCopy) =>
           />
           <span v-if="count > 1" class="times faint">{{ ' ' }}×{{ count }}</span>
           <span v-if="c.ownerClass" class="class faint">{{ ' ' }}({{ c.ownerClass }})</span>
-          <FolderBadge v-if="c.archived">{{ c.folder }}</FolderBadge>
+          <FolderBadge v-if="c.archived" :folder="c.folder" />
         </li>
       </ul>
       <p class="help field-hint">{{ t('collection.detail.help') }}</p>
@@ -181,6 +181,10 @@ dd {
 }
 .copies li > :not(.owner) {
   flex: none;
+}
+/* a long folder is shortened: the line also has the class of the owner */
+.copies .badge {
+  max-width: 40%;
 }
 .owner {
   min-width: 0;

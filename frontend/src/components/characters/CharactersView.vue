@@ -10,6 +10,7 @@ import { views } from '../../views'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import StashDetail from '../stash/StashDetail.vue'
 import MoveMenu from '../common/owner/MoveMenu.vue'
+import SelectAllButton from '../common/SelectAllButton.vue'
 import { freeSpace } from '../../freeSpace'
 import { noSaveInMode } from '../../gameMode'
 import SizeSelect from './SizeSelect.vue'
@@ -366,19 +367,8 @@ function onMoved() {
           </select>
         </label>
         <div class="select-actions">
-          <button class="small" :disabled="allSelected" @click="selectAll">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
-              <path d="M4.5 8.2l2.4 2.4 4.6-5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            </svg>
-            {{ t('chars.selectAll') }}
-          </button>
-          <button class="small" :disabled="selection.size === 0" @click="unselectAll">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
-            </svg>
-            {{ t('chars.unselectAll') }}
-          </button>
+          <SelectAllButton ticked :disabled="allSelected" @click="selectAll" />
+          <SelectAllButton :disabled="selection.size === 0" @click="unselectAll" />
         </div>
       </div>
 
@@ -387,7 +377,7 @@ function onMoved() {
         <MoveMenu :refs="selectedRefs" :folders="folders" @moved="onMoved" />
       </div>
 
-      <div class="grid-wrap scroll" :class="{ checking: selection.size > 0 }">
+      <div class="grid-wrap scroll" :class="{ checking: selection.size > 0 }" :data-shows="folder">
         <div v-if="loading || (spaceSize && spaceLoading && ordered.length === 0)" class="empty">
           {{ t('loading') }}
         </div>
@@ -407,7 +397,7 @@ function onMoved() {
           <h3 v-if="sec.title" class="section-title">
             {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
           </h3>
-          <!-- cards over the full width; one line per character beside an open sheet -->
+          <!-- cards over the full width; narrow rows beside an open sheet -->
           <div :class="opened ? 'rows' : 'grid'">
             <component
               :is="opened ? CharacterRow : CharacterCard"
@@ -441,7 +431,8 @@ function onMoved() {
       </div>
     </main>
 
-    <Transition name="slide">
+    <!-- removed at once when it closes: kept for an animation, it would leave less room to the cards of the list -->
+    <Transition name="slide" @leave="(_, done) => done()">
       <aside v-if="opened" class="drawer window">
         <CharacterDetail :character="opened" :folders="folders" :focus="focus" @close="opened = null" />
       </aside>
@@ -451,10 +442,10 @@ function onMoved() {
 
 <style scoped>
 .layout {
-  /* list beside an open sheet: one line per character */
+  /* list beside an open sheet: one row per character */
   --list-width: 264px;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) auto;
+  grid-template-columns: 240px minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   padding: var(--window-gap);
@@ -467,9 +458,6 @@ function onMoved() {
 .main,
 .drawer {
   margin-left: var(--window-gap);
-}
-.layout.has-drawer .drawer {
-  width: auto;
 }
 .toolbar {
   display: flex;
@@ -505,14 +493,6 @@ function onMoved() {
   display: flex;
   gap: 10px;
   flex: none;
-}
-/* framed buttons, icon before the label, same height as the selectors next to them */
-.select-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  white-space: nowrap;
 }
 /* open sheet (narrow list): they take their own line, under the filters, aligned to the left; tighter, and one under
    the other rather than out of the window when their labels are too long */
@@ -563,8 +543,13 @@ select.on {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 10px;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 .badge.space {
   display: inline-flex;
@@ -576,9 +561,8 @@ select.on {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-/* on a row, the room goes to the name */
+/* on a row, it is as compact as the marks beside it */
 .rows .badge.space {
-  flex: none;
   padding-inline: 4px;
 }
 /* shape of the item, cell by cell (as in the free space panel of a mule) */
@@ -594,19 +578,12 @@ select.on {
   background: currentColor;
   opacity: 0.5;
 }
-.drawer {
-  /* only used while closing: the layout leaves has-drawer at once and the sheet that goes out falls into the auto
-     column, where its max-content width (panels of the layout as wide as the window) would crush the list */
-  width: min(720px, 0.55 * var(--screen-width));
-}
-.slide-enter-active,
-.slide-leave-active {
+.slide-enter-active {
   transition:
     transform 0.18s ease,
     opacity 0.18s ease;
 }
-.slide-enter-from,
-.slide-leave-to {
+.slide-enter-from {
   transform: translateX(30px);
   opacity: 0;
 }

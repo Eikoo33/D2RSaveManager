@@ -54,6 +54,8 @@ describe('two cards of an item side by side', () => {
     const w = open()
     expect(parts(w, 0)).toEqual(['band', 'description', 'rolls-panel'])
     expect(texts(w, '.where .owner')).toEqual(['Shared stash', 'Lydia'])
+    expect(texts(w, '.where .item-name')).toEqual(['Nagelring', 'Nagelring'])
+    expect(w.findAll('.where > .owner-portrait')).toHaveLength(2)
     expect(w.findAll('.compared').map((line) => line.classes()[1])).toEqual(['worse', 'better'])
     expect(card(w, 0).get('.compared').text()).toContain('+59 to Attack Rating ▼ 16')
     expect(card(w, 1).get('.compared').text()).toContain('+75 to Attack Rating ▲ 16')

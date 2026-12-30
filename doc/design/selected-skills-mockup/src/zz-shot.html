@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}iframe{border:0;width:100%;height:100vh;display:block}</style><iframe id="f"></iframe><script>
+const q=new URLSearchParams(location.search),V=q.get('v'),N=q.get('n')||'Picsou',TAB=q.get('tab')||'Personnage',PICK=q.has('pick')
+localStorage.setItem('tab','characters');const f=document.getElementById('f');f.src='/'
+const w=ms=>new Promise(r=>setTimeout(r,ms))
+const css=`*{transition:none!important}
+.sk-ic{width:44px;height:44px;border:1px solid var(--gold-deep);background:#000;display:block;flex:none}.sk-chev{font-size:18px}.sk-ic.s{width:30px;height:30px}
+.sk-btn{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;cursor:pointer;border:1px solid var(--border-strong);background:#100e0c;padding:6px 10px 6px 6px;min-width:0}
+.sk-btn,.sk-btn:hover{background:#100e0c!important;border-image:none!important;box-shadow:none!important}.sk-btn.on{border-color:var(--gold)!important;background:var(--chosen-bg)!important}
+.sk-side{font-size:11px;color:var(--muted);line-height:1.2}.sk-name{font-weight:600;line-height:1.25}.sk-lv{font-size:12px;color:var(--muted)}.sk-lv b{color:var(--blue);font-weight:400}
+.sk-chev{margin-left:auto;color:var(--muted);padding-left:8px}
+.sk-row{display:flex;gap:8px;margin:2px 0 10px}.sk-row .sk-btn{flex:1}
+.sk-card{border:1px solid var(--border);background:var(--well);padding:0 0 8px}.sk-card+.sk-card{margin-top:10px}.sk-card .sk-btn{width:100%;border:0;border-bottom:1px solid var(--border)}
+.sk-t{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.sk-t th{font-weight:400;text-align:left;padding:2px 10px}.sk-t td{text-align:right;padding:2px 10px;white-space:nowrap}
+.sk-t .v,.sk-v{color:var(--blue);text-decoration:underline dotted;text-underline-offset:3px}.sk-t .mg,.mg{color:var(--dmg-magic);text-decoration:underline dotted;text-underline-offset:3px}.sk-t .sub{color:var(--muted);padding-left:22px}
+.sk-note{font-size:11.5px;color:var(--muted);padding:4px 10px 0}
+.sk-reset{font-size:12px;color:var(--gold);margin-top:8px;cursor:pointer}
+.sk-pop{position:absolute;z-index:50;background:#14110f;border:1px solid var(--gold-deep);box-shadow:0 14px 34px #000d;padding:10px 12px;width:330px;border-radius:12px}
+.sk-pop h5{margin:8px 0 5px;font:600 11.5px var(--display);color:var(--gold);letter-spacing:.04em}.sk-pop h5:first-child{margin-top:0}.sk-g{display:flex;flex-wrap:wrap;gap:6px}.sk-g div{position:relative}.sk-g img{width:40px;height:40px;border:1px solid var(--border);display:block;background:#000}.sk-g .on img{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.sk-g i{position:absolute;right:1px;bottom:0;font:600 11px var(--body);background:#000c;padding:0 3px;color:var(--text)}
+.sk-bar{display:flex;gap:10px;align-items:stretch}`
+const D={
+Picsou:{L:['berserk','Berserk',26,20],R:['battlecommand','Commande de bataille',7,1],
+ l:[['Grand chagrin',1],['Taux d’attaque','2 418','v'],['Dégâts','1 377–1 610','mg'],['Épée de phase',1],['Taux d’attaque','2 418','v'],['Dégâts','346–514','mg']],
+ r:null,rn:'Cette compétence ne fait pas de dégâts.',lead:'2 418',ld:['1 377–1 610','346–514']},
+Baltazar:{L:['blessedhammer','Marteau béni',33,20],R:['concentration','Concentration',32,20],
+ l:[['Dégâts','1 902–1 954','mg']],ln:'Un sort : il touche sans jet de précision.',r:null,rn:'Aura active : elle compte dans la colonne « Avec compétences ».'}}
+const btn=(s,side,on)=>`<button class="sk-btn ${on?'on':''}"><img class="sk-ic" src="/mock/${s[0]}.png"><span style="min-width:0"><span class="sk-side">${side}</span><br><span class="sk-name">${s[1]}</span><br><span class="sk-lv">niv. <b>${s[2]}</b> (${s[3]})</span></span><span class="sk-chev">▾</span></button>`
+const tab=r=>`<table class="sk-t">${r.map(x=>x[1]===1?`<tr><th colspan=2 style="text-decoration:underline dotted">${x[0]}</th></tr>`:`<tr><th class="${r.some(y=>y[1]===1)?'sub':''}">${x[0]}</th><td><span class="${x[2]}">${x[1]}</span></td></tr>`).join('')}</table>`
+const card=(s,side,rows,note)=>`<div class="sk-card">${btn(s,side)}${rows?tab(rows):''}${note?`<div class="sk-note">${note}</div>`:''}</div>`
+f.onload=async()=>{await w(1500);const d=f.contentDocument;const st=d.createElement('style');st.textContent=css;d.head.append(st)
+ const by=(sel,t)=>[...d.querySelectorAll(sel)].find(e=>e.textContent.trim()===t&&e.offsetParent)
+ let c=[...d.querySelectorAll('*')].filter(e=>e.children.length===0&&e.textContent.trim()===N&&e.offsetParent)[0];c.click();await w(1500)
+ by('[role=tab]',TAB).click();await w(1000)
+ const x=D[N];const main=d.querySelector('.stats-main')
+ const merc=TAB!=='Personnage'
+ if(merc){const p=[...d.querySelectorAll('.panel-title')].find(e=>/^Statistiques$/i.test(e.textContent.trim()));const host=p.parentElement
+  const J=['jab','Frappe',28,28],H=['holyfreeze','Immobilisation sacrée',16,16];const box=d.createElement('div')
+  if(V==='b'){box.className='stats-column panel';box.style='flex:none;margin-top:12px';box.innerHTML=`<h4 class="panel-title">Compétences</h4>${card(J,'Attaque',[['Taux d’attaque','3 120','v'],['Dégâts','412–1 236','v']])}${card(H,'Aura',[['Dégâts de l’aura','38–41','sk-c']],'Elle est toujours active.')}`;const o=d.querySelector('.wearer-doll');const c2=d.createElement('div');c2.style='flex:0 1 272px';o.before(c2);o.style.flex='none';c2.append(o,box)}
+ }
+ else if(V==='a'){const h=main.querySelector('.panel-title');h.insertAdjacentHTML('afterend',`<div class="sk-row">${btn(x.L,'Gauche',1)}${btn(x.R,'Droite')}</div>`)
+  const t=[...main.querySelectorAll('table')].at(-1)
+  t.insertAdjacentHTML('afterend',`<h4 class="panel-title" style="margin-top:12px">Avec ${x.L[1]}</h4>${tab(x.l)}${x.ln?`<div class="sk-note">${x.ln}</div>`:''}`)}
+ else if(V==='b'){const doll=d.querySelector('.wearer-doll');const col=d.createElement('div');col.style='flex:0 1 272px;display:flex;flex-direction:column;gap:12px';doll.before(col);doll.style.flex='none';col.append(doll)
+  col.insertAdjacentHTML('beforeend',`<div class="stats-column panel" style="flex:none"><h4 class="panel-title">Compétences</h4>${card(x.L,'Gauche',x.l,x.ln)}${card(x.R,'Droite',x.r,x.rn)}<div class="sk-reset">↺ Reprendre celles du jeu</div></div>`)}
+ else if(V==='c'){const ws=[...d.querySelectorAll('*')].find(e=>e.children.length===0&&/^Jeu d.armes$/i.test(e.textContent.trim())&&e.offsetParent);const cell=ws.parentElement
+  const bar=d.createElement('div');bar.className='sk-bar';bar.innerHTML=btn(x.L,'Gauche',1)+btn(x.R,'Droite');cell.before(bar);bar.style.marginLeft='auto';bar.style.marginRight='16px';bar.parentElement.style.flexWrap='nowrap'
+  const t=main.querySelector('table');const rows=[...main.querySelectorAll('tbody tr')];const th=[...t.querySelectorAll('thead th')].at(-1);if(th)th.innerHTML=`Avec ${x.L[1]}`
+  let k=0;rows.forEach(r=>{const l=r.querySelector('th')?.textContent.trim();const td=r.querySelectorAll('td');if(N==='Picsou'&&/attaque/i.test(l)&&td.length>2)td[2].innerHTML='<span class="sk-v">2 418</span>';if(N==='Picsou'&&/^Dégâts/.test(l))td[td.length-1].innerHTML=`<span class="mg">${x.ld[k++]}</span>`})}
+ if(N==='Baltazar'&&!merc){const fs=[...d.querySelectorAll('.aura-choice fieldset')].find(e=>e.querySelector('[type=radio]'));fs?.remove()}
+ if(PICK){const b=d.querySelectorAll('.sk-btn')[1].getBoundingClientRect();const g=(t,l)=>`<h5>${t}</h5><div class="sk-g">${l.map(([i,n,on])=>`<div class="${on?'on':''}"><img src="/mock/${i}.png"><i>${n}</i></div>`).join('')}</div>`
+  const p=d.createElement('div');p.className='sk-pop';p.style.left=b.left+'px';p.style.top=(V==='b'?b.top-318:b.bottom+4)+'px'
+  p.innerHTML=g('Auras offensives',[['might',13],['blessedaim',32],['concentration',32,1]])+g('Auras défensives',[['prayer',13],['defiance',13],['cleansing',13],['vigor',32]])+g('Compétences de combat',[['smite',14],['holybolt',14],['charge',14],['blessedhammer',33],['holyshield',23]])+g('Données par les objets',[['teleport',1],['battlecommand',1],['battleorders',1]])+'<div class="sk-note" style="padding:8px 0 0">Concentration · niv. 32 · aura</div>'
+  d.body.append(p)}
+}
+</script>

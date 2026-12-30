@@ -124,10 +124,11 @@ describe('texts about the copies', () => {
   it.each([
     ['en', /give away|\btrad(e|ed|ing)\b|\bsell|\bsold\b|part with/i],
     ['fr', /\bdonner|échang|\bvend/i],
+    // `exchange`: the two weapons that the character sheet swaps, no item leaves
   ])('never speak of giving, selling nor trading them: %s', (language, words) => {
     settings(language)
     const keys = Object.keys(LANGUAGES.en.messages) as Key[]
-    expect(keys.filter((key) => words.test(t(key)))).toEqual([])
+    expect(keys.filter((key) => !key.startsWith('exchange.') && words.test(t(key)))).toEqual([])
   })
 })
 

@@ -10,7 +10,8 @@ import RollsPanel from './RollsPanel.vue'
  * Two cards of an item side by side (`cardPair`): each one has its band, the text of its copy with what differs from
  * the other one, then its rolls. Shared by the pages, which give the rest through the slots:
  * - `tools`: the buttons of the pair, in its top right corner. The band under them leaves them their room;
- * - `place`: where the copy is, up to four lines, in the class `where`;
+ * - `place`: where the copy is, up to five lines, in the class `where`: its
+ *   children, or those of `lines` beside a portrait;
  * - `lists`: the block between the text of the copy and its rolls, in the class `item-favourite-lists` (its favourite
  *   lists) or `card-actions` (its buttons in the overlay).
  * `press`: the pointer is down on a band. `folded` leaves the bands and what tells the items.
@@ -138,9 +139,28 @@ function label({ title, note, record }: CardSide) {
 .card.better > .description {
   border-color: var(--better-border);
 }
+/* no longer a container: its lines would not be in the rows of the pair */
 .card :deep(.where) {
+  container: none;
   grid-row: place / text;
   row-gap: 0;
+}
+/* at the left of the lines, out of the rows, in its size of a narrow card */
+.card :deep(.owner-portrait) {
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  width: 52px;
+  height: 68px;
+}
+.card :deep(.where > .lines) {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template: subgrid / subgrid;
+  padding-left: 63px;
+}
+.card :deep(.where > .lines::before) {
+  content: none;
 }
 .description > .tooltip {
   grid-row: text / after-text;

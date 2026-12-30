@@ -10,7 +10,9 @@ use axum::http::header::CONTENT_TYPE;
 use d2r_app::backup::restore_dto::BackupCopy;
 use d2r_app::backup::restore_error::RestoreError;
 use d2r_app::save_store::SaveStoreError;
+use d2r_app::scan::sheet_choice::SheetChoice;
 use d2r_core::language::Language;
+use d2r_core::statistics::button_choice::AskedButtons;
 use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -164,11 +166,13 @@ async fn the_characters_of_an_unknown_backup_are_not_found() {
 
 #[tag(unit)]
 #[tokio::test]
-async fn a_character_of_a_backup_is_read_by_folder_name_and_auras_the_top_by_default() {
+async fn a_character_of_a_backup_is_read_by_folder_name_and_choices_the_top_by_default() {
     let app = Arc::new(app_in(Language::En));
     let (status, body) = get(
         &app,
-        "/api/backup/copies/20260101-ROTW/character?folder=Archive&name=Lydia&auras=item:122,own:98",
+        "/api/backup/copies/20260101-ROTW/character?folder=Archive&name=Lydia&auras=item:122,item:98\
+         &leftSkill1=97&rightSkill1=98&leftSkill2=112&rightSkill2=113\
+         &mercenarySkill=16&timedSkills=149,138&mercenaryTimedSkills=60i,267i&exchangedHands1=false&exchangedHands2=true",
     )
     .await;
     assert_eq!(status, 200);
@@ -184,13 +188,23 @@ async fn a_character_of_a_backup_is_read_by_folder_name_and_auras_the_top_by_def
                 day: day("20260101-ROTW"),
                 folder: "Archive".to_owned(),
                 name: "Lydia".to_owned(),
-                auras: Some("item:122,own:98".to_owned()),
+                choice: SheetChoice {
+                    auras: Some("item:122,item:98".to_owned()),
+                    buttons: [(97, 98), (112, 113)].map(|(left, right)| AskedButtons {
+                        left: Some(left),
+                        right: Some(right),
+                    }),
+                    mercenary_skill: Some(16),
+                    timed_skills: [138, 149].map(Into::into).into(),
+                    mercenary_timed_skills: SheetChoice::timed_skills_of("60i,267i"),
+                    exchanged_hands: [false, true],
+                },
             },
             RestoreCommand::Character {
                 day: day("20260101-ROTW"),
                 folder: String::new(),
                 name: "Bad".to_owned(),
-                auras: None,
+                choice: SheetChoice::default(),
             },
         ]
     );

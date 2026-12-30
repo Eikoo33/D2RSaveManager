@@ -1,10 +1,11 @@
 /** @module-tag component */
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type GameMode, type ItemRecord, type Status } from '../../api'
+import { api, type DescribedItem, type GameMode, type ItemRecord, type Status } from '../../api'
 import { VIEW } from '../../favourites.fixture'
 import { clearPicks, togglePick } from '../../selection'
 import { openFavourites, store } from '../../store'
+import FavouritesPanel from './move/FavouritesPanel.vue'
 import MoveView from './move/MoveView.vue'
 import TransferView from './TransferView.vue'
 
@@ -20,7 +21,7 @@ beforeEach(() => {
   vi.spyOn(api, 'buffer').mockResolvedValue({ entries: [], removed: [], unverified: [] })
 })
 
-const GRIP = { id: '1a2b3c4d', name: 'Venom Grip' }
+const GRIP = { id: '1a2b3c4d', item: { name: 'Venom Grip' } as DescribedItem }
 
 /** the Transfer tab, its Move sub-tab (tested apart) replaced by a stub */
 const view = () => mount(TransferView, { global: { stubs: { MoveView: true } } })
@@ -74,35 +75,31 @@ describe('TransferView', () => {
     [
       'en',
       'A list follows its items wherever they move. Click an owner to open it on the item.',
-      'Lists of Venom Grip',
-      'Show every list',
     ],
     [
       'fr',
       'Une liste suit ses objets où qu’ils aillent. Cliquez sur un propriétaire pour l’ouvrir sur l’objet.',
-      'Listes de Venom Grip',
-      'Montrer toutes les listes',
     ],
-  ])('explains the favourites, and names the item whose lists are shown until all are asked (%s)', async (...texts) => {
-    const [language, help, filter, all] = texts
+  ])('explains the favourites in its strip, the same for the lists of an item (%s)', async (language, help) => {
     store.status = { language } as Status
     const w = view()
     await tabs(w)[1].trigger('click')
     expect(w.get('.strip .help').text()).toBe(help)
-    expect(w.find('.strip .item-filter').exists()).toBe(false)
+    const strip = () => [...w.get('.strip').element.children].map((e) => e.classList[0])
+    expect(strip()).toEqual(['subtabs', 'help'])
     openFavourites(GRIP)
     await flushPromises()
-    expect(w.get('.strip .item-filter span').text()).toBe(filter)
-    const button = w.get('.strip .item-filter button')
-    expect(button.text()).toBe(all)
-    expect(button.classes()).not.toContain('ghost')
-    await button.trigger('click')
-    expect(w.find('.item-filter').exists()).toBe(false)
-    expect(selected(w)).toEqual([tabs(w)[1].text()])
+    expect(strip()).toEqual(['subtabs', 'help'])
+    expect(w.find('.lists-column .item-filter').exists()).toBe(true)
+  })
+
+  it('stays on Favourites when every list is asked again', async () => {
+    const w = view()
     openFavourites(GRIP)
     await flushPromises()
-    await tabs(w)[0].trigger('click')
+    await w.get('button.show-all').trigger('click')
     expect(w.find('.item-filter').exists()).toBe(false)
+    expect(selected(w)).toEqual(['Favourites'])
   })
 
   it('explains in French how to move and to pick an item', () => {
@@ -207,6 +204,24 @@ describe('TransferView', () => {
     expect(w.get('.entries-column .window-title').text()).toBe('runes')
   })
 
+  it('keeps the ticks of each sub-tab for its return, apart from the items picked for a move', async () => {
+    localStorage.setItem('favouritesPanel', 'open')
+    vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
+    // the panel of the favourites stands for the whole Move sub-tab
+    const w = mount(TransferView, { global: { stubs: { MoveView: FavouritesPanel } } })
+    await flushPromises()
+    await w.get('.favourites-panel button.pick').trigger('click')
+    expect(w.get('.move-selection .count').text()).toBe('0 items selected')
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    expect(w.findAll('.entries li.picked')).toHaveLength(0)
+    await w.findAll('.entries button.pick')[1].trigger('click')
+    await tabs(w)[0].trigger('click')
+    expect(w.findAll('.favourites-panel li.picked .name').map((n) => n.text())).toEqual(['Venom Grip'])
+    await tabs(w)[1].trigger('click')
+    expect(w.findAll('.entries li.picked .item-name').map((n) => n.text())).toEqual(['Harlequin Crest'])
+  })
+
   it('goes to Move from the result of a list put in the buffer', async () => {
     vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
     vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
@@ -220,6 +235,7 @@ describe('TransferView', () => {
     const w = view()
     await tabs(w)[1].trigger('click')
     await flushPromises()
+    await w.get('.entries button.pick').trigger('click')
     await w.get('button.to-buffer').trigger('click')
     await flushPromises()
     await w.get('button.open-move').trigger('click')

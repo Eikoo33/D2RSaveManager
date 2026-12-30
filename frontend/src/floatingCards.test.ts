@@ -9,6 +9,8 @@ import { stubResizeObserver } from './resizeObserver.fixture'
 
 /** element that places the cards, when it is not the page */
 let origin: Element | null = null
+/** window above which the cards open, none by default */
+let above: Element | undefined
 
 /**
  * page of buttons that open a card each, without a bar above the cards; its cards are plain boxes with the buttons and
@@ -21,6 +23,7 @@ const Page = defineComponent({
       origin: () => origin ?? document.querySelector('.page')!,
       anchor: (opened) => opened ?? document.querySelector('.page')!,
       opener,
+      above: () => above,
       keep: '.opener',
     })
     return { ...floating, ids: Array.from({ length: 12 }, (_, i) => `i${i + 1}`) }
@@ -47,6 +50,7 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   config.settings = null
   origin = null
+  above = undefined
 })
 afterEach(() => {
   config.settings = null
@@ -510,6 +514,70 @@ describe('floating cards: place', () => {
       origin = document.createElement('div')
       await moveOpeners(w, { top: 0 })
       expect(place('i1')).toEqual(['150px', '50px'])
+    })
+  })
+
+  describe('above a window', () => {
+    let windowTop: number
+    let resized: (el: Element) => void
+    const placeAbove = (id: string) => [...place(id), card(id).style.maxHeight]
+
+    /** page whose cards open above a window: its top is at 510 px, that is a floor at 500 px */
+    beforeEach(() => {
+      resized = stubResizeObserver().resized
+      windowTop = 510
+      openerTop = 560
+      above = document.createElement('div')
+      above.getBoundingClientRect = () => new DOMRect(0, windowTop, 1000, 150)
+    })
+    /** the top of the window moves with its openers, and the card is no higher than the space that it leaves */
+    async function moveWindow(w: Awaited<ReturnType<typeof page>>, top: number, id = 'i1') {
+      openerTop += top - windowTop
+      windowTop = top
+      height = Math.min(height, top - 10)
+      w.vm.follow()
+      await flushPromises()
+      resized(card(id))
+      await flushPromises()
+    }
+
+    it('opens on the floor, and grows upwards only', async () => {
+      await page(['i1'])
+      expect(placeAbove('i1')).toEqual(['100px', '300px', '500px'])
+      // for the shared rules that share this height out among the blocks of the card
+      expect(card('i1').style.getPropertyValue('--card-limit')).toBe('500px')
+      await grow('i1', 350, resized)
+      expect(placeAbove('i1')).toEqual(['100px', '150px', '500px'])
+    })
+
+    it('keeps its top when it is folded, and goes up from the floor when it is unfolded', async () => {
+      const w = await page(['i1'])
+      await fold('i1')
+      await grow('i1', 100, resized)
+      expect(place('i1')).toEqual(['100px', '300px'])
+      await moveWindow(w, 460)
+      expect(placeAbove('i1')).toEqual(['100px', '250px', '450px'])
+      await fold('i1')
+      await grow('i1', 300, resized)
+      expect(place('i1')).toEqual(['100px', '150px'])
+    })
+
+    it('follows the top of the window, whatever the window scrolls', async () => {
+      const w = await page(['i1'])
+      openerTop = 900
+      openerLeft = 130
+      await moveWindow(w, 560)
+      expect(placeAbove('i1')).toEqual(['130px', '350px', '550px'])
+    })
+
+    it('takes back its height when the space comes back', async () => {
+      const w = await page(['i1'])
+      await moveWindow(w, 160)
+      expect(placeAbove('i1')).toEqual(['100px', '0px', '150px'])
+      await moveWindow(w, 510)
+      expect(placeAbove('i1')).toEqual(['100px', '350px', '500px'])
+      await grow('i1', 200, resized)
+      expect(place('i1')).toEqual(['100px', '300px'])
     })
   })
 

@@ -458,6 +458,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 | A move refused by a rule | `INFO` | `Move refused (<API code>): <item> -> <destination>: <reason>` |
 | A move that failed ([`IO_ERROR`](api.md#io-error), [`MOVE_FAILED`](api.md#move-failed)) | `WARN` | `Move failed (<API code>): …` |
 | An item put into the move buffer | `INFO` | `Item added to the buffer: <English name>, <owner>/<place>` (`Buffer addition refused` / `failed` otherwise) |
+| Favourites chosen in a list and sent to the move buffer | `INFO` | `Favourites of the list <name> sent to the buffer: <n> asked, <n> added, <n> already there, <n> not found` (category `favourites`), after the line of each item. `asked` counts the identifiers of the request. An identifier that is not in the list is in none of the three other numbers |
 | The global collection of a game mode started by the first scan that finds saves of it, shown or not ([`EF-COL-01`](../functional/functional-specification.md#ef-col-01)) | `INFO` | `Global collection of <mode> started by take-over: <n> finds from the Chronicle, <n> found before` (category `collection`) |
 | A Chronicle that cannot be read during a take-over | `WARN` | `The Chronicle of <stash> cannot be read, the take-over goes on with the scan alone: <error>` (category `collection`); `<stash>` is the identifier of the shared stash, `/<file>` |
 | Finds of a Chronicle that no entry of the catalogue holds, at a take-over or after a scan | `DEBUG` | `<n> finds of the Chronicle of <stash> are not in the catalogue of <mode>, ignored` (category `collection`) |
@@ -498,7 +499,7 @@ The setting [`logLevel`](#loglevel) gives the lowest level written. It is applie
 - Between the lines `Overlay started on` and `Overlay shown`, the overlay mostly waits for the settings. A long time between them means that the backend was late to answer.
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
-- A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.
+- A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`. A hand of a character also names its weapon set, the tab of the game: `equipped (right hand, weapon set II)`.
 - A refused or failed move names the item by its identifier (`Lydia#2`): its file may not have been read.
 - The previews of a move, and the files of the interface served by the backend, are not logged.
 - In the lines of the collections, `<file>` is the full path of the file set aside. It ends with `-2`, `-3`… when its name was already taken in that second ([storage.md](storage.md#versions-set-aside-by-a-restore)).
