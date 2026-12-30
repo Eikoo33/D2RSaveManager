@@ -527,7 +527,7 @@ An entry without copy keeps both as they are. Its last known location stays abse
 - A failed write is logged and does not fail the scan: the next scan tries again.
 - The lists answered to a request show the same refresh, computed on the snapshot of the request.
 
-### A list put in the buffer
+### Favourites put in the buffer
 
 The user chooses the entries of the list ([`EF-FAV-09`](functional-specification.md#ef-fav-09)). The application adds the first copy of each chosen entry to the current buffer, in the order of the list. The copies go after what the buffer already holds, in one write.
 

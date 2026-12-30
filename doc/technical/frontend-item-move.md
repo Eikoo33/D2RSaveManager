@@ -1312,13 +1312,13 @@ Each view joins the names by ", ". Then it writes the parts its own way:
 
 (`favouriteTicks.ts`, [`EF-FAV-09`](../functional/functional-specification.md#ef-fav-09))
 
-`useFavouriteTicks(list)` holds the ticks of the list that a place shows. `list` is a function that gives this list. `FavouriteEntries` and `FavouritesPanel` each call it, so each one has its own ticks. The ticks are apart from `selection.ts`: `MoveSelectionBar` does not see them.
+`useFavouriteTicks(list)` holds the ticks of the list that a place shows. `list` is a function that gives this list. `FavouriteEntries` and `FavouritesPanel` each call it. So each one has its own ticks. The ticks are apart from `selection.ts`. So `MoveSelectionBar` does not see them.
 
 | What it returns | What it is |
 |---|---|
 | `isTicked(entry)`, `toggle(entry)` | the tick of an item, and its change |
 | `count` | the number of ticked items |
-| `allTicked` | no item found is left to tick. It is also true when none is found |
+| `allTicked` | every item found is ticked. It is also true when none is found |
 | `tickAll()`, `untickAll()` | tick every item found, untick everything |
 | `toBuffer()` | sends the ticked items with `favouritesToBuffer`, in the order of the list. It returns the `BufferOutcome`. A refusal is thrown |
 | `label` | the text of the button: `favourites.toBufferCount` ("Put in the buffer (2)"), or `buffer.put` without a tick |
@@ -1345,15 +1345,15 @@ flowchart TD
 ```
 
 - The name tells whether the list is the same, since each reading replaces the objects of the lists.
-- `FavouritesPanel` keeps its ticks while it is collapsed. The list is still followed then, so an item gone or without a copy loses its tick.
-- The sub-tabs stay alive in the `KeepAlive` of `TransferView`. So the ticks are found again with their sub-tab, like the ticked characters of `CharactersView` with their tab.
+- `FavouritesPanel` keeps its ticks while it is collapsed. It still follows the list then. So an item gone or without a copy loses its tick.
+- The sub-tabs stay alive in the `KeepAlive` of `TransferView`. So the ticks are still there when their sub-tab is shown again. The ticked characters of `CharactersView` stay in the same way with their tab.
 
 `FavouriteTick` is the button that ticks an item. An entry without a copy does not have it.
 
-- Its props are `name`, its `aria-label`, and `ticked`, its `aria-pressed`. The parent handles its click.
-- It is transparent, and stretched over the whole `li.entry`. A button cannot hold another one. So the links and the buttons of the row stand beside it, above it (`z-index`).
+- Its props are `name` and `ticked`. `name` is its `aria-label`. `ticked` is its `aria-pressed`. The parent handles its click.
+- It is transparent, and stretched over the whole `li.entry`. A button cannot hold another one. So the links and the buttons of the row are outside it. They are drawn above it (`z-index`).
 - It holds the [`PickMark`](frontend.md#pick-mark-pickmark) of a ticked item, in the bottom left corner.
-- It has the class `pick`, which `textures.css` leaves without a stone plate.
+- It has the class `pick`. `textures.css` leaves this class without a stone plate.
 - The entry of a ticked item has the class `picked`. See [Marks of the item shown and of the picked items](frontend.md#marks-of-the-item-shown-and-of-the-picked-items).
 
 #### Lists box under a card
@@ -1588,7 +1588,7 @@ From top to bottom:
 
 1. the title: the name of the list, or `favourites.panelList` without a list;
 2. the refusal (`.refused.error-text`);
-3. `.head`: `.summary`, then "Select all" and "Unselect all" ([`SelectAllButton`](frontend.md#selectallbutton)), which wrap under it in a narrow window. `.summary` gives the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
+3. `.head`: `.summary`, then "Select all" and "Unselect all" ([`SelectAllButton`](frontend.md#selectallbutton)). In a narrow window, these two buttons wrap under `.summary`. `.summary` gives the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
 4. `ul.entries`, one `li.entry` per entry, in the order of the API;
 5. `.outcome` (`role="status"`), the outcome of "Put in the buffer": the lines of `outcomeParts`, then "Open Move" (`favourites.openMove`) and ✕;
 6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer`. Their texts are `help` and `label` of [Ticks](#ticks). When the sub-tab is 1050 px wide or less, the help is above the button.

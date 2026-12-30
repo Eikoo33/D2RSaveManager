@@ -3151,7 +3151,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     | another tab or sub-tab is shown, then this one again | all stay |
     | the panel is collapsed, then opened again | all stay |
 
-  - The sub-tab and the panel each have their own ticks. These ticks are not the picks of an item move ([EF-DEP-02](#ef-dep-02)): the pick bar does not count them.
+  - The sub-tab and the panel each have their own ticks. These ticks are not the picks of an item move ([EF-DEP-02](#ef-dep-02)). So the pick bar does not count them.
 
 - <a id="rg-fav-01"></a>**RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.
   - **Kept with the identifier**: the name, base, quality, image and size of the item, and where it was last seen (owner, archive folder, place).

@@ -170,7 +170,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | PATCH / DELETE | `/favourites/{name}` | `{ newName }` → `FavouritesView`: renames the list `name`, found regardless of case. DELETE deletes it → `FavouritesView` |
 | POST | `/favourites/{name}/items` | `{ itemId, position? }` → `FavouritesView`: adds an item of the last scan to the list, at the end or at `position` |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
-| POST | `/favourites/{name}/buffer` | `{ entryIds }` → `FavouritesBufferResult`: puts the entries chosen of the list in the move buffer |
+| POST | `/favourites/{name}/buffer` | `{ entryIds }` → `FavouritesBufferResult`: puts the chosen entries of the list in the move buffer |
 | GET | `/collection?which=&started=` | `CollectionView`: the collection of the game mode shown, its dated collection or one of its trophies (see [Collection](#collection)) |
 | GET / POST / DELETE | `/collection/dated` | `DatedCollections`: the dated collection of the mode shown and its trophies. POST starts the dated collection → **201** + `DatedCollectionStarted`. DELETE deletes it → `DatedCollectionDeleted` |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
@@ -1797,11 +1797,11 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
 - **`DELETE /favourites/{name}/items/{id}`**: removes the entry `id`.
   - `id` is a `FavouriteItem.id`, 8 lower-case hexadecimal digits, compared regardless of ASCII case: `F4A3BC82` removes `f4a3bc82`.
   - No entry matching answers [`NOT_FOUND`](#not-found).
-- **`POST /favourites/{name}/buffer`** `{ entryIds }`: puts the entries chosen in the move buffer, see below.
+- **`POST /favourites/{name}/buffer`** `{ entryIds }`: puts the chosen entries in the move buffer, see below.
 
 **Put favourites in the buffer.**
 
-`entryIds` is the array of the entries chosen. It is required.
+`entryIds` is the array of the chosen entries. It is required.
 
 - Each value is a `FavouriteItem.id`, compared regardless of ASCII case.
 - The order of the values has no effect. A value given twice counts once.
@@ -1810,12 +1810,12 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
 
 The route then does this:
 
-1. For each entry chosen, in the order of the list, the first of its copies in the last scan is taken.
-2. These items are added after what the buffer holds. The buffer is written once: `d2r-app` `BufferService::add_items` adds several items to the buffer in one write.
+1. For each chosen entry, in the order of the list, it takes the first of its copies in the last scan.
+2. It adds these items after what the buffer holds. The buffer is written once: `d2r-app` `BufferService::add_items` adds several items to the buffer in one write.
 3. The items are named in the item language of the settings.
 4. The list is unchanged.
 
-The answer `FavouritesBufferResult` gives every list, the buffer (`BufferView`, labelled in the interface language) and the names of the entries chosen (`FavouriteItem.name`) by outcome. The other entries of the list are not named:
+The answer `FavouritesBufferResult` gives every list, the buffer (`BufferView`, labelled in the interface language) and the names of the chosen entries (`FavouriteItem.name`) by outcome. It does not name the other entries of the list. The outcomes:
 
 | Outcome | Entries |
 |---|---|

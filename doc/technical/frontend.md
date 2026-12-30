@@ -3116,7 +3116,7 @@ The components are in `frontend/src/components/`, one folder per screen. The fol
 | `stash/` | the sheet of a shared stash |
 | `items/` | the Items tab: its search, its results, its export |
 | `collection/` | the Collection tab |
-| `transfer/` | the Transfer tab itself, which holds the two sub-tabs, and what the two share |
+| `transfer/` | the Transfer tab itself. It holds the two sub-tabs. The folder also holds what these two share |
 | `transfer/move/` | the Move sub-tab: the owners, the buffer, the panel of the favourites |
 | `transfer/favourites/` | the Favourites sub-tab |
 | `backups/` | the Backups tab |
