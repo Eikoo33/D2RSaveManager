@@ -107,11 +107,11 @@ Both modules have a `CodecTables` and an `ItemBase`. Their module tells them apa
 
 | Crate | Items |
 |---|---|
-| tables (16) | `chronicle_sources::source_entry`, `StatDef::acts_by_itself`, `mercenaries::SKILLS`, `properties::{PER_LEVEL, CHANCE_TO_CAST, STAT_FUNCTIONS}`, `Properties::functions`, `DamageByLevel::{at, in_256ths}`, `skill_formulas::{Named, evaluate_with_params, evaluate_with_percent}`, `SkillUse::accepts_bare_hands`, `skills_and_classes::CLASS_CODES`, `uniques_and_sets::OwnBonusCondition`, `UniquesAndSets::own_bonus_condition` |
+| tables (17) | `chronicle_sources::source_entry`, `StatDef::acts_by_itself`, `mercenaries::SKILLS`, `properties::{PER_LEVEL, CHANCE_TO_CAST, STAT_FUNCTIONS}`, `Properties::functions`, `DamageByLevel::{at, in_256ths}`, `skill_formulas::{Named, evaluate_with_params, evaluate_with_percent}`, `SkillUse::accepts_bare_hands`, `skills_and_classes::CLASS_CODES`, `uniques_and_sets::OwnBonusCondition`, `UniquesAndSets::own_bonus_condition`, `SetItemDef::permanent_bonuses` |
 | core, for the engine (about 33) | in `placement/attributes.rs`: 18 functions (`character_detailed_totals`, `character_counted_items`, `mercenary_level`, the `*_hit_totals`, `*_sheet_totals`, `*_source_stats`, `mercenary_skill_bonuses`…), `ItemSource`, `SourceTotals`, `DetailedTotals` and their fields, `EIGHTHS`, 6 methods of `StatTotals`. In `describe`: `stat::shown_fraction`, `ItemDescriber::shown_sign`, `stats::mean_length` |
 | engine | nothing. Its internals are already `pub(super)` or in private modules |
 
-**Kept private:** `PerKind`, `excel!`, `properties::columns`, the `read` functions of the skill modules, `skill_effects::{damage, by_level, formula, texts_with_formulas}`.
+**Kept private:** `PerKind`, `excel!`, `properties::columns`, the `read` functions of the skill modules, `skill_description::description_lines`, `skill_effects::{damage, by_level, formula, texts_with_formulas}`.
 
 **Privacy of the raw files.** The five codec texts of version 105 are public (`SOURCES_105`). The `excel/` and `strings/` texts are private. The work closes the codec texts too: see [The raw texts closed](#the-raw-texts-closed).
 
@@ -498,7 +498,7 @@ Each increment has its own worktree and two commits: the `git mv` alone, then th
 - The runner's green on `cargo xtask verify --without-mutants`.
 - `git status --porcelain backend/testdata doc/technical/openapi.yaml` empty after the tests. `D2R_GOLDEN_UPDATE` is never set.
 - `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-- The number of tests of each type equal to the baseline, plus the tests added: 1 in A3, 2 in B3, those of B5 and C3, those of D1.
+- The number of tests of each type equal to the baseline, plus the tests added: 1 in A3, 1 in B2c, 2 in B3, those of B5 and C3, those of D1.
 - The sorted names of the tests equal, apart from the crate prefix.
 - The blob hashes of the data files equal.
 
