@@ -11,7 +11,7 @@ use d2r_save::item::ItemStat;
 use d2r_save::txt_table::TxtTable;
 
 use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
 
 /// Table of each kind of game, parsed on first use.
@@ -197,7 +197,7 @@ mod tests {
     use super::{Properties, Property};
     use crate::codec_tables::CodecTables;
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::language::Language;
 
     /// The stats of the property `code` of parameter `param` and of value `value`, by

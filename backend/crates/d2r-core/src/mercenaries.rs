@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use d2r_save::character::Character;
 use d2r_save::txt_table::TxtTable;
 
-use crate::game_mode::GameKind;
+use crate::game_kind::GameKind;
 use crate::language::Language;
 use crate::per_kind::{PerKind, excel};
 use crate::skills_and_classes::{CLASS_CODES, SkillsAndClasses};
@@ -427,7 +427,7 @@ mod tests {
     use d2r_test_tag::tag;
 
     use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryIdentity, MercenaryKind};
-    use crate::game_mode::GameKind;
+    use crate::game_kind::GameKind;
     use crate::language::Language::{En, Fr};
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Elements;
