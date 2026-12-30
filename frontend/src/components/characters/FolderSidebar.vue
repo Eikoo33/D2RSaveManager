@@ -11,7 +11,9 @@ import { api, type CharacterRef, type FolderInfo } from '../../api'
 import { confirmDialog, createFolderInteractive, moveCharacters, promptDialog } from '../../dialogs'
 import { changed, toast, toastError } from '../../store'
 import { t } from '../../i18n'
+import { ACTIVE_CHARACTERS_ICON } from '../../sharedIcons'
 import FolderIcon from '../common/owner/FolderIcon.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 const props = defineProps<{
   folders: FolderInfo[]
@@ -110,7 +112,7 @@ async function remove(f: FolderInfo) {
           @drop.prevent="onDrop(f.name, $event)"
         >
           <svg v-if="f.active" class="icon" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M4 16 L15 5 M15 5 h-4 M15 5 v4 M16 16 L5 5 M5 5 h4 M5 5 v4" />
+            <path :d="ACTIVE_CHARACTERS_ICON" />
           </svg>
           <FolderIcon v-else class="icon" />
           <span class="label">{{ f.label }}</span>
@@ -171,7 +173,10 @@ async function remove(f: FolderInfo) {
         </li>
         </template>
       </ul>
-      <button class="new" @click="createFolder">{{ t('sidebar.new') }}</button>
+      <button class="new" @click="createFolder">
+        <ButtonIcon name="newFolder" />
+        {{ t('sidebar.new') }}
+      </button>
       <p class="hint faint" v-html="t('sidebar.hint')" />
     </div>
   </aside>

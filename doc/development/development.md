@@ -296,19 +296,19 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 - Do not raise the limit (`build.chunkSizeWarningLimit`). Load the new view on demand instead. To do so, add it to `frontend/src/views.ts`.
 - When a file loaded at the start imports a view directly, the view is loaded at the start again. Vite then warns that the dynamic import of the view has no effect.
 
-The page loads two JavaScript files at the start: `index-*.js` and `_plugin-vue_export-helper-*.js`. The others are loaded with the views.
+The page loads two JavaScript files at the start: `index-*.js` and `ButtonIcon-*.js`. The others are loaded with the views.
 
-A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `dropdown-*.js` mostly holds the addresses of the item images.
+A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `itemTypeIcons-*.js` mostly holds the addresses of the item images.
 
 The main files, for reference:
 
 | File | Holds | Size |
 |---|---|---|
-| `_plugin-vue_export-helper-*.js` | Vue, the texts of the interface, the code shared by the whole application | 200 kB |
-| `CharacterDetail-*.js` | the character sheet | 63 kB |
-| `index-*.js` | the header, the settings, the dialogs | 51 kB |
-| `dropdown-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 50 kB |
-| `TransferView-*.js` | the largest tab | 36 kB |
+| `ButtonIcon-*.js` | Vue, the texts of the interface, the code shared by the whole application | 213 kB |
+| `CharacterDetail-*.js` | the character sheet | 93 kB |
+| `index-*.js` | the header, the settings, the dialogs | 52 kB |
+| `itemTypeIcons-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 51 kB |
+| `TransferView-*.js` | the largest tab | 37 kB |
 
 ### The two executables
 
@@ -473,7 +473,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 74 pages, 36 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 75 pages, 37 MB.
 
 ## Updating the game data after a D2R patch
 

@@ -107,7 +107,8 @@ Left → right, aligned to the top, gap 14:
 3. On an archived character, the **button that puts it back in play** ("Back to active characters" / « Remettre dans les personnages actifs »):
    - the button is the same for a mule;
    - a framed `primary` button, aligned to the top like the rest, visible on every tab;
-   - it takes at most 40 % of the header width. In a narrow sheet, its label wraps onto two lines rather than squeezing the name and the badges;
+   - it starts with the crossed arrows of the entry "Active characters" ([Rules](ui-design.md#rules));
+   - it takes at most 40 % of the header width, plus the 25 px of its icon and of the gap after it. In a narrow sheet, its label wraps onto two lines rather than squeezing the name and the badges;
    - absent on an active character and on the read-only sheet of a backup.
 
    The read-only sheet of a backup adds to this header the day of the backup and the mark "Read only" after the state badges, the button "Restore" at this place, and the result of a restore in a band under the header ([ui-design.md, section 7.7](ui-design.md#sheet-of-a-backup-character)).

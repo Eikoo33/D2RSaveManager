@@ -19,6 +19,7 @@ import { LANGUAGES } from '../../i18n'
 import { stubIntersectionObserver } from '../../intersectionObserver.fixture'
 import { moveBuffer } from '../../moveBuffer'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import DialogHost from '../common/DialogHost.vue'
 import FolderBadge from '../common/owner/FolderBadge.vue'
 import ItemsView from './ItemsView.vue'
@@ -617,6 +618,7 @@ describe('search', () => {
       await setAll(w)
       const reset = w.get('.filter-strip .active > button')
       expect(reset.text()).toBe('Reset filters')
+      expect(reset.getComponent(ButtonIcon).props('name')).toBe('resetFilters')
       await reset.trigger('click')
       await vi.advanceTimersByTimeAsync(220)
       expect(lastQuery()).toEqual({ ...DEFAULTS, sort: 'owner' })
@@ -1764,6 +1766,7 @@ describe('search', () => {
       store.status = { ...store.status!, language }
       await flushPromises()
       expect(retry(w).text()).toBe(label)
+      expect(retry(w).getComponent(ButtonIcon).props('name')).toBe('refresh')
       expect(retry(w).classes()).toEqual(['small'])
       const answer = deferred<ItemPage>()
       items.mockReturnValueOnce(answer.promise)

@@ -4,6 +4,7 @@ import type { FavouriteList } from '../../../api'
 import { itemCount } from '../../../favourites'
 import { trapFocus } from '../../../focusTrap'
 import { t } from '../../../i18n'
+import ButtonIcon from '../ButtonIcon.vue'
 
 /**
  * Menu of the favourite lists, opened under a button (star of an item row, "Add to a list…" of the selection bar); the
@@ -105,7 +106,10 @@ function create() {
         :placeholder="t('favourites.newPlaceholder')"
         :aria-label="t('favourites.newPlaceholder')"
       />
-      <button type="submit" class="small create" :disabled="!name.trim()">{{ t('favourite.create') }}</button>
+      <button type="submit" class="small create" :disabled="!name.trim()">
+        <ButtonIcon name="add" />
+        {{ t('favourite.create') }}
+      </button>
     </form>
     <div v-if="checked" class="foot">
       <button type="button" class="link manage" @click="emit('manage')">{{ t('favourite.manage') }}</button>

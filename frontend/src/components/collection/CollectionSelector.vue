@@ -12,6 +12,7 @@ import { confirmDialog } from '../../dialogs'
 import { formatNumber, t, tCount } from '../../i18n'
 import { modeName } from '../../gameMode'
 import { store, toast } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 /**
  * Collections of the mode shown: the list of those that can be shown (the global one, the dated one, each trophy), the
@@ -121,6 +122,7 @@ async function remove() {
       </li>
     </ul>
     <button v-if="dated?.dated.state === 'none'" type="button" class="start small" :disabled="busy" @click="start">
+      <ButtonIcon name="newDated" />
       {{ t('collection.dated.start') }}
     </button>
     <template v-if="dated">
@@ -130,9 +132,11 @@ async function remove() {
       <p v-if="!dated.trophiesReadable" class="error-text">{{ t('collection.dated.trophiesUnreadable') }}</p>
     </template>
     <button type="button" class="restore small" :disabled="!!restoreHelp" @click="emit('restore')">
+      <ButtonIcon name="restore" />
       {{ t('collection.restore.open') }}
     </button>
     <button type="button" class="delete danger small" :disabled="busy || !!deleteHelp" @click="remove">
+      <ButtonIcon name="delete" />
       {{ t('collection.dated.delete') }}
     </button>
     <p v-if="restoreHelp" class="help field-hint">{{ restoreHelp }}</p>

@@ -11,6 +11,7 @@ import { changed, store } from '../../store'
 import CharacterDetail from '../character-sheet/CharacterDetail.vue'
 import FolderBadge from '../common/owner/FolderBadge.vue'
 import PopWindow from '../common/PopWindow.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 const props = defineProps<{ character: CharacterInfo; copy: BackupCopy }>()
 const emit = defineEmits<{ close: [] }>()
@@ -80,6 +81,7 @@ async function restore(e: Event) {
       </template>
       <template #actions>
         <button type="button" class="restore primary" :disabled="restoring" @click="restore">
+          <ButtonIcon name="restore" />
           {{ t('restore.restore') }}
         </button>
         <div v-if="restored" class="outcome restored">

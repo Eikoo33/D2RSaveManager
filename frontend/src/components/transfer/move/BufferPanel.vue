@@ -124,6 +124,7 @@ function dragEnd() {
             :title="t('buffer.removeUnverifiedHint')"
             @click="remove(n.reference!, n.name)"
           >
+            <ButtonIcon name="remove" />
             {{ t('buffer.remove') }}
           </button>
           <button type="button" class="ghost close" :title="t('close')" @click="closeNotice(n.key)">✕</button>

@@ -662,7 +662,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
 - **Refusal:** the item stays where it was. The reason is written at the top of the window of the owner that refused, and **refused here** stands beside the title of the grid. The message stays until you close it with ✕, drop another item, or choose another owner on that side. When the game is running, the reason comes in an alert window instead.
-- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 1 second after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open.
+- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 0.5 second after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open.
 - **Moving to the other side:** pick items of one owner only. A button then shows **Move to** and the name of the other owner. It opens **Move to…** on that other owner.
 
 **Buffer.** It keeps items aside to drop them later.
@@ -707,7 +707,7 @@ A favourite list is a named list of items. It can hold the items you are collect
   - The buffer button puts the item in the buffer, or takes it out.
   - ✕ removes the item from the list. The message has an **Undo** button for a few seconds.
 - **Add items**, on the right: type a name or a property (same search syntax as the Items tab).
-  - A click on a result, or on its button **+ Add**, adds the item to the open list.
+  - A click on a result, or on its button **Add**, adds the item to the open list.
   - A result already in the open list is marked **✓ Already in the list**. An item can be in as many lists as you like: open another list to add it there too.
   - Runes, gems and the other compact items cannot be added: their results are disabled.
 
@@ -747,7 +747,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Ilda.*
+*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Ilda.*
 
 ### Collection
 
@@ -1013,7 +1013,7 @@ Drag one or more characters onto a folder of the **Locations**, or tick them and
 
 - **Ticking characters:** the box of a card or of a line appears when you hover it. **Ctrl+click** ticks a character, Shift+click a range.
 - **Putting a character back into the game:** drop it on **Active characters**. Or open its sheet and click **Back to active characters**, at the right of its header, on any tab. A mule has the same button.
-- **Folders:** **+ New folder** creates one, ✎ renames it and ✕ deletes it. Only an empty folder can be deleted.
+- **Folders:** **New folder** creates one, ✎ renames it and ✕ deletes it. Only an empty folder can be deleted.
 - **One folder per character:** a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
 
 ![An archive folder](images/user-guide/archive.png)

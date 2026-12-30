@@ -12,6 +12,7 @@ import { confirmDialog } from '../../dialogs'
 import { formatDate, formatDay, formatNumber, t, tCount } from '../../i18n'
 import { toast } from '../../store'
 import PopWindow from '../common/PopWindow.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 // Window "Restore a copy…" of the Collection tab: the copies of the collection of the mode shown, kept by the copies of
 // the saves, the most recent first. Choosing a readable copy asks for a confirmation that compares it with the current
@@ -179,6 +180,7 @@ onMounted(async () => {
           :disabled="!datedChoice"
           @click="restore(choosing, datedChoice!)"
         >
+          <ButtonIcon name="restore" />
           {{ t('restore.restore') }}
         </button>
       </div>

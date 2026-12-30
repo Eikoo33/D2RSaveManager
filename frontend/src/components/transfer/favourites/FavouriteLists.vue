@@ -7,6 +7,7 @@ import { t, tCount } from '../../../i18n'
 import { keepRefusal } from '../../../refusal'
 import BackButton from '../../common/BackButton.vue'
 import BinIcon from '../../common/BinIcon.vue'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import ItemTypeIcon from '../../common/item-list/ItemTypeIcon.vue'
 import SlottedText from '../../common/SlottedText.vue'
 import ListRename from './ListRename.vue'
@@ -159,7 +160,10 @@ async function remove(l: FavouriteList) {
           <span class="field-label">{{ t('favourites.newList') }}</span>
           <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
         </label>
-        <button type="submit" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
+        <button type="submit" :disabled="!draft.trim()">
+          <ButtonIcon name="add" />
+          {{ t('favourites.create') }}
+        </button>
       </form>
     </div>
   </aside>

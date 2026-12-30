@@ -13,6 +13,7 @@ import { store } from '../../store'
 import { config } from '../../config'
 import { backups, keepOverview, newBackups } from '../../backups'
 import { backupOverview, DEFAULT_MESSAGE } from '../../backups.fixture'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import BackupSettings from './BackupSettings.vue'
 import source from './BackupSettings.vue?raw'
 
@@ -459,6 +460,7 @@ describe('commit message', { tags: ['component'] }, () => {
     const w = await view({ git: true, gitMessage: 'my message' })
     const button = w.get('.msg-line button')
     expect(button.text()).toBe('Default message')
+    expect(button.getComponent(ButtonIcon).props('name')).toBe('defaultText')
     expect(button.classes()).toEqual(['small'])
     expect(button.attributes('disabled')).toBeUndefined()
     const input = w.get<HTMLInputElement>('.msg-line input')

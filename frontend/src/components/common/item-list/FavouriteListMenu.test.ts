@@ -3,6 +3,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FavouriteItem, FavouriteList, Status } from '../../../api'
 import { store } from '../../../store'
+import ButtonIcon from '../ButtonIcon.vue'
 import FavouriteListMenu from './FavouriteListMenu.vue'
 
 enableAutoUnmount(afterEach)
@@ -72,6 +73,7 @@ describe('menu of the favourite lists', () => {
     expect(field.attributes('aria-label')).toBe('Name of the new list')
     const create = w.get('button.create')
     expect(create.text()).toBe('Create')
+    expect(create.getComponent(ButtonIcon).props('name')).toBe('add')
     expect(create.attributes('disabled')).toBeDefined()
     await field.setValue('   ')
     expect(create.attributes('disabled')).toBeDefined()

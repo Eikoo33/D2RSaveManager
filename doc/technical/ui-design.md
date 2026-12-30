@@ -1149,13 +1149,28 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   | the tray of the buffer, with its arrow | put in the buffer | "Put in the buffer" (favourites panel, Favourites sub-tab) |
   | the tray of the buffer, with a cross | empty the buffer | "Empty the buffer" |
   | a floppy disk | back up the saves | "Back up now" |
+  | a clock with an arrow that goes back | restore a backup | "Restore a backup…" (Collection tab), "Restore" (sheet of a backup character, choice between two dated collections) |
+  | a calendar with a plus | start a dated collection | "New dated collection" |
+  | a bin | delete | "Delete the dated collection" |
   | an open folder | open a folder in the Explorer | "Open the backup folder", "Open the logs folder" (Log tab and Data tab) |
+  | a folder with a plus | create an archive folder | "New folder" (Characters tab) |
+  | the crossed arrows of the entry "Active characters" | put an archived character back in the game | "Back to active characters" |
+  | a file with an arrow down | export | "Full export" (Items tab), "Export the data…" |
+  | a file with an arrow up | import | "Import data…" |
+  | a funnel with a cross | remove every filter | "Reset filters" |
+  | an arrow in a frame | open another screen | "Open Move" |
+  | a cross | remove from a list or from the buffer | "Remove from the list" (item not found), "Remove from the buffer" (notice of an item that could not be checked) |
+  | a plus | add an item to the open list, or a new list | "Add" (window "Add items"), "Create" (field "New list", menu of the lists) |
+  | an arrow that turns back | put the default text back | "Default message" |
+  | a round arrow, like the sign of "Scan" in the header | read again | "Scan now", "Refresh" (Log tab), "Retry" (search that failed), "Reload the page" (view that could not be loaded) |
   | an arrow with two right angles | go back | the back buttons (below) |
 
-  - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer is 17 px. The arrow of the back buttons is a little smaller (see "Back button" below).
-  - The lines are thin, with square ends and sharp corners. The tray keeps the rounded lines of the buffer button of the rows.
+  - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer and the crossed arrows are 17 px. The arrow of the back buttons is a little smaller (see "Back button" below).
+  - The lines are thin, with square ends and sharp corners. The tray keeps the rounded lines of the buffer button of the rows. The bin keeps the rounded lines of the icon-only bins.
   - The icon has the colour of the text of its button, also when the button is disabled. It is decorative (`aria-hidden`).
   - The icon does not change the height of the button. In a button wider than its text, the icon and the text are centred together.
+  - The icon takes the place of a "+" in the text. So "New folder" and "Add" have no "+". The choice "+ New folder…" of a drop-down list keeps its "+". A drop-down list cannot hold an icon.
+  - The buttons that end a dialog have no icon. They are "Cancel", "Close", "Save", "Move" and the confirm button of a question. "Create" of a new folder is such a confirm button. "Restore" of the choice between two dated collections has its icon, because it does not end the dialog.
   - On the main button, the icon is between the left gem and the text.
 - **Back button.** A small text button goes back to what was shown before (`BackButton`). It starts with an arrow with two right angles. The arrow is an SVG of 15 px, 7 px before the text. These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
@@ -1501,7 +1516,7 @@ The new version banner comes after the red and yellow banners.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
 - **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place. The text appears only after 200 ms. It is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing. The text has no minimum time: a load just over 200 ms shows it briefly.
-- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error.
+- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error. It starts with a round arrow.
 
 #### Place of the toasts
 
@@ -1800,7 +1815,7 @@ Top → bottom:
    - then the small "Reset filters" button;
    - or "No filter." alone;
    - at the right end, the help line "Click a row to see the item. ↑ ↓ to navigate." (12.5 px). It goes under the filters when the width is too short.
-3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry" is 12 px under the error.
+3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry" is 12 px under the error. It starts with a round arrow.
 4. **Foot** (13 px, `--muted`, 42 px high at least, a `--border` line above it): "7 of 7 rows shown", then the small "Show more" button while rows remain. The next rows load by themselves near the end of the list. The foot stays in place. Its numbers follow each load. The foot has the same height with and without the button. After a new search that failed, the foot stays, but it is empty.
 
 **Row.** A grid `36px · minmax(190px, 1.15fr) · minmax(0, 1.35fr) · minmax(150px, 0.9fr)`, gap 12, 46 px high at least, a `--border` line under it. Its cells:
@@ -2733,7 +2748,7 @@ Hovering a found tile opens the floating card of its first copy. A click does no
      - 10 px on its right, two lines, centred on the picture. The first one is "Lists of {item}", in `--gold-pale`, the name in semi-bold. The second one is "2 of 5 lists hold this item." (muted, 12.5 px);
      - a long name wraps inside the box;
 2. one line per list (below);
-3. in the foot, the field "New list". Its label is above it, the button "Create" beside it.
+3. in the foot, the field "New list". Its label is above it. The button "Create" is beside it. This button starts with a plus.
 
 **A list line** (square, padding 5 × 8, transparent border, pointer cursor, hover `--panel-3`, 4 px between two lines). Left → right, 8 px apart:
 
@@ -2810,19 +2825,19 @@ Each state of a line has its own look:
 
 A result row:
 
-- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "+ Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
+- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
 - The button stays transparent. So the background and the gold bar of the line show through.
 - The row shows the 26 px image. With a real image, its frame is 39 px high for an item of three rows, 52 px for four. With a pictogram, the frame stays 26 px high. The row grows with the frame. So the frame never leaves the row.
 - After the image comes the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
-- The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
+- The button "Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
 - A click adds the item to the open list, without a menu (TASK-26).
 
 States of a result row:
 
 | Item | Look | Click |
 |---|---|---|
-| already in the open list | **marked** with "✓ Already in the list" (below), without "+ Add" | does nothing |
-| a compact item | the row and "+ Add" are disabled: 45 % opacity, the reason as tooltip | — |
+| already in the open list | **marked** with "✓ Already in the list" (below), without "Add" | does nothing |
+| a compact item | the row and "Add" are disabled: 45 % opacity, the reason as tooltip | — |
 | in other lists only | neither marked nor greyed | adds it |
 
 The mark of an item already in the open list:
@@ -3055,7 +3070,7 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 2 px gold bar on its left;
 - under "Add to a list…", a line has no checkbox;
 - hovered or focused, a line has the `--chosen-bg` background;
-- then the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;
+- then the field of a new list and a small "Create" with its plus, on one line. They stay visible, under a `--gold-deep` line;
 - under the star of a row only, last, a link "Manage the lists";
 - the keyboard focus goes to its first field or button at opening.
 
@@ -3716,7 +3731,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 
 - a click picks the item. So the hover opens the card, not the click;
 - a card opened by a hover takes the focus only when its tile had it;
-- the card closes by itself once the pointer has been off the item and off the card for 1 second;
+- the card closes by itself once the pointer has been off the item and off the card for 0.5 second;
 - a pinned card does not close by itself. A card also stays while its item or its content has the keyboard focus;
 - when the front card closes by itself, its item keeps the gold mark. The mark stays until another card opens or comes to the front;
 - a card that closes by itself behind another one leaves no mark;

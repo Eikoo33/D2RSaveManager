@@ -173,6 +173,7 @@ watch(
               </button>
             </template>
             <button v-else type="button" class="small remove" @click="removeEntry(e)">
+              <ButtonIcon name="remove" />
               {{ t('favourites.remove') }}
             </button>
           </li>
@@ -189,7 +190,10 @@ watch(
           }}
         </p>
       </div>
-      <button type="button" class="small open-move" @click="emit('openMove')">{{ t('favourites.openMove') }}</button>
+      <button type="button" class="small open-move" @click="emit('openMove')">
+        <ButtonIcon name="openScreen" />
+        {{ t('favourites.openMove') }}
+      </button>
       <button type="button" class="ghost small close" :title="t('toast.close')" @click="outcome = null">✕</button>
     </div>
     <div class="window-foot">

@@ -16,6 +16,7 @@ import { confirmDialog, dialog } from '../../dialogs'
 import { breakdown, characterStats } from '../../statValues.fixture'
 import { store } from '../../store'
 import BackupSheet from './BackupSheet.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import DialogHost from '../common/DialogHost.vue'
 
 enableAutoUnmount(afterEach)
@@ -74,7 +75,9 @@ describe('sheet of a character of a backup', () => {
     store.status = statusIn(language)
     const w = sheetOpen()
     expect(w.findAll('.marks .badge').map((b) => b.text())).toEqual(marks)
-    expect(w.get('header button.primary').text()).toBe(action)
+    const button = w.get('header button.primary')
+    expect(button.text()).toBe(action)
+    expect(button.getComponent(ButtonIcon).props('name')).toBe('restore')
   })
 
   it('closes with the cross of the sheet or with Escape', async () => {

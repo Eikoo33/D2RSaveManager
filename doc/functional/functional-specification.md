@@ -2357,8 +2357,8 @@ Moving items between saves, and inside one save.
       | a card behind another one closes by itself | its item gets no mark |
       | ✕ or Escape closes a card | its item keeps no mark |
 
-    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 1 second. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
-      - The mouse can come back on the item or on the card within this second. The card then stays. The count starts again the next time the mouse leaves.
+    - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 0.5 second. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
+      - The mouse can come back on the item or on the card within this time. The card then stays. The count starts again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. A click of the mouse can also leave the focus there. This focus does not count.
       - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
@@ -2391,7 +2391,7 @@ Moving items between saves, and inside one save.
 
     | Event | Result |
     |---|---|
-    | the mouse leaves the item and its card | the card closes 1 second later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
+    | the mouse leaves the item and its card | the card closes 0.5 second later. A pinned card stays open. So does a card whose item or content holds the keyboard focus |
     | a drag starts | the card without a pin closes and does not come back. The pinned cards stay |
     | the item is no longer there after a move or a scan | its card closes |
     | the side of the item shows another owner | its card closes |
@@ -3002,13 +3002,13 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - A search gives the number of items found: "41 results" / "41 résultats". This number counts every copy.
     - Under it, the window shows the first 20 groups of copies ([EF-RECH-05](#ef-rech-05)). An item without another copy is a group of one. Each copy has its row, so the window can hold more than 20 rows.
     - A row shows the image, the name, the owner and the place of the copy. An archived owner is followed by its archive folder, as in "Bob (Mules) · Inventory".
-    - A click on the row adds the item to the open list. Its button "+ Add" / "+ Ajouter" does the same. Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
-    - A result already in the open list has no "+ Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". The tooltip of the row says "Already in the list" / "Déjà dans la liste". The row is not greyed, and its click does nothing.
+    - A click on the row adds the item to the open list. Its button "Add" / "Ajouter" does the same. Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
+    - A result already in the open list has no "Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". The tooltip of the row says "Already in the list" / "Déjà dans la liste". The row is not greyed, and its click does nothing.
     - An item may be in any number of lists. A result that is only in other lists is an ordinary result.
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.
     - The card has the same content and the same behaviour as the floating cards of Move ([EF-DEP-04](#ef-dep-04)). The user can move it, pin it, fold it and close it.
-    - It closes by itself once the mouse has been off the row and off the card for 1 second, as in Move. The row keeps its gold background when its card was in front.
+    - It closes by itself once the mouse has been off the row and off the card for 0.5 second, as in Move. The row keeps its gold background when its card was in front.
     - It stays while the keyboard focus is on the row or inside the card.
     - The next card replaces it, unless it is pinned.
     - Scrolling one of the windows closes the card that has no pin.
