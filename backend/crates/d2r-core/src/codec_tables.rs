@@ -1415,4 +1415,12 @@ mod tests {
         };
         assert_eq!(size(GameKind::Expansion), size(GameKind::Warlock));
     }
+
+    #[tag(unit)]
+    #[test]
+    fn the_crafted_sunder_charm_is_only_in_the_tables_of_reign_of_the_warlock() {
+        let has_charm = |kind| CodecTables::game(kind).item("cs2").is_some();
+        assert!(!has_charm(GameKind::Expansion));
+        assert!(has_charm(GameKind::Warlock));
+    }
 }

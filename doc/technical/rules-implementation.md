@@ -1289,6 +1289,7 @@ Tests:
 | `a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion` | `describe/described_item.rs` | unique 430 in the Expansion: no unique, no panic |
 | `the_lines_are_ordered_by_the_priorities_of_the_kind_of_game` | `describe/stats.rs` | "Indestructible" and "chance to cast" in both orders |
 | `the_full_set_bonuses_are_those_of_the_tables_of_the_kind_of_game` | `statistics.rs` | Isenhart's Armory and Angelical Raiment worn whole |
+| `the_crafted_sunder_charm_is_only_in_the_tables_of_reign_of_the_warlock` | `codec_tables.rs` | `cs2` in the tables of Reign of the Warlock, not in those of the Expansion |
 | `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion` | `known_items.rs` | `cs2` unknown to the Expansion, alone or in a socket |
 | `a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock` | `game_mode.rs` | an unknown game version is described with the tables of Reign of the Warlock |
 | `an_occupant_of_a_base_unknown_to_its_tables_takes_its_size_in_reign_of_the_warlock` | `placement/occupancy.rs` | `cs2` takes 1 × 3 cells in a grid of the Expansion |
