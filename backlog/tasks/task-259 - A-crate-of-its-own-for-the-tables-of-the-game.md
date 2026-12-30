@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T20:22:15Z'
+updated_date: '2026-12-30T20:48:28Z'
 labels:
   - backend
   - game-data
@@ -119,10 +119,10 @@ The content of each increment is in `doc/design/tables-and-engine-crates-study.m
 | 1 | A5 | rust-developer | `GameKind` in `game_kind.rs` | `eb6dfbe95` / `25aca042e` | 4856 passed, 3 ignored, GATES OK | Merged |
 | 1 | A1 | rust-developer | `Elements` in `elements.rs` | `842b49e4d` / `8983f3840` | 4856 passed, 3 ignored, GATES OK | Merged |
 | 1 | A4 | rust-developer | `mercenary_identity` | `d28251de4` / `8983f3840` | same run as A1 | Merged |
-| 1 | A2 | rust-developer | `scan_labels::category_label` | `75accb2d2` / | | In check |
-| 1 | A3 | rust-developer | `known_items::knows`, one test added in `codec_tables` | `9a0f50086`, `6ca90c06d` / | | In check |
-| 1 | A6 | rust-developer | Tests of `properties` without `describe` | | | In progress |
-| 2 | B1 | rust-developer | New crate `d2r-game-data`, tables of the save codec | | | To do |
+| 1 | A2 | rust-developer | `scan_labels::category_label` | `75accb2d2` / `3ac9075d5` | 4857 passed, 3 ignored, GATES OK | Merged |
+| 1 | A3 | rust-developer | `known_items::knows`, one test added in `codec_tables` | `9a0f50086`, `6ca90c06d` / `3ac9075d5` | same run as A2 | Merged |
+| 1 | A6 | rust-developer | 9 tests of `properties` that read described lines go to `tests/described_properties.rs` | `3da5e5ad5`, `d1cd1f748` / `2c282d2ce` | 4857 passed, 3 ignored, GATES OK, on A1 to A6 together | Merged |
+| 2 | B1 | rust-developer | New crate `d2r-game-data`, tables of the save codec | | | In progress |
 | 3 | B2a | rust-developer | Base tables moved | | | To do |
 | 4 | B2b | rust-developer | Tables of the skills moved | | | To do |
 | 5 | B2c | rust-developer | Properties, gems, runewords, uniques, mercenaries moved | | | To do |
@@ -191,4 +191,8 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 |---|---|---|
 | 2026-12-30 | The work stops after this crate (stop point 1 of the study). The crate of the engine, TASK-258, starts only when the user asks for it. This replaces "both crates are done" above | user |
 | 2026-12-30 | A test is added in `codec_tables` in A3: the tables themselves say that `cs2` is only in Reign of the Warlock. The baseline becomes 4860 tests, 3970 of them `unit` | developer, accepted by the orchestrator |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | The branch `feature/tables-engine-crates` is pushed to GitHub after each merge | user |
 <!-- SECTION:NOTES:END -->
