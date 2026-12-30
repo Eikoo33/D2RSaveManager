@@ -260,7 +260,7 @@ pub(crate) fn base_of<'a>(tables: &'a CodecTables, code: &str) -> Result<&'a Ite
 Tests of the file (14):
 
 - `refuses_an_unknown_stat` and `refuses_an_unknown_item` stay in `d2r-save`, on `stat_of` and `base_of`.
-- The 12 others move with the file. Their expected values change shape only: `Ok(&x)` becomes `Some(&x)`, `is_err()` becomes `is_none()`, `is_ok()` becomes `is_some()`. At most 29 lines, to read one by one.
+- The 12 others move with the file. Their expected values change shape only: `Ok(&x)` becomes `Some(&x)`, `is_err()` becomes `is_none()`, `is_ok()` becomes `is_some()`. 26 lines, to read one by one.
 - The 4 tests of `stat_id` and `ItemTypes` go to `codec_sources.rs`.
 
 Consequence for the mutations: the reader tables lose the tests of `d2r-save` as killers (`item.rs`, `reference_saves`, `golden_parse`). They keep their 12 tests. The mutation run of `d2r-game-data` covers `save_codec.rs`.
