@@ -1343,7 +1343,7 @@ A stat read like the existing ones (an identifier, a layer, a value), and descri
    - description: in `backend/crates/d2r-core/src/describe/stat.rs` `mod tests`:
      1. add the identifier as a constant, in the `// itemstatcost.txt` block;
      2. add a test `texts(<ID>, <value>) == pair("<English text>", "<French text>")`, with the texts read in the game.
-2. **Replace** `itemstatcost.txt` of `codec/105/`, and of `codec/105-expansion/` when the patch changes the Expansion too. Its strings (`descstrpos`, `descstrneg`, `descstr2`) go into `strings/item-modifiers.json`, or the file the source has them in.
+2. **Replace** `itemstatcost.txt` of `codec/105/`. When the patch changes the Expansion too, replace the same file of `codec/105-expansion/`. The strings of the stat (`descstrpos`, `descstrneg`, `descstr2`) go into `strings/item-modifiers.json`, or the file the source has them in.
 3. **What needs code even for a "known kind"**:
 
    | The stat | What to do | Where |

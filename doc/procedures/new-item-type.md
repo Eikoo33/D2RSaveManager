@@ -112,7 +112,7 @@ Open the new `itemtypes.txt` (from the sources of [game-data-update.md](game-dat
 | **B. New miscellaneous kind to hide** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | a new consumable under `misc` that should behave like potions or scrolls; a new real quest item | tables, then `MISC_ITEM_TYPES` or `REAL_QUEST_ITEMS` (step 3) |
 | **C. New category** (a chip of its own in the Type facet) | a new root type `talm` "Talismans" under `misc` that users should filter on | tables; a new `Category` variant (step 4); contract (step 6); front pictogram and filters (steps 7–8) |
 | **D. New family with game rules** | a new launcher / ammunition pair; a new weapon family mercenaries can hold; a new two-weapon rule | tables; the rule's hard-coded families (step 2); `business-rules.md` |
-| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | tables (step 1), but they are not enough: see [new-save-format.md](new-save-format.md). Then the flags of `save_codec.rs` (step 5) |
+| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | tables (step 1). They are not enough: see [new-save-format.md](new-save-format.md). Then the flags of `save_codec.rs` (step 5) |
 
 Most patches are case A:
 
@@ -338,12 +338,13 @@ Files to replace:
 | `backend/crates/d2r-game-data/donnees/strings/item-names.json` | the strings of the new bases (`Key` = `namestr` of the base, `enUS`, `frFR`) |
 
 - The `.txt` files are tab-separated. Keep the same columns and the same line endings. These files are `-text` (see `backend/.gitattributes`).
-- Each folder has its uses:
+- The folder depends on the use and on the kind of game:
 
-  | Folder | Used by |
-  |---|---|
-  | `105/` | the reading of the saves of both kinds of game, the description of Reign of the Warlock, the body slots and the class of an item type for both kinds |
-  | `105-expansion/` | the description of the Expansion |
+  | Use | Reign of the Warlock | Expansion |
+  |---|---|---|
+  | reading of a save | `105/` | `105/` |
+  | description | `105/` | `105-expansion/` |
+  | body slots and class of an item type | `105/` | `105/` |
 
 - The source of each folder is in [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game).
 
