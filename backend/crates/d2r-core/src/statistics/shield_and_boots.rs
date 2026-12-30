@@ -8,6 +8,7 @@
 //! the items does not count for Smite. The other rules are deduced from the tables and from a public
 //! guide to the files of the game: they are to check in the game.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 
 use super::attack::character_rating;
@@ -22,7 +23,6 @@ use super::spell_damage::{Caster, joined};
 use super::timed_skills::HOLY_SHIELD;
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     DetailedTotals, StatTotals, WeaponSet, character_counted_items, character_totals,

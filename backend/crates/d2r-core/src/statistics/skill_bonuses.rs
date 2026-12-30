@@ -2,6 +2,7 @@
 //! give to its values: the same bonuses for the sheet, for each of two weapons and for a selected
 //! skill.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 
 use super::Source;
@@ -11,7 +12,6 @@ use super::passives::{passive_bonuses, weapon_mastery};
 use super::shapes::stays_with_the_shape;
 use super::skills::CharacterSkills;
 use super::timed_skills::{TimedCaster, levels_with, mercenary_skills_with};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::missiles::Missiles;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_totals};

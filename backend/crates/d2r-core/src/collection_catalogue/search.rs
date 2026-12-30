@@ -1,13 +1,14 @@
 //! Search of the catalogue by name: what there is to find under a typed name, whether the saves
 //! hold it or not.
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::string_table::StringTable;
+
 use super::{Catalogue, CatalogueEntry};
-use crate::codec_tables::CodecTables;
 use crate::describe::text_format::plain;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::search::{matches, parse_query, words};
-use crate::string_table::StringTable;
 
 /// An entry of the catalogue whose name matches a search.
 #[derive(Debug, PartialEq)]

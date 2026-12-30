@@ -7,7 +7,7 @@ use std::sync::LazyLock;
 use crate::game_kind::GameKind;
 
 /// A table of each kind of game, each parsed on its first use.
-pub(crate) struct PerKind<T> {
+pub struct PerKind<T> {
     expansion: LazyLock<T>,
     warlock: LazyLock<T>,
 }
@@ -15,7 +15,7 @@ pub(crate) struct PerKind<T> {
 impl<T> PerKind<T> {
     /// The table of the Expansion, built by `expansion`, and the one of Reign of the Warlock,
     /// built by `warlock`.
-    pub(crate) const fn new(expansion: fn() -> T, warlock: fn() -> T) -> Self {
+    pub const fn new(expansion: fn() -> T, warlock: fn() -> T) -> Self {
         PerKind {
             expansion: LazyLock::new(expansion),
             warlock: LazyLock::new(warlock),
@@ -23,7 +23,7 @@ impl<T> PerKind<T> {
     }
 
     /// The table of the kind of game `kind`.
-    pub(crate) fn get(&self, kind: GameKind) -> &T {
+    pub fn get(&self, kind: GameKind) -> &T {
         match kind {
             GameKind::Expansion => &self.expansion,
             GameKind::Warlock => &self.warlock,

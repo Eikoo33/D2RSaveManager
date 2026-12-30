@@ -17,6 +17,7 @@ testing = []
 
 [dependencies]
 d2r-core = { path = "../d2r-core" }
+d2r-game-data = { path = "../d2r-game-data" }
 d2r-save = { path = "../d2r-save" }
 regex = "1"
 serde = { version = "1.0.230", features = ["derive"] }

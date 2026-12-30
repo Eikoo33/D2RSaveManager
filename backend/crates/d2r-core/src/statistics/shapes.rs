@@ -1,13 +1,13 @@
 //! The shapes of a Druid: a skill can ask for one of them (`State1` and `State2` of
 //! `skills.txt`), and each shape changes the values of its skills.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 use serde::Serialize;
 
 use super::Source;
 use super::auras::sheet_totals;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet};
 use crate::skill_effects::SkillEffects;

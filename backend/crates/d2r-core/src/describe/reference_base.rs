@@ -2,6 +2,7 @@
 //! say of it, without an item of a save. Its names, its size, its requirements, the defense,
 //! the damage and the durability of its base. The property lines are not built here.
 
+use d2r_game_data::codec_tables::{Category, ItemBase, Tier, ethereal_value};
 use d2r_save::item::{ItemStat, Quality};
 use serde::Serialize;
 use thiserror::Error;
@@ -11,7 +12,6 @@ use super::item_describer::ItemDescriber;
 use super::required_attributes::{ITEM_REQ_PERCENT, RequiredAttributes};
 use super::required_level::complete_level;
 use super::text_format::plain;
-use crate::codec_tables::{Category, ItemBase, Tier, ethereal_value};
 use crate::language::Language;
 use crate::properties::Property;
 use crate::scan_labels::category_label;
@@ -276,10 +276,10 @@ impl<'a> ItemDescriber<'a> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::{Category, Tier};
     use d2r_test_tag::tag;
 
     use super::{BaseRange, ReferenceBase, ReferenceBaseError};
-    use crate::codec_tables::{Category, Tier};
     use crate::describe::described_item::RequiredClass;
     use crate::describe::item_describer::ItemDescriber;
     use crate::game_mode::GameKind;

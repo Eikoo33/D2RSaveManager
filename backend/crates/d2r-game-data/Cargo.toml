@@ -9,6 +9,10 @@ license.workspace = true
 [lints]
 workspace = true
 
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
+
 [dev-dependencies]
 # The type of each test (`#[tag(unit)]`).
 d2r-test-tag = { path = "../d2r-test-tag" }

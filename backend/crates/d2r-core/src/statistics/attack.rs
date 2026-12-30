@@ -19,10 +19,10 @@
 //! Not counted: the attack rating against demons or undead (`item_demon_tohit`,
 //! `item_undead_tohit`), the auras and the skills.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 
 use super::{Bonuses, Detail, Source, in_detail};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
@@ -157,12 +157,12 @@ fn rating_lines(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
     use super::{AttackRating, character_attack_rating, mercenary_attack_rating};
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::{Contribution, Source};

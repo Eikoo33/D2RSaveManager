@@ -3,8 +3,8 @@
 
 use std::collections::HashMap;
 
-use d2r_core::codec_tables::CodecTables;
 use d2r_core::collection_catalogue::{Catalogue, search_names};
+use d2r_game_data::codec_tables::CodecTables;
 
 use crate::collection::catalogue_dto::{CatalogueKind, CatalogueMatch};
 use crate::collection::collection_dto::{EntryPicture, EntryState};

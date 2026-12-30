@@ -12,14 +12,13 @@ import json
 import sys
 from pathlib import Path
 
-CORE = "backend/crates/d2r-core/donnees"
-CODEC = "backend/crates/d2r-game-data/donnees/codec"
+DATA = "backend/crates/d2r-game-data/donnees"
 # embedded folder, its name in the report, folder of the extraction
 TABLES = [
-    (f"{CORE}/excel/reign-of-the-warlock", "excel/reign-of-the-warlock", "excel"),
-    (f"{CORE}/excel/expansion", "excel/expansion", "excel/base"),
-    (f"{CODEC}/105", "codec/105", "excel"),
-    (f"{CODEC}/105-expansion", "codec/105-expansion", "excel/base"),
+    (f"{DATA}/excel/reign-of-the-warlock", "excel/reign-of-the-warlock", "excel"),
+    (f"{DATA}/excel/expansion", "excel/expansion", "excel/base"),
+    (f"{DATA}/codec/105", "codec/105", "excel"),
+    (f"{DATA}/codec/105-expansion", "codec/105-expansion", "excel/base"),
 ]
 # "#": the saves, or the code, name a row by its position, or no column names it alone
 KEYS = {"uniqueitems": "*id", "setitems": "*id", "magicprefix": "#", "magicsuffix": "#", "automagic": "#",
@@ -114,7 +113,7 @@ def main(argv, out=print):
     pairs = [(old, f"{name}/{old.name}", args.extraction / source / old.name)
              for folder, name, source in TABLES for old in sorted((args.root / folder).glob("*.txt"))]
     pairs += [(old, f"strings/{old.name}", args.extraction / "strings" / old.name)
-              for old in sorted((args.root / CORE / "strings").glob("*.json"))]
+              for old in sorted((args.root / DATA / "strings").glob("*.json"))]
     if not pairs:
         out(f"{args.root}: no embedded table found")
         return 2

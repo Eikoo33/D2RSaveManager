@@ -4,7 +4,6 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::experience::Experience;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::mercenaries::Mercenaries;
@@ -37,6 +36,7 @@ use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
 };
+use d2r_game_data::experience::Experience;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
@@ -694,7 +694,7 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::Category;
+    use d2r_game_data::codec_tables::Category;
     use d2r_test_tag::tag;
 
     use d2r_core::game_mode::GameKind;
@@ -705,7 +705,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
     use d2r_core::statistics::{character_statistics, mercenary_statistics};
-    use d2r_core::string_table::StringTable;
+    use d2r_game_data::string_table::StringTable;
     use d2r_save::error::ReadError;
 
     use d2r_save::character::{Character, read_d2s};

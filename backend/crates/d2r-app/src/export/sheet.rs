@@ -1,10 +1,10 @@
 //! Sheets of the export: the kind of an item, one sheet (an `.xlsx` tab, a CSV file) per kind.
 
-use d2r_core::codec_tables::{Category, CodecTables};
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::translations;
+use d2r_game_data::codec_tables::{Category, CodecTables};
 
 /// A sheet of the export.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

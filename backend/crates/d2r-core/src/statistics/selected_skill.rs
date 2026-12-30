@@ -2,6 +2,7 @@
 //! game shows them for a skill of one of the two buttons of the mouse, and those of its mercenary
 //! with one of its skills.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 
 use super::attacker::Attacker;
@@ -16,7 +17,6 @@ use super::skills::{CharacterSkill, CharacterSkills};
 use super::spell_damage::{Caster, joined, mastery};
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_totals, mercenary_level};
 use crate::skill_formulas::{FormulaLevel, evaluate};

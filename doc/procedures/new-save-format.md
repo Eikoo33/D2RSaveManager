@@ -180,7 +180,7 @@ Found by reading the code. Nothing refuses a version above 105:
 8. Nothing to invalidate after a format change: a new binary reads everything again.
    - The parse cache (`d2r-app/src/scan/parse_cache.rs`) is in memory only, keyed by path, date and size.
    - The scan fingerprint (`scan/snapshot.rs`, `add_to_fingerprint`) uses paths, dates, sizes, languages and the [`showMiscItems`](../technical/configuration.md#showmiscitems) setting (whether hidden items are listed), not the version.
-9. The description (`d2r-core`) always uses the tables of version 105, whatever the version of the save. See `SOURCES_105`, `GAME_TABLES` of `d2r-core/src/codec_tables.rs`, `TYPES` of `d2r-core/src/placement/equipment.rs`.
+9. The description (`d2r-core`) always uses the tables of version 105, whatever the version of the save. See `SOURCES_105`, `GAME_TABLES` of `d2r-game-data/src/codec_tables.rs`, `TYPES` of `d2r-core/src/placement/equipment.rs`.
 
 For a version **below** 97:
 
@@ -212,7 +212,7 @@ For a version **below** 97:
 
 **`d2r-core`**, only when the description must use the new tables:
 
-- `SOURCES_105` → the new constant, in `src/codec_tables.rs` and `src/placement/equipment.rs`;
+- `SOURCES_105` → the new constant, in `d2r-game-data/src/codec_tables.rs` and `d2r-core/src/placement/equipment.rs`;
 - a new `game_version` value (new expansion) → `scan_labels::game_version_label` and the `gameVersion.*` keys of `translations/en.json` and `fr.json`. `game_version_label` (`scan_labels.rs`) gives the name of the game version of a character. Its last arm is `_ => ""` today;
 - a new `ReadError` variant or `Section` → its translation keys.
 
@@ -385,11 +385,11 @@ Only if the tables of the new game version differ from `donnees/codec/105/` in a
       ```
 
    3. Update the doc comment of `for_version`.
-4. **Current tables of the description**: `pub const SOURCES_105` (`codec_tables.rs`) is "the current game tables", read by `d2r-core`. When the new tables become current:
+4. **Current tables of the description**: `pub const SOURCES_105` (`codec_tables.rs`) is "the current game tables", read by `d2r-game-data/src/codec_tables.rs` and by `d2r-core`. When the new tables become current:
    1. add `pub const SOURCES_106`, or rename to a version-neutral name such as `SOURCES_CURRENT` (a choice to record in `architecture.md`);
-   2. switch `GAME_TABLES` of `d2r-core/src/codec_tables.rs` and `TYPES` of `d2r-core/src/placement/equipment.rs` (the tables of the description and of the body slots);
+   2. switch `GAME_TABLES` of `d2r-game-data/src/codec_tables.rs` and `TYPES` of `d2r-core/src/placement/equipment.rs` (the tables of the description and of the body slots);
    3. keep `TABLES_105` built from its own folder;
-   4. the tests of `d2r-core` that read the game tables then show what changed. They are the `codec_tables.rs` tests and `golden_describe_stats.rs`, which covers stats 0 to 519. Regenerate their golden files and review the diff (see step 9).
+   4. the tests that read the game tables then show what changed. They are the `codec_tables.rs` tests of `d2r-game-data` and `golden_describe_stats.rs` of `d2r-core`, which covers stats 0 to 519. Regenerate their golden files and review the diff (see step 9).
 
 ### 4. Header and sections of the `.d2s` (`character.rs`)
 
@@ -596,7 +596,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
 | [game-data-update.md](game-data-update.md) | the "New save format version" row and the version range quoted in "How an item is stored in a save" |
 | this file | the "versions read today" tables |
 | `.groma/` | the save reader component says "versions 97 to 105". Do not edit it by hand. Run `groma agent-instructions` and the curation guide it names, with the user |
-| Code doc comments | `d2r-save/src/lib.rs`, `character.rs`, `item.rs`, `item_position.rs`, `codec_tables.rs`, `d2r-core/src/codec_tables.rs` |
+| Code doc comments | `d2r-save/src/lib.rs`, `character.rs`, `item.rs`, `item_position.rs`, `codec_tables.rs`, `d2r-game-data/src/codec_tables.rs` |
 
 In `doc/functional/business-rules.md`:
 

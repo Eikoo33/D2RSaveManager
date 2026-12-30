@@ -1,10 +1,9 @@
 //! Affixes of the items: magic prefixes and suffixes (names and required levels), automatic
 //! affixes (required levels), rare names and low quality names.
 
-use d2r_save::txt_table::TxtTable;
-
 use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
+use crate::txt_table::TxtTable;
 
 /// The affix files of the folder `$kind` of `donnees/excel/`.
 macro_rules! affix_sources {

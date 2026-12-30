@@ -24,11 +24,11 @@
 
 use std::collections::{BTreeMap, HashSet};
 
+use d2r_game_data::codec_tables::{Category, CodecTables, StatDef};
 use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 pub use d2r_save::weapon_set::WeaponSet;
 
-use crate::codec_tables::{Category, CodecTables, StatDef};
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::{RequiredAttributes, required_attributes};
 use crate::describe::stats::poison_lengths;

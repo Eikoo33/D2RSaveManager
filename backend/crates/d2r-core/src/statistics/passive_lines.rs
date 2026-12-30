@@ -4,6 +4,8 @@
 //! ([`speed_lines`](super::advanced::speed_lines)). The chances of critical strike and of pierce are not here: they count
 //! the items too ([`passive_chances`](super::passive_chances)).
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::string_table::StringTable;
 use d2r_save::character::Character;
 
 use super::auras::AuraChoice;
@@ -11,7 +13,6 @@ use super::damage::{Weapon, held_weapons};
 use super::passives::passive_statistics;
 use super::skills::CharacterSkill;
 use super::timed_skills::levels_with;
-use crate::codec_tables::CodecTables;
 use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
 use crate::language::Language;
@@ -19,7 +20,6 @@ use crate::placement::attributes::{StatTotals, WeaponSet};
 use crate::skill_description::DescriptionLine;
 use crate::skill_use::SkillUse;
 use crate::skills_and_classes::SkillsAndClasses;
-use crate::string_table::StringTable;
 
 /// The statistics of the passive skills that no other value of the sheet shows (`itemstatcost.txt`),
 /// each one after the formula of its line in the description of its skill (`skilldesc.txt`). The
@@ -145,6 +145,7 @@ fn text(
 pub(super) mod tests {
     use std::collections::BTreeSet;
 
+    use d2r_game_data::string_table::StringTable;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
@@ -155,7 +156,6 @@ pub(super) mod tests {
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::AuraChoice;
-    use crate::string_table::StringTable;
 
     /// Classes (`Character.class_id`).
     pub(in crate::statistics) const AMAZON: u8 = 0;

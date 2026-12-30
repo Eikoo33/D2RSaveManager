@@ -233,11 +233,11 @@ mod tests {
     use std::path::PathBuf;
     use tracing::Level;
 
-    use d2r_core::codec_tables::Category;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::En;
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::codec_tables::Category;
     use d2r_save::item::Item;
 
     use std::cell::RefCell;

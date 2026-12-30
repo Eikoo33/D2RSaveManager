@@ -4,11 +4,12 @@
 
 use std::collections::HashMap;
 
+use d2r_game_data::elements::Elements;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::per_kind::PerKind;
 use d2r_save::txt_table::TxtTable;
 
-use crate::elements::Elements;
-use crate::game_kind::GameKind;
-use crate::per_kind::{PerKind, excel};
+use crate::per_kind::excel;
 use crate::skills_and_classes::CLASS_CODES;
 
 /// Table of each kind of game, parsed on first use.
@@ -339,11 +340,11 @@ fn class_id(code: &str) -> Option<u8> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::elements::Elements;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryKind};
-    use crate::elements::Elements;
-    use crate::game_kind::GameKind;
 
     const HEADER: &str = "Hireling\tVersion\tId\tClass\tequivalentcharclass\n";
 

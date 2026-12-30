@@ -420,6 +420,7 @@ pub(super) fn mercenary_skill(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::string_table::StringTable;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
     use d2r_test_tag::tag;
@@ -434,7 +435,6 @@ mod tests {
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::{SkillsAndClasses, tree_name};
     use crate::statistics::{Contribution, SkillLevel, Source};
-    use crate::string_table::StringTable;
 
     /// Identifier of the first skill of the Amazon, Magic Arrow (`skills.txt`).
     const MAGIC_ARROW: i32 = 6;

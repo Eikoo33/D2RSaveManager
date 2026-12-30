@@ -84,14 +84,14 @@ class Repository:
 
     def __init__(self, folder):
         self.root, self.data = Path(folder) / "repo", Path(folder) / "3.5.1"
-        core = "backend/crates/d2r-core/donnees"
-        for path in (f"{core}/excel/reign-of-the-warlock/runes.txt", f"{core}/excel/expansion/runes.txt",
-                     "backend/crates/d2r-game-data/donnees/codec/105/armor.txt",
-                     "backend/crates/d2r-game-data/donnees/codec/105-expansion/armor.txt"):
+        data = "backend/crates/d2r-game-data/donnees"
+        for path in (f"{data}/excel/reign-of-the-warlock/runes.txt", f"{data}/excel/expansion/runes.txt",
+                     f"{data}/codec/105/armor.txt",
+                     f"{data}/codec/105-expansion/armor.txt"):
             self.write(self.root / path, "Name\tcode\r\nEl\tr01\r\n")
         for path in ("excel/runes.txt", "excel/base/runes.txt", "excel/armor.txt", "excel/base/armor.txt"):
             self.write(self.data / path, "Name\tcode\r\nEl\tr01\r\n")
-        self.write(self.root / core / "strings/ui.json", json.dumps([Strings.ONE]))
+        self.write(self.root / data / "strings/ui.json", json.dumps([Strings.ONE]))
         self.write(self.data / "strings/ui.json", "\ufeff" + json.dumps([Strings.ONE]))
 
     @staticmethod

@@ -3,10 +3,10 @@
 //! shared stash. The language is an argument, the texts are in the translation files
 //! ([`crate::translations`]).
 
+use d2r_game_data::codec_tables::Category;
 use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
-use crate::codec_tables::Category;
 use crate::game_mode::GameMode;
 use crate::language::Language;
 use crate::translations::{text, text_with};
@@ -197,6 +197,7 @@ pub fn stash_name(file_name: &str, language: Language) -> String {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::Category;
     use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
@@ -204,7 +205,6 @@ mod tests {
         Location, category_label, character_location, game_version_label, materials_location,
         stash_name,
     };
-    use crate::codec_tables::Category;
     use crate::language::Language;
 
     fn item(mode: Mode, body_location: u8, page: Option<u8>) -> Item {

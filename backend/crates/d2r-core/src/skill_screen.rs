@@ -67,10 +67,10 @@ impl SkillScreen {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::SkillScreen;
-    use crate::game_kind::GameKind;
     use crate::skill_formulas::{FormulaLevel, evaluate};
     use crate::skills_and_classes::SkillsAndClasses;
 

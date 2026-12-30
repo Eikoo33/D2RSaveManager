@@ -9,7 +9,6 @@
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
-use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::{GameKind, GameMode, is_classic};
 use d2r_core::move_buffer::ItemList as BufferList;
@@ -23,6 +22,7 @@ use d2r_core::placement::occupancy::{
 };
 use d2r_core::placement::{Cell, Refusal, check_cell, first_free_cell};
 use d2r_core::scan_labels::Location;
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::error::ReadError;
 use d2r_save::graft::{GraftError, ListKind, insert_item, move_item, remove_item};

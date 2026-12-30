@@ -3,6 +3,8 @@
 //! successive rolls: a roll only counts when the ones before it failed. Those of the pierce add
 //! up. No table gives these two rules, and the game shows no total with the skills.
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::string_table::StringTable;
 use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines};
@@ -10,13 +12,11 @@ use super::auras::AuraChoice;
 use super::damage::{Weapon, character_weapons};
 use super::passive_lines::counted_passives;
 use super::{Contribution, Detail, Source, close, detail};
-use crate::codec_tables::CodecTables;
 use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{WeaponSet, character_hit_totals};
 use crate::skills_and_classes::SkillsAndClasses;
-use crate::string_table::StringTable;
 
 /// The chance of Deadly Strike of the items (`itemstatcost.txt`).
 const DEADLY_STRIKE: &str = "item_deadlystrike";
@@ -260,6 +260,7 @@ fn capped(mut sources: Chances) -> (i64, Detail) {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat};
     use d2r_test_tag::tag;
@@ -268,7 +269,6 @@ mod tests {
         DEADLY_STRIKE, ITEM_PIERCE, PassiveChance, PassiveChanceKind, Roll,
         character_passive_chances,
     };
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
