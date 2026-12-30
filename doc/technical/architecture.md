@@ -758,10 +758,7 @@ A formula can use the level of another skill. The caller gives `evaluate` a func
 | Function or type | What it does |
 |---|---|
 | `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
-| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage, its parameters |
-| `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
-| `MissileDamage::whole_points` | the same damage in whole points |
-| `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
+| `Missile` | the columns of a missile: its damages by level, its length by level, its element, the formula of its range, the skill that gives its damage, its parameters |
 
 #### properties
 

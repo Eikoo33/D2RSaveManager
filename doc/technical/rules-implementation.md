@@ -2428,11 +2428,10 @@ The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of
 | Columns of a missile | `Missile.element`, `source_damage`, `skill` | `EType`, `SrcDamage`, `Skill`, as the table writes them |
 | Columns of a missile | `Missile.range` | `Range`, without the double quotes around it. The formula of the range is not calculated |
 | Columns of a missile | `Missile.params` | `Param1` to `Param5` |
-| Damage of a missile at a level | `Missile::physical_damage(level)`, `Missile::elemental_damage(level)` | a `MissileDamage` in 256ths of a point, without the synergy. `None` beyond 64 bits |
-| Damage of a missile at a level | `MissileDamage::whole_points` | the same damage in whole points. A caller that adds a synergy adds it before |
-| Length of the elemental damage of a missile | `Missile.length`, `Missile::elemental_length(level)` | the length in frames. `ELevLen3` fills the last three brackets of a `DamageByLevel` |
+| Damage of a missile at a level | `DamageByLevel::in_256ths(hit_shift, level)` | the minimum or the maximum in 256ths of a point, without the synergy. `None` beyond 64 bits. The application only calculates the elemental damage, in `Cast::elemental` of `spell_damage` |
+| Length of the elemental damage of a missile | `Missile.length` | a `DamageByLevel`, in frames. `ELevLen3` fills its last three brackets. The application does not use this length |
 
-The damage and the length use the same `DamageByLevel::at` as the skills. The levels of the brackets are written once, in `BRACKETS`.
+The damage uses the same `DamageByLevel::at` as the skills. The levels of the brackets are written once, in `BRACKETS`.
 
 ### Passive skills in the statistics
 

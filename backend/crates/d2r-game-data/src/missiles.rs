@@ -76,25 +76,6 @@ pub struct Missile {
     pub params: Vec<i64>,
 }
 
-/// The damage of a missile at a level, in 256ths of a point.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct MissileDamage {
-    /// The minimum.
-    pub min: i64,
-    /// The maximum.
-    pub max: i64,
-}
-
-impl MissileDamage {
-    /// The same damage in whole points, rounded down.
-    pub fn whole_points(self) -> MissileDamage {
-        MissileDamage {
-            min: self.min / 256,
-            max: self.max / 256,
-        }
-    }
-}
-
 impl Missile {
     /// Reads row `row` of `missiles.txt`.
     fn read(table: &TxtTable, row: usize) -> Missile {
@@ -118,46 +99,6 @@ impl Missile {
                 .collect(),
         }
     }
-
-    /// The physical damage at `level`, without the damage of the weapon
-    /// ([`Missile::source_damage`]): 0 for a missile without a damage of its own, `None`
-    /// outside 64-bit integers.
-    pub fn physical_damage(&self, level: i64) -> Option<MissileDamage> {
-        let hit_shift = self.elemental.hit_shift;
-        damage_at(&self.physical_min, &self.physical_max, hit_shift, level)
-    }
-
-    /// The length of the elemental damage at `level`, in frames, `None` outside 64-bit integers.
-    pub fn elemental_length(&self, level: i64) -> Option<i64> {
-        self.length.at(level)
-    }
-
-    /// The elemental damage at `level`, without the percentage of the skills
-    /// ([`ElementalDamage::synergy`]): 0 for a missile without a damage of its own, `None`
-    /// outside 64-bit integers.
-    pub fn elemental_damage(&self, level: i64) -> Option<MissileDamage> {
-        let ElementalDamage {
-            min,
-            max,
-            hit_shift,
-            ..
-        } = &self.elemental;
-        damage_at(min, max, *hit_shift, level)
-    }
-}
-
-/// The damage from `min` to `max` at `level`, in units of 2 to the power of `hit_shift` 256ths
-/// of a point.
-fn damage_at(
-    min: &DamageByLevel,
-    max: &DamageByLevel,
-    hit_shift: u32,
-    level: i64,
-) -> Option<MissileDamage> {
-    Some(MissileDamage {
-        min: min.in_256ths(hit_shift, level)?,
-        max: max.in_256ths(hit_shift, level)?,
-    })
 }
 
 #[cfg(test)]
@@ -166,9 +107,10 @@ mod tests {
 
     use d2r_test_tag::tag;
 
-    use super::{Missile, MissileDamage, Missiles};
+    use super::{Missile, Missiles};
     use crate::game_kind::GameKind;
     use crate::per_kind::excel;
+    use crate::skill_formulas::DamageByLevel;
     use crate::txt_table::TxtTable;
 
     #[tag(unit)]
@@ -226,78 +168,43 @@ mod tests {
         Missiles::game(kind).missile(name).expect(name)
     }
 
-    /// The minimum and the maximum of a damage.
-    fn bounds(damage: Option<MissileDamage>) -> (i64, i64) {
-        let damage = damage.expect("a damage");
-        (damage.min, damage.max)
-    }
-
-    /// A level, a damage in 256ths of a point, and the same damage in whole points.
-    type AtLevel = (i64, (i64, i64), (i64, i64));
-
-    /// The first and the last level of each bracket of levels.
-    #[tag(unit)]
-    #[test]
-    fn the_elemental_damage_of_a_missile_grows_by_another_amount_in_each_bracket_of_levels() {
-        // EMin 20 then 3, 6, 9, 12 and 15 per level, EMax 40 then 4, 8, 12, 16 and 20,
-        // HitShift 8: whole points
-        let abyss: [(i64, i64, i64); 10] = [
-            (1, 20, 40),
-            (2, 23, 44),
-            (8, 41, 68),
-            (9, 47, 76),
-            (16, 89, 132),
-            (17, 98, 144),
-            (22, 143, 204),
-            (23, 155, 220),
-            (28, 215, 300),
-            (29, 230, 320),
-        ];
-        let center = missile(GameKind::Warlock, "abysscenter");
-        for (level, min, max) in abyss {
-            let damage = center.elemental_damage(level);
-            assert_eq!(bounds(damage), (min * 256, max * 256), "{level}");
-            let points = damage.map(MissileDamage::whole_points);
-            assert_eq!(bounds(points), (min, max), "{level}");
-        }
+    /// A damage or a length of the table: `first` at level 1, then what each bracket of levels adds.
+    fn by_level(first: i64, steps: [i64; 5]) -> DamageByLevel {
+        DamageByLevel { first, steps }
     }
 
     #[tag(unit)]
     #[test]
-    fn the_shift_of_a_missile_gives_its_damage_in_256ths_of_a_point() {
-        // EMin 15 then 4, 5, 6, 6 and 6 per level, EMax 25 then the same, HitShift 3: 8 each
-        let meteor: [AtLevel; 6] = [
-            (1, (120, 200), (0, 0)),
-            (8, (344, 424), (1, 1)),
-            (16, (664, 744), (2, 2)),
-            (22, (952, 1032), (3, 4)),
-            (28, (1240, 1320), (4, 5)),
-            (31, (1384, 1464), (5, 5)),
-        ];
+    fn the_elemental_damage_of_a_missile_is_read_with_its_five_brackets_and_its_shift() {
+        let abyss = &missile(GameKind::Warlock, "abysscenter").elemental;
+        assert_eq!(abyss.min, by_level(20, [3, 6, 9, 12, 15]));
+        assert_eq!(abyss.max, by_level(40, [4, 8, 12, 16, 20]));
+        assert_eq!(abyss.hit_shift, 8);
         for kind in [GameKind::Expansion, GameKind::Warlock] {
-            let fire = missile(kind, "meteorfire");
-            for (level, parts, points) in meteor {
-                let damage = fire.elemental_damage(level);
-                assert_eq!(bounds(damage), parts, "{kind:?} {level}");
-                let whole = damage.map(MissileDamage::whole_points);
-                assert_eq!(bounds(whole), points, "{kind:?} {level}");
-            }
+            let meteor = &missile(kind, "meteorfire").elemental;
+            assert_eq!(meteor.min, by_level(15, [4, 5, 6, 6, 6]), "{kind:?}");
+            assert_eq!(meteor.max, by_level(25, [4, 5, 6, 6, 6]), "{kind:?}");
+            assert_eq!(meteor.hit_shift, 3, "{kind:?}");
+            // an empty cell: the table is in 256ths already
+            let spray = &missile(kind, "andarielspray").elemental;
+            assert_eq!(spray.hit_shift, 0, "{kind:?}");
         }
-        // without a shift, the table is in 256ths already: EMin 1024 and EMax 2048
-        let table = Missiles::parse("Missile\tEMin\tEMax\nbolt\t1024\t2048\n");
-        let bolt = table.missile("bolt").expect("bolt");
-        assert_eq!(bounds(bolt.elemental_damage(1)), (1024, 2048));
     }
 
     #[tag(unit)]
     #[test]
-    fn a_missile_without_a_damage_of_its_own_gives_zero() {
+    fn a_missile_without_a_damage_of_its_own_has_only_zeros() {
         // Blizzard and Fire Ball: the damage is elsewhere
         for name in ["blizzardcenter", "fireball"] {
             for kind in [GameKind::Expansion, GameKind::Warlock] {
-                for level in [1, 8, 16, 22, 28, 40] {
-                    let damage = missile(kind, name).elemental_damage(level);
-                    assert_eq!(bounds(damage), (0, 0), "{kind:?} {name} {level}");
+                let missile = missile(kind, name);
+                for damage in [
+                    &missile.physical_min,
+                    &missile.physical_max,
+                    &missile.elemental.min,
+                    &missile.elemental.max,
+                ] {
+                    assert_eq!(*damage, by_level(0, [0; 5]), "{kind:?} {name}");
                 }
             }
         }
@@ -305,79 +212,36 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_damage_outside_64_bit_integers_is_not_given() {
-        let damage = |shift: &str, min: &str, max: &str, level| {
-            let table = Missiles::parse(&format!(
-                "Missile\tHitShift\tEMin\tEMax\tMaxELev5\nbolt\t{shift}\t{min}\t{max}\t9\n"
-            ));
-            table.missile("bolt").expect("bolt").elemental_damage(level)
-        };
-        assert_eq!(bounds(damage("62", "1", "1", 1)), (1 << 62, 1 << 62));
-        assert_eq!(damage("62", "2", "1", 1), None);
-        assert_eq!(damage("62", "1", "2", 1), None);
-        assert_eq!(damage("64", "1", "1", 1), None);
-        assert_eq!(damage("8", "1", "1", i64::MAX), None);
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn the_physical_damage_of_a_missile_grows_by_level_like_its_elemental_damage() {
+    fn the_physical_damage_of_a_missile_is_read_with_its_five_brackets() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
-            // MinDamage 12 then 8, 10, 12, 12 and 12 per level, MaxDamage 16 then the same,
-            // HitShift 8: whole points
             let mephisto = missile(kind, "mephisto");
-            for (level, min, max) in [
-                (1, 12, 16),
-                (8, 68, 72),
-                (9, 78, 82),
-                (16, 148, 152),
-                (17, 160, 164),
-                (29, 304, 308),
-            ] {
-                let damage = mephisto.physical_damage(level);
-                assert_eq!(bounds(damage), (min * 256, max * 256), "{kind:?} {level}");
-            }
-            // MinDamage 7, MaxDamage 15, 10 more per level, HitShift 6: 64 each
-            let light = missile(kind, "diablight").physical_damage(2);
-            assert_eq!(bounds(light), (17 * 64, 25 * 64), "{kind:?}");
-            // 1792 and 2560 without a shift, 1280 per level: 7–10 points, then 5 more
-            let spray = missile(kind, "andarielspray").physical_damage(2);
-            assert_eq!(bounds(spray), (12 * 256, 15 * 256), "{kind:?}");
+            let steps = [8, 10, 12, 12, 12];
+            assert_eq!(mephisto.physical_min, by_level(12, steps), "{kind:?}");
+            assert_eq!(mephisto.physical_max, by_level(16, steps), "{kind:?}");
         }
-        assert_eq!(
-            bounds(missile(GameKind::Warlock, "abysscenter").physical_damage(20)),
-            (0, 0)
-        );
         // each bracket has its own columns
         let table = Missiles::parse(
             "Missile\tMinDamage\tMinLevDam1\tMinLevDam2\tMinLevDam3\tMinLevDam4\tMinLevDam5\t\
              MaxDamage\tMaxLevDam1\tMaxLevDam2\tMaxLevDam3\tMaxLevDam4\tMaxLevDam5\n\
              bolt\t1\t1\t2\t3\t4\t5\t2\t6\t7\t8\t9\t10\n",
         );
-        // 1 + 7 × 1 + 8 × 2 + 6 × 3 + 6 × 4 + 5, 2 + 7 × 6 + 8 × 7 + 6 × 8 + 6 × 9 + 10
-        let bolt = table.missile("bolt").expect("bolt").physical_damage(29);
-        assert_eq!(bounds(bolt), (71, 212));
+        let bolt = table.missile("bolt").expect("bolt");
+        assert_eq!(bolt.physical_min, by_level(1, [1, 2, 3, 4, 5]));
+        assert_eq!(bolt.physical_max, by_level(2, [6, 7, 8, 9, 10]));
     }
 
     #[tag(unit)]
     #[test]
-    fn the_length_of_an_elemental_damage_grows_by_three_brackets_of_levels() {
+    fn the_third_length_of_an_elemental_damage_fills_the_last_three_brackets() {
         for kind in [GameKind::Expansion, GameKind::Warlock] {
-            // ELen 100, then 10, 15 and 20 per level
             let ice = missile(kind, "royalstrikechaosice");
-            let lengths = [1, 2, 8, 9, 16, 17, 22, 23, 28, 29, 40]
-                .map(|level| ice.elemental_length(level).expect("a length"));
-            assert_eq!(
-                lengths,
-                [100, 110, 170, 185, 290, 310, 410, 430, 530, 550, 770],
-                "{kind:?}"
-            );
-            assert_eq!(missile(kind, "meteorfire").elemental_length(20), Some(0));
+            assert_eq!(ice.length, by_level(100, [10, 15, 20, 20, 20]), "{kind:?}");
+            let fire = missile(kind, "meteorfire");
+            assert_eq!(fire.length, by_level(0, [0; 5]), "{kind:?}");
         }
         // the length does not grow
         let cloud = missile(GameKind::Warlock, "miasmaboltcloud");
-        assert_eq!(cloud.elemental_length(1), Some(50));
-        assert_eq!(cloud.elemental_length(30), Some(50));
+        assert_eq!(cloud.length, by_level(50, [0; 5]));
     }
 
     /// `abysscenter` hits every 12 frames.
@@ -404,18 +268,8 @@ mod tests {
         // both a skill and a damage of its own
         let abyss = missile(GameKind::Warlock, "abyssexplode");
         assert_eq!(abyss.skill, "Abyss");
-        // EMin 10 then 3, 6, 9, 12 and 15 per level, EMax 15 then 4, 8, 12, 16 and 20
-        for (level, min, max) in [
-            (1, 10, 15),
-            (8, 31, 43),
-            (16, 79, 107),
-            (22, 133, 179),
-            (28, 205, 275),
-            (31, 250, 335),
-        ] {
-            let damage = abyss.elemental_damage(level);
-            assert_eq!(bounds(damage), (min * 256, max * 256), "{level}");
-        }
+        assert_eq!(abyss.elemental.min, by_level(10, [3, 6, 9, 12, 15]));
+        assert_eq!(abyss.elemental.max, by_level(15, [4, 8, 12, 16, 20]));
     }
 
     #[tag(unit)]
@@ -453,7 +307,8 @@ mod tests {
                 })
                 .map(|(name, missile)| {
                     assert_eq!(missile.element, "ltng", "{name}");
-                    assert_eq!(bounds(missile.elemental_damage(1)).0, 256, "{name}");
+                    let damage = &missile.elemental;
+                    assert_eq!((damage.min.first, damage.hit_shift), (1, 8), "{name}");
                     name.as_str()
                 })
                 .collect();
