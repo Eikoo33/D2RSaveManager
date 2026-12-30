@@ -903,7 +903,7 @@ Its corner holds the fold button, the pin and the ✕ (`CardTools`). A folded ca
 
 #### Mark of the item shown
 
-The item of the front card has the gold mark wherever the sub-tab draws it. The mark goes away with the card. When another card is still open, its item gets the mark. `useHoverCards` gives the API id of this item (`shownId`). `MoveView` passes it to the panels.
+The item of the front card has the gold mark wherever the sub-tab draws it. The mark goes away with the card. When another card is still open, the item of that card gets the mark. `useHoverCards` gives the API id of this item (`shownId`). `MoveView` passes it to the panels.
 
 | Panel | What is marked |
 |---|---|

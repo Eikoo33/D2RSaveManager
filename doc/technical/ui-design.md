@@ -3755,7 +3755,7 @@ The floating card of an item can be moved, so that it never hides what the user 
 - a card opened by a hover takes the focus only when its tile had it;
 - the card closes by itself once the pointer has been off the item and off the card for 0.5 second;
 - a pinned card does not close by itself. A card also stays while its item or its content has the keyboard focus;
-- the gold mark of the item goes away with its card, however the card closes. When another card is still open, its item gets the mark;
+- the gold mark of the item goes away with its card, however the card closes. When another card is still open, the item of that card gets the mark;
 - a picked or ticked item keeps its gold frame and its tick without a card;
 - Escape closes one card at a time, the one focused last;
 - a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it. The card of a favourite stays above the Favourites panel. A card moved by the user keeps its place;
