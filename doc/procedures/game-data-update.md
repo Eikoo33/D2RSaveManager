@@ -1155,7 +1155,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
    | a unique or a set item, a changed range of one | `every_unique_item_is_classified`, `every_set_item_is_classified` | `properties/ranges.rs` | the number of items, of values with a range and of unknown property codes, in each kind of game |
-   | a unique or a set item, a changed property of one | `every_property_of_the_unique_items_is_described_or_counted`, `every_property_of_the_set_items_is_described_or_counted` | `properties/effects.rs` | in each kind of game, the number of properties of each effect and the properties that are not described. See [below](#property-that-cannot-be-described) |
+   | a unique or a set item, a changed property of one | `every_property_of_the_unique_items_is_described_or_counted`, `every_property_of_the_set_items_is_described_or_counted` | `backend/crates/d2r-core/tests/described_properties.rs` (outside `src/`) | in each kind of game, the number of properties of each effect and the properties that are not described. See [below](#property-that-cannot-be-described) |
    | a runeword, a changed range of one | `every_runeword_is_classified` | `properties/ranges.rs` | the same numbers, for the rows of `runes.txt` |
    | a unique item, a set item or a runeword, a changed range of one | `the_rolls_of_the_game_are_read_as_the_item_saves_them` | `describe/rolls.rs` | the number of values with a range saved on a stat, in each kind of game. The sockets are left out. It also checks the rules under this table |
    | a unique or a set item, a changed `prop…`, `par…`, `min…` or `max…` | `every_unique_and_set_item_is_described` | `backend/crates/d2r-core/tests/table_rows_of_the_game.rs` (outside `src/`) | the number of lines, of ranges and of properties without line, in each kind of game. When the code is known but not the value (`unknown_value`), the property must be a skill cast at the level 0 |
@@ -1184,7 +1184,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
 
    When one of these rules fails, `describe/rolls.rs` must handle the new case.
 
-   <a id="property-that-cannot-be-described"></a>**Property that cannot be described.** When a test of `properties/effects.rs` fails, look at the field of `Count` that changed:
+   <a id="property-that-cannot-be-described"></a>**Property that cannot be described.** When one of the two tests `every_property_…` of `described_properties.rs` fails, look at the field of `Count` that changed:
 
    | Field | What to do |
    |---|---|
