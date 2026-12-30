@@ -1,9 +1,8 @@
 //! What a skill gives to the statistics (`skills.txt`): its parameters, and the statistics with
 //! their formulas ([`skill_formulas`](crate::skill_formulas)).
 
-use d2r_save::txt_table::TxtTable;
-
 use crate::skill_formulas::{DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate};
+use crate::txt_table::TxtTable;
 
 /// Number of the parameters of a skill (`Param1`, `Param2`…).
 const PARAM_COUNT: usize = 20;
@@ -165,19 +164,19 @@ fn stats(table: &TxtTable, row: usize, stat: &str, calc: &str, count: usize) -> 
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::game_kind::GameKind;
-    use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::{
         AURA_STAT_COUNT, CALC_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula,
         texts_with_formulas,
     };
+    use crate::game_kind::GameKind;
     use crate::per_kind::excel;
     use crate::skill_formulas::{
         DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate,
     };
     use crate::skills_and_classes::SkillsAndClasses;
+    use crate::txt_table::TxtTable;
 
     /// The effects of the skill named `name` in the game.
     fn effects(kind: GameKind, name: &str) -> &'static SkillEffects {

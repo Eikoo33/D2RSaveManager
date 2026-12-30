@@ -72,7 +72,7 @@ const BRACKETS: [(i64, i64); 5] = [(1, 8), (8, 16), (16, 22), (22, 28), (28, i64
 
 impl DamageByLevel {
     /// The damage at `level`, the one of level 1 below it.
-    pub(crate) fn at(&self, level: i64) -> Option<i64> {
+    pub fn at(&self, level: i64) -> Option<i64> {
         BRACKETS
             .iter()
             .zip(self.steps)
@@ -84,7 +84,7 @@ impl DamageByLevel {
 
     /// The damage at `level` in 256ths of a point, for a table in units of 2 to the power of
     /// `hit_shift` 256ths ([`ElementalDamage::hit_shift`]).
-    pub(crate) fn in_256ths(&self, hit_shift: u32, level: i64) -> Option<i64> {
+    pub fn in_256ths(&self, hit_shift: u32, level: i64) -> Option<i64> {
         self.at(level)?.checked_mul(1_i64.checked_shl(hit_shift)?)
     }
 }
@@ -107,7 +107,7 @@ pub fn evaluate(
 
 /// What a formula names to read one of its parameters.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Named<'a> {
+pub enum Named<'a> {
     /// A skill (`skill` of `skills.txt`).
     Skill(&'a str),
     /// A missile (`Missile` of `missiles.txt`).
@@ -117,7 +117,7 @@ pub(crate) enum Named<'a> {
 /// The value of `formula`, as [`evaluate`] gives it, for a formula that also reads the
 /// parameters of a skill or of a missile that it names: `param` gives the one of a number, from
 /// 1, `None` for what the caller does not know.
-pub(crate) fn evaluate_with_params(
+pub fn evaluate_with_params(
     formula: &str,
     numbers: &SkillNumbers,
     level: FormulaLevel,
@@ -138,7 +138,7 @@ pub(crate) fn evaluate_with_params(
 
 /// The value of `formula`, as [`evaluate`] gives it, for one whose damage "with Elemental Mastery"
 /// (`enms`, `exms`) counts `percent` % more: the sum of the percents of the element of the skill.
-pub(crate) fn evaluate_with_percent(
+pub fn evaluate_with_percent(
     formula: &str,
     numbers: &SkillNumbers,
     level: FormulaLevel,

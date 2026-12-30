@@ -5,7 +5,6 @@
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet::{self, First, Second};
-use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::auras::{
     AuraChoice, AuraOrigin, available_auras, available_mercenary_auras,
 };
@@ -13,6 +12,7 @@ use d2r_core::statistics::damage::DamageKind;
 use d2r_core::statistics::selected_skill::{
     SelectedSkill, SkillHits, character_selected_skill, mercenary_selected_skill,
 };
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::{Character, read_d2s};
 use d2r_save::item::{Item, ItemStat, Mode};
 use d2r_test_tag::tag;

@@ -5,12 +5,12 @@ use std::collections::HashMap;
 
 use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::per_kind::PerKind;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::txt_table::TxtTable;
 
 use crate::per_kind::excel;
 use crate::properties::Property;
 use crate::properties::columns::{PropertyColumns, numbered_properties, property};
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// Tables of each kind of game, parsed on first use.
 static GAME_TABLES: PerKind<UniquesAndSets> = PerKind::new(
@@ -295,13 +295,13 @@ mod tests {
     use std::collections::HashSet;
 
     use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::{OwnBonusCondition, SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
     use crate::per_kind::excel;
     use crate::properties::Property;
-    use crate::skills_and_classes::SkillsAndClasses;
 
     fn uniques(uniqueitems: &str) -> UniquesAndSets {
         UniquesAndSets::parse(

@@ -1,6 +1,7 @@
 //! The auras that can act on a character, and those that can act on its mercenary: those of the
 //! character, of its items, of its mercenary and of the items its mercenary wears, with the
-//! statistics each one gives to it (`skills.txt`, read by [`skill_effects`](crate::skill_effects)).
+//! statistics each one gives to it (`skills.txt`, read by
+//! [`skill_effects`](d2r_game_data::skill_effects)).
 //!
 //! An aura gives its `aurastat…` to the allies it reaches. To its bearer, it also gives its
 //! `passivestat…` while it is active, unless the skill keeps them when its aura is not active
@@ -10,6 +11,9 @@
 use std::collections::BTreeSet;
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::skill_effects::{SkillEffects, StatFormula};
+use d2r_game_data::skill_formulas::{FormulaLevel, evaluate_with_percent};
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::Character;
 
 use super::skill_bonuses::percent_of;
@@ -20,9 +24,6 @@ use super::with_skills::NOT_FOR_A_MERCENARY;
 use super::{SkillLevel, Source};
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
-use crate::skill_effects::{SkillEffects, StatFormula};
-use crate::skill_formulas::{FormulaLevel, evaluate_with_percent};
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The statistics of the auras that the sheet has a value for. The others are left out: the
 /// life of each pulse, the damage returned in percent, the chance of an
@@ -442,6 +443,8 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::skill_effects::SkillEffects;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::{Character, FIXED_POINT, read_d2s};
     use d2r_save::item;
     use d2r_save::txt_table::TxtTable;
@@ -456,8 +459,6 @@ mod tests {
     use crate::language::Language;
     use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::{StatTotals, WeaponSet};
-    use crate::skill_effects::SkillEffects;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::skills::{CharacterSkill, CharacterSkills, character_skills};
     use crate::statistics::with_skills::{character_with_skills, mercenary_with_skills};
     use crate::statistics::{SkillLevel, Source};

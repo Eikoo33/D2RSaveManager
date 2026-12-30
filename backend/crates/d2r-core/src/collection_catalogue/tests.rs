@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 use d2r_save::codec_tables::CodecSources;
 use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
@@ -14,7 +15,6 @@ use crate::describe::item_describer::ItemDescriber;
 use crate::game_mode::GameKind::{self, Expansion, Warlock};
 use crate::language::Language::{self, En, Fr};
 use crate::runewords::Runewords;
-use crate::skills_and_classes::SkillsAndClasses;
 use crate::uniques_and_sets::UniquesAndSets;
 
 const ITEM_TYPES: &str = "Code\tEquiv1\tEquiv2\n\

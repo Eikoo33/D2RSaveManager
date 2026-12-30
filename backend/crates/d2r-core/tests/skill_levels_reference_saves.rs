@@ -6,11 +6,11 @@ use std::path::Path;
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet;
-use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::skills::{
     CharacterSkills, SkillBonus, SkillBonusKind, character_skills, mercenary_item_auras,
 };
 use d2r_core::statistics::{Contribution, Source};
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::{Character, read_d2s};
 use d2r_test_tag::tag;
 

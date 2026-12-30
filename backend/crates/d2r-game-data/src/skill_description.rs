@@ -1,9 +1,8 @@
 //! The lines of the description of a skill (`skilldesc.txt`): what the game writes on it for a
 //! level of the skill.
 
-use d2r_save::txt_table::TxtTable;
-
 use crate::skill_effects::texts_with_formulas;
+use crate::txt_table::TxtTable;
 
 /// Number of the lines of a description (`descline1`, `descline2`…).
 const LINE_COUNT: usize = 6;
@@ -26,10 +25,10 @@ pub(crate) fn description_lines(table: &TxtTable, row: usize) -> Vec<Description
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::DescriptionLine;
+    use crate::game_kind::GameKind;
     use crate::skills_and_classes::SkillsAndClasses;
 
     #[tag(unit)]

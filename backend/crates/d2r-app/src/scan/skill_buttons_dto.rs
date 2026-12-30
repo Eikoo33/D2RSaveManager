@@ -3,7 +3,6 @@
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet;
-use d2r_core::skills_and_classes::SkillElement;
 use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::button_choice::{AskedButtons, ChosenButtons};
 use d2r_core::statistics::lasting_damage::LastingSpell;
@@ -14,6 +13,7 @@ use d2r_core::statistics::selected_skill::{
 use d2r_core::statistics::shapes::{Shape, active_shape_of, possible_shapes};
 use d2r_core::statistics::timed_skills::{HOLY_SHIELD, TimedSkill, counted_level};
 use d2r_core::statistics::usable_skills::{UsableSkill as CoreUsable, usable_skills};
+use d2r_game_data::skills_and_classes::SkillElement;
 use d2r_save::character::Character;
 use serde::Serialize;
 
@@ -376,7 +376,6 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
-    use d2r_core::skills_and_classes::SkillsAndClasses;
     use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
     use d2r_core::statistics::button_choice::AskedButtons;
     use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
@@ -386,6 +385,7 @@ mod tests {
     use d2r_core::statistics::timed_skills::{TimedSkillId, available_timed_skills};
     use d2r_core::statistics::with_skills::ValueWithSkills;
     use d2r_core::statistics::{Contribution, Source};
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::{Character, SkillButtons as SavedButtons};
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;

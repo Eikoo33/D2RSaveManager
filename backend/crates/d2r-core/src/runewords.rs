@@ -4,13 +4,13 @@ use std::collections::HashMap;
 
 use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::per_kind::PerKind;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 use d2r_save::txt_table::TxtTable;
 
 use crate::per_kind::excel;
 use crate::properties::Property;
 use crate::properties::columns::{PropertyColumns, numbered_properties};
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// Runewords of each kind of game, parsed on first use.
 static GAME_RUNEWORDS: PerKind<Runewords> = PerKind::new(
@@ -117,12 +117,12 @@ impl Runewords {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_game_data::string_table::StringTable;
     use d2r_test_tag::tag;
 
     use super::{RunewordDef, Runewords};
     use crate::properties::Property;
-    use crate::skills_and_classes::SkillsAndClasses;
 
     fn skills() -> &'static SkillsAndClasses {
         SkillsAndClasses::game(GameKind::Warlock)

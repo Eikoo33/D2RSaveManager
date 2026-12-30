@@ -65,11 +65,11 @@ fn held(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::skill_buttons::AcceptedButtons;
     use d2r_save::character::SkillButtons;
     use d2r_test_tag::tag;
 
     use super::{AskedButtons, ChosenButtons};
-    use crate::skill_buttons::AcceptedButtons;
     use crate::statistics::usable_skills::{ATTACK, UsableSkill};
 
     const ZEAL: i32 = 106;

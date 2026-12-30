@@ -12,6 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use d2r_game_data::codec_tables::{CodecTables, ItemBase};
+use d2r_game_data::skills_and_classes::CLASS_CODES;
 use d2r_save::character::Character;
 use d2r_save::codec_tables::{ItemTypes, SOURCES_105};
 use d2r_save::item::{Item, Mode};
@@ -24,7 +25,6 @@ use crate::mercenaries::{Mercenaries, MercenaryKind};
 use crate::placement::attributes::{
     Attributes, WeaponSet, character_attributes, mercenary_attributes,
 };
-use crate::skills_and_classes::CLASS_CODES;
 
 /// A body slot, numbered as `Item.body_location` of an item of `Character.items`: its hands are
 /// those of the tabs I and II of the game, whichever was in hand at the save. The hands of a

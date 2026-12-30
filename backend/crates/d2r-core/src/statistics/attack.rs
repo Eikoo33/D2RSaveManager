@@ -20,6 +20,7 @@
 //! `item_undead_tohit`), the auras and the skills.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::Character;
 
 use super::{Bonuses, Detail, Source, in_detail};
@@ -28,7 +29,6 @@ use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     WeaponSet, character_detailed_totals, mercenary_items_detailed_totals, mercenary_level,
 };
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The attack rating of a wearer: without and with its items, and the parts of the latter.
 #[derive(Clone, Debug, PartialEq, Eq)]

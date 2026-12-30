@@ -3,12 +3,12 @@
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet;
-use d2r_core::skills_and_classes::SkillElement;
 use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::mercenary_skills::{ShownMercenarySkills, mercenary_skills};
 use d2r_core::statistics::selected_skill::mercenary_selected_skill;
 use d2r_core::statistics::skills::CharacterSkill;
 use d2r_core::statistics::timed_skills::counted_level_of_the_mercenary;
+use d2r_game_data::skills_and_classes::SkillElement;
 use d2r_save::character::Character;
 use serde::Serialize;
 

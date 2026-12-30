@@ -5,6 +5,9 @@
 //! the items too ([`passive_chances`](super::passive_chances)).
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::skill_description::DescriptionLine;
+use d2r_game_data::skill_use::SkillUse;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 use d2r_save::character::Character;
 
@@ -17,9 +20,6 @@ use crate::describe::text_format::{Arg, format};
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{StatTotals, WeaponSet};
-use crate::skill_description::DescriptionLine;
-use crate::skill_use::SkillUse;
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The statistics of the passive skills that no other value of the sheet shows (`itemstatcost.txt`),
 /// each one after the formula of its line in the description of its skill (`skilldesc.txt`). The
@@ -145,6 +145,7 @@ fn text(
 pub(super) mod tests {
     use std::collections::BTreeSet;
 
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_game_data::string_table::StringTable;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
@@ -154,7 +155,6 @@ pub(super) mod tests {
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::AuraChoice;
 
     /// Classes (`Character.class_id`).

@@ -1,5 +1,6 @@
 //! What the passive skills of a character give to its statistics (`skills.txt`, read by
-//! [`skill_effects`](crate::skill_effects)), at the level that its items of a weapon set make.
+//! [`skill_effects`](d2r_game_data::skill_effects)), at the level that its items of a weapon set
+//! make.
 //!
 //! Counted: every passive skill (`passive`) of its class or named by its items, as soon as its
 //! level is 1. Those that ask for no weapon (`passiveitype` empty) are apart from those that
@@ -8,13 +9,13 @@
 //! The regeneration of mana, that of Warmth, only counts the points invested ([`OF_THE_POINTS`]).
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::skill_formulas::FormulaLevel;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 
 use super::Source;
 use super::damage::Weapon;
 use super::skills::{CharacterSkill, CharacterSkills};
 use crate::placement::attributes::StatTotals;
-use crate::skill_formulas::FormulaLevel;
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The statistic of the passive skills that the levels of the items do not raise
 /// (`itemstatcost.txt`): the regeneration of mana. Only Warmth gives it.
@@ -141,12 +142,12 @@ pub(super) fn passive_statistics<'a>(
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_test_tag::tag;
 
     use super::passive_bonuses;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::StatTotals;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::skills::{CharacterSkill, CharacterSkills};
     use crate::statistics::{SkillLevel, Source};
 
