@@ -1,10 +1,10 @@
 ---
 id: TASK-263
 title: 'Icons on the text buttons: move, list, unfold, buffer, backup, folder'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T23:56:50Z'
-updated_date: '2026-12-30T08:36:55Z'
+updated_date: '2026-12-30T08:46:49Z'
 labels:
   - frontend
 milestone: m-15
@@ -28,13 +28,13 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 | Move to… | bar of the selected items | from a cell to an arrow |
 | Move to {owner} | bar of the selected items | the same |
 | Add to a list… | bar of the selected items | star |
-| Unfold all | Collection | lines that open |
-| Fold all | Collection | lines that close |
+| Expand all | Collection | lines that open |
+| Collapse all | Collection | lines that close |
 | Put in the buffer | favourites panel, Favourites sub-tab | the icon of the buffer, already on the rows of the items |
 | Empty the buffer | window of the buffer, Transfer › Move | the tray of the buffer with a cross instead of the arrow |
 | Back up now | Backups | floppy disk |
 | Open the backup folder | Backups | open folder |
-| Open the log folder | Settings, two places | the same |
+| Open the logs folder | Settings, two places | the same |
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -48,11 +48,11 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -60,11 +60,11 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | The icons and the buttons, tests, documents | 29380a679 | 4813 tests (675 unit, 2994 component, 1144 integration), 225 files, 100 % of lines and branches, ledger empty, build OK | validated |
-| 1 | 2 | frontend-developer | Smaller star, larger icon of the move | 7c2c58bb8, 353afa8dd | star: same figures. Move: runner on the merge | done |
-| 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, test figures | a35749ca8, 234288c4d | doc_links: 0 problem | done |
-| 2 | 4 | guide pictures agent | Pictures of the guide that show these buttons, PDF | | | in progress |
-| 3 | 5 | orchestrator | Merge, both runners on the merged result, Groma | | | to do |
+| 1 | 1 | frontend-developer | The icons and the buttons, tests, documents | 29380a679 / 96e4c330b | 4813 tests (675 unit, 2994 component, 1144 integration), 225 files, 100 % of lines and branches, build OK | done |
+| 1 | 2 | frontend-developer | Smaller star, larger icon of the move | 7c2c58bb8, 353afa8dd / 96e4c330b | same figures | done |
+| 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, test figures | a35749ca8, 234288c4d / 96e4c330b | doc_links: 0 problem | done |
+| 2 | 4 | guide pictures agent, orchestrator | 17 pictures of the guide and its PDF | de6b4743e / 96e4c330b | looked at | done |
+| 3 | 5 | orchestrator | Merge, both runners on the merged result, Groma | 96e4c330b | front end 4813 tests, Rust 4148 | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -87,3 +87,9 @@ User request of 2026-12-30, with screenshots of eight text buttons without an ic
 | 2026-12-30 | Star of Add to a list about 15 % smaller | user |
 | 2026-12-30 | Icon of Move to about 20 % larger | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The text buttons of the same action have the same icon: move, add to a list, expand and collapse all, put in and empty the buffer, back up, open a folder. ButtonIcon holds the drawings, the back button uses it too. Merge commit 96e4c330b. Ships in 1.10. Runners green on the merge: front end 4813 tests, 225 files, 100 % of lines and branches, build OK; Rust GATES OK, 4148 passed, 2 ignored. User guide: 17 pictures and the PDF. Groma: 32 findings, all accepted, ButtonIcon put with the shared interface parts (user).
+<!-- SECTION:FINAL_SUMMARY:END -->
