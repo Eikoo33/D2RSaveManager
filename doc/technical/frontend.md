@@ -3486,7 +3486,7 @@ It emits no event.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut. It scrolls only beside a list (see [Card beside a list](#card-beside-a-list-card-beside)), or in a floating card limited in height (`maxHeight`, see [Opening place of a floating card](#opening-place-of-a-floating-card-floatingplacets)) | never |
+| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut. It scrolls in two cases only. The first one is a card [beside a list](#card-beside-a-list-card-beside). The second one is a floating card that has a [`maxHeight`](#opening-place-of-a-floating-card-floatingplacets) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
 
@@ -3733,8 +3733,8 @@ How `floatingPlace` chooses:
 
 With a `floor`, two choices change:
 
-- the card is level with the left side of its anchor, and its bottom is on the floor;
-- `maxHeight` is the space between the ceiling and the floor. A card taller than this space takes this height, and its description scrolls (rules `.card-column.floating > …` of `style.css`). The band stays at the top of the description, and the favourite lists stay whole.
+- the card is level with the left side of its anchor. Its bottom is on the floor;
+- `maxHeight` is the space between the ceiling and the floor. A card taller than this space takes this height. Its description then scrolls (rules `.card-column.floating > …` of `style.css`). The band stays at the top of the description. The favourite lists stay whole.
 
 How `raisedPlace` chooses the `top`:
 
@@ -3876,7 +3876,7 @@ flowchart TD
   replace --> limit{"more cards than maxFloatingCards?"}
   add --> limit
   limit -- yes --> oldest["the oldest closes, even pinned"]
-  limit -- no --> place["place computed beside its anchor, or above the window given by above"]
+  limit -- no --> place["place computed beside its anchor, or above its window"]
   oldest --> place
 ```
 
@@ -3899,7 +3899,8 @@ While the card is not folded, `bind` gives `folded` as `undefined`. The card of 
 
 | Direction | Place |
 |---|---|
-| across | the side of the anchor that has room, as at the opening |
+| across, beside an anchor | the side of the anchor that has room, as at the opening |
+| across, above a window | the left side of the anchor, as at the opening |
 | down, beside an anchor | the card moves as much as its anchor, even out of view. It never passes the top of the page |
 | down, above a window | the card moves as much as the top of this window. `raisedPlace` then keeps it above this window, with the new `maxHeight` |
 

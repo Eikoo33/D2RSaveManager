@@ -861,7 +861,7 @@ What a hover does (`hover` of `useHoverCards`):
 - `.item-cards` has `z-index: 5`. So the cards are drawn above the frames of the windows.
 - The cards never pass the top of the sub-tab.
 
-**The card of a favourite never covers the panel.** So its tiles and the buttons of its strip can still be clicked. `MoveView` gives the panel in the field `above` of `useHoverCards`.
+**The card of a favourite does not cover the panel**, unless the user moves it. So its tiles and the buttons of its strip can still be clicked. `MoveView` gives the panel in the field `above` of `useHoverCards`.
 
 - The bottom of the card is 10 px above the panel. The box of the favourite lists is part of the card.
 - The card stays inside the window on the left and on the right.

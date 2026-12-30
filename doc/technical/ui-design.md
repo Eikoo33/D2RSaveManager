@@ -2912,7 +2912,10 @@ The card of an item, wherever the application shows one. It is a column of block
 | 2. favourite lists | `ItemFavouriteLists` (below) | when the item is in a list, never on a read-only sheet |
 | 3. copies | `SetPanel`, `UniquePanel` or `RunewordPanel` (below) | for a set item, a unique or a runeword; never in the Transfer tab |
 
-The description is never cut and has no scroll bar of its own. The exception is a card beside a list: in the Items tab (section 7.5) and in the Items tab of the character sheet. The other exception is the card of a favourite in Transfer › Move ([Floating card moved by its band](#floating-card-moved-by-its-band)), when the space above the Favourites panel is too low for it.
+The description is never cut and has no scroll bar of its own. There are two exceptions:
+
+- a card beside a list, in the Items tab (section 7.5) and in the Items tab of the character sheet;
+- the card of a favourite in Transfer › Move, when it is taller than the space above the Favourites panel ([Floating card moved by its band](#floating-card-moved-by-its-band)).
 
 **The band of the description** tells what the item is and where it is. It is the plate of the other headers: worn metal closed by a gold strip (section 3, [Textures](#textures)). Its text is 13.5 px. Its padding is 9 × 14 × 11.
 
@@ -3755,10 +3758,10 @@ The floating card of an item can be moved, so that it never hides what the user 
 - when the front card closes by itself, its item keeps the gold mark. The mark stays until another card opens or comes to the front;
 - a card that closes by itself behind another one leaves no mark;
 - Escape closes one card at a time, the one focused last. Its item loses the gold mark;
-- a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it, or above the Favourites panel, unless the user has moved the card;
+- a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it. The card of a favourite stays above the Favourites panel. A card moved by the user keeps its place;
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer, the card opens beside its tile;
-- for an item of the Favourites panel, the card opens 10 px above the panel, level with the left side of its tile. It never covers the panel, so a click on the next tile or on a button of the strip always reaches it;
+- for an item of the Favourites panel, the card opens 10 px above the panel, level with the left side of its tile. It does not cover the panel, unless the user moves it. So a click reaches the next tile and the buttons of the strip;
 - the card of a favourite is never taller than the space above the panel. When it needs more, its description scrolls under its band. The band and the favourite lists stay whole;
 - the start of a drag closes the card without a pin. It does not come back;
 - an item just moved does not open its card the first time the pointer is on it. This also holds when the item arrives beside the pointer. The card opens again once the pointer has left the item and come back, or has been on another item;
