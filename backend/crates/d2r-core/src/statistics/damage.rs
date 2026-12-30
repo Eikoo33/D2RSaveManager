@@ -5,6 +5,7 @@
 //! [`two_weapons`](super::two_weapons)).
 
 use d2r_game_data::codec_tables::{Category, CodecTables, ItemBase, ethereal_value};
+use d2r_game_data::mercenaries::Mercenaries;
 use d2r_save::character::Character;
 use d2r_save::item::{Item, Mode};
 
@@ -12,7 +13,6 @@ use super::Source;
 use super::shares::Steps;
 use crate::describe::stats::mean_length;
 use crate::game_mode::GameKind;
-use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, ItemSource, SourceTotals, StatTotals, WeaponSet, character_counted_items,
     character_detailed_totals, character_sheet_totals, mercenary_counted,

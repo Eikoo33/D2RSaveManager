@@ -25,6 +25,10 @@
 use std::collections::{BTreeMap, HashSet};
 
 use d2r_game_data::codec_tables::{Category, CodecTables, StatDef};
+use d2r_game_data::gems::Socketed;
+use d2r_game_data::mercenaries::Mercenaries;
+use d2r_game_data::properties::Property;
+use d2r_game_data::uniques_and_sets::{OwnBonusCondition, SetItemDef, UniquesAndSets};
 use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 pub use d2r_save::weapon_set::WeaponSet;
@@ -33,12 +37,8 @@ use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::{RequiredAttributes, required_attributes};
 use crate::describe::stats::poison_lengths;
 use crate::game_mode::GameKind;
-use crate::gems::Socketed;
 use crate::known_items::knows;
-use crate::mercenaries::Mercenaries;
 use crate::placement::equipment::required_class_id;
-use crate::properties::Property;
-use crate::uniques_and_sets::{OwnBonusCondition, SetItemDef, UniquesAndSets};
 
 /// A strength or a dexterity: the base value and the value the active items make.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -2,14 +2,14 @@
 //! the item, the value the item holds and the range the tables give it.
 
 use d2r_game_data::codec_tables::ItemBase;
+use d2r_game_data::properties::Property;
+use d2r_game_data::properties::ranges::{Carrier, Roll};
 use d2r_save::item::{Item, ItemStat, QualityData};
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
 use super::stats::{Properties, StatKey};
 use crate::language::Language;
-use crate::properties::Property;
-use crate::properties::ranges::{Carrier, Roll};
 
 /// Where the card of the item shows a value picked by the game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]

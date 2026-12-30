@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
-use d2r_core::mercenaries::Mercenaries;
 use d2r_core::mercenary_identity;
 use d2r_core::placement::attributes::{WeaponSet, character_unusable, mercenary_unusable};
 use d2r_core::placement::limited_charms::inventory_conflicts;
@@ -36,6 +35,7 @@ use d2r_core::statistics::{
     mercenary_variant_skill_level,
 };
 use d2r_game_data::experience::Experience;
+use d2r_game_data::mercenaries::Mercenaries;
 use d2r_game_data::skills_and_classes::class_name;
 use d2r_save::character::Character;
 use d2r_save::item::Item;

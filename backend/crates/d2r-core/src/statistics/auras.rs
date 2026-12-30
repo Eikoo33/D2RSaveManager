@@ -443,6 +443,7 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::mercenaries::Mercenaries;
     use d2r_game_data::skill_effects::SkillEffects;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::{Character, FIXED_POINT, read_d2s};
@@ -457,7 +458,6 @@ mod tests {
     };
     use crate::game_mode::GameKind;
     use crate::language::Language;
-    use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::{StatTotals, WeaponSet};
     use crate::statistics::skills::{CharacterSkill, CharacterSkills, character_skills};
     use crate::statistics::with_skills::{character_with_skills, mercenary_with_skills};

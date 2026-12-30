@@ -7,13 +7,11 @@ pub mod ranges;
 
 use std::collections::HashMap;
 
-use d2r_game_data::codec_tables::CodecTables;
-use d2r_game_data::game_kind::GameKind;
-use d2r_game_data::per_kind::PerKind;
-use d2r_save::item::ItemStat;
-use d2r_save::txt_table::TxtTable;
-
-use crate::per_kind::excel;
+use crate::codec_tables::CodecTables;
+use crate::game_kind::GameKind;
+use crate::item_stat::ItemStat;
+use crate::per_kind::{PerKind, excel};
+use crate::txt_table::TxtTable;
 
 /// Table of each kind of game, parsed on first use.
 static GAME_TABLE: PerKind<Properties> = PerKind::new(
@@ -23,7 +21,7 @@ static GAME_TABLE: PerKind<Properties> = PerKind::new(
 
 /// Function of a property whose stat is a value per character level, valued by the
 /// parameter of the property (`str/lvl`, `dex/lvl`…).
-pub(crate) const PER_LEVEL: i32 = 17;
+pub const PER_LEVEL: i32 = 17;
 
 /// The stats the function `function` of a property gives without naming them in its row: the
 /// minimum damage of every hand and of a throw (5, `dmg-min`), their maximum damage (6,
@@ -56,13 +54,13 @@ const LAYER_FROM_VAL: i32 = 21;
 
 /// Function of a property whose stat is a chance to cast a skill (`gethit-skill`): the skill is
 /// the parameter of the property, the chance its value and the level of the skill its maximum.
-pub(crate) const CHANCE_TO_CAST: i32 = 11;
+pub const CHANCE_TO_CAST: i32 = 11;
 
 /// The functions whose stats [`Properties::stats`] gives as an item saves them, with a value or a
 /// range: a plain stat (1, 3), a defense percent (2), a damage (5 to 7, 15, 16), a speed (8), a
 /// skill tab (10), a chance to cast a skill (11), a value per level (17), a class (21), a skill
 /// (22). A property can have several of them (15 then 16: the two ends of a damage).
-pub(crate) const STAT_FUNCTIONS: [i32; 14] = [
+pub const STAT_FUNCTIONS: [i32; 14] = [
     1,
     2,
     3,
@@ -153,7 +151,7 @@ impl Properties {
 
     /// The functions of the property code `code` (`func1` to `func7`, the empty ones left out),
     /// `None` if the code is unknown.
-    pub(crate) fn functions(&self, code: &str) -> Option<Vec<i32>> {
+    pub fn functions(&self, code: &str) -> Option<Vec<i32>> {
         let definitions = self.by_code.get(code)?.iter();
         let functions = definitions.map(|definition| definition.function);
         Some(functions.filter(|&function| function != 0).collect())
@@ -192,12 +190,12 @@ impl Properties {
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::codec_tables::CodecTables;
-    use d2r_game_data::game_kind::GameKind;
-    use d2r_save::item::ItemStat;
     use d2r_test_tag::tag;
 
     use super::{Properties, Property};
+    use crate::codec_tables::CodecTables;
+    use crate::game_kind::GameKind;
+    use crate::item_stat::ItemStat;
 
     /// The stats of the property `code` of parameter `param` and of value `value`, by
     /// `properties`.

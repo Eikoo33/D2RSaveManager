@@ -7,7 +7,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::describe::table_rows::{RowsDescription, WithoutLine};
 use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language::{self, En, Fr};
-use d2r_core::properties::Property;
+use d2r_game_data::properties::Property;
 use d2r_test_tag::tag;
 
 /// The key of the name and the properties of every unique item, then of every set item.

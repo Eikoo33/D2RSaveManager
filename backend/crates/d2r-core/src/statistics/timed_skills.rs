@@ -783,6 +783,7 @@ fn own_statistics(effects: &SkillEffects) -> &[StatFormula] {
 #[cfg(test)]
 mod tests {
     use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::mercenaries::Mercenaries;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
@@ -795,7 +796,6 @@ mod tests {
     };
     use crate::game_mode::GameKind;
     use crate::language::Language;
-    use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::advanced::AdvancedLine;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};

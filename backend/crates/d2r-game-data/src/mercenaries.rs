@@ -4,13 +4,11 @@
 
 use std::collections::HashMap;
 
-use d2r_game_data::elements::Elements;
-use d2r_game_data::game_kind::GameKind;
-use d2r_game_data::per_kind::PerKind;
-use d2r_game_data::skills_and_classes::CLASS_CODES;
-use d2r_save::txt_table::TxtTable;
-
-use crate::per_kind::excel;
+use crate::elements::Elements;
+use crate::game_kind::GameKind;
+use crate::per_kind::{PerKind, excel};
+use crate::skills_and_classes::CLASS_CODES;
+use crate::txt_table::TxtTable;
 
 /// Table of each kind of game, parsed on first use.
 static GAME_TABLE: PerKind<Mercenaries> = PerKind::new(
@@ -55,7 +53,7 @@ pub struct MercenaryDef {
 }
 
 /// The number of skills that a row of `hireling.txt` can give.
-pub(crate) const SKILLS: usize = 6;
+pub const SKILLS: usize = 6;
 
 impl MercenaryDef {
     /// Key of the name number `number` (`Character.mercenary_name`) in the strings of the
@@ -340,11 +338,11 @@ fn class_id(code: &str) -> Option<u8> {
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::elements::Elements;
-    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::{Mercenaries, MercenaryAttributes, MercenaryDef, MercenaryKind};
+    use crate::elements::Elements;
+    use crate::game_kind::GameKind;
 
     const HEADER: &str = "Hireling\tVersion\tId\tClass\tequivalentcharclass\n";
 

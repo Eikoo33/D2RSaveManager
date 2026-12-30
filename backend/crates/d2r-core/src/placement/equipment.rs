@@ -12,6 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use d2r_game_data::codec_tables::{CodecTables, ItemBase};
+use d2r_game_data::mercenaries::{Mercenaries, MercenaryKind};
 use d2r_game_data::skills_and_classes::CLASS_CODES;
 use d2r_save::character::Character;
 use d2r_save::codec_tables::{ItemTypes, SOURCES_105};
@@ -21,7 +22,6 @@ use d2r_save::txt_table::TxtTable;
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
 use crate::game_mode::GameKind;
-use crate::mercenaries::{Mercenaries, MercenaryKind};
 use crate::placement::attributes::{
     Attributes, WeaponSet, character_attributes, mercenary_attributes,
 };
