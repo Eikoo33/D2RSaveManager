@@ -4,8 +4,7 @@
 use std::collections::HashMap;
 
 use crate::game_kind::GameKind;
-use crate::per_kind::PerKind;
-use crate::per_kind::excel;
+use crate::per_kind::{PerKind, excel};
 use crate::skill_effects::{by_level, formula};
 use crate::skill_formulas::{DamageByLevel, ElementalDamage};
 use crate::txt_table::TxtTable;

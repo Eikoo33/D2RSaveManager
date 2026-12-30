@@ -6,8 +6,7 @@ use serde::Serialize;
 
 use crate::game_kind::GameKind;
 use crate::language::Language;
-use crate::per_kind::PerKind;
-use crate::per_kind::excel;
+use crate::per_kind::{PerKind, excel};
 use crate::skill_buttons::AcceptedButtons;
 use crate::skill_description::{DescriptionLine, description_lines};
 use crate::skill_effects::SkillEffects;
