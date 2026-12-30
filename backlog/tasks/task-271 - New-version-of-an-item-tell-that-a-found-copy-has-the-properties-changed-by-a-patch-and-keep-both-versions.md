@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:56:55Z'
+updated_date: '2026-12-30T19:58:11Z'
 labels:
   - backend
   - frontend
@@ -21,7 +22,14 @@ ordinal: 279000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 User request of 2026-12-30. When an item was just found, say that it is a **new version** of an item already owned. A new version is a copy whose properties were changed by one of the last patches of the game, so that it is worth keeping. **The old version is always kept too.** The design and the place of the interface and of the backend are to be studied.
 
-**Example.** A patch changes the range or the properties of a unique. The copy found before the patch keeps its old properties. A copy found after it has the new ones. The player wants both, and wants to know it at the moment of the find.
+**Examples given by the user** (values read in the two sets of tables of the application).
+
+| Item | Properties of both versions | Added in Reign of the Warlock |
+|---|---|---|
+| Veil of Steel | +50 all resistances, +60% defense, +15 strength, +15 vitality, -4 light, +140 defense, +20 durability | +2 to all skills, physical damage reduced by 15 to 25%, magic resist +20 to 40% |
+| Silks of the Victor | 5% mana stolen, +1 to all skills, +2 light, +100 to 120% defense | +20% faster run/walk, +30% attack speed, +50 to 100% damage, +15% magic find |
+
+A copy found before the patch keeps its old properties. A copy found after it has the new ones. The player wants both, and wants to know it at the moment of the find.
 
 **What exists already** (read in the code and in the documents on 2026-12-30).
 
@@ -31,7 +39,8 @@ User request of 2026-12-30. When an item was just found, say that it is a **new 
 | An item can so have a value outside its range, or miss a statistic that its row now gives. The card already says "out of range" | same place, and `describe/rolls.rs` (`RolledValue.in_range`, `value` absent) |
 | `describe/rolls.rs` also lists what an item holds and no roll explains (`UnrolledStat`) | same file |
 | The rule of the copies that are not as good never compares a copy whose roll is missing or out of its range: "the item was made with other tables" | `spare_copies.rs`, RG-OBJ-08 |
-| The application embeds the present tables only, for each kind of game. No older table is kept | `donnees/excel/` |
+| The application embeds two sets of tables: the Expansion, and Reign of the Warlock at the patch 3.4. The patches 3.3 and 3.4 never changed the Expansion: its tables hold the version of an item before the changes. The states between the two are not kept | `donnees/excel/expansion/`, `donnees/excel/reign-of-the-warlock/` |
+| The rows whose properties differ between the two sets: 45 uniques (3 of them by a range only), 14 set items, 6 runewords. A few may be rows reused for another item: to check one by one | comparison of `uniqueitems.txt`, `setitems.txt`, `runes.txt` |
 | An item holds no date. A complete item has a 32-bit identifier, and the first scan that sees it can date the find | TASK-232 |
 
 **Idea of the detection.** Compare each copy with the present tables.
@@ -39,10 +48,11 @@ User request of 2026-12-30. When an item was just found, say that it is a **new 
 | Result | Verdict |
 |---|---|
 | a roll missing, a value out of its range, or a statistic that the tables no longer give | old version, sure |
-| everything fits the present tables, and the item changed in a patch | new version, or an old copy whose values also fit the new range: it cannot always be told |
+| a property that only the present tables give | new version, sure: this is the case of the two examples |
+| only a range changed, and the value fits both ranges | cannot be told |
 | the item never changed | no version to show |
 
-So the application needs to know which items changed. Two sources are possible: the older tables of the game compared with the present ones, or a list made at each update of the game data.
+The comparison of the two sets of tables already gives the list of the items that changed. For the next patches, the tables replaced at each update must be kept, or the list of the changes recorded.
 
 **Links with other tasks.** TASK-232 (last finds) shows what was just found: the natural place for the mark. TASK-185 has an alert of a new find in the overlay. TASK-259 moves the tables of the game into `d2r-game-data`: this task comes after it.
 
@@ -52,7 +62,7 @@ So the application needs to know which items changed. Two sources are possible: 
 |---|---|---|
 | 1 | Which items: uniques, set items, runewords, or also the magic and rare ones | uniques, set items and runewords: they have a row to compare with |
 | 2 | Which patches count as "the last ones" | every change known between two sets of tables, with the version of the patch |
-| 3 | Where the older tables come from, and with which licence | study it first: history of d2data, or the tables taken from the game at each patch by `tools/game-data/extract.sh`, kept from now on |
+| 3 | Where the older tables come from, and with which licence | for the changes already made: the tables of the Expansion, already embedded. For the next patches: keep the tables taken from the game by `tools/game-data/extract.sh` |
 | 4 | A copy that fits both the old and the new tables | say "cannot be told", never a guess |
 | 5 | Is every change worth keeping both copies, even a weaker one | yes, both are kept: the player decides. The card shows what changed |
 | 6 | "Not as good" and the two versions | one copy of each version is always kept, the best one of each. The comparison only runs between copies of the same version |
