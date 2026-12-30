@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind::{self, Expansion, Warlock};
 use d2r_core::language::Language::{En, Fr};
-use d2r_core::properties::effects::Effect;
-use d2r_core::properties::{Properties, Property};
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::properties::effects::Effect;
+use d2r_game_data::properties::{Properties, Property};
 use d2r_save::item::ItemStat;
 use d2r_test_tag::tag;
 

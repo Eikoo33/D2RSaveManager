@@ -2,9 +2,8 @@
 //! `setitems.txt` or `runes.txt` is rolled when the game makes the item, and what the item
 //! saves of it.
 
-use d2r_game_data::codec_tables::CodecTables;
-
 use super::{LAYER_FROM_VAL, Properties, Property, SKILL, SKILL_TAB, implied_stats};
+use crate::codec_tables::CodecTables;
 
 /// Function of a property that gives sockets (`sock`).
 pub(super) const SOCKETS: i32 = 14;
@@ -72,13 +71,13 @@ impl Properties {
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::codec_tables::CodecTables;
-    use d2r_game_data::game_kind::GameKind;
-    use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::{Carrier, Roll};
+    use crate::codec_tables::CodecTables;
+    use crate::game_kind::GameKind;
     use crate::properties::{Properties, Property};
+    use crate::txt_table::TxtTable;
 
     /// The roll of the property `code` of parameter `param`, from `min` to `max`, by the
     /// tables of the kind of game `kind`.
@@ -362,7 +361,7 @@ mod tests {
         assert_eq!(
             count(
                 GameKind::Expansion,
-                include_str!("../../../d2r-game-data/donnees/excel/expansion/uniqueitems.txt"),
+                include_str!("../../donnees/excel/expansion/uniqueitems.txt"),
                 &columns
             ),
             Count {
@@ -376,9 +375,7 @@ mod tests {
         assert_eq!(
             count(
                 GameKind::Warlock,
-                include_str!(
-                    "../../../d2r-game-data/donnees/excel/reign-of-the-warlock/uniqueitems.txt"
-                ),
+                include_str!("../../donnees/excel/reign-of-the-warlock/uniqueitems.txt"),
                 &columns
             ),
             Count {
@@ -394,9 +391,8 @@ mod tests {
     #[tag(integration)]
     #[test]
     fn every_set_item_is_classified() {
-        let expansion = include_str!("../../../d2r-game-data/donnees/excel/expansion/setitems.txt");
-        let warlock =
-            include_str!("../../../d2r-game-data/donnees/excel/reign-of-the-warlock/setitems.txt");
+        let expansion = include_str!("../../donnees/excel/expansion/setitems.txt");
+        let warlock = include_str!("../../donnees/excel/reign-of-the-warlock/setitems.txt");
         let own = columns("", (1..=9).map(|n| n.to_string()));
         assert_eq!(
             count(GameKind::Expansion, expansion, &own),
@@ -451,7 +447,7 @@ mod tests {
         assert_eq!(
             count(
                 GameKind::Expansion,
-                include_str!("../../../d2r-game-data/donnees/excel/expansion/runes.txt")
+                include_str!("../../donnees/excel/expansion/runes.txt")
             ),
             Count {
                 items: 181,
@@ -464,7 +460,7 @@ mod tests {
         assert_eq!(
             count(
                 GameKind::Warlock,
-                include_str!("../../../d2r-game-data/donnees/excel/reign-of-the-warlock/runes.txt")
+                include_str!("../../donnees/excel/reign-of-the-warlock/runes.txt")
             ),
             Count {
                 items: 181,

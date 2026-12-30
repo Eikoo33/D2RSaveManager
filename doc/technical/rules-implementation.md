@@ -726,7 +726,7 @@ The lines logged, category `data`:
 | Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, it uses the game text `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
 | Name of a magic item | `d2r-game-data` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
-| Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| Properties of an item read from its row alone | `d2r-game-data` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | Lines of an item described from its row | `d2r-core` | `describe::table_rows` | gives the lines of a unique item or of a set item from its row, with the ranges. See [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
 | Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
@@ -1255,9 +1255,8 @@ Two types are named `CodecTables`:
 | Reading | `d2r-game-data` | `CodecTables::for_version` of `save_codec` | the codec of the save version reads both kinds |
 | Codec tables of the Expansion | `d2r-game-data` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. The reading of a save never uses this constant. Only `CodecTables::game(GameKind::Expansion)` of `codec_tables` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-game-data` reads the files on its own |
 | Loader | `d2r-game-data` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
-| Loader | `d2r-game-data`, `d2r-core` | `per_kind::excel!` (one in each crate) | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
-| Tables | `d2r-game-data` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `codec_tables`, `Affixes`, `Experience`, `States` |
-| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `UniquesAndSets`, `Runewords`, `Properties`, `Gems`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
+| Loader | `d2r-game-data` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
+| Tables | `d2r-game-data` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `codec_tables`, `Affixes`, `Experience`, `States`, `UniquesAndSets`, `Runewords`, `Properties`, `Gems`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
 | Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
 | Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
 | Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
@@ -1285,7 +1284,7 @@ Tests:
 
 | Test | File | What it checks |
 |---|---|---|
-| `each_kind_of_game_has_its_own_…` | each table module of `d2r-game-data` and of `d2r-core` | one value per kind, e.g. `lvl req` of The Battlebranch 25 / 17 |
+| `each_kind_of_game_has_its_own_…` | each table module of `d2r-game-data` | one value per kind, e.g. `lvl req` of The Battlebranch 25 / 17 |
 | `the_required_level_of_a_unique_is_that_of_the_tables_of_its_kind_of_game` | `describe/described_item.rs` | The Battlebranch 25 / 17, The Atlantean 42 / 35 |
 | `a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion` | `describe/described_item.rs` | unique 430 in the Expansion: no unique, no panic |
 | `the_lines_are_ordered_by_the_priorities_of_the_kind_of_game` | `describe/stats.rs` | "Indestructible" and "chance to cast" in both orders |
@@ -1346,13 +1345,13 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 |---|---|---|---|
 | Experience of a character | `d2r-game-data` | `experience` | reads `experience.txt` and gives the experience bounds of a level |
 | Experience of a character | | `CharacterInfo.level`, `CharacterDetail.experience` | the saved level, and the experience bounds (null for a level outside 1 to 99) |
-| Mercenaries | `d2r-core` | `mercenaries` | reads `hireling.txt`: type, kind, level |
-| Mercenaries | `d2r-core` | `Mercenaries::attributes` | the base values of a mercenary at its level. Its base damage is `MercenaryAttributes.damage` |
+| Mercenaries | `d2r-game-data` | `mercenaries` | reads `hireling.txt`: type, kind, level |
+| Mercenaries | `d2r-game-data` | `Mercenaries::attributes` | the base values of a mercenary at its level. Its base damage is `MercenaryAttributes.damage` |
 | Mercenaries | | `MercenaryStats.level` | the level served with the statistics |
 | Mercenary identity | `d2r-save` | `character` | reads the mercenary of a `.d2s`: flags, type, name number, experience |
 | Mercenary identity | `d2r-core` | `mercenary_identity` | turns them into the name, the kind, the act, the difficulty and the variant |
 | Mercenary identity | | `mercenary.kind.rogueScout`, `mercenary.kind.ironWolf` | the backend texts of the two kinds the embedded game strings do not hold |
-| Level of the variant skill | `d2r-core` | `Mercenaries::attributes` | the row of the mercenary at its level. `MercenaryAttributes.skill_levels` holds the level of each skill |
+| Level of the variant skill | `d2r-game-data` | `Mercenaries::attributes` | the row of the mercenary at its level. `MercenaryAttributes.skill_levels` holds the level of each skill |
 | Level of the variant skill | `d2r-core` | `statistics::mercenary_variant_skill_level` | the level, base and with items, with its detail |
 | Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
 | Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail. Served as `MercenaryStats.defense` |
@@ -1421,7 +1420,7 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 
 ### Properties of an item read from its row alone
 
-`d2r-core` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item. It reads one property at a time. The lines of a whole item, with their ranges, come from `describe_rows`: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+`d2r-game-data` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item. It reads one property at a time. The lines of a whole item, with their ranges, come from `describe_rows`: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
 
 | Function or type | What it does |
 |---|---|
@@ -1471,7 +1470,7 @@ Two tests of `tests/described_properties.rs` check the number of properties of e
 
 ### Ranges of the variable values of an item
 
-`d2r-core` `properties/ranges.rs` tells whether a property is a roll, and where an item saves its value.
+`d2r-game-data` `properties/ranges.rs` tells whether a property is a roll, and where an item saves its value.
 
 | Function or type | What it does |
 |---|---|

@@ -4,13 +4,13 @@
 //! limited.
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::uniques_and_sets::UniquesAndSets;
 use d2r_save::character::Character;
 use d2r_save::item::{Item, QualityData};
 
 use crate::game_mode::GameKind;
 use crate::known_items::knows;
 use crate::scan_labels::{Location, character_location};
-use crate::uniques_and_sets::UniquesAndSets;
 
 /// The unique row (`*ID`) and the `carry1` group of `item` if it is a limited unique in the
 /// tables of the kind of game `kind`.

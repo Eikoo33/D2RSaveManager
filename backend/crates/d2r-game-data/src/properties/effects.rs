@@ -1,12 +1,11 @@
 //! Effects of the properties of a unique item or of a set item, read from its row alone, without
 //! any item: what a saved item would hold for each property, so that it gets the same text.
 
-use d2r_game_data::codec_tables::{CodecTables, ItemBase};
-use d2r_game_data::skills_and_classes::SkillsAndClasses;
-use d2r_save::item::ItemStat;
-
 use super::ranges::SOCKETS;
 use super::{CHANCE_TO_CAST, PER_LEVEL, Properties, Property, SKILL, STAT_FUNCTIONS};
+use crate::codec_tables::{CodecTables, ItemBase};
+use crate::item_stat::ItemStat;
+use crate::skills_and_classes::SkillsAndClasses;
 
 /// Function of a property that gives the charges of a skill (`charged`): the skill is its
 /// parameter, the number of charges its minimum and the level of the skill its maximum.
@@ -156,14 +155,14 @@ impl Properties {
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::codec_tables::CodecTables;
-    use d2r_game_data::game_kind::GameKind::{self, Expansion, Warlock};
-    use d2r_game_data::skills_and_classes::SkillsAndClasses;
-    use d2r_save::item::ItemStat;
     use d2r_test_tag::tag;
 
     use super::Effect;
+    use crate::codec_tables::CodecTables;
+    use crate::game_kind::GameKind::{self, Expansion, Warlock};
+    use crate::item_stat::ItemStat;
     use crate::properties::{Properties, Property};
+    use crate::skills_and_classes::SkillsAndClasses;
     use crate::uniques_and_sets::UniquesAndSets;
 
     /// The property `code` of parameter `param`, from `min` to `max`.
@@ -281,6 +280,20 @@ mod tests {
         let skills = SkillsAndClasses::game(Warlock);
         let odd = property("odd", 0, 5, 5);
         assert_eq!(properties.effect(tables, skills, ring, &odd), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_monster_the_strings_do_not_name_is_not_described_unlike_a_state() {
+        // function 24: the monster or the state is the layer of the stat
+        let gives = |id, layer, value| Some(Effect::Stats(vec![ItemStat { id, layer, value }]));
+        for kind in [Expansion, Warlock] {
+            let reanimate = |monster| effect(kind, &property("reanimate", monster, 10, 10));
+            assert_eq!(reanimate(1), gives(155, 1, 10));
+            assert_eq!(reanimate(575), None);
+            // the game never writes a state: it needs no name
+            assert_eq!(effect(kind, &property("state", 98, 1, 1)), gives(98, 98, 1));
+        }
     }
 
     /// The sockets of the unique `id`, the same in both kinds of game.

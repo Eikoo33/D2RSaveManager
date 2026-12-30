@@ -27,12 +27,12 @@
 use std::collections::HashMap;
 
 use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::mercenaries::Mercenaries;
 use d2r_save::character::Character;
 use d2r_save::item::{Item, ItemStat};
 
 use super::{Detail, Source, detail};
 use crate::game_mode::GameKind;
-use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
 };

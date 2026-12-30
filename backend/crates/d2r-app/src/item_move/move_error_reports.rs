@@ -10,8 +10,8 @@ use d2r_core::placement::Refusal;
 use d2r_core::placement::equipment::EquipRefusal;
 use d2r_core::scan_labels::slot_name;
 use d2r_core::translations::{text, text_counted, text_with};
-use d2r_core::uniques_and_sets::UniquesAndSets;
 use d2r_game_data::string_table::StringTable;
+use d2r_game_data::uniques_and_sets::UniquesAndSets;
 
 use crate::error_messages::{
     ErrorCode, ErrorReport, ToErrorReport, bad_request, error, io_error, not_found, owned,

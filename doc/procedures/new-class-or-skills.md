@@ -136,10 +136,10 @@ The item statistics of a class:
 | Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-game-data/src/skill_buttons.rs`, `AcceptedButtons::read` |
 | Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-game-data/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it. The base damage that the attributes give to a kick is in no table: `kick_base` of `statistics/damage.rs` holds its numbers |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
-| Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
+| Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-game-data/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
 | Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (table above) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |
-| Mercenary types | `donnees/excel/reign-of-the-warlock/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
+| Mercenary types | `donnees/excel/reign-of-the-warlock/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-game-data/src/mercenaries.rs` |
 | Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterRow.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
 | Class name in the Skills summary | `frontend/src/components/character-sheet/skills/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
@@ -169,8 +169,8 @@ A new class is always appended at the end.
 | `d2r-save` | nothing for a class: the identifier is a byte, any value is kept | — |
 | `d2r-save` | a class with **more than 30 skills**: `CLASS_SKILL_COUNT` | `src/character.rs` |
 | `d2r-save` | the codec tables, when the patch widens the class parameter of stat 83 or adds stats | `donnees/codec/105/itemstatcost.txt`, `itemtypes.txt` |
-| `d2r-game-data` | class arrays, game tables, tree mapping | `src/skills_and_classes.rs`, `donnees/excel/<kind of game>/*.txt`, `donnees/strings/*.json` |
-| `d2r-core` | description of class modifiers, class-specific hand rules, mercenary kinds | `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenaries.rs`, `src/statistics/skills.rs` |
+| `d2r-game-data` | class arrays, game tables, tree mapping, mercenary kinds | `src/skills_and_classes.rs`, `src/mercenaries.rs`, `donnees/excel/<kind of game>/*.txt`, `donnees/strings/*.json` |
+| `d2r-core` | description of class modifiers, class-specific hand rules, names of the mercenary kinds | `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenary_identity.rs`, `src/statistics/skills.rs` |
 | `d2r-app` | nothing for a new class or new skills of a 3-tree class: the DTOs carry the identifier, names and lists built by `d2r-core` | — |
 | `d2r-app` | a **fourth tree** needs `SkillTrees::new` (`(1..=3)`) | `src/scan/skills_dto.rs` |
 | `d2r-app` | a new mercenary kind may need a text | `d2r-core/translations/en.json` / `fr.json` |
@@ -189,6 +189,7 @@ What the files of `d2r-game-data` do:
 | `src/skill_use.rs` | how a skill uses the weapons, and its own physical damage |
 | `src/skill_buttons.rs` | which of the two skill buttons accept a skill |
 | `src/states.rs` | the groups of the states that exclude each other |
+| `src/mercenaries.rs` | the mercenary types |
 
 What the files of `d2r-core` do:
 
@@ -202,7 +203,6 @@ What the files of `d2r-core` do:
 | `src/statistics/button_choice.rs` | the skill that each button holds, and the aura of the character |
 | `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
 | `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
-| `src/mercenaries.rs` | the mercenary types |
 | `src/mercenary_identity.rs` | the name, the kind and the variant of the mercenary of a character |
 | `src/statistics/skills.rs` | the skill levels of a character with its items |
 | `src/statistics/passives.rs` | what its passive skills give to its statistics |
@@ -362,7 +362,7 @@ flowchart LR
    - Ideally with points in each tree and an item with "+N to <class> Skill Levels" and "+N to <tree> Skills".
    - It goes into `backend/testdata/saves/` only with the user's approval. Otherwise tests build their input in memory.
 
-### 2. Game tables (`d2r-core`, `d2r-save`)
+### 2. Game tables (`d2r-game-data`)
 
 Format rules:
 
@@ -770,7 +770,7 @@ What to change, by place:
   - `scan/skills_dto.rs` `tests` (`trees_of`), `SkillTreesPanel.test.ts`, `SkillsSummary.test.ts`;
   - the golden API responses of a character of that class.
 
-### 9. Mercenary types (`d2r-core/src/mercenaries.rs`, `placement/equipment.rs`)
+### 9. Mercenary types (`d2r-game-data/src/mercenaries.rs`, `d2r-core/src/placement/equipment.rs`)
 
 **A new type.** A type is an `Id` of `hireling.txt`. The game has the types 0 to 38. For the type 39, whatever its monster class:
 
@@ -889,7 +889,7 @@ Languages of the names:
 - **Mercenary kinds** decide what a mercenary wears (`mercenary_slots`). The move refuses every item to a new kind without slots.
 - **Backend texts** (`mercenary.kind.*`) go into `en.json` and `fr.json`, sorted, each key used as a literal in `crates/*/src`.
 - **Rust lints.**
-  - `CLASS_CODES` stays `pub(crate)` (`unreachable_pub`).
+  - `CLASS_CODES` is `pub`: `placement/equipment.rs` of `d2r-core` reads it.
   - No truncating `as` when turning an index into a class id (`clippy::cast_possible_truncation`). The code uses `(0..).zip(CLASS_CODES)`: keep that pattern.
 - **Golden JSON** written by a test: keys in their alphabetical place.
 - **Reference saves**: a new save is added only with the user's approval, and never modified afterwards.

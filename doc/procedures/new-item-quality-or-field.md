@@ -439,7 +439,7 @@ File `backend/crates/d2r-save/src/item.rs`.
 
    | The game names it by | Change |
    |---|---|
-   | a row of a new table | add a table to `d2r-core` and return its name (see below) |
+   | a row of a new table | add a table to `d2r-game-data` and return its name (see below) |
    | name words, like rare and tempered | join the `QualityData::Rare(..) \| Crafted(..) \| Tempered(name)` arm |
    | the base name | join the `Normal { charm_affix: None } \| Unknown(_) => None` arm |
 

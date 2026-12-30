@@ -3,14 +3,12 @@
 
 use std::collections::HashMap;
 
-use d2r_game_data::game_kind::GameKind;
-use d2r_game_data::per_kind::PerKind;
-use d2r_game_data::skills_and_classes::SkillsAndClasses;
-use d2r_save::txt_table::TxtTable;
-
-use crate::per_kind::excel;
+use crate::game_kind::GameKind;
+use crate::per_kind::{PerKind, excel};
 use crate::properties::Property;
 use crate::properties::columns::{PropertyColumns, numbered_properties, property};
+use crate::skills_and_classes::SkillsAndClasses;
+use crate::txt_table::TxtTable;
 
 /// Tables of each kind of game, parsed on first use.
 static GAME_TABLES: PerKind<UniquesAndSets> = PerKind::new(
@@ -84,7 +82,7 @@ pub struct SetItemDef {
 impl SetItemDef {
     /// Its own set bonuses that always count, saved with its ordinary stats: all of them without
     /// `add func`, none otherwise.
-    pub(crate) fn permanent_bonuses(&self) -> impl Iterator<Item = &Property> {
+    pub fn permanent_bonuses(&self) -> impl Iterator<Item = &Property> {
         let bonuses = self.own_bonuses.iter().filter(|_| self.add_func == 0);
         bonuses.map(|(_, bonus)| bonus)
     }
@@ -92,7 +90,7 @@ impl SetItemDef {
 
 /// What an own set bonus of a set item needs to count.
 #[derive(Debug, PartialEq)]
-pub(crate) enum OwnBonusCondition<'a> {
+pub enum OwnBonusCondition<'a> {
     /// This number of pieces of its set worn, itself included.
     Pieces(u8),
     /// This other piece of its set worn.
@@ -236,7 +234,7 @@ impl UniquesAndSets {
     /// What the list `list` (1 to 5) of the own set bonuses of `item` needs: by `add func` 2,
     /// `list + 1` pieces of its set; by `add func` 1, the `list`-th other piece of its set, in
     /// the order of their identifiers. `None` for a list that never counts.
-    pub(crate) fn own_bonus_condition(
+    pub fn own_bonus_condition(
         &self,
         item: &SetItemDef,
         list: u8,
@@ -294,14 +292,14 @@ fn by_identifier<T>(text: &str, read: impl Fn(&TxtTable, usize, i32) -> T) -> Ha
 mod tests {
     use std::collections::HashSet;
 
-    use d2r_game_data::game_kind::GameKind;
-    use d2r_game_data::skills_and_classes::SkillsAndClasses;
-    use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::{OwnBonusCondition, SetBonuses, SetItemDef, UniqueDef, UniquesAndSets};
+    use crate::game_kind::GameKind;
     use crate::per_kind::excel;
     use crate::properties::Property;
+    use crate::skills_and_classes::SkillsAndClasses;
+    use crate::txt_table::TxtTable;
 
     fn uniques(uniqueitems: &str) -> UniquesAndSets {
         UniquesAndSets::parse(

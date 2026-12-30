@@ -132,13 +132,13 @@ impl Attacker<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::mercenaries::Mercenaries;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
 
     use crate::game_mode::GameKind;
     use crate::language::Language;
-    use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::WeaponSet;
     use crate::statistics::Source;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};

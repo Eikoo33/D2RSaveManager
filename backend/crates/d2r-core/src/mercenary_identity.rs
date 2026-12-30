@@ -1,12 +1,12 @@
 //! Identity of the mercenary of a character, in a language: its name (from `mercenaries.json`),
 //! its kind, where it is hired, its variant, its level and its experience.
 
+use d2r_game_data::mercenaries::{Mercenaries, MercenaryKind};
 use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_game_data::string_table::StringTable;
 use d2r_save::character::Character;
 
 use crate::language::Language;
-use crate::mercenaries::{Mercenaries, MercenaryKind};
 use crate::translations::text;
 
 /// The mercenary of a character as the game names it, in a language.
@@ -91,6 +91,7 @@ fn kind_name(kind: MercenaryKind, strings: &StringTable, language: Language) -> 
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::mercenaries::Mercenaries;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_game_data::string_table::StringTable;
     use d2r_save::character::Character;
@@ -98,7 +99,6 @@ mod tests {
 
     use super::{MercenaryIdentity, identity};
     use crate::language::Language::{En, Fr};
-    use crate::mercenaries::Mercenaries;
 
     /// Header of the identity tests.
     const IDENTITY_HEADER: &str = "Hireling\tVersion\tId\tClass\tAct\tDifficulty\tLevel\t\

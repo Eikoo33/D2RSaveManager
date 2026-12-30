@@ -3,12 +3,10 @@
 
 use std::collections::HashMap;
 
-use d2r_game_data::game_kind::GameKind;
-use d2r_game_data::per_kind::PerKind;
-use d2r_save::txt_table::TxtTable;
-
-use crate::per_kind::excel;
+use crate::game_kind::GameKind;
+use crate::per_kind::{PerKind, excel};
 use crate::properties::Property;
+use crate::txt_table::TxtTable;
 
 /// Table of each kind of game, parsed on first use.
 static GAME_TABLE: PerKind<Gems> = PerKind::new(
@@ -81,11 +79,11 @@ impl Gems {
 
 #[cfg(test)]
 mod tests {
-    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::Gems;
     use super::Socketed::{InArmor, InShield, InWeapon};
+    use crate::game_kind::GameKind;
     use crate::properties::Property;
 
     /// Property `code` of parameter `param` and of value `value`.

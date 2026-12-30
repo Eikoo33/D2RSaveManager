@@ -137,9 +137,9 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
-    use d2r_core::mercenaries::Mercenaries;
     use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
     use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
+    use d2r_game_data::mercenaries::Mercenaries;
     use d2r_save::character::Character;
     use d2r_test_tag::tag;
     use serde_json::{Value, json};
