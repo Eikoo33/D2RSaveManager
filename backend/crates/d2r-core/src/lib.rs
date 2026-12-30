@@ -10,6 +10,7 @@ pub mod describe;
 pub mod experience;
 pub mod game_mode;
 pub mod gems;
+pub mod known_items;
 pub mod language;
 pub mod mercenaries;
 pub mod missiles;

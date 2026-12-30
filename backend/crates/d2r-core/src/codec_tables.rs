@@ -10,7 +10,6 @@ use std::collections::HashMap;
 use d2r_save::codec_tables::{
     CodecSources, ItemTypes, SOURCES_105, SOURCES_105_EXPANSION, STAT_COUNT, stat_id,
 };
-use d2r_save::item::Item;
 use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
@@ -272,11 +271,6 @@ impl CodecTables {
         }
     }
 
-    /// Whether these tables know the base of `item` and those of the items socketed in it.
-    pub fn knows(&self, item: &Item) -> bool {
-        self.items.contains_key(&item.code) && item.socketed.iter().all(|child| self.knows(child))
-    }
-
     /// Stat `id`, `None` if no row defines it.
     pub fn stat(&self, id: i32) -> Option<&StatDef> {
         let index = usize::try_from(id).ok()?;
@@ -482,7 +476,6 @@ mod tests {
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use d2r_save::codec_tables::CodecSources;
-    use d2r_save::item::Item;
     use d2r_test_tag::tag;
     use std::ptr;
 
@@ -1421,26 +1414,5 @@ mod tests {
             (base.inv_width, base.inv_height)
         };
         assert_eq!(size(GameKind::Expansion), size(GameKind::Warlock));
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion() {
-        // the Crafted Sunder Charm is only in the tables of Reign of the Warlock
-        let expansion = CodecTables::game(GameKind::Expansion);
-        let warlock = CodecTables::game(GameKind::Warlock);
-        let item = |code: &str, socketed: Vec<Item>| Item {
-            code: code.to_owned(),
-            socketed,
-            ..Item::new(0)
-        };
-        let charm = item("cs2", Vec::new());
-        let sword_with = |child: &Item| item("lsd", vec![item("r01", Vec::new()), child.clone()]);
-        assert!(!expansion.knows(&charm));
-        assert!(warlock.knows(&charm));
-        // an item socketed with it is unknown too
-        assert!(!expansion.knows(&sword_with(&charm)));
-        assert!(warlock.knows(&sword_with(&charm)));
-        assert!(expansion.knows(&sword_with(&item("r02", Vec::new()))));
     }
 }
