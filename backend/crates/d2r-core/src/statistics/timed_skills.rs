@@ -13,6 +13,8 @@ use std::collections::BTreeSet;
 use std::fmt::{self, Display, Formatter};
 use std::str::FromStr;
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::states::States;
 use d2r_save::character::Character;
 
 use super::auras::{AuraChoice, character_level};
@@ -25,14 +27,12 @@ use super::skills::{
 };
 use super::spell_damage::{mastery, param_of};
 use super::{Contribution, SkillLevel, Source};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::missiles::Missiles;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_counted_items};
 use crate::skill_effects::{SkillEffects, StatFormula};
 use crate::skill_formulas::{FormulaLevel, Named, evaluate_with_params};
 use crate::skills_and_classes::SkillsAndClasses;
-use crate::states::States;
 
 /// The skills with a duration that change a value of the sheet (`skill` of `skills.txt`).
 const TIMED_SKILLS: [&str; 27] = [
@@ -782,6 +782,7 @@ fn own_statistics(effects: &SkillEffects) -> &[StatFormula] {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
     use d2r_test_tag::tag;
@@ -791,7 +792,6 @@ mod tests {
         available_mercenary_timed_skills, available_timed_skills, counted_level,
         counted_level_of_the_mercenary, levels_with,
     };
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::mercenaries::Mercenaries;

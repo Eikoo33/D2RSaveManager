@@ -30,10 +30,10 @@ This file covers only what is specific to types and categories.
 | Word | Meaning | Where it lives |
 |---|---|---|
 | **base code** | the 3–4 letter code of an item saved in the file (`cap`, `amu`, `cm3`) | `code` column of `weapons.txt` / `armor.txt` / `misc.txt` |
-| **item type** | the `type` column of a base (`helm`, `swor`, `scha`…), a row of `itemtypes.txt` | `ItemBase.type_code` (`d2r-core`) |
+| **item type** | the `type` column of a base (`helm`, `swor`, `scha`…), a row of `itemtypes.txt` | `ItemBase.type_code` (`d2r-game-data`) |
 | **type tree** | each type of `itemtypes.txt` has up to two parents (`Equiv1`, `Equiv2`). A type "descends from" a root when a chain of parents reaches it | `ItemTypes::descendants` ([`d2r-save/src/codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs)), which lists the types under a root. `ItemTypes::descends_from` answers for one type and one root |
 | **family** | the set of types descending from a root type (`weap`, `h2h`, `bowq`…), used by a rule | computed when the tables are parsed |
-| **category** | the grouping the application shows. 15 values: `rune`, `gem`, `jewl`, `char`, `ring`, `amul`, `helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `weap`, `poti`, `misc` | `Category` enum ([`d2r-core/src/codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs)), serialized as its root type code |
+| **category** | the grouping the application shows. 15 values: `rune`, `gem`, `jewl`, `char`, `ring`, `amul`, `helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `weap`, `poti`, `misc` | `Category` enum ([`d2r-game-data/src/codec_tables.rs`](../../backend/crates/d2r-game-data/src/codec_tables.rs)), serialized as its root type code |
 
 ### Game codes named in this file
 
@@ -167,11 +167,11 @@ flowchart TD
 | `quest` | from the `quest` column |
 | `quest_difficulty` | from the `questdiffcheck` column |
 
-#### `d2r-core`
+#### `d2r-game-data` and `d2r-core`
 
 | File | Function / type | What it does with the type or category |
 |---|---|---|
-| [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`) | the categories, their order and their API code |
+| [`codec_tables.rs`](../../backend/crates/d2r-game-data/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`) | the categories, their order and their API code |
 | same | `ItemBase.category`, `charm`, `throwing_potion` | the category and the families of a base |
 | same | `ItemBase.misc_item` (`MISC_ITEM_TYPES`, `REAL_QUEST_ITEMS`) | whether the base is a hidden miscellaneous item |
 | same | `ItemBase.max_sockets` (column `gemsockets`) | the highest number of sockets of the base. The range of sockets of a unique or set item never goes above it |
@@ -280,7 +280,7 @@ Found by reading the code (2026-12-17).
 
 | Where | Unknown value | What happens |
 |---|---|---|
-| category | type outside every category root, or type missing from `itemtypes.txt` | `Category::Misc` (`map_or(Category::Misc, …)`, [`d2r-core/src/codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs), `parse_items`). Tested by `takes_the_first_category_containing_the_type` (`"zzz"`, `""`) |
+| category | type outside every category root, or type missing from `itemtypes.txt` | `Category::Misc` (`map_or(Category::Misc, …)`, [`d2r-game-data/src/codec_tables.rs`](../../backend/crates/d2r-game-data/src/codec_tables.rs), `parse_items`). Tested by `takes_the_first_category_containing_the_type` (`"zzz"`, `""`) |
 | hidden items | new consumable type outside the `MISC_ITEM_TYPES` roots, new quest code outside `REAL_QUEST_ITEMS` | `misc_item = false`: the item is **listed**, searched and counted like any item |
 | equipment | type without a row, or without `BodyLoc1` / `BodyLoc2` | `EquipmentTypes::slots` returns no slot ([`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs)). `equip_slots` is `[]`. A move to a doll is refused with `NotEquippable` |
 | equipment | type whose `Class` is not in `CLASS_CODES` (the class codes) | no class restriction (`class_id`) |
@@ -295,7 +295,7 @@ Found by reading the code (2026-12-17).
 | Where | Unknown value | What happens |
 |---|---|---|
 | export | category `Misc` | normal quality → sheet "Runes, gems and materials"; other qualities → the sheet of the quality (`Sheet::of`, [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs)) |
-| collection | a weapon or armour type without `UICategory`, or whose `UICategory` has no string | its uniques go to a type group of the collection (table below). The test `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` of `d2r-core` `codec_tables.rs` fails first. Decide the type with the user |
+| collection | a weapon or armour type without `UICategory`, or whose `UICategory` has no string | its uniques go to a type group of the collection (table below). The test `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` of `d2r-game-data` `codec_tables.rs` fails first. Decide the type with the user |
 | search | `category=` value that is no category | the value keeps no item (`keeps(&categories, item.category.code())`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search`, called by `search_items`). Given alone, it answers an empty page, without error. In a list, the other values still keep their items |
 | facet order | category key not in `Category::PRIORITY` | it comes last (`ordered`, `unwrap_or(usize::MAX)`). This cannot happen with the enum |
 
@@ -332,7 +332,7 @@ Files to replace:
 |---|---|
 | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt` | the item types and their tree |
 | `armor.txt`, `weapons.txt`, `misc.txt` (same folder) | the bases |
-| `backend/crates/d2r-core/donnees/strings/item-names.json` | the strings of the new bases (`Key` = `namestr` of the base, `enUS`, `frFR`) |
+| `backend/crates/d2r-game-data/donnees/strings/item-names.json` | the strings of the new bases (`Key` = `namestr` of the base, `enUS`, `frFR`) |
 
 - The `.txt` files are tab-separated. Keep the same columns and the same line endings. These files are `-text` (see `backend/.gitattributes`).
 - The description (`d2r-core`) and the equipment rules read **the same files** (`SOURCES_105`). So there is a single copy to update.
@@ -356,10 +356,10 @@ Tests to write or update:
 | Crate | Test | What to add |
 |---|---|---|
 | `d2r-save` | [`codec_tables.rs`](../../backend/crates/d2r-save/src/codec_tables.rs) `reads_the_item_bases_of_the_game_tables` | one new base code and its flags (`armor`, `weapon`, `charm`…). This proves that the new type reaches its root |
-| `d2r-core` | [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) `reads_the_items_of_the_game_tables` | the `ItemBase` of one new base: category, `type_code`, size, tier, `misc_item` |
-| `d2r-core` | same file, `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the new number of armours. A new category of armour goes in `is_armour`, a function of the tests |
-| `d2r-core` | same file, `the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade` | a new weapon with a durability of 0 |
-| `d2r-core` | same file, `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | a new thrown weapon type |
+| `d2r-game-data` | [`codec_tables.rs`](../../backend/crates/d2r-game-data/src/codec_tables.rs) `reads_the_items_of_the_game_tables` | the `ItemBase` of one new base: category, `type_code`, size, tier, `misc_item` |
+| `d2r-game-data` | same file, `every_armour_of_the_game_has_a_defense_range_and_no_other_base_has_one` | the new number of armours. A new category of armour goes in `is_armour`, a function of the tests |
+| `d2r-game-data` | same file, `the_weapons_and_the_armours_alone_have_a_durability_0_for_phase_blade` | a new weapon with a durability of 0 |
+| `d2r-game-data` | same file, `the_javelins_and_the_throwing_knives_and_axes_are_the_bases_with_a_throw_damage` | a new thrown weapon type |
 | `d2r-save` | `d2r-save/tests/reference_saves.rs` | reads a reference save holding the new item, if the user provides one. It is a copy of a real save, added to `backend/testdata/saves/` only with the user's approval; the golden files then cover it (step 6) |
 
 ### 2. Check every hard-coded family (cases A and D)
@@ -369,8 +369,8 @@ These lists are **not** derived from the tables. Reread each one against the new
 | List | File | Meaning | Add the new type when |
 |---|---|---|---|
 | roots of the codec flags `["armo", "weap", "gold", "char", "body", "play", "scro", "book"]` | `d2r-save/src/codec_tables.rs` `parse_items` | which bits follow in the save | never for a table update (case E) |
-| `Category::PRIORITY` and `Category::code()` | `d2r-core/src/codec_tables.rs` | categories | case C |
-| `MISC_ITEM_TYPES` (`poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot`, `play`) | `d2r-core/src/codec_tables.rs` | hidden items ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | case B, a new root of consumables |
+| `Category::PRIORITY` and `Category::code()` | `d2r-game-data/src/codec_tables.rs` | categories | case C |
+| `MISC_ITEM_TYPES` (`poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot`, `play`) | `d2r-game-data/src/codec_tables.rs` | hidden items ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | case B, a new root of consumables |
 | `REAL_QUEST_ITEMS` (14 codes, table below) | same file | quest items that are hidden | case B, a new quest item that is a real quest item (others of type `ques` stay listed) |
 | `["char", "tpot"]` | same file, `parse_items` | `charm`, `throwing_potion` (never exported) | a new throwing consumable outside `tpot` |
 | `family("weap")`, `family("h2h")` | `d2r-core/src/placement/equipment.rs` `EquipmentTypes::parse` | two weapons (barbarian), two claws (assassin) | a new claw-like family |
@@ -398,18 +398,18 @@ The 14 codes of `REAL_QUEST_ITEMS` (base codes of `misc.txt`, all of type `ques`
 | `bbb` | Lam Esen's Tome | `qbr` | Khalim's Brain |
 | `ice` | Malah's Potion | `tr2` | Scroll of Resistance |
 
-**Tests.** Each list has a unit test next to it. These tests build small inline tables: `items(types, weapons, armor, misc)` in the `d2r-core` `codec_tables.rs` tests, the `character(…)` helpers in the `equipment.rs` tests. Extend the test of the list you change:
+**Tests.** Each list has a unit test next to it. These tests build small inline tables: `items(types, weapons, armor, misc)` in the `d2r-game-data` `codec_tables.rs` tests, the `character(…)` helpers in the `equipment.rs` tests. Extend the test of the list you change:
 
 | Test | File | What to add |
 |---|---|---|
-| `a_misc_item_has_a_type_descending_from_a_hidden_root_type` | `d2r-core` `codec_tables.rs` | the new root in `hidden`, its descendant in the inline tree |
+| `a_misc_item_has_a_type_descending_from_a_hidden_root_type` | `d2r-game-data` `codec_tables.rs` | the new root in `hidden`, its descendant in the inline tree |
 | `the_misc_items_of_the_game_tables` | same | a real code of the new tables |
 | the quiver tests | `equipment.rs` | a case following the `check(&armed, quiver, Slot::LeftHand)` pattern |
 | `potions_and_throwing_potions_are_never_exported` | `sheet.rs` | the new throwing or potion kind |
 
 ### 3. A new hidden kind (case B)
 
-1. **Test first**, in `d2r-core/src/codec_tables.rs`:
+1. **Test first**, in `d2r-game-data/src/codec_tables.rs`:
    - in `a_misc_item_has_a_type_descending_from_a_hidden_root_type`, add the new root and one descendant to the inline `types` and to `hidden`;
    - in `the_misc_items_of_the_game_tables`, add one real code;
    - for a quest item, `only_the_real_quest_items_are_misc_items`: move the code from `others` to `real`.
@@ -428,7 +428,7 @@ The 14 codes of `REAL_QUEST_ITEMS` (base codes of `misc.txt`, all of type `ques`
 
 ### 4. A new category (case C)
 
-Example: a new root `talm` (Talismans). Everything happens in [`backend/crates/d2r-core/src/codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) unless named otherwise.
+Example: a new root `talm` (Talismans). Everything happens in [`backend/crates/d2r-game-data/src/codec_tables.rs`](../../backend/crates/d2r-game-data/src/codec_tables.rs) unless named otherwise.
 
 1. **Tests first**, in the same file unless named otherwise:
    - `a_category_is_written_as_its_key_of_the_game`: the expected JSON list gets `"talm"` at its place in `PRIORITY`;
@@ -566,7 +566,7 @@ Only when a response changes: case C, or a reference item changes category, size
   - Only `contract_golden.rs` fails on a response with a value outside the enum. So no test checks a category that no reference save holds.
 - **One `ItemTypes` tree.**
   - `d2r-save::codec_tables::ItemTypes` is the only tree of the types (`Code`, `Equiv1`, `Equiv2`).
-  - `d2r-core` reuses it with `SOURCES_105`: `parse_items` of `codec_tables.rs` and `EquipmentTypes::parse` of `placement/equipment.rs`.
+  - Two functions reuse it with `SOURCES_105`: `parse_items` of `codec_tables.rs` (`d2r-game-data`) and `EquipmentTypes::parse` of `placement/equipment.rs` (`d2r-core`).
   - These two functions also read other columns of `itemtypes.txt` themselves: `UICategory` for `parse_items`, `BodyLoc1`, `BodyLoc2` and `Class` for `EquipmentTypes::parse`.
   - Do not copy the tables into `d2r-core`.
 - **Lints.**

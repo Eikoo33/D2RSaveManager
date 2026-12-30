@@ -49,7 +49,6 @@ pub mod stash_scan;
 pub mod statistics_dto;
 pub mod timed_skills_dto;
 
-use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameKind;
@@ -57,6 +56,7 @@ use d2r_core::known_items::knows;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::item::{Item, Mode};
 
 use crate::scan::item_id::{ItemId, OwnerId};

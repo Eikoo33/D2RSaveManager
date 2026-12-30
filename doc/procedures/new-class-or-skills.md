@@ -126,15 +126,15 @@ The item statistics of a class:
 | Class codes (`ama` … `war`) | hard-coded, in the order of the identifiers | `backend/crates/d2r-core/src/skills_and_classes.rs`, `CLASS_CODES` |
 | Class name | `ui.json` of the strings (`Amazon` … `Warlock`) | `skills_and_classes.rs`, `CLASS_KEYS`, `class_name` |
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
-| Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
+| Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-game-data/donnees/excel/reign-of-the-warlock/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills`. A row without `*Id` is left out: the skill is unknown to that set of tables (the Warlock's skills in `donnees/excel/expansion/skills.txt`) |
 | What a skill gives to the statistics | the same `skills.txt` (`Param1`–`20`, `calc1`–`10`, `passive…`, `aura…`, `ToHit`, `LevToHit`, `ToHitCalc`, `HitShift`, `EMin…`, `EMax…`, `EDmgSymPerCalc`, `ELen`, `ELevLen…`) | `backend/crates/d2r-core/src/skill_effects.rs`, `SkillEffects::read`. The formulas are calculated by `evaluate` of `skill_formulas.rs` |
 | Place of a skill in its tree, its name key | `donnees/excel/reign-of-the-warlock/skilldesc.txt` (`SkillPage`, `SkillRow`, `SkillColumn`, `str name`) | `parse_skills` → `SkillTreeCell` |
 | Damage of the missiles of a skill | `donnees/excel/reign-of-the-warlock/missiles.txt` (`Missile` and its other columns in the table above) | `backend/crates/d2r-core/src/missiles.rs`, `Missiles::parse` → `Missile` |
-| States that exclude each other | `donnees/excel/reign-of-the-warlock/states.txt` (`state`, `group`) | `backend/crates/d2r-core/src/states.rs`, `States::parse` |
+| States that exclude each other | `donnees/excel/reign-of-the-warlock/states.txt` (`state`, `group`) | `backend/crates/d2r-game-data/src/states.rs`, `States::parse` |
 | What the character screen shows for a skill | the same `skilldesc.txt` (`descatt`, `descdam`, `ddam calc1`, `ddam calc2`, `descmissile1`, `desctexta1`–`6`, `desccalca1`–`6`, `dsc2texta1`–`5`, `dsc2calca1`–`5`) | `backend/crates/d2r-core/src/skill_screen.rs`, `SkillScreen::read` |
 | How a skill uses the weapons | the same `skills.txt` (`weapsel`, `itypea1`–`3`, `itypeb1`–`3`, `etypea1`–`2`, `etypeb1`–`2`, `range`, `requiresweapon`, `State1`…, `ToHitCalc`, `SrcDam`, `MinDam`, `MinLevDam1`–`5`, `MaxDam`, `MaxLevDam1`–`5`, `DmgSymPerCalc`) | `backend/crates/d2r-core/src/skill_use.rs`, `SkillUse::read` |
 | Which skill buttons accept a skill | the same `skills.txt` (`leftskill`, `rightskill`) | `backend/crates/d2r-core/src/skill_buttons.rs`, `AcceptedButtons::read` |
-| Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-core/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it. The base damage that the attributes give to a kick is in no table: `kick_base` of `statistics/damage.rs` holds its numbers |
+| Damage of a shield (Smite) and of boots (kicks) | `backend/crates/d2r-save/donnees/codec/105/armor.txt` (`mindam`, `maxdam`, `StrBonus`, `DexBonus`) | `backend/crates/d2r-game-data/src/codec_tables.rs`, `ItemBase`. `statistics/shield_and_boots.rs` uses it. The base damage that the attributes give to a kick is in no table: `kick_base` of `statistics/damage.rs` holds its numbers |
 | Class rates and modifier keys | `donnees/excel/reign-of-the-warlock/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`, `ToHitFactor`) | `parse_classes` → `ClassDef`. It skips the `Expansion` separator row. `ToHitFactor` goes into `ClassDef.to_hit_factor`, a signed number |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/reign-of-the-warlock/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
@@ -204,10 +204,11 @@ What the files of `d2r-core` do:
 | `src/statistics/with_skills.rs` | the values of the sheet that these skills change |
 | `src/statistics/auras.rs` | the auras that can act on a character, and what each one gives |
 | `src/statistics/timed_skills.rs` | the skills with a duration that a user can make active. The list `TIMED_SKILLS` names them |
-| `src/states.rs` | the groups of the states that exclude each other |
 | `src/statistics/shield_and_boots.rs` | the attack rating and the damage of Smite and of the kicks, from the shield, or from the boots and the attributes |
 | `src/statistics/spell_damage.rs` | the damage that a skill deals by itself. It is the whole damage of a spell, or what an arrow adds to the bow |
 | `src/statistics/lasting_damage.rs` | the spells that show a damage per second. It knows the numbers of `descdam` listed in its constants |
+
+`src/states.rs` of `d2r-game-data` reads the groups of the states that exclude each other.
 
 ### Front / back interface
 
@@ -368,11 +369,11 @@ Files to replace:
 
 | Folder | Files | Note |
 |---|---|---|
-| `backend/crates/d2r-core/donnees/excel/reign-of-the-warlock/`, and `excel/expansion/` when the class also comes to the Expansion | `skills.txt`, `skilldesc.txt`, `missiles.txt`, `states.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`). Both folders keep the same rows: [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game) |
-| `backend/crates/d2r-core/donnees/strings/` | `skills.json`, `ui.json`, `item-modifiers.json` | the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there (see below) |
+| `backend/crates/d2r-game-data/donnees/excel/reign-of-the-warlock/`, and `excel/expansion/` when the class also comes to the Expansion | `skills.txt`, `skilldesc.txt`, `missiles.txt`, `states.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`). Both folders keep the same rows: [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game) |
+| `backend/crates/d2r-game-data/donnees/strings/` | `skills.json`, `ui.json`, `item-modifiers.json` | the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there (see below) |
 | `backend/crates/d2r-save/donnees/codec/105/` | `itemtypes.txt`, `itemstatcost.txt` | class-only types, wider parameters |
 
-A missing string shows as its key. When a key is missing, `StringTable::get` (`string_table.rs`) returns the **key itself**. The card then shows `StrSklTabItem25`.
+A missing string shows as its key. When a key is missing, `StringTable::get` (`d2r-game-data` `string_table.rs`) returns the **key itself**. The card then shows `StrSklTabItem25`.
 
 **Tests first:**
 
@@ -414,7 +415,7 @@ What to do for a new numbered column:
 7. Change the two lists of the length to six numbers, even without a new column of the length: `[1, 2, 3, 3, 3, 3]`. They are `element_length` in `SkillEffects::read` and `length` in `Missile::read`.
 8. In the test `every_numbered_column_of_the_tables_is_read`, the expected number of columns follows `steps`. Write 5 for the columns that still stop at 5.
 9. Change the tests that write `steps` with five numbers. The compiler names them. They are in `skill_effects.rs`, `skill_formulas.rs` and `skill_use.rs`.
-10. If `missiles.txt` has the new columns, raise the range `1..=5` of `missile_columns` in `tests/game_tables_per_kind.rs`.
+10. If `missiles.txt` has the new columns, raise the range `1..=5` of `missile_columns` in `d2r-game-data/tests/game_tables_per_kind.rs`.
 
 <a id="a-new-column-of-the-length"></a>**A new column of the length.** The length of the elemental damage has three columns, `ELevLen1` to `ELevLen3`, for five ranges of levels. The list `[1, 2, 3, 3, 3]` gives the column of each range: the third column serves the last three ranges.
 
@@ -422,7 +423,7 @@ What to do for a new numbered column:
 2. Change the list of `element_length` in `SkillEffects::read` (`skill_effects.rs`).
 3. Change the list of `length` in `Missile::read` (`missiles.rs`), if `missiles.txt` has the new column too.
 4. In the test `every_numbered_column_of_the_tables_is_read`, change the expected number of `ELevLen` columns. This 3 is written in the test.
-5. If `missiles.txt` has the new column, raise the range `1..=3` of `missile_columns` in `tests/game_tables_per_kind.rs`.
+5. If `missiles.txt` has the new column, raise the range `1..=3` of `missile_columns` in `d2r-game-data/tests/game_tables_per_kind.rs`.
 
 Then update [Formulas of a skill](../functional/calculation-engine.md#formulas-of-a-skill).
 

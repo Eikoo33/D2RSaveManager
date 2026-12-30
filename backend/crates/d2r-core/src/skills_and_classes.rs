@@ -2,18 +2,19 @@
 
 use std::collections::HashMap;
 
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::per_kind::PerKind;
+use d2r_game_data::string_table::StringTable;
 use d2r_save::txt_table::TxtTable;
 use serde::Serialize;
 
-use crate::game_kind::GameKind;
 use crate::language::Language;
-use crate::per_kind::{PerKind, excel};
+use crate::per_kind::excel;
 use crate::skill_buttons::AcceptedButtons;
 use crate::skill_description::{DescriptionLine, description_lines};
 use crate::skill_effects::SkillEffects;
 use crate::skill_screen::SkillScreen;
 use crate::skill_use::SkillUse;
-use crate::string_table::StringTable;
 
 /// Tables of each kind of game, parsed on first use.
 static GAME_TABLES: PerKind<SkillsAndClasses> = PerKind::new(
@@ -433,15 +434,15 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::string_table::StringTable;
     use d2r_test_tag::tag;
 
     use super::{
         ClassDef, SkillDef, SkillElement, SkillTreeCell, SkillsAndClasses, class_name,
         element_skills_name, tree_name,
     };
-    use crate::game_kind::GameKind;
     use crate::language::Language::{self, En, Fr};
-    use crate::string_table::StringTable;
 
     fn skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         SkillsAndClasses::parse(skills, skilldesc, "")

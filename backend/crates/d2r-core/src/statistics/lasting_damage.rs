@@ -453,8 +453,8 @@ mod tests {
     #[test]
     fn the_descriptions_of_the_skills_give_the_hits_per_second() {
         for skilldesc in [
-            include_str!("../../donnees/excel/expansion/skilldesc.txt"),
-            include_str!("../../donnees/excel/reign-of-the-warlock/skilldesc.txt"),
+            include_str!("../../../d2r-game-data/donnees/excel/expansion/skilldesc.txt"),
+            include_str!("../../../d2r-game-data/donnees/excel/reign-of-the-warlock/skilldesc.txt"),
         ] {
             let channelled = ["enms*12/256", "exms*12/256"];
             assert_eq!(descriptions(skilldesc, "8"), vec![channelled; 3]);

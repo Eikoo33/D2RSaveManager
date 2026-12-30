@@ -4,7 +4,7 @@
 //! Expansion must mean the same thing in Reign of the Warlock; only the values of a row may
 //! differ, as the patches 3.3 and 3.4 changed some of them in Reign of the Warlock only.
 
-use d2r_save::txt_table::TxtTable;
+use d2r_game_data::txt_table::TxtTable;
 use d2r_test_tag::tag;
 
 /// One table, in the folder of each kind of game.

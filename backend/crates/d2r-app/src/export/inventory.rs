@@ -118,8 +118,8 @@ mod tests {
     use std::collections::{BTreeSet, HashMap};
     use std::path::PathBuf;
 
-    use d2r_core::codec_tables::CodecTables;
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::codec_tables::CodecTables;
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{self, En, Fr};

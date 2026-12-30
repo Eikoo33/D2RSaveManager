@@ -13,7 +13,7 @@ use d2r_core::skills_and_classes::{
 use d2r_core::statistics::skills::{
     CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
 };
-use d2r_core::string_table::StringTable;
+use d2r_game_data::string_table::StringTable;
 use serde::Serialize;
 
 use crate::scan::statistics_dto::{NamedSource, SourceKind, SourceLine, SourceNames};
@@ -321,7 +321,7 @@ mod tests {
         CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
     };
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
-    use d2r_core::string_table::StringTable;
+    use d2r_game_data::string_table::StringTable;
     use d2r_test_tag::tag;
 
     use super::{

@@ -11,12 +11,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
+use d2r_game_data::codec_tables::{CodecTables, ItemBase};
 use d2r_save::character::Character;
 use d2r_save::codec_tables::{ItemTypes, SOURCES_105};
 use d2r_save::item::{Item, Mode};
 use d2r_save::txt_table::TxtTable;
 
-use crate::codec_tables::{CodecTables, ItemBase};
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
 use crate::game_mode::GameKind;
@@ -692,6 +692,7 @@ impl EquipmentTypes {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::character::{Character, read_d2s};
     use d2r_save::item::{FLAG_ETHEREAL, FLAG_IDENTIFIED, Item, ItemFlags, ItemStat, Mode};
     use d2r_test_tag::tag;
@@ -700,7 +701,6 @@ mod tests {
         EquipRefusal, EquipWarning, Slot, Wearer, accepted_slot_numbers, check_equip,
         first_free_slot,
     };
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
 

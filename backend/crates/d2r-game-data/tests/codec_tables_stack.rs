@@ -8,8 +8,8 @@ use std::env;
 use std::process::Command;
 use std::thread;
 
-use d2r_core::codec_tables::CodecTables;
-use d2r_core::game_mode::GameKind;
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_test_tag::tag;
 
 /// Variable telling the child process to build the tables.

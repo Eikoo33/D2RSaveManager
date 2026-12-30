@@ -193,7 +193,7 @@ fn reads_the_older_formats() {
 }
 
 /// Starting strength and dexterity of a sorceress and of a barbarian (`str` and `dex` of
-/// `charstats.txt`, `d2r-core/donnees/excel/`): a level 1 character has spent no point.
+/// `charstats.txt`, `d2r-game-data/donnees/excel/`): a level 1 character has spent no point.
 const SORCERESS_START: (u32, u32) = (10, 25);
 const BARBARIAN_START: (u32, u32) = (30, 20);
 /// Starting strength and dexterity of the warlock (`charstats.txt`).

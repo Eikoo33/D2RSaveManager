@@ -1,12 +1,12 @@
 //! Rolls of a unique item, a set item or a runeword: for each value the game picked when it made
 //! the item, the value the item holds and the range the tables give it.
 
+use d2r_game_data::codec_tables::ItemBase;
 use d2r_save::item::{Item, ItemStat, QualityData};
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
 use super::stats::{Properties, StatKey};
-use crate::codec_tables::ItemBase;
 use crate::language::Language;
 use crate::properties::Property;
 use crate::properties::ranges::{Carrier, Roll};
@@ -671,14 +671,16 @@ mod tests {
         let expansion = (
             GameKind::Expansion,
             SOURCES_105_EXPANSION.itemtypes,
-            include_str!("../../donnees/excel/expansion/uniqueitems.txt"),
-            include_str!("../../donnees/excel/expansion/setitems.txt"),
+            include_str!("../../../d2r-game-data/donnees/excel/expansion/uniqueitems.txt"),
+            include_str!("../../../d2r-game-data/donnees/excel/expansion/setitems.txt"),
         );
         let warlock = (
             GameKind::Warlock,
             SOURCES_105.itemtypes,
-            include_str!("../../donnees/excel/reign-of-the-warlock/uniqueitems.txt"),
-            include_str!("../../donnees/excel/reign-of-the-warlock/setitems.txt"),
+            include_str!(
+                "../../../d2r-game-data/donnees/excel/reign-of-the-warlock/uniqueitems.txt"
+            ),
+            include_str!("../../../d2r-game-data/donnees/excel/reign-of-the-warlock/setitems.txt"),
         );
         for (kind, types, uniques, set_items) in [expansion, warlock] {
             let ItemDescriber {

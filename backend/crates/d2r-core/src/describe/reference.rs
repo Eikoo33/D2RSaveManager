@@ -3,6 +3,7 @@
 //! lines with their ranges (`table_rows`), the other effects of the properties
 //! (`properties::effects`) and the bonuses of the set.
 
+use d2r_game_data::codec_tables::ItemBase;
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
@@ -10,7 +11,6 @@ use super::reference_base::{BaseRange, ReferenceBase, ReferenceBaseError};
 use super::stats::{Line, SpanStat};
 use super::table_rows::{RowStats, WithoutLine};
 use super::text_format::plain;
-use crate::codec_tables::ItemBase;
 use crate::language::Language;
 use crate::properties::Property;
 use crate::properties::effects::Effect;

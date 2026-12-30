@@ -39,13 +39,13 @@ pub(crate) const SOURCES_97: CodecSources<'static> = sources!("97");
 /// The five game files that read the saves of versions 99 to 103.
 pub(crate) const SOURCES_99: CodecSources<'static> = sources!("99");
 
-/// The five game files of version 105, the current game tables: the item description
-/// (`d2r-core`) reads them too.
+/// The five game files of version 105, the current game tables: the tables of the item
+/// description (`codec_tables`) are built from them too.
 pub const SOURCES_105: CodecSources<'static> = sources!("105");
 
-/// The five game files of version 105 of the Expansion: the item description (`d2r-core`) of
-/// a save of the Expansion reads them. A save of either kind of game is read with
-/// [`SOURCES_105`]: both give every field the same width.
+/// The five game files of version 105 of the Expansion: the tables that describe the items of
+/// a save of the Expansion (`codec_tables`) are built from them. A save of either kind of game
+/// is read with [`SOURCES_105`]: both give every field the same width.
 pub const SOURCES_105_EXPANSION: CodecSources<'static> = sources!("105-expansion");
 
 /// Number of possible stat identifiers (9 bits).

@@ -7,10 +7,11 @@
 //!
 //! The regeneration of mana, that of Warmth, only counts the points invested ([`OF_THE_POINTS`]).
 
+use d2r_game_data::codec_tables::CodecTables;
+
 use super::Source;
 use super::damage::Weapon;
 use super::skills::{CharacterSkill, CharacterSkills};
-use crate::codec_tables::CodecTables;
 use crate::placement::attributes::StatTotals;
 use crate::skill_formulas::FormulaLevel;
 use crate::skills_and_classes::SkillsAndClasses;
@@ -139,10 +140,10 @@ pub(super) fn passive_statistics<'a>(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_test_tag::tag;
 
     use super::passive_bonuses;
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::StatTotals;
     use crate::skills_and_classes::SkillsAndClasses;

@@ -21,7 +21,7 @@ Feature "hidden consumables". Requirement: [`RG-OBJ-01`](../functional/functiona
 
 | Rule | Crate | Module, type or field | What it does |
 |---|---|---|---|
-| Which items | `d2r-core` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
+| Which items | `d2r-game-data` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
 | Setting | | [`showMiscItems`](configuration.md#showmiscitems) | the setting "Show miscellaneous items in the item lists" |
 | Setting | `d2r-app` | `scan::MiscItems::Hidden` / `MiscItems::Listed` | the setting as the scan reads it: off, on |
 | Hiding | `d2r-app` | `scan::is_hidden` | keeps them out of `items`, of the search index, of the counts and of the export |
@@ -242,7 +242,7 @@ Requirement: [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02).
 
 Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 
-- **The kinds of game and the modes**: `d2r-core` `game_kind` defines `GameKind`, and `game_mode` defines `GameMode { game_kind, hardcore }`. `GameKind` is `Expansion` or `Warlock`, with the keys `expansion` and `rotw`.
+- **The kinds of game and the modes**: `game_kind` of `d2r-game-data` defines `GameKind`, and `game_mode` of `d2r-core` defines `GameMode { game_kind, hardcore }`. `GameKind` is `Expansion` or `Warlock`, with the keys `expansion` and `rotw`.
 - **Classic character ignored**:
   - `game_mode::is_classic(game_version)` recognises it (game version 1);
   - the scan drops it in `Walk::read_folder` of `scan/snapshot.rs` (`is_classic_read`) and logs it once through `SaveCache::newly_ignored`;
@@ -721,10 +721,10 @@ The lines logged, category `data`:
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Name of a rare item | `d2r-core` | `rare_name` of `describe::name` | writes the name from its two words, in the order of the game text `RareFormat` |
-| Name of a rare item | `d2r-core` | `Affixes::rare_affix_key` | gives the key of a word from its number in the save: the rows of `raresuffix.txt`, then those of `rareprefix.txt` |
+| Name of a rare item | `d2r-game-data` | `Affixes::rare_affix_key` | gives the key of a word from its number in the save: the rows of `raresuffix.txt`, then those of `rareprefix.txt` |
 | Name of a rare item, name of a magic item | `d2r-core` | `affix_entry` of `describe::name` | gives the texts of a key (below) |
 | Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, it uses the game text `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
-| Name of a magic item | `d2r-core` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
+| Name of a magic item | `d2r-game-data` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
 | Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | Lines of an item described from its row | `d2r-core` | `describe::table_rows` | gives the lines of a unique item or of a set item from its row, with the ranges. See [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
@@ -758,8 +758,8 @@ Three computations read this list:
 
 `affix_entry` looks for a key in two tables of strings, in this order:
 
-1. `StringTable::game()`, the texts that describe the items;
-2. `chronicle_sources::source_entry`, the names of the monsters, characters and objects (`monsters.json`, `npcs.json`, `objects.json`).
+1. `StringTable::game()` of `d2r-game-data`, the texts that describe the items;
+2. `chronicle_sources::source_entry` of `d2r-game-data`, the names of the monsters, characters and objects (`monsters.json`, `npcs.json`, `objects.json`).
 
 - Each table looks for the exact key first, then for the key without case.
 - `affix_text` calls `affix_entry` and gives the text in a language. It gives the key itself when neither table has it.
@@ -980,13 +980,13 @@ Where the rules come from, in the repository:
 
 | Origin | Folder |
 |---|---|
-| the data tables of the game, embedded in the binary | `backend/crates/d2r-game-data/donnees/` and `backend/crates/d2r-core/donnees/` |
+| the data tables of the game, embedded in the binary | `backend/crates/d2r-game-data/donnees/` |
 | the reference saves on which the save format was established | `backend/testdata/saves/` |
 
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Item bases | `d2r-core`, `d2r-game-data` | `codec_tables` of `d2r-core`, `save_codec` of `d2r-game-data` | read the tables of the bases and of the types |
-| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
+| Item bases | `d2r-game-data` | `codec_tables`, `save_codec` | read the tables of the bases and of the types |
+| Item bases | `d2r-game-data` | `codec_tables` `ItemBase.defense`, `durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
 | Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
 | Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
@@ -1248,15 +1248,16 @@ Two types are named `CodecTables`:
 | Type | Crate | Use | How it is reached |
 |---|---|---|---|
 | `d2r_game_data::save_codec::CodecTables` | `d2r-game-data` | reading a save | `CodecTables::for_version(version)`: the tables of a save version, the same for both kinds |
-| `d2r_core::codec_tables::CodecTables` | `d2r-core` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `known_items::knows` tells whether they know the base of an item |
+| `d2r_game_data::codec_tables::CodecTables` | `d2r-game-data` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `known_items::knows` tells whether they know the base of an item |
 
 | Part | Crate | Module, function or type | What it does |
 |---|---|---|---|
 | Reading | `d2r-game-data` | `CodecTables::for_version` of `save_codec` | the codec of the save version reads both kinds |
-| Codec tables of the Expansion | `d2r-game-data`, `d2r-core` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. `d2r-game-data` defines the constant, but the reading of a save never uses it. Only `CodecTables::game(GameKind::Expansion)` of `d2r-core` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-game-data` reads the files on its own |
-| Loader | `d2r-core` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
-| Loader | `d2r-core` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
-| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `d2r-core`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
+| Codec tables of the Expansion | `d2r-game-data` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. The reading of a save never uses this constant. Only `CodecTables::game(GameKind::Expansion)` of `codec_tables` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-game-data` reads the files on its own |
+| Loader | `d2r-game-data` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
+| Loader | `d2r-game-data`, `d2r-core` | `per_kind::excel!` (one in each crate) | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
+| Tables | `d2r-game-data` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `codec_tables`, `Affixes`, `Experience`, `States` |
+| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `UniquesAndSets`, `Runewords`, `Properties`, `Gems`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
 | Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
 | Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
 | Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
@@ -1272,11 +1273,11 @@ Tables kept once, for both kinds:
 | Table | Module | Why one copy | Can a save of the Expansion read a value that differs? |
 |---|---|---|---|
 | reading tables of version 105 | `d2r-game-data` `save_codec` (`TABLES_105`) | both kinds write their items with the same fields and widths | no |
-| game texts (`donnees/strings/`) | `d2r-core` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
+| game texts (`donnees/strings/`) | `d2r-game-data` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
 | item types of the equipment | `d2r-core` `EquipmentTypes` of `placement::equipment` | the two kinds differ only for `csch` (the type of `cs2`, Reign of the Warlock only) and the column `Class` of `warl` and `grim` (empty in the Expansion) | no: no base of the Expansion has these types |
 | collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So the base catalogue is built once, from the tables of Reign of the Warlock. The Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference. Each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |
-| names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock. The name of a rare item uses these texts too, in both kinds of game | no |
-| quest and level names | `d2r-core` `quest_names` | game texts | no |
+| names of the Chronicle sources | `d2r-game-data` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock. The name of a rare item uses these texts too, in both kinds of game | no |
+| quest and level names | `d2r-game-data` `quest_names` | game texts | no |
 
 The runewords of each kind (`Runewords::game`) are named with the same game texts.
 
@@ -1343,7 +1344,7 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Experience of a character | `d2r-core` | `experience` | reads `experience.txt` and gives the experience bounds of a level |
+| Experience of a character | `d2r-game-data` | `experience` | reads `experience.txt` and gives the experience bounds of a level |
 | Experience of a character | | `CharacterInfo.level`, `CharacterDetail.experience` | the saved level, and the experience bounds (null for a level outside 1 to 99) |
 | Mercenaries | `d2r-core` | `mercenaries` | reads `hireling.txt`: type, kind, level |
 | Mercenaries | `d2r-core` | `Mercenaries::attributes` | the base values of a mercenary at its level. Its base damage is `MercenaryAttributes.damage` |
@@ -1386,7 +1387,7 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 
 ### Copies of a runeword
 
-The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `codec_tables.rs`). It is computed from the item type of the base, by the order of [Item types](../functional/business-rules.md#item-types). Its key is `Category::code`, the string the API serves in `category`:
+The category of a base is `DescribedItem.category` (`Category` of `d2r-game-data` `codec_tables.rs`). It is computed from the item type of the base, by the order of [Item types](../functional/business-rules.md#item-types). Its key is `Category::code`, the string the API serves in `category`:
 
 | Key | Category |
 |---|---|
@@ -2049,7 +2050,7 @@ Rules: [Attack rating of the mercenary](../functional/calculation-engine.md#atta
 | Quest state | `d2r-core` | `quest_status::quest_status`, `QuestState` | gives the state of a quest: `done`, `started` or `notStarted` |
 | Reward not collected yet | `d2r-core` | `QuestReward` | the reward to collect: `imbue`, `socket`, `personalize`, `pending` or `scroll` |
 | What each quest gives | front end | texts `quests.rewardOf.<id>` | one text per quest, in each language |
-| Waypoints | `d2r-core` | `quest_names`, `waypoint_act` | the names of the quests and waypoints, and the act of a waypoint |
+| Waypoints | `d2r-game-data` | `quest_names`, `waypoint_act` | the names of the quests and waypoints, and the act of a waypoint |
 | Waypoints | `d2r-app` | `QuestAct::all` | groups the quests and the waypoints by act. Served as `CharacterDetail.quests` |
 
 Names of the bits in the code:
@@ -3326,14 +3327,14 @@ Where the type and the tier come from:
 
 | Value | Read by | Source |
 |---|---|---|
-| `ItemBase.ui_category` | `parse_items` of `d2r-core` `codec_tables.rs`, from the item type of the base | `itemtypes.txt`, column `UICategory` of the row of the `type`. Empty when the type has none |
+| `ItemBase.ui_category` | `parse_items` of `d2r-game-data` `codec_tables.rs`, from the item type of the base | `itemtypes.txt`, column `UICategory` of the row of the `type`. Empty when the type has none |
 | `ItemBase.tier` | `codec_tables::tier` | `weapons.txt` / `armor.txt`, columns `normcode`, `ubercode`, `ultracode` |
 
 The tests:
 
 | Test | What it checks |
 |---|---|
-| `the_ui_category_is_that_of_the_item_type_empty_without_one` (`d2r-core` `codec_tables.rs`) | `ItemBase.ui_category` comes from the `UICategory` of the type of the base, not from a parent type, and is empty for a type without one or unknown |
+| `the_ui_category_is_that_of_the_item_type_empty_without_one` (`d2r-game-data` `codec_tables.rs`) | `ItemBase.ui_category` comes from the `UICategory` of the type of the base, not from a parent type, and is empty for a type without one or unknown |
 | `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (same file) | every weapon base and every armour base (helm, body armour, shield, gloves, boots, belt) of the game has a `UICategory` whose label the game strings hold: a patch that breaks it fails here |
 | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` (`d2r-app` `collection_service/view_tests.rs`) | the types of each family, their order, the tiers of each type with their totals, in both kinds of game |
 | `a_weapon_or_an_armour_whose_type_has_no_ui_category_goes_in_the_category_of_its_base` (`d2r-app` `collection_view.rs`) | the fallback: a weapon or armour base with an empty `ui_category` goes to the type of its `Category` (`weap`, `helm`…), a base with one to its `UICategory` |

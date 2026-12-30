@@ -3,11 +3,11 @@
 
 use std::path::Path;
 
-use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::scan_labels::{Location, materials_location, stash_name};
+use d2r_game_data::codec_tables::Category;
 use d2r_save::chronicle::Chronicle;
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;

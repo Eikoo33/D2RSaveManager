@@ -1,11 +1,12 @@
 //! Text of a stat, with the choice of the key and of the value of a stat described alone.
 
+use d2r_game_data::codec_tables::StatDef;
+
 use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::span::Span;
 use super::stats::PerLevel;
 use super::text_format::{Arg, format, plain};
-use crate::codec_tables::StatDef;
 use crate::language::Language;
 use crate::translations;
 

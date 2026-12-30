@@ -5,9 +5,8 @@
 
 use std::fmt;
 
+pub use d2r_game_data::game_kind::GameKind;
 use serde::{Deserialize, Serialize};
-
-pub use crate::game_kind::GameKind;
 
 /// Whether a character of game version `game_version` is a Classic one (game version 1): the
 /// game without its expansion, which the application does not support (its saves are ignored).

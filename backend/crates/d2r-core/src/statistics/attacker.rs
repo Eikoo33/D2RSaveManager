@@ -2,6 +2,7 @@
 //! for both ([`selected_skill`](super::selected_skill)): only the levels, the items, the weapons
 //! and the own values of the wearer differ, and this module gives them.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 
 use super::attack::{AttackRating, character_rating, mercenary_rating};
@@ -14,7 +15,6 @@ use super::selected_skill::{learned_level, level_of};
 use super::skill_bonuses::SkillBonuses;
 use super::skills::CharacterSkills;
 use super::{Bonuses, Source};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{
     DetailedTotals, StatTotals, WeaponSet, character_detailed_totals, character_hit_totals,

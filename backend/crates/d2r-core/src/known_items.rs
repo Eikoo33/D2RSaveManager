@@ -1,9 +1,8 @@
 //! The items whose base the tables of a kind of game know. A save can hold an item of a base that
 //! its kind of game does not have.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::item::Item;
-
-use crate::codec_tables::CodecTables;
 
 /// Whether `tables` know the base of `item` and those of the items socketed in it.
 pub fn knows(tables: &CodecTables, item: &Item) -> bool {
@@ -12,11 +11,11 @@ pub fn knows(tables: &CodecTables, item: &Item) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::item::Item;
     use d2r_test_tag::tag;
 
     use super::knows;
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
 
     #[tag(unit)]

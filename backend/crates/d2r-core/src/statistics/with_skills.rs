@@ -3,6 +3,7 @@
 //! computed again with the skills as sources of their own, after the items. The values with the
 //! items alone do not change. The same for its mercenary, with its passive skill.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 
 use super::advanced::{AdvancedLine, advanced_lines, speed_lines};
@@ -17,7 +18,6 @@ use super::passives::passive_bonuses;
 use super::shares::shared_lines;
 use super::skill_bonuses::SkillBonuses;
 use super::{Bonuses, Breakdown, Detail, Elements, Source, character_base, detail, mercenary_base};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::placement::attributes::{

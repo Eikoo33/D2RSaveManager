@@ -1,10 +1,10 @@
 //! Quests and waypoints of a character, by act (RG-QUE-01).
 
 use d2r_core::language::Language;
-use d2r_core::quest_names::{
+use d2r_core::quest_status::{QuestStatus, quest_status};
+use d2r_game_data::quest_names::{
     QUEST_COUNT, WAYPOINT_COUNT, quest_act_number, quest_name, waypoint_act, waypoint_name,
 };
-use d2r_core::quest_status::{QuestStatus, quest_status};
 use serde::Serialize;
 
 /// The quests and waypoints of an act, in the three difficulties.
@@ -76,8 +76,8 @@ impl QuestAct {
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language;
-    use d2r_core::quest_names::{QUEST_COUNT, WAYPOINT_COUNT};
     use d2r_core::quest_status::{QuestReward, QuestState, QuestStatus};
+    use d2r_game_data::quest_names::{QUEST_COUNT, WAYPOINT_COUNT};
     use d2r_test_tag::tag;
 
     use super::{QuestAct, QuestLine, WaypointLine};

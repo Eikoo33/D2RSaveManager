@@ -65,9 +65,10 @@ The domain knows neither HTTP, nor the files, nor the system.
         └───────────┬──────────────┘     d2r-overlay: a separate process (d2r-overlay.exe), above the game
                     ▼                    tooling: d2r-replay (golden files), xtask (gates, measure, compare)
         ┌──────────────────────────┐
-        │ d2r-game-data: tables of │
-        │ the game that reading a  │
-        │ save needs               │
+        │ d2r-game-data: tables    │
+        │ and texts of the game    │
+        │ (also read by d2r-core   │
+        │ and d2r-app)             │
         └──────────────────────────┘
 ```
 
@@ -85,8 +86,10 @@ graph TD
   infra --> core
   app --> core
   app --> save["d2r-save"]
+  app --> data["d2r-game-data"]
   core --> save
-  save --> data["d2r-game-data"]
+  core --> data
+  save --> data
   replay["d2r-replay"] --> http
   xtask["xtask"] --> replay
   overlay["d2r-overlay"] --> server
@@ -100,10 +103,10 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-game-data` | domain | game tables that the reading of a save needs, embedded in the binary: the texts of the codec tables, their parsing, the stat of an item. Modules: [d2r-game-data modules](#d2r-game-data-modules) | — | — |
+| `d2r-game-data` | domain | files of the game, embedded in the binary: the tables that the reading of a save needs, the tables of the bases, of the affixes, of the experience and of the states, the en / fr strings. Also the languages and the kinds of game. Modules: [d2r-game-data modules](#d2r-game-data-modules) | — | `serde`, `serde_json` |
 | `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | `d2r-game-data` | `serde`, `thiserror` |
-| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
-| `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
+| `d2r-core` | domain | tables of the skills, of the properties, of the uniques and sets, of the runewords and of the mercenaries, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-game-data`, `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-game-data`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit`, `process-wrap` |
@@ -207,9 +210,11 @@ backend/
   .cargo/mutants.toml       mutation scope of cargo-mutants
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
-    d2r-game-data/ tables of the game that the reading of a save needs             → d2r-game-data modules
+    d2r-game-data/ tables and texts of the game, languages, kinds of game          → d2r-game-data modules
       donnees/codec/          embedded tables: <97|99|105>/ read the saves (105/ is Reign of the Warlock),
                               105-expansion/ the same five tables of the Expansion
+      donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
+      donnees/strings/        embedded texts of the game
     d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
     d2r-core/     pure domain: game tables, item description, search, labels,
                   name rules, placement, statistics                                → d2r-core modules
@@ -217,8 +222,6 @@ backend/
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, timed_skills, skill_bonuses, with_skills, two_weapons, usable_skills,
                               button_choice, mercenary_skills, selected_skill, attacker, shapes, shares, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
-      donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
-      donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
@@ -594,7 +597,7 @@ tools/              groma_lint.py: groma lint without the accepted findings (gro
 
 ### d2r-game-data modules
 
-The tables of the game that the reading of a save needs, embedded in the binary. This crate depends on no other crate of the application.
+The tables and the texts of the game, embedded in the binary. This crate depends on no other crate of the application.
 
 | Module | What it does |
 |---|---|
@@ -602,7 +605,66 @@ The tables of the game that the reading of a save needs, embedded in the binary.
 | `save_codec` | what the reading of a save needs: stat widths, and item families per version 97 / 99 / 105. `CodecTables::for_version` gives the tables of a save version. `stat` and `item` give a row, or nothing when it is absent |
 | `item_stat` | `ItemStat`: a stat of an item (identifier, layer, value) |
 | `txt_table` | reading of a tab-separated `.txt` game table |
+| `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
+| `game_kind` | the kinds of game, `GameKind` (Expansion, Reign of the Warlock): their keys (`key`, `from_key`); the kind of a character by its game version (`of_game_version`); the kind whose tables describe a character (`describing`) |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `experience` and `states` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
+| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `codec_sources`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
+| `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
+| `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
+| `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
+| `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
+| `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
+| `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
+| `elements` | `Elements<T>`: a value for each element of the resistances (fire, cold, lightning, poison) |
 | `donnees/codec/` | embedded tables. `97/`, `99/` and `105/` read the saves, one folder per save version. `105/` is Reign of the Warlock. `105-expansion/` holds the same five tables for the Expansion. They describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
+| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
+| `donnees/strings/` | embedded texts of the game (below) |
+
+Embedded tables of `donnees/`:
+
+- `mercenaries.json`: the mercenary names.
+- `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
+- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
+- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
+- `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
+- `missiles.txt` and `states.txt` of both folders come from the game's own archives.
+- Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
+
+#### experience
+
+- `Experience::level(level)` gives `LevelExperience`: the experience that reaches a level of a character, and the one that reaches the next level.
+- There is no next level at the highest level (the `MaxLvl` row, 99). There is nothing for a level outside 1 to 99.
+- Every class has the same values: the `Amazon` column is read.
+- `d2r-app` `character_scan` reads it into `CharacterDetail.experience`. The scan stores it in `Snapshot.experiences`.
+
+#### quest_names
+
+Names of the quests and of the waypoints in a language, from `quests.json` and `levels.json`, trimmed.
+
+| Function | What it gives |
+|---|---|
+| `quest_name(index, language)` | the name of one of the 27 quests, in the order of the save: act I 1–6, II 1–6, III 1–6, IV 1–3, V 1–6; key `qstsa<act>q<n>` |
+| `quest_act_number(index)` | the act and number of a quest |
+| `waypoint_name(index, language)` | the name of one of the 39 waypoints, in the bit order of the save, looked up by its key in `levels.json` (`WAYPOINT_KEYS`) |
+| `waypoint_act(index)` | the act of a waypoint: 9 waypoints per act, 3 in act IV |
+
+- The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
+- `d2r-app` `QuestAct::all` reads them, with `quest_status`, into `CharacterDetail.quests`, in the interface language.
+
+#### chronicle_sources
+
+For each unique and set item found, the Chronicle of a shared stash saves a 16-bit source. This source is the numeric identifier (`id`) of a game string: the name of the monster that dropped the item, or of the object opened.
+
+| Function | What it gives |
+|---|---|
+| `source_name(source, language)` | the name of the source in the language (below) |
+| `source_entry(key)` | the texts of a key of the three files (below) |
+
+- `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
+- It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
+- The `name` module of `describe` calls `source_entry` for a word of a magic or rare name when the item texts do not have it ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
+- The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
+- Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 
 ### d2r-save modules
 
@@ -721,13 +783,13 @@ The error of the Chronicle tab is not the error of the stash (`StashInfo.error`)
 
 The pure domain.
 
+The table modules `runewords`, `uniques_and_sets`, `skills_and_classes`, `gems`, `properties`, `mercenaries` and `missiles` read files of `d2r-game-data`. Each one gives the set of a kind of game with `::game(kind)`, held by a `PerKind`.
+
 | Module | What it does |
 |---|---|
-| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties`, `mercenaries` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
-| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-game-data`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
+| `per_kind` | `excel!` gives the text of a table of `donnees/excel/<kind>/` of `d2r-game-data`, to the table modules |
+| `language` | the address `d2r_core::language::Language` of the languages of `d2r-game-data` |
 | `known_items` | `knows(tables, item)`: whether the codec tables of a kind of game know the base of an item and those of its socketed items |
-| `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
-| `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `runewords` | the runewords of the game (`runes.txt`), in the order of the table. Each one says whether the game makes it (`complete`) and gives its runes in order (`Rune1` to `Rune6`). Their properties are described under the table |
 | `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`). Their properties are described under the table |
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
@@ -740,33 +802,24 @@ The pure domain.
 | `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
 | `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
 | `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
-| `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot; `category_label`, the label of an item category |
-| `game_kind` | the kinds of game, `GameKind` (Expansion, Reign of the Warlock): their keys (`key`, `from_key`); the kind of a character by its game version (`of_game_version`); the kind whose tables describe a character (`describing`) |
 | `game_mode` | the game modes, `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the modes found, in the order of `ALL` (`in_order`); the Classic characters (`is_classic`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | `utf16_len`: a length counted in UTF-16, like Windows and the `maxlength` of the front end. `not_blank`: a text kept as it is, or none when it is missing or blank |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |
 | `move_buffer` | references of the items to move: [below](#move_buffer) |
-| `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
 | `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
 | `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
-| `elements` | `Elements<T>`: a value for each element of the resistances (fire, cold, lightning, poison) |
 | `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
 | `mercenary_identity` | the name, the kind, the variant and the level of the mercenary of a character, in a language: [below](#mercenary_identity) |
 | `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
-| `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
-| `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
-| `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that you do not need. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
-| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
-| `donnees/strings/` | embedded texts of the game (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
@@ -786,16 +839,6 @@ How `search_names` searches the catalogue by name:
 - It finds an entry whether the saves hold it or not.
 - A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base. A runeword has no name of a base.
 - The entries whose name has exactly the typed words come first. Accents and case do not count. The others follow in the order of the catalogue.
-
-Embedded tables of `donnees/`:
-
-- `mercenaries.json`: the mercenary names.
-- `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
-- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
-- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
-- `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
-- `missiles.txt` and `states.txt` of both folders come from the game's own archives.
-- Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### skills_and_classes
 
@@ -1037,13 +1080,6 @@ The scan calls `counted` for each value of each weapon set, so a round is kept s
 | `resolve` | finds a reference in the candidate files: found, modified or missing |
 | `content_hash` | FNV-1a of the bytes of the item, without the position bits |
 | `MoveBuffer` | the move buffer |
-
-#### experience
-
-- `Experience::level(level)` gives `LevelExperience`: the experience that reaches a level of a character, and the one that reaches the next level.
-- There is no next level at the highest level (the `MaxLvl` row, 99). There is nothing for a level outside 1 to 99.
-- Every class has the same values: the `Amazon` column is read.
-- `d2r-app` `character_scan` reads it into `CharacterDetail.experience`. The scan stores it in `Snapshot.experiences`.
 
 #### properties
 
@@ -1409,35 +1445,6 @@ The details are in [Damage per second of a spell](rules-implementation.md#damage
 | the values with the passive skills | `CharacterStats.with_skills` (`StatsWithSkills::new`) |
 | the values of each of two weapons | `CharacterStats.two_weapons` / `MercenaryStats.two_weapons` (`WeaponStats::new`) |
 | the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
-
-#### quest_names
-
-Names of the quests and of the waypoints in a language, from `quests.json` and `levels.json`, trimmed.
-
-| Function | What it gives |
-|---|---|
-| `quest_name(index, language)` | the name of one of the 27 quests, in the order of the save: act I 1–6, II 1–6, III 1–6, IV 1–3, V 1–6; key `qstsa<act>q<n>` |
-| `quest_act_number(index)` | the act and number of a quest |
-| `waypoint_name(index, language)` | the name of one of the 39 waypoints, in the bit order of the save, looked up by its key in `levels.json` (`WAYPOINT_KEYS`) |
-| `waypoint_act(index)` | the act of a waypoint: 9 waypoints per act, 3 in act IV |
-
-- The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
-- `d2r-app` `QuestAct::all` reads them, with `quest_status`, into `CharacterDetail.quests`, in the interface language.
-
-#### chronicle_sources
-
-For each unique and set item found, the Chronicle of a shared stash saves a 16-bit source. This source is the numeric identifier (`id`) of a game string: the name of the monster that dropped the item, or of the object opened.
-
-| Function | What it gives |
-|---|---|
-| `source_name(source, language)` | the name of the source in the language (below) |
-| `source_entry(key)` | the texts of a key of the three files (below) |
-
-- `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
-- It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
-- The `name` module of `describe` calls `source_entry` for a word of a magic or rare name when the item texts do not have it ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
-- The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
-- Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 
 ### d2r-app modules
 
@@ -1828,7 +1835,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 `quests_dto`:
 
 - `QuestAct`, `QuestLine`, `WaypointLine`: the quests and waypoints of `CharacterDetail.quests`, by act.
-- Made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_core::quest_names` and `quest_status::QuestStatus` (served as is).
+- Made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_game_data::quest_names` and `quest_status::QuestStatus` (served as is).
 - Named in the interface language. Stored by the scan in `Snapshot.quests`.
 
 `skills_dto`:

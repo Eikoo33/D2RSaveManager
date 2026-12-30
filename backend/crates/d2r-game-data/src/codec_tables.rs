@@ -2,19 +2,19 @@
 //! their description fields and description groups, base items with their name, types,
 //! category, category in the interface of the game, tier, required level, inventory size,
 //! durability and, for a weapon, its damage and attribute bonuses, for an armour, its defense
-//! range. The game files are those of `d2r-game-data`, read with its `TxtTable` and its tree of
-//! item types (`ItemTypes`).
+//! range. The game files are those of `codec_sources`, read with `TxtTable` and with the tree of
+//! the item types (`ItemTypes`).
 
 use std::collections::HashMap;
 
-use d2r_save::codec_tables::{
-    CodecSources, ItemTypes, SOURCES_105, SOURCES_105_EXPANSION, STAT_COUNT, stat_id,
-};
-use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
+use crate::codec_sources::{
+    CodecSources, ItemTypes, SOURCES_105, SOURCES_105_EXPANSION, STAT_COUNT, stat_id,
+};
 use crate::game_kind::GameKind;
 use crate::per_kind::PerKind;
+use crate::txt_table::TxtTable;
 
 /// Tables of the game files of version 105 of each kind of game, shared with the reading of the
 /// saves. The bases of Reign of the Warlock only (`cs2`) are unknown to the Expansion: the scan
@@ -69,7 +69,7 @@ pub struct StatDef {
 impl StatDef {
     /// Whether the stat makes an item act by itself, with a chance: cast a skill (`descfunc` 15) or
     /// reanimate a monster (`descfunc` 23).
-    pub(crate) fn acts_by_itself(&self) -> bool {
+    pub fn acts_by_itself(&self) -> bool {
         matches!(self.desc_func, 15 | 23)
     }
 }
@@ -473,9 +473,9 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
 #[cfg(test)]
 mod tests {
     use super::{Category, CodecTables, ItemBase, StatDef, Tier, ethereal_value};
+    use crate::codec_sources::CodecSources;
     use crate::game_kind::GameKind;
     use crate::language::Language;
-    use d2r_save::codec_tables::CodecSources;
     use d2r_test_tag::tag;
     use std::ptr;
 

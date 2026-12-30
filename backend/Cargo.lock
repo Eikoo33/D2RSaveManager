@@ -542,6 +542,7 @@ name = "d2r-app"
 version = "2.0.0-beta"
 dependencies = [
  "d2r-core",
+ "d2r-game-data",
  "d2r-save",
  "d2r-test-tag",
  "regex",
@@ -555,6 +556,7 @@ dependencies = [
 name = "d2r-core"
 version = "2.0.0-beta"
 dependencies = [
+ "d2r-game-data",
  "d2r-save",
  "d2r-test-tag",
  "serde",
@@ -568,6 +570,8 @@ name = "d2r-game-data"
 version = "2.0.0-beta"
 dependencies = [
  "d2r-test-tag",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -577,6 +581,7 @@ dependencies = [
  "axum",
  "d2r-app",
  "d2r-core",
+ "d2r-game-data",
  "d2r-http",
  "d2r-save",
  "d2r-test-tag",

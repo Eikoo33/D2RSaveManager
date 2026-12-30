@@ -31,7 +31,7 @@ pub fn source_name(source: u16, language: Language) -> Option<&'static str> {
 
 /// Entry of the key among the names of the monsters, characters and objects of the game, or
 /// None if it is unknown.
-pub(crate) fn source_entry(key: &str) -> Option<&'static Entry> {
+pub fn source_entry(key: &str) -> Option<&'static Entry> {
     SOURCE_STRINGS.entry(key)
 }
 

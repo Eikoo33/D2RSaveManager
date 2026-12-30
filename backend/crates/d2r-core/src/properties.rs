@@ -7,12 +7,13 @@ pub mod ranges;
 
 use std::collections::HashMap;
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::per_kind::PerKind;
 use d2r_save::item::ItemStat;
 use d2r_save::txt_table::TxtTable;
 
-use crate::codec_tables::CodecTables;
-use crate::game_kind::GameKind;
-use crate::per_kind::{PerKind, excel};
+use crate::per_kind::excel;
 
 /// Table of each kind of game, parsed on first use.
 static GAME_TABLE: PerKind<Properties> = PerKind::new(
@@ -191,12 +192,12 @@ impl Properties {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::item::ItemStat;
     use d2r_test_tag::tag;
 
     use super::{Properties, Property};
-    use crate::codec_tables::CodecTables;
-    use crate::game_kind::GameKind;
 
     /// The stats of the property `code` of parameter `param` and of value `value`, by
     /// `properties`.

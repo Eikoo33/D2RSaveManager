@@ -3,10 +3,9 @@
 
 use std::collections::HashMap;
 
-use d2r_save::txt_table::TxtTable;
-
 use crate::game_kind::GameKind;
 use crate::per_kind::{PerKind, excel};
+use crate::txt_table::TxtTable;
 
 /// Table of each kind of game, parsed on first use.
 static GAME_TABLE: PerKind<States> = PerKind::new(

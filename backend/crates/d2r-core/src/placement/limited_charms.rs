@@ -3,10 +3,10 @@
 //! six sunder charms, one group). The personal stash, the cube and the shared stashes are not
 //! limited.
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 use d2r_save::item::{Item, QualityData};
 
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::known_items::knows;
 use crate::scan_labels::{Location, character_location};

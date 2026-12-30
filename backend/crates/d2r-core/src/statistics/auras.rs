@@ -9,6 +9,7 @@
 
 use std::collections::BTreeSet;
 
+use d2r_game_data::codec_tables::CodecTables;
 use d2r_save::character::Character;
 
 use super::skill_bonuses::percent_of;
@@ -17,7 +18,6 @@ use super::spell_damage::mastery;
 use super::timed_skills::{TimedSkillId, levels_with, mercenary_skills_with};
 use super::with_skills::NOT_FOR_A_MERCENARY;
 use super::{SkillLevel, Source};
-use crate::codec_tables::CodecTables;
 use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
 use crate::skill_effects::{SkillEffects, StatFormula};
@@ -441,6 +441,7 @@ pub(super) fn character_level(
 mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::character::{Character, FIXED_POINT, read_d2s};
     use d2r_save::item;
     use d2r_save::txt_table::TxtTable;
@@ -451,7 +452,6 @@ mod tests {
         AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, Wearer, active_auras, available_auras,
         available_mercenary_auras, character_level, helps_allies, permanent_bonuses, totals_of,
     };
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::language::Language;
     use crate::mercenaries::Mercenaries;
@@ -571,12 +571,14 @@ mod tests {
         for (kind, table, expected) in [
             (
                 GameKind::Expansion,
-                include_str!("../../donnees/excel/expansion/skills.txt"),
+                include_str!("../../../d2r-game-data/donnees/excel/expansion/skills.txt"),
                 &expansion[..],
             ),
             (
                 GameKind::Warlock,
-                include_str!("../../donnees/excel/reign-of-the-warlock/skills.txt"),
+                include_str!(
+                    "../../../d2r-game-data/donnees/excel/reign-of-the-warlock/skills.txt"
+                ),
                 &warlock,
             ),
         ] {
@@ -642,11 +644,13 @@ mod tests {
         for (kind, table) in [
             (
                 GameKind::Expansion,
-                include_str!("../../donnees/excel/expansion/hireling.txt"),
+                include_str!("../../../d2r-game-data/donnees/excel/expansion/hireling.txt"),
             ),
             (
                 GameKind::Warlock,
-                include_str!("../../donnees/excel/reign-of-the-warlock/hireling.txt"),
+                include_str!(
+                    "../../../d2r-game-data/donnees/excel/reign-of-the-warlock/hireling.txt"
+                ),
             ),
         ] {
             let skills = SkillsAndClasses::game(kind);

@@ -1,11 +1,11 @@
 //! Effects of the properties of a unique item or of a set item, read from its row alone, without
 //! any item: what a saved item would hold for each property, so that it gets the same text.
 
+use d2r_game_data::codec_tables::{CodecTables, ItemBase};
 use d2r_save::item::ItemStat;
 
 use super::ranges::SOCKETS;
 use super::{CHANCE_TO_CAST, PER_LEVEL, Properties, Property, SKILL, STAT_FUNCTIONS};
-use crate::codec_tables::{CodecTables, ItemBase};
 use crate::skills_and_classes::SkillsAndClasses;
 
 /// Function of a property that gives the charges of a skill (`charged`): the skill is its
@@ -156,12 +156,12 @@ impl Properties {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind::{self, Expansion, Warlock};
     use d2r_save::item::ItemStat;
     use d2r_test_tag::tag;
 
     use super::Effect;
-    use crate::codec_tables::CodecTables;
-    use crate::game_kind::GameKind::{self, Expansion, Warlock};
     use crate::properties::{Properties, Property};
     use crate::skills_and_classes::SkillsAndClasses;
     use crate::uniques_and_sets::UniquesAndSets;

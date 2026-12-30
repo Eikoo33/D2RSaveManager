@@ -434,7 +434,7 @@ File `backend/crates/d2r-save/src/item.rs`.
 2. **Texts**: `backend/crates/d2r-core/translations/en.json` and `fr.json`, key `quality.mythic`:
    - in its alphabetical place (keys sorted), same key in both files;
    - the tests of `d2r_core::translations` check parity, order, and that every key appears as a literal in `crates/*/src` (here, in `quality()`);
-   - take the game's own word: search the string tables (`backend/crates/d2r-core/donnees/strings/`, `enUS` / `frFR`).
+   - take the game's own word: search the string tables (`backend/crates/d2r-game-data/donnees/strings/`, `enUS` / `frFR`).
 3. **Name**: `describe/name.rs`, `own_name`. Decide how the game names the item:
 
    | The game names it by | Change |
@@ -443,7 +443,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    | name words, like rare and tempered | join the `QualityData::Rare(..) \| Crafted(..) \| Tempered(name)` arm |
    | the base name | join the `Normal { charm_affix: None } \| Unknown(_) => None` arm |
 
-   Load a new table like `uniques_and_sets.rs`: embedded with `include_str!` from `donnees/excel/reign-of-the-warlock/` (and its copy of `donnees/excel/expansion/`, see [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)), with only the columns it reads.
+   Load a new table like `uniques_and_sets.rs`: embedded with `include_str!` from `d2r-game-data/donnees/excel/reign-of-the-warlock/` (and its copy of `donnees/excel/expansion/`, see [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)), with only the columns it reads.
 
    Write the tests in `name.rs`'s `mod tests`, with names checked against the game. Its helpers are `item(code, quality)` and `names(&item)`, which returns `(en, fr)`.
 4. **Required level**: `describe/required_level.rs`.

@@ -4,12 +4,12 @@
 //! on only count in the values with the skills ([`with_skills`](super::with_skills),
 //! [`two_weapons`](super::two_weapons)).
 
+use d2r_game_data::codec_tables::{Category, CodecTables, ItemBase, ethereal_value};
 use d2r_save::character::Character;
 use d2r_save::item::{Item, Mode};
 
 use super::Source;
 use super::shares::Steps;
-use crate::codec_tables::{Category, CodecTables, ItemBase, ethereal_value};
 use crate::describe::stats::mean_length;
 use crate::game_mode::GameKind;
 use crate::mercenaries::Mercenaries;
@@ -920,12 +920,12 @@ pub(super) fn hands(weapon_set: WeaponSet) -> [u8; 2] {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::character::Character;
     use d2r_save::item::{FLAG_ETHEREAL, Item, ItemFlags, ItemStat, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{BARBARIAN, Damage, DamageKind, DamagePart, character_damage, mercenary_damage};
-    use crate::codec_tables::CodecTables;
     use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;

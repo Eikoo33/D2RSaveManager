@@ -11,6 +11,7 @@ workspace = true
 
 
 [dependencies]
+d2r-game-data = { path = "../d2r-game-data" }
 d2r-save = { path = "../d2r-save" }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json ={ version = "1.0.157", default-features = false, features = ["std"] }

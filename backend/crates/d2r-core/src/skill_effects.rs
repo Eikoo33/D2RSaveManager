@@ -165,6 +165,7 @@ fn stats(table: &TxtTable, row: usize, stat: &str, calc: &str, count: usize) -> 
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
@@ -172,7 +173,6 @@ mod tests {
         AURA_STAT_COUNT, CALC_COUNT, PARAM_COUNT, PASSIVE_STAT_COUNT, SkillEffects, StatFormula,
         texts_with_formulas,
     };
-    use crate::game_kind::GameKind;
     use crate::per_kind::excel;
     use crate::skill_formulas::{
         DamageByLevel, ElementalDamage, FormulaLevel, SkillNumbers, evaluate,
