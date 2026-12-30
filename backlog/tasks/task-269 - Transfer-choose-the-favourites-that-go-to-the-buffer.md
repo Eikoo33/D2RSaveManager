@@ -4,6 +4,7 @@ title: 'Transfer: choose the favourites that go to the buffer'
 status: In Progress
 assignee: []
 created_date: '2026-12-30T13:23:00Z'
+updated_date: '2026-12-30T15:09:56Z'
 labels:
   - frontend
   - backend
@@ -37,6 +38,8 @@ The items and pictures of the mockup are mixed: only the layout counts. The mock
 - [ ] #7 In the sub-tab Favourites, the buttons and the links of a row keep their role and do not tick it
 - [ ] #8 Nothing overflows in a narrow window, in French and in English
 - [ ] #9 The result is compared with the mockup on a picture shown to the user
+- [ ] #10 Folding the panel of Move keeps the ticks
+- [ ] #11 In the panel of Move, the card of the hovered item opens above the panel: it hides no tile and no button of the panel
 <!-- AC:END -->
 
 ## Definition of Done
@@ -53,10 +56,13 @@ The items and pictures of the mockup are mixed: only the layout counts. The mock
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | POST /api/favourites/{name}/buffer takes the ids of the chosen entries, log, contract, golden files | | | in progress |
-| 1 | 2 | frontend-developer | The ticks, the buttons, both places, texts, documents | | | in progress |
-| 2 | 3 | runners, doc-reviewer | Merged branch | | | to do |
-| 2 | 4 | orchestrator | Pictures and PDF of the guide, merge on the agreement of the user, Groma | | | to do |
+| 1 | 1 | rust-developer | POST /api/favourites/{name}/buffer takes the ids of the chosen entries, log, contract, golden files | 8ba699361 / 06107b795 | 4155 passed, 2 ignored (3306 unit, 796 integration, 53 golden), GATES OK without the mutations | done |
+| 1 | 2 | frontend-developer | The ticks, the buttons, both places, texts, documents | 56f764e8c, 5b80def0b / b780bb70c | 4869 tests, 100 %, build OK | done, accepted by the user |
+| 2 | 3 | frontend-developer | Folding the panel keeps the ticks | 131a99a33 / b780bb70c | 4872 tests (690 unit, 3026 component, 1156 integration), 100 %, build OK | done |
+| 2 | 4 | doc-reviewer, orchestrator | Wording, test figures | 44c1b62ff and the wording commit that follows it | | done |
+| 2 | 5 | orchestrator | Real try of the interface with the new server, on the reference saves | | every point right, buffer and log checked | done |
+| 3 | 6 | frontend-developer | The card of a hovered favourite opens above the panel | | | in progress |
+| 3 | 7 | orchestrator | Last picture and PDF of the guide, merge (agreed by the user), runners, Groma | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -69,4 +75,8 @@ The items and pictures of the mockup are mixed: only the layout counts. The mock
 | 2026-12-30 | Both places, in release 1.10 | user |
 | 2026-12-30 | Layout of the mockup, with the number of the ticked items on the button | user |
 | 2026-12-30 | The route takes the body `{ "entryIds": [...] }`, required: one single call, so that the answer still says what became of each item | orchestrator |
+
+| 2026-12-30 | The result is accepted on its pictures, and its merge is agreed once everything is green | user |
+| 2026-12-30 | Folding the panel keeps the ticks | user |
+| 2026-12-30 | The card of a hovered favourite opens above the panel. Beside the tile, it hid the next one: a quick click on that tile fell on the card and ticked nothing | user, after the real try |
 <!-- SECTION:NOTES:END -->
