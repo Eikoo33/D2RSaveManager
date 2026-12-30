@@ -921,6 +921,7 @@ A grid has no box around it. Its title is a `.panel-title` above it.
 | Cells taken by a hidden item that is not served (no record) | hatched cells, dashed border (`.hidden-cell`), tooltip "Miscellaneous item (not listed)" | layouts |
 | Free spots of a size | cells outlined with 2 px **green dashes** (`--spot-line`) over a very light green fill (`--spot-bg`), shown while a size is hovered (`.spot`). The border is drawn inside the spot, so the spot keeps the size of its cells | character sheet of a mule, Transfer tab |
 | *(item move)* Item picked for a move | the same **gold** frame and background as the item shown, plus a **gold tick** in the bottom left corner of its tile (`PickMark`). In a list: its ticked checkbox | lists, layouts |
+| *(favourite lists)* Ticked favourite | the look of a picked item: gold frame, gold background, gold tick | favourites panel, Favourites sub-tab |
 | *(TASK-49)* Duplicated identifier (`duplicateId`) | **orange** ⧉ mark (details below) | lists, layouts, buffer, Items tab |
 | *(TASK-50)* Character present in several folders (`homonymFolders`) | **orange** badge "⧉ n copies" (details below). On a row of the narrow list, the sign ⧉ alone | character cards and rows, character sheet |
 | *(item move)* Item in the buffer | **cyan** inbox mark in the top right corner of its image (`BufferMark`), and on its banner (`×N` for a group of copies) | lists, layouts, Items tab |
@@ -1403,7 +1404,8 @@ All but `App` are files of `frontend/src/components/`. [architecture.md](archite
 | `ViewSelector` | the choice among a few views |
 | `GoldLine` | the gold of a character or of a shared stash, on one line |
 | `LegendRow` | a row of samples that starts with the word "Legend" |
-| `PickMark` | the tick of an item picked for a move |
+| `PickMark` | the tick of an item picked for a move, and of a ticked favourite |
+| `FavouriteTick` | the button that ticks a favourite, stretched over its tile or its row |
 
 The recurring blocks are described in section 7.9.
 
@@ -2699,7 +2701,7 @@ Size and place of the grids:
 - **Head**: the title strip, over the whole width. From its left edge:
   1. ▸ (collapsed) / ▾ (open), an icon-only `ghost` button (not `small`);
   2. the title "Favourites";
-  3. open only, the list choice (a native `select`, 170 px) and the small "Put in the buffer".
+  3. open only, the list choice (a native `select`, 170 px), then "Select all", "Unselect all" and the small "Put in the buffer". The three buttons have the same height. The last one gives the number of ticked items: "Put in the buffer (2)".
 
 **Open**, under the head:
 
@@ -2710,8 +2712,8 @@ The tiles have the same frame, background, height (72 px) and `ItemTile` content
 
 Differences with the buffer tiles:
 
-- no ✕: the panel is read-only;
-- no drag cursor.
+- no ✕: the panel does not change the list;
+- no drag cursor: a tile cannot be dragged. A click ticks it.
 
 **A tile:**
 
@@ -2722,7 +2724,15 @@ Differences with the buffer tiles:
 
 **Without a copy**, the tile is at 50 % opacity. Its second line says "Not found". When the item has a last place, the second line says "Not found — last seen: owner", and that place is on the third line.
 
-Hovering a found tile opens the floating card of its first copy. A click does nothing.
+Hovering a found tile opens the floating card of its first copy. A click ticks the item, or unticks it.
+
+**A ticked item**, here and in the Favourites sub-tab, has the look of an item picked in a grid (section 4):
+
+- the 2 px `--gold` frame and the gold background, in place of the stone;
+- the pick mark, 4 px from the bottom left corner, clear of its curve;
+- no empty box on the other items.
+
+With the keyboard, the focused item has a 2 px `--gold` outline inside its frame, 4 px from its edge. An item not found takes neither the tick nor the focus.
 
 #### Favourites sub-tab
 
@@ -2743,7 +2753,7 @@ Hovering a found tile opens the floating card of its first copy. A click does no
   | the open list | the sentence takes the place of the items. The foot is empty |
   | "Add items" | the search field stays, disabled. The sentence is under it |
 
-- The feet of the first two windows have the same height, 74 px. So their top lines are level. The feet do not scroll.
+- The feet of the first two windows have the same height, 74 px. So their top lines are level. When the sub-tab is 1050 px wide or less, they are 110 px high (below). The feet do not scroll.
 - A refusal of the server is an error text that does not scroll. In the window of the lists, it is above the foot. In the window of the open list, it is above the items.
 
 **Window of the lists**, in worn metal, with the title strip "Favourite lists", padding 10 × 10 × 12. Top → bottom:
@@ -2774,10 +2784,10 @@ The two tool buttons:
 
 **Window of the open list**, in stone, padding 10 × 14 × 12. Its title is the name of the list, or "Favourite list" without a list. Top → bottom:
 
-1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then a muted sentence that gives the order;
+1. the summary: the number of items in bold, the number found, the number not found in `--warn`, then a muted sentence that gives the order. "Select all" and "Unselect all" are at the right of this line. They go under it when there is no room;
 2. one line per item (below);
 3. the outcome of "Put in the buffer", between the items and the foot (below);
-4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled.
+4. in the foot, a muted sentence (13 px), then **"Put in the buffer"** (`primary`), the main action of the sub-tab. The sentence says what the button does, or why it is disabled. The button gives the number of ticked items. When the sub-tab is 1050 px wide or less, the sentence is above the button, which takes the whole width.
 
 **The look of an item line** is the one of a tile of the [buffer](#buffer-panel):
 
@@ -2791,7 +2801,7 @@ The two tool buttons:
 1. the image, in the same area as in a tile of the buffer. When the item has several copies, the orange ⧉ (`DuplicateMark`) is in its top left corner, on a dark background, as the layout tiles;
 2. a text column:
    - the name in semi-bold, in its quality colour (`.item-name`), then `×N` in `--duplicate`;
-   - after `×N`, the note "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden. The tooltip of `×N` gives it;
+   - after `×N`, the note "Duplicated identifier: the first copy goes to the buffer" (12.5 px, `--duplicate`). At 1300 px or less, this note is hidden. The tooltip of the row gives it;
    - one 12 px line per copy: an `OwnerLink`, with the owner then the place. When the copy is in the buffer, "In the buffer" follows in `--buffer`;
 3. the buffer button of the first copy, then ✕ (`ghost`).
 
@@ -2799,7 +2809,7 @@ An item **not found** differs:
 
 - its image is dimmed (section 4);
 - "Not found — last seen: owner · place" is in `--warn`. Under it, a muted line says why;
-- a small text button "Remove from the list" takes the place of the two buttons. This removal cannot be undone. So its button is in words, and the application asks for a confirmation.
+- a small text button "Remove from the list" takes the place of the two buttons. When the sub-tab is 1050 px wide or less, it goes under the texts, at the right. This removal cannot be undone. So its button is in words, and the application asks for a confirmation.
 
 Each state of a line has its own look:
 
@@ -2807,6 +2817,7 @@ Each state of a line has its own look:
 |---|---|
 | hovered | 1 px `--gold` border |
 | item shown in the front card | 1 px `--gold` border, gold bar on the left (2 px, border included), gold highlight in place of the stone |
+| ticked | `--gold` frame of 2 px, gold background in place of the stone, pick mark. It keeps this look when it is the item shown |
 | item of the filter | `--gold` frame of 2 px, on the stone |
 | item of the filter, shown in the front card | `--gold` frame of 2 px, gold highlight in place of the stone |
 | not found | image dimmed, same frame and stone |

@@ -16,6 +16,7 @@ import { entry, GRIP, list, RING, SHAKO, VIEW } from '../../../favourites.fixtur
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
 import ButtonIcon from '../../common/ButtonIcon.vue'
+import SelectAllButton from '../../common/SelectAllButton.vue'
 import FavouriteEntries from './FavouriteEntries.vue'
 
 enableAutoUnmount(afterEach)
@@ -41,6 +42,10 @@ const view = () =>
   )
 type Wrapper = ReturnType<typeof view>
 const entries = (w: Wrapper) => w.findAll('.entries li')
+/** the button that ticks an item found */
+const tick = (w: Wrapper, i: number) => entries(w)[i].get('button.pick')
+/** names of the ticked items */
+const ticked = (w: Wrapper) => w.findAll('.entries li.picked .name.item-name').map((n) => n.text())
 
 describe('FavouriteEntries, parts of the window', () => {
   it('scrolls the items alone, under the name of the list, "Put in the buffer" in the foot', () => {
@@ -104,11 +109,12 @@ describe('FavouriteEntries, items shown', () => {
     expect(entries(w)[2].find('.owner-link').exists()).toBe(false)
   })
 
-  it('says which copy of a duplicated item goes to the buffer, on the row and in the hint of its ×2', () => {
+  it('says which copy of a duplicated item goes to the buffer, on the row and in the hint of its tick', () => {
     const note = 'Duplicated identifier: the first copy goes to the buffer'
     const [grip, shako, ring] = entries(view())
     expect(shako.get('.first-copy').text()).toBe(note)
-    expect(shako.get('.times').attributes('title')).toBe(note)
+    expect(shako.get('button.pick').attributes('title')).toBe(note)
+    expect(grip.get('button.pick').attributes('title')).toBeUndefined()
     expect([grip, ring].some((e) => e.find('.first-copy').exists())).toBe(false)
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     expect(entries(view())[1].get('.first-copy').text()).toBe(
@@ -197,37 +203,32 @@ describe('FavouriteEntries, numbers and foot', () => {
   const shown = (entries: FavouriteItem[], language = 'en') => {
     store.status = { language, itemLanguage: 'en' } as Status
     const w = mount(FavouriteEntries, { props: { list: list('Build', entries) } })
-    return { summary: w.find('.window-body > .summary'), foot: w.get('.window-foot .to-buffer-help').text() }
+    return { summary: w.find('.window-body .summary'), foot: w.get('.window-foot .to-buffer-help').text() }
   }
 
   it.each([
     [
       'en',
       '3 items · 2 found · 1 not found · In the order they were added.',
-      'Puts the 2 items found in the buffer of the Move sub-tab. The list is unchanged.',
+      'Click the items to put in the buffer.',
     ],
     [
       'fr',
       '3 objets · 2 trouvés · 1 introuvable · Dans l’ordre de leur ajout.',
-      'Met les 2 objets trouvés dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+      'Cliquez sur les objets à mettre dans le tampon.',
     ],
-  ])('sums up the list above its items, and says what the buffer receives (%s)', (language, summary, foot) => {
+  ])('sums up the list above its items, and says how to fill the buffer (%s)', (language, summary, foot) => {
     const w = shown([GRIP, SHAKO, RING], language)
     expect(w.summary.text()).toBe(summary)
     expect(w.foot).toBe(foot)
   })
 
   it.each([
-    ['en', '1 item · 1 found', 'Puts {n} item found in the buffer of the Move sub-tab. The list is unchanged.'],
-    [
-      'fr',
-      '1 objet · 1 trouvé',
-      'Met {n} objet trouvé dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
-    ],
-  ])('writes the singular, and nothing about the items not found when there is none (%s)', (language, start, foot) => {
+    ['en', '1 item · 1 found'],
+    ['fr', '1 objet · 1 trouvé'],
+  ])('writes the singular, and nothing about the items not found when there is none (%s)', (language, start) => {
     const w = shown([GRIP], language)
     expect(w.summary.text().split(' · ').slice(0, -1).join(' · ')).toBe(start)
-    expect(w.foot).toBe(foot.replace('{n}', '1'))
   })
 
   it.each([
@@ -448,7 +449,70 @@ describe('FavouriteEntries, actions on the items', () => {
     expect(w.find('.window-title + .refused + .window-body').exists()).toBe(true)
   })
 
-  it('puts the chosen list in the buffer by the module, without a toast', async () => {
+  describe('ticks', () => {
+    /** the buttons "Select all" and "Unselect all" */
+    const all = (w: Wrapper) => w.findAllComponents(SelectAllButton)
+    const disabled = (w: Wrapper) =>
+      [...all(w).map((b) => b.element), w.get('button.to-buffer').element].map((b) => (b as HTMLButtonElement).disabled)
+
+    it('ticks an item found by a click, and unticks it by a second one; nothing is ticked at first', async () => {
+      const w = view()
+      expect(ticked(w)).toEqual([])
+      await tick(w, 1).trigger('click')
+      expect(ticked(w)).toEqual(['Harlequin Crest'])
+      expect(tick(w, 1).attributes('aria-pressed')).toBe('true')
+      await tick(w, 1).trigger('click')
+      expect(ticked(w)).toEqual([])
+    })
+
+    it('offers no tick on an item not found', () => {
+      expect(entries(view()).map((e) => e.find('button.pick').exists())).toEqual([true, true, false])
+    })
+
+    it('ticks every item found, unticks everything, by the buttons at the end of the summary', async () => {
+      const w = view()
+      const labels = w.findAll('.summary + .select-actions button').map((b) => b.text())
+      expect(labels).toEqual(['Select all', 'Unselect all'])
+      expect(all(w).map((b) => b.attributes('title'))).toEqual([undefined, 'Untick every selected item'])
+      expect(disabled(w)).toEqual([false, true, true])
+      await all(w)[0].trigger('click')
+      expect(ticked(w)).toEqual(['Venom Grip', 'Harlequin Crest'])
+      expect(disabled(w)).toEqual([true, false, false])
+      await all(w)[1].trigger('click')
+      expect(ticked(w)).toEqual([])
+    })
+
+    it('leaves the links and the buttons of a row their role: none is in the tick, none ticks the row', async () => {
+      vi.spyOn(api, 'addToBuffer').mockRejectedValue(new Error('Refused.'))
+      vi.spyOn(api, 'removeFavourite').mockRejectedValue(new Error('Refused.'))
+      const w = view()
+      const row = entries(w)[0]
+      expect(tick(w, 0).find('.owner-link, button').exists()).toBe(false)
+      for (const control of ['.owner-link', '.buffer-toggle', 'button.remove']) await row.get(control).trigger('click')
+      await flushPromises()
+      expect(ticked(w)).toEqual([])
+    })
+
+    it('says beside the button what to do, then how many items go', async () => {
+      const w = view()
+      const help = () => w.get('.to-buffer-help').text()
+      expect(help()).toBe('Click the items to put in the buffer.')
+      await tick(w, 0).trigger('click')
+      await tick(w, 1).trigger('click')
+      expect(help()).toBe('Puts the 2 ticked items in the buffer of the Move sub-tab. The list does not change.')
+      expect(w.get('button.to-buffer').text()).toBe('Put in the buffer (2)')
+    })
+
+    it('unticks everything when another list opens', async () => {
+      const w = view()
+      await tick(w, 0).trigger('click')
+      favourites.lists = [list('Sets', [GRIP])]
+      await flushPromises()
+      expect(ticked(w)).toEqual([])
+    })
+  })
+
+  it('puts the ticked items in the buffer by the module, without a toast', async () => {
     const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '1a2b3c4d' } as BufferedItem
     const toBuffer = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
       favourites: { lists: [list('Build', [GRIP])] },
@@ -465,9 +529,11 @@ describe('FavouriteEntries, actions on the items', () => {
     const icon = put.getComponent(ButtonIcon)
     expect(icon.props('name')).toBe('buffer')
     expect(icon.element.parentElement).toBe(put.element)
+    await tick(w, 0).trigger('click')
     await put.trigger('click')
     await flushPromises()
-    expect(toBuffer).toHaveBeenCalledWith('Build')
+    expect(toBuffer).toHaveBeenCalledWith('Build', ['1a2b3c4d'])
+    expect(ticked(w)).toEqual([])
     expect(moveBuffer.entries).toEqual([buffered])
     expect(entries(w)).toHaveLength(1)
     expect(w.get('.outcome').text()).toContain('Put in the buffer: Venom Grip.')
@@ -485,6 +551,7 @@ describe('FavouriteEntries, actions on the items', () => {
     }
     const outcome = (w: Wrapper) => w.findAll('.outcome p').map((p) => p.text())
     async function sent(w: Wrapper) {
+      if (ticked(w).length === 0) await tick(w, 0).trigger('click')
       await w.get('button.to-buffer').trigger('click')
       await flushPromises()
     }
@@ -555,6 +622,7 @@ describe('FavouriteEntries, actions on the items', () => {
       await sent(w)
       expect(w.find('.outcome').exists()).toBe(false)
       expect(w.get('.refused').text()).toBe('No favourite list is named Build.')
+      expect(ticked(w)).toEqual(['Venom Grip'])
     })
 
     it('goes when another list is opened, not when the lists are read again', async () => {
@@ -592,5 +660,6 @@ describe('FavouriteEntries, actions on the items', () => {
     favourites.lists = [list('Lost', [RING])]
     const w = view()
     expect(w.get('button.to-buffer').attributes('disabled')).toBeDefined()
+    expect(w.get('.to-buffer-help').text()).toBe('No item of this list is found in the saves.')
   })
 })

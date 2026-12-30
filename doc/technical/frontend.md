@@ -3116,7 +3116,7 @@ The components are in `frontend/src/components/`, one folder per screen. The fol
 | `stash/` | the sheet of a shared stash |
 | `items/` | the Items tab: its search, its results, its export |
 | `collection/` | the Collection tab |
-| `transfer/` | the Transfer tab itself, which holds the two sub-tabs |
+| `transfer/` | the Transfer tab itself, which holds the two sub-tabs, and what the two share |
 | `transfer/move/` | the Move sub-tab: the owners, the buffer, the panel of the favourites |
 | `transfer/favourites/` | the Favourites sub-tab |
 | `backups/` | the Backups tab |
@@ -3158,7 +3158,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `ViewSelector.vue` | the choice among a few views, with their counts |
 | `LegendRow.vue` | a row of samples that starts with the word "Legend" |
 | `GoldLine.vue` | the gold of a character or of a shared stash, on one line |
-| `PickMark.vue` | the tick of an item picked for a move, on its tile |
+| `PickMark.vue` | the tick of an item picked for a move, on its tile, and of a ticked favourite |
 | `ItemCardColumn.vue` | the card of an item, a column of three blocks |
 | `CardTools.vue` | the fold button, the pin and the ✕ in the corner of a card |
 | `OwnerPortrait.vue` | the portrait of the owner in the band of a card: a class, or a chest for a shared stash |
@@ -3190,7 +3190,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `ticked` | "Unselect all" (`chars.unselectAll`), with an empty box | "Select all" (`chars.selectAll`), with a ticked box |
 
 - The parent gives the `title`, the `disabled` state and the click.
-- `CharactersView` uses both forms. `MoveSelectionBar` uses "Unselect all".
+- `CharactersView`, `FavouriteEntries` and `FavouritesPanel` use both forms. `MoveSelectionBar` uses "Unselect all".
 - `CharactersView` tightens the sides of the button in its narrow list.
 
 ### Back button (`BackButton`)
@@ -3475,6 +3475,7 @@ It emits no event.
 `PickMark` is the tick of an item picked for a move, on its tile. It is a `span.pick-mark` with a "✓", `aria-hidden`. It has no prop and emits no event.
 
 - `ItemGrid` and `EquipmentDoll` place it in the bottom left corner of the tile (classes `corner corner-left corner-bottom`), only on a picked item (`isPicked` of `selection.ts`).
+- `FavouriteTick` places it in the same corner of a ticked favourite. See [Ticks](frontend-item-move.md#ticks).
 - A screen reader reads the state from the tile, not from the mark. `aria-pressed` tells a picked item. `aria-current` tells the item shown.
 - A read-only sheet of a backup shows no pick. The items of a backup have the ids of the live items, so a pick made elsewhere must not show there.
 - The gold mark shared with the item shown is described in [Marks of the item shown and of the picked items](#marks-of-the-item-shown-and-of-the-picked-items).
@@ -4369,6 +4370,8 @@ A bar changes the look of its tabs with these variables, set on the bar:
 |---|---|---|
 | a tile of the item shown | `.tile.sel` (`ItemGrid`, `EquipmentDoll`), `.tile.shown` (`CollectionTile`) | a gold frame and a gold background |
 | a tile of a picked item | `.tile.picked` (`ItemGrid`, `EquipmentDoll`) | the same gold frame and background, and the tick `PickMark` |
+| a tile of the item shown, in the buffer and in the favourites panel | `.tile-grid > li.shown` | the same gold frame and background |
+| a ticked favourite | `.tile-grid > li.picked` (favourites panel), `.favourites-view li.picked` (open list) | the same gold frame and background, and the tick `PickMark`. In the open list, they replace the mark of the row shown |
 | a row of the item shown | `.result:has(> .row.sel)` of the Items tab, `.row:has(> .item.sel)` of the sheets, `.favourites-view li.shown` of the Favourites sub-tab (open list and results of "Add items") | a gold highlight, and a gold bar on its left (`--selection-bar`). The status icons change too, see below |
 | a row of a picked item, in a sheet | none | its ticked checkbox `input.pick` tells it |
 
@@ -4651,14 +4654,14 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `deleteFavouriteList(name)` | |
 | `addFavourite(list, itemId, position?)` | the `ItemRecord.id`, then the index of the entry in the list. Without `position`, the item goes at the end |
 | `removeFavourite(list, id)` | the game identifier `FavouriteItem.id` |
-| `favouritesToBuffer(list)` | |
+| `favouritesToBuffer(list, entryIds)` | the game identifiers `FavouriteItem.id` of the chosen items, in the body `{ entryIds }` |
 
 - Each of the first six answers the whole `FavouritesView`: `{ lists: FavouriteList[] }`, a `FavouriteList` being `{ name, entries: FavouriteItem[] }`.
 - A `FavouriteItem` carries, besides its snapshot and its `copies`, `lastSeen: FavouriteLastSeen | null` (TASK-26):
   - its fields are `ownerType`, `ownerId`, `ownerName`, `folder`, `archived`, `location`, `x`, `y`;
   - it is where the last scan that found it saw its first copy;
   - null until a scan finds it.
-- `favouritesToBuffer(list)` answers `FavouritesBufferResult`: `favourites`, `buffer`, and the names `added`, `alreadyInBuffer`, `notFound`, `firstCopyOnly`.
+- `favouritesToBuffer(list, entryIds)` answers `FavouritesBufferResult`: `favourites`, `buffer`, and the names `added`, `alreadyInBuffer`, `notFound`, `firstCopyOnly`.
 - The list names are encoded with `encodeURIComponent`.
 
 ### Errors
@@ -4821,6 +4824,7 @@ A view that shows several numbers calls `tCount` once per number. It joins the t
 | `FavouriteLists.vue` | the row of a favourite list | `count.items` (`itemCount` of `favourites.ts`), `favourites.notFoundCount` |
 | `ItemFavouriteLists.vue`, `FavouriteListMenu.vue` | the line of a favourite list, in the card of an item and in the menu of the star | `count.items` (`itemCount`) |
 | `FavouriteEntries.vue` | the summary of the open list | `count.items` (`itemCount`), `favourites.foundCount`, `favourites.notFoundCount` |
+| `FavouriteEntries.vue`, `FavouritesPanel.vue` | what "Put in the buffer" does | `favourites.toBufferHelp` (`help` of `favouriteTicks.ts`) |
 
 ### Character status badges
 

@@ -46,15 +46,15 @@ export const putBackInList = (list: string, itemId: string, position: number) =>
 /** removes from the list the item that has the game identifier `id` (`FavouriteItem.id`) */
 export const removeFromList = (list: string, id: string) => apply(api.removeFavourite(list, id))
 
-/** what became of the items of a list put in the buffer: their names, by outcome */
+/** what became of the chosen items of a list, put in the buffer: their names, by outcome */
 export type BufferOutcome = Pick<FavouritesBufferResult, 'added' | 'alreadyInBuffer' | 'notFound' | 'firstCopyOnly'>
 
 /**
- * Puts the items found of the list in the buffer (the list does not change): shows the new buffer, applies the lists
- * received, and gives what became of each item. A refusal is thrown.
+ * Puts the items of the list that have these game identifiers (`FavouriteItem.id`) in the buffer (the list does not
+ * change): shows the new buffer, applies the lists received, and gives what became of each item. A refusal is thrown.
  */
-export async function favouritesToBuffer(list: string): Promise<BufferOutcome> {
-  const r = await api.favouritesToBuffer(list)
+export async function favouritesToBuffer(list: string, ids: string[]): Promise<BufferOutcome> {
+  const r = await api.favouritesToBuffer(list, ids)
   favourites.lists = r.favourites.lists
   showBuffer(r.buffer)
   return r
