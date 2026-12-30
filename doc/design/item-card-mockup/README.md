@@ -1,6 +1,6 @@
 # Mockup of the item card
 
-This mockup is the reference of the headers of the item card (Backlog task TASK-257). The user chose it among several variants.
+This mockup is the reference of the headers of the item card (Backlog task TASK-257). It was one of several variants.
 
 **The item and the numbers on the pictures are examples.** They only show the layout.
 

@@ -3,7 +3,7 @@
 Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
 
 ```bash
-git restore --source=1.10 -- doc/design/backups-tab-mockup
+git restore --source=1.10 -- doc/design/backups-tab-mockup ':!doc/design/backups-tab-mockup/README.md'
 ```
 
 The pages also need two other folders. Bring them back the same way: `characters-tab-mockup` for the fonts, and `character-sheet-mockup` for the sheet of a character.

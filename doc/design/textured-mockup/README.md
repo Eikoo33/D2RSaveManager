@@ -3,7 +3,7 @@
 Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
 
 ```bash
-git restore --source=1.10 -- doc/design/textured-mockup
+git restore --source=1.10 -- doc/design/textured-mockup ':!doc/design/textured-mockup/README.md'
 ```
 
 This command also brings back the script that made the tiles, `src/prepare.py`, and those of the contrast. The pages also need the folder `characters-tab-mockup`, for their fonts and the pictures of the items. Bring it back the same way.
@@ -59,7 +59,7 @@ Every texture is under CC0 1.0. No attribution is required. The attribution text
 
 The sources offer finer files. ambientCG gives each texture up to 8192 px. Poly Haven gives the fabric at 7694 × 11668 px.
 
-Each tile keeps its whole width, so it joins itself from left to right. The square tiles keep their whole height too. The edges of a tile were wrapped before the tile was reduced. To check the seams, each tile was laid four times and looked at, at full scale and brightened. The pictures of the mockup were looked at too. No seam shows. The slot of a cell has its own edges: it is one cell, not a seamless tile.
+Each tile keeps its whole width. So it joins itself from left to right. The square tiles keep their whole height too. The edges of a tile were wrapped before the tile was reduced. To check the seams, each tile was laid four times. The result was looked at in full scale, and brightened. The pictures of the mockup were looked at too. No seam shows. The slot of a cell has its own edges: it is one cell, not a seamless tile.
 
 ## Other free sources found, not used
 

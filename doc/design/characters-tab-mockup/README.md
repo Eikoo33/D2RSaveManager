@@ -3,7 +3,7 @@
 Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
 
 ```bash
-git restore --source=1.10 -- doc/design/characters-tab-mockup
+git restore --source=1.10 -- doc/design/characters-tab-mockup ':!doc/design/characters-tab-mockup/README.md'
 ```
 
 This is mockup E of the Characters tab. It is the reference of the graphic base (Backlog task TASK-104) and of the new layout of the Characters tab (Backlog task TASK-105). The decisions behind it are in the notes of Backlog task TASK-34.

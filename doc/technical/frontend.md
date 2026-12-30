@@ -3720,7 +3720,7 @@ With `folded`, the card keeps its band and the top of its description. `v-if` re
 
 #### Short band (`short`)
 
-A floating card of the Transfer tab can have very little height. Its band is then short: it loses the portrait and the lines, and the text of the item takes their room.
+A floating card of the Transfer tab can have very little height. Its band is then short. It loses the portrait and the lines. The text of the item takes their room.
 
 | Part | With `short` |
 |---|---|

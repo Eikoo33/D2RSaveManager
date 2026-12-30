@@ -3112,7 +3112,7 @@ A copy is at least as good as another one when it is better or equal on every va
 
 #### Copy kept among several ones
 
-A copy is spare only behind a copy that is itself kept. A stored copy given as [better than what is worn](#better-than-what-is-worn) is always kept. Without it, something is lost.
+A copy is spare only behind a copy that is itself kept. A stored copy reported as [better than what is worn](#better-than-what-is-worn) is always kept. Without it, something is lost.
 
 ```mermaid
 flowchart TD

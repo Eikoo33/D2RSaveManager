@@ -3,10 +3,10 @@
 Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
 
 ```bash
-git restore --source=1.10 -- doc/design/sheet-blocks-mockup
+git restore --source=1.10 -- doc/design/sheet-blocks-mockup ':!doc/design/sheet-blocks-mockup/README.md'
 ```
 
-This mockup is the reference of the framed blocks of the character sheet (Backlog task TASK-231). The user chose the variant C among three.
+This mockup is the reference of the framed blocks of the character sheet (Backlog task TASK-231). It is variant C of three.
 
 ## What it shows
 

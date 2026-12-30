@@ -3382,8 +3382,8 @@ The description is never cut and has no scroll bar of its own, except on two kin
 
 - The band keeps its metal plate, its grip and its buttons. It is 35 px high, like the band of a folded card.
 - The text of the item takes this room. The favourite lists then shrink before the description.
-- In Sort out, both cards lose their portrait and their lines together. Their lines stay level. Their colour bands stay, with the buttons.
-- The whole band comes back from 420 px. A card that fits in less keeps it.
+- In Sort out, both cards lose their portrait and the lines of their band together. The lines of their texts stay level. Their colour bands stay, with the buttons.
+- The whole band comes back from 420 px. A card that fits in less height keeps its whole band.
 
 **The band of the description** tells what the item is and where it is. It is the plate of the other headers: worn metal closed by a gold strip (section 3, [Textures](#textures)). Its text is 13.5 px. Its padding is 9 × 14 × 11.
 

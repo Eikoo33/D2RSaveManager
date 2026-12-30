@@ -2,11 +2,11 @@
 
 This folder holds what the mockups of `doc/design/` share: the style layers, the graphic components, the fonts and the textures.
 
-Once its screen is finished, a mockup keeps only its README. So two mockups still read this folder:
+Once its screen is finished, a mockup keeps only its README. Only two mockups still read this folder:
 
 | Mockup | What it reads |
 |---|---|
-| [first sketch of the overlay](../overlay-mockup/README.md) | the style layers except `screen.css`, `cards.py`, `drag.js`, `svgs.py`, and the fonts |
+| [first sketch of the overlay](../overlay-mockup/README.md) | the style layers (without `screen.css`), `cards.py`, `drag.js`, `svgs.py` and the fonts |
 | [first version of the overlay](../overlay-v1-mockup/README.md) | the fonts and the textures |
 
 The other files stay with them, because the tables below describe the look that the finished mockups decided.
@@ -18,7 +18,7 @@ The other files stay with them, because the tables below describe the look that 
 | `base.css` | the colours, the fonts, the header, the buttons, the fields and the item tooltip |
 | `b.css`, `d.css`, `d2.css`, `e.css` | the layers of mockup E, in this order: the windows with a gold line, the header, the slab main button, the layout decisions |
 | `components.css` | the components shared by the tabs: see the table below |
-| `screen.css` | the growth of a page with the window: see [Wide screens](#wide-screens). No page kept loads it |
+| `screen.css` | the growth of a page with the window: see [Wide screens](#wide-screens). None of the kept pages loads it |
 | `drag.js` | the script that lets the pointer move a floating card |
 | `cards.py` | the function `column()` that writes the floating card of an item for the build scripts, and the text of `drag.js` |
 | `svgs.py` | the drawings that a build script puts in the style sheets: corner flourishes, bosses, noise |
@@ -37,7 +37,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 
 Source Sans carries the reserved font name "Source". A subset or a modified version of it must take another name.
 
-The pages of the two mockups load the fonts from this folder. They lose them when it moves.
+The pages of the two mockups load the fonts from this folder. They lose their fonts when this folder moves.
 
 ## Textures
 
@@ -58,7 +58,7 @@ The finished mockups stop at 1.45. The file still holds two more steps, 1.7 and 
 
 ## Components
 
-The last column names the mockups that show the component. Except those of the overlay, their pages are in the Git history: the README of each mockup gives the command that brings them back.
+The last column names the mockups that show the component. The pages of the overlay mockups are in the repository. Those of the finished mockups are in the Git history. The README of each finished mockup gives the command that brings them back.
 
 | Component | Classes | Used by |
 |---|---|---|

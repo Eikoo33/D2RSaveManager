@@ -16,7 +16,7 @@ D2R Save Manager is a **local** manager for the saves of *Diablo II: Resurrected
 - find a mule that still has room;
 - regularly back up the saves into dated folders, with an optional git commit and push;
 - move items between characters and shared stashes, or inside a save (section 4.14);
-- keep named lists of favourite items and put the ones they tick in the move buffer (section 4.16);
+- keep named lists of favourite items, and tick some of these items to put them in the move buffer (section 4.16);
 - see the statistics of a character and of its mercenary, base and with their items, and the requirements of an item (sections 4.2 and 4.5).
 
 Out of scope:
@@ -1482,7 +1482,7 @@ The interface is a web application, served on the user's machine by the backend,
   - **Tall card**: many rolls can make a floating card taller than the window. The user scrolls to see its end:
     - on the sheet of a character or of a shared stash, the card keeps its height and the sheet scrolls;
     - in the Transfer tab, the card stays inside the window and scrolls inside itself. The rolls give their height first, then the description, then the favourite lists. The owner, the place, the size and the buttons of the card stay in view;
-    - in the Transfer tab, a card can have very little height. When it does not fit in less than 420 px, its band loses the portrait, the name of the item, the owner, the place, the size and the folder. The text of the item takes their room. The buttons stay, and the card can still be moved. The favourite lists then give their height before the description. The two cards of Sort out change together. The whole band comes back as soon as there is room.
+    - in the Transfer tab, a card can have very little height. Its band is short when less than 420 px are free and the card does not fit. The band then loses the portrait, the name of the item, the owner, the place, the size and the folder. The text of the item takes their room. The buttons stay, and the card can still be moved. The favourite lists then give their height before the description. The two cards of Sort out change together. The whole band comes back as soon as there is room.
   - **Language**: the lines are in the item language. The title and the number of rolls are in the interface language.
   - **Not covered**: there is no score of the item. The rolls of a unique jewel in a socket do not show on the card of its item.
 

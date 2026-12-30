@@ -3,7 +3,7 @@
 Only this text is kept here. The pages and the pictures of the mockup are in the Git history, at the tag `1.10`. This command brings them back:
 
 ```bash
-git restore --source=1.10 -- doc/design/about-window-mockup
+git restore --source=1.10 -- doc/design/about-window-mockup ':!doc/design/about-window-mockup/README.md'
 ```
 
 The pages also need the folder `characters-tab-mockup`, for their fonts. Bring it back the same way.
@@ -27,7 +27,7 @@ The application behind the window is the Characters tab of mockup E.
 
 The decisions on this mockup are in the notes of Backlog task TASK-125. Backlog task TASK-128 applies them.
 
-The mockup drew two proposals for the header buttons. The user kept the four buttons, each with a word under it. The single "Help" button with a menu is not kept.
+The mockup drew two proposals for the header buttons. The application keeps the four buttons, each with a word under it. The single "Help" button with a menu is not kept.
 
 ## Differences in the application
 

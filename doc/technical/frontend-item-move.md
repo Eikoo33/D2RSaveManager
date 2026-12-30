@@ -874,7 +874,7 @@ What a hover does (`hover` of `useHoverCards`):
 - The bottom of the card is 10 px above the panel. The box of the favourite lists is part of the card.
 - The card stays inside the window on the left and on the right.
 - When the card grows, it goes up.
-- The card may be taller than the space above the panel. It then takes this whole space, and its blocks shrink and scroll. With very little space, its band loses the portrait and the lines: see [Short band](frontend.md#short-band-short).
+- The card may be taller than the space above the panel. It then takes this whole space. Its blocks shrink and scroll. With very little space, its band loses the portrait and the lines. See [Short band](frontend.md#short-band-short).
 
 **What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile. It goes up when it would pass the bottom of the window. The card of a favourite stays above the panel.
 
