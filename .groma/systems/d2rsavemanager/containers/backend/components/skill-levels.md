@@ -8,24 +8,6 @@ groma:
   code:
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/skills.rs
-    - scanner: rust
-      file: backend/crates/d2r-core/src/skill_effects.rs
-    - scanner: rust
-      file: backend/crates/d2r-core/src/skill_formulas.rs
-    - scanner: rust
-      file: backend/crates/d2r-core/src/skill_use.rs
-      symbol: read
-    - scanner: rust
-      file: backend/crates/d2r-core/src/skill_screen.rs
-      symbol: read
-    - scanner: rust
-      file: backend/crates/d2r-core/src/missiles.rs
-    - scanner: rust
-      file: backend/crates/d2r-core/src/skill_buttons.rs
-      symbol: read
-    - scanner: rust
-      file: backend/crates/d2r-core/src/skill_description.rs
-      symbol: description_lines
   technology: Rust, crate d2r-core
 description: Level of each skill of a character, and what the game tables say about a skill
 ---

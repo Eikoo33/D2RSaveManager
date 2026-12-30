@@ -8,8 +8,6 @@ groma:
   code:
     - scanner: rust
       file: backend/crates/d2r-core/src/statistics/timed_skills.rs
-    - scanner: rust
-      file: backend/crates/d2r-core/src/states.rs
   technology: Rust, crate d2r-core
 description: Skills with a duration that the user says are active, their levels, their exclusions and what they add to the statistics
 ---

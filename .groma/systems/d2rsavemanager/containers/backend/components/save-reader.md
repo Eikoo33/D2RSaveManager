@@ -17,8 +17,6 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-save/src/codec_tables.rs
     - scanner: rust
-      file: backend/crates/d2r-save/src/txt_table.rs
-    - scanner: rust
       file: backend/crates/d2r-save/src/item.rs
     - scanner: rust
       file: backend/crates/d2r-save/src/stash.rs

@@ -8,9 +8,6 @@ groma:
   code:
     - scanner: rust
       file: backend/crates/d2r-core/src/describe/rolls.rs
-    - scanner: rust
-      file: backend/crates/d2r-core/src/properties/ranges.rs
-      symbol: roll
   technology: Rust
 description: The values the game picked when it made an item, with their ranges
 ---
