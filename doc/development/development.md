@@ -305,19 +305,19 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 The page of the application loads two JavaScript files at the start: `index-*.js` and `ButtonIcon-*.js`. The browser loads the others with the views.
 
-A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `itemTypeIcons-*.js` mostly holds the addresses of the item images.
+A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `ItemPicture-*.js` mostly holds the addresses of the item images.
 
 The main files, for reference:
 
 | File | Holds | Size |
 |---|---|---|
-| `ButtonIcon-*.js` | Vue, the texts of the interface, the code shared by the whole application | 213 kB |
-| `CharacterDetail-*.js` | the character sheet | 93 kB |
+| `ButtonIcon-*.js` | Vue, the texts of the interface, the code shared by the whole application | 229 kB |
+| `CharacterDetail-*.js` | the character sheet | 92 kB |
+| `TransferView-*.js` | the largest tab | 53 kB |
 | `index-*.js` | the header, the settings, the dialogs | 52 kB |
-| `itemTypeIcons-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 51 kB |
-| `TransferView-*.js` | the largest tab | 37 kB |
+| `ItemPicture-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder, the drag and the buttons of the cards | 49 kB |
 
-The page of the overlay loads one JavaScript file, `overlay-*.js`. This file holds Vue, the texts and all the views of the overlay. Its size is 288 kB.
+The page of the overlay loads one JavaScript file, `overlay-*.js`. This file holds Vue, the texts and all the views of the overlay. Its size is 351 kB.
 
 ### Page of the overlay in a browser
 
@@ -573,7 +573,7 @@ What the script `scripts/user-guide-pdf.mjs` does:
 
 - From WSL, the paths given to Edge go through `wslpath -w`.
 - Edge is looked for at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` (`/mnt/c/…` from WSL). The `EDGE` variable gives another path.
-- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 75 pages, 37 MB.
+- The script is a build tool outside `src/`: it is not covered by the Vitest coverage gate. Check the PDF by opening it: about 78 pages, 39 MB.
 
 ## Updating the game data after a D2R patch
 

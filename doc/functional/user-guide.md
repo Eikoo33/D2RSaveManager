@@ -937,7 +937,9 @@ Click a found entry: its card opens beside its picture, over the wall.
 - **Its copies:** each copy in your saves, with its owner and where it lies; a copy set in a socket names the item that holds it. A click on a line opens the sheet of its owner on the item.
 - **No longer owned:** the card says that no copy is left in the saves.
 
-Drag the card by its top band to move it. Pin it to keep it open while you click another entry. ✕, Escape or a click elsewhere closes it. A click elsewhere leaves a pinned card open. A missing entry has no card.
+Drag the card by its top band to move it. Pin it to keep it open while you click another entry. ✕, Escape or a click elsewhere closes it. A click elsewhere leaves a pinned card open.
+
+A missing unique or set item has a card too. The card describes the item. A missing rune or runeword has no card.
 
 ![The detail of a found entry](images/user-guide/collection-entry.png)
 
@@ -1292,6 +1294,7 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `settings.json` | the settings |
 | `history/scans.json`, `history/backups.json` | scan history and backup history |
 | `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 older files kept), see [Logs](#logs) |
+| `logs/d2r-overlay.log` | log of the overlay, rolled the same way |
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer-<mode>.json` | the move buffer of a game mode (references to the items, never their content), one file per mode |
@@ -1339,8 +1342,9 @@ The **Data** tab of the ⚙ Settings window saves your data in one zip file, and
 |---|---|
 | the settings | the move buffer |
 | the collection, the dated collection and the trophies of each game mode | the versions set aside by the restores and the deletions |
-| the favourite lists | the logs |
+| the favourite lists | the log of the application |
 | the scan history and the backup history | your saves: they are covered by the backups |
+| the log of the overlay | |
 
 **To export:** click **Export the data…**. The browser downloads `d2r-save-manager-data-<date>-<time>.zip`.
 
@@ -1363,6 +1367,7 @@ The dated collections and the trophies of the file follow the rules of a [restor
 The message of the result gives what was written. For each game mode, it then gives what became of its dated collections and how many trophies were added. It stays on screen until you close it with ✕.
 
 - **No copy of what is replaced:** the files of the zip replace yours for good. Export your current data first if you may want them back. One exception: a dated collection in progress that the import replaces or ends is set aside in the `set-aside` folder of the data folder.
+- **The log of the overlay is only there to be read:** the import does not write it.
 - **What the zip does not hold is kept:** a list or a collection that is not in the file stays as it is.
 - **The setting Dated collections off:** the window and the message say nothing of the dated collections, nor of the trophies. The window still asks which ones you keep when needed.
 - **No restart:** the application reads the imported data at once, then scans the saves.
@@ -1384,12 +1389,19 @@ The application writes what it does to a log file: the scans, the backups, each 
 
 ![The Log tab of the Settings window](images/user-guide/log.png)
 
-*The Log tab of the Settings window: the last events, filtered by level and by category.*
+*The Log tab of the Settings window, on the log of the application: the last events, filtered by level and by category.*
+
+There are two logs, each in its sub-tab: **Application** and **Overlay**. The overlay is the window that the application shows above the game. Its log differs on two points:
+
+- its events have no category;
+- **Log level** has no effect on it. The overlay always writes the events from the level Information up.
+
+The points below describe the log of the application.
 
 - **Reading it.** Open ⚙ Settings, then the **Log** tab. It shows the last 200 events, the most recent on top, under the date of their day. Each row gives the time, the level, the category (scan, backup, git, move…) and the message. Errors are red and warnings yellow. A line above the table gives the number of events, errors and warnings shown. **Show more events**, under the oldest one, adds 200 events, up to 1,000. **Details** unfolds the rest of a long message, such as the error text of git.
 - **Filtering.** Choose a **Minimum level** or a **Category** above the table. **Refresh** reads the log again. The level filter shows the level chosen and the more serious ones, in the order Error > Warning > Information > Debug: "Warning and more serious" shows the warnings and the errors. It opens on the level written at present.
 - **Level written.** Under the filters, "Level written at present" recalls the log level of the General tab. **General** is a link to this setting. A filter entry marked "(not written at present)" is below it. Nothing new is written at that level: the filter only shows older lines, if any.
-- **Opening the files.** **Open the logs folder** opens the folder in the Explorer. The same button is in the **Data** tab, and the same entry in the menu of the notification-area icon.
+- **Opening the files.** **Open the logs folder** opens the folder in the Explorer. The folder holds both logs. The same button is in the **Data** tab, and the same entry in the menu of the notification-area icon.
 - **Choosing what is written.** **Log level** in the **General** tab: Error, Warning, Information (the default) or Debug. Debug also writes each request of the interface: keep it for a diagnosis. The change applies as soon as you save.
 - **Privacy.** The log stays on your machine. Your Windows user folder is written `%USERPROFILE%`, and the user name, password or token of a git address is never written. The names of your characters are written: check a log before sharing it.
 
