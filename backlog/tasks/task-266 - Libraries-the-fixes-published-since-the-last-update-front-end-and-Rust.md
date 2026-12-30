@@ -4,6 +4,7 @@ title: 'Libraries: the fixes published since the last update, front end and Rust
 status: In Progress
 assignee: []
 created_date: '2026-12-30T12:52:15Z'
+updated_date: '2026-12-30T12:58:56Z'
 labels:
   - frontend
   - backend
@@ -21,7 +22,7 @@ The user asked on 2026-12-30 whether the libraries of the project had new versio
 
 | Side | Updated |
 |---|---|
-| Front end | vue 3.5.48, vite 8.4.6, @vitejs/plugin-vue 6.1.2, vue-tsc 3.4.5, marked 18.4.5 |
+| Front end | vue 3.5.48, vite 8.4.6, @vitejs/plugin-vue 6.1.2, vue-tsc 3.4.4, marked 18.4.5 |
 | Rust | what `cargo update` gives inside the ranges of the `Cargo.toml` files (tokio, zip, tracing, thiserror, hyper-util…), except flate2 |
 
 Left out, for a later task:
@@ -34,6 +35,7 @@ Left out, for a later task:
 | rust_xlsxwriter | 0.105 | 0.107 | larger change: Excel export |
 | Rust | 1.100.1 | 1.101.0 | new compiler |
 | typescript | 5.9 | 7.1 | new major version |
+| vue-tsc | 3.4.4 | 3.4.5 | it needs an alpha version of Volar (2.5.0-alpha.3) |
 
 `npm audit` reports 5 moderate alerts, all through @vue/test-utils. This library only runs the tests: nothing of it is in the application delivered. `cargo deny` reports no alert.
 <!-- SECTION:DESCRIPTION:END -->
@@ -72,4 +74,6 @@ Left out, for a later task:
 |---|---|---|
 | 2026-12-30 | The fixes only, in release 1.10 | user |
 | 2026-12-30 | flate2 stays at 1.1.11 for 1.10, because of the two young libraries it brings | orchestrator, told to the user |
+
+| 2026-12-30 | vue-tsc 3.4.4, pinned without `^`: 3.4.5 needs an alpha version of Volar. The pin is lifted by hand when a later version uses a stable one | orchestrator, told to the user |
 <!-- SECTION:NOTES:END -->
