@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-30T08:50:57Z'
-updated_date: '2026-12-30T11:59:41Z'
+updated_date: '2026-12-30T12:18:29Z'
 labels:
   - frontend
 milestone: m-15
@@ -63,6 +63,7 @@ The buttons of the dialogs keep no icon: Cancel, Close, Save, Create, Move.
 - [ ] #4 The tooltips and the actions of these buttons do not change, and a screen reader ignores the icons
 - [ ] #5 The height of the buttons does not change, and no bar nor window overflows with the longest texts in French and in English
 - [ ] #6 The result is compared with the mockups on a screenshot shown to the user
+- [ ] #7 Remove from the buffer, Retry, Reload and Create a favourite list have the icon of the same action elsewhere
 <!-- AC:END -->
 
 ## Definition of Done
@@ -79,8 +80,8 @@ The buttons of the dialogs keep no icon: Cancel, Close, Save, Create, Move.
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | The icons in ButtonIcon, the fifteen buttons, tests, documents, pictures to show | | | in progress |
-| 2 | 2 | frontend-test-runner | Full run on the branch | | | to do |
+| 1 | 1 | frontend-developer | The icons in ButtonIcon, the buttons of the table, tests, documents, pictures to show | 5c42299ff | 4827 tests (675 unit, 3007 component, 1145 integration), 100 % of lines and branches, build OK | done, accepted by the user |
+| 1 | 2 | frontend-developer | Icons on Remove from the buffer, Retry, Reload and Create a list | | | in progress |
 | 2 | 3 | doc-reviewer, orchestrator | Wording of the documents, test figures | | | to do |
 | 2 | 4 | orchestrator | Pictures of the guide and its PDF | | | to do |
 | 3 | 5 | orchestrator | Merge on the agreement of the user, both runners on the merged result, Groma | | | to do |
@@ -100,4 +101,9 @@ The buttons of the dialogs keep no icon: Cancel, Close, Save, Create, Move.
 | 2026-12-30 | Delete the dated collection: the bin | user |
 | 2026-12-30 | Open Move keeps column B, every other button column A: confirmed | user |
 | 2026-12-30 | The choice "+ New folder…" of the menu Move to keeps its +: a list of choices cannot hold an icon | orchestrator |
+
+| 2026-12-30 | The icons are accepted on the running application and its pictures | user |
+| 2026-12-30 | Some bars wrap earlier in a narrow window, and the first row of Add items is taller at 1280 px and less in French: accepted as it is | user |
+| 2026-12-30 | Three more places get an icon: the cross on Remove from the buffer, the round arrow on Retry and Reload, the plus on Create a list | user |
+| 2026-12-30 | Period, Show more, Details, Change, Switch, Rename, Dismiss and the buttons of the dialogs keep no icon | user |
 <!-- SECTION:NOTES:END -->
