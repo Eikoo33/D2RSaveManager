@@ -3164,7 +3164,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `OwnerPortrait.vue` | the portrait of the owner in the band of a card: a class, or a chest for a shared stash |
 | `CopyList.vue` | the copies of an item, one line each |
 | `draggableCard.ts` | a floating card moved by its top band |
-| `floatingPlace.ts` | the place where a floating card opens, beside what it describes |
+| `floatingPlace.ts` | the place where a floating card opens, beside what it describes or above its window |
 | `floatingCards.ts` | several floating cards on one page: opening, pin, fold, limit, front card, closing |
 | `sheetCards.ts` | the cards and the chosen item of a sheet (character or shared stash). See [Several floating cards](#several-floating-cards-usefloatingcards) |
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
@@ -3486,7 +3486,7 @@ It emits no event.
 
 | Block | Content | Absent when |
 |---|---|---|
-| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut and never scrolls, except beside a list (see [Card beside a list](#card-beside-a-list-card-beside)) | never |
+| 1. description (`div.card-block.description`) | a top band (`div.where`), then `ItemTooltip`. The description is never cut. It scrolls only beside a list (see [Card beside a list](#card-beside-a-list-card-beside)), or in a floating card limited in height (`maxHeight`, see [Opening place of a floating card](#opening-place-of-a-floating-card-floatingplacets)) | never |
 | 2. favourite lists | `ItemFavouriteLists`: the lists that hold the item | `readOnly`, or the item is in no list |
 | 3. set or copies | `SetPanel`, `UniquePanel` and `RunewordPanel`. At most one of them shows something | `copies` is false |
 
@@ -3704,9 +3704,9 @@ The module also exports two functions, shared with `floatingPlace.ts`:
 
 | Function | What it does |
 |---|---|
-| `floatingPlace({ anchor, card, room, ceiling, gap, taken })` | computes the place of the card, as its style (`left`, `top`) |
-| `raisedPlace(place, { card, room, ceiling })` | gives the place of an open card whose height has changed: the same `left`, and the same `top` or a higher one |
-| `measureFloating(card, anchor, origin, bar)` | measures the anchor, the card, the room and the ceiling in the page |
+| `floatingPlace({ anchor, card, room, ceiling, floor, gap, taken })` | computes the place of the card, as its style (`left`, `top`, and `maxHeight` with a floor) |
+| `raisedPlace(place, { card, room, ceiling, floor })` | gives the place of an open card whose height has changed: the same `left`, and the same `top` or a higher one |
+| `measureFloating(card, anchor, origin, bar, under)` | measures the anchor, the card, the room, the ceiling and the floor in the page |
 
 - The first two functions read no element of the page.
 - The measures are in pixels before the zoom. They count from `origin`, the element that places the card.
@@ -3720,6 +3720,7 @@ The values that these functions use:
 | `card` | the width and the height of the card |
 | `room` | the part of the page where the card can be seen: `visibleRoom` |
 | `ceiling` | the top of `bar`. The card never opens above it |
+| `floor` | optional: 10 px (`GAP`) above the top of `under`, the window above which the card opens. The card never goes below it |
 | `gap` | the distance between the card and its anchor |
 | `taken` | the places of the cards already open |
 
@@ -3730,13 +3731,18 @@ How `floatingPlace` chooses:
 3. never above the ceiling, nor out of the left and top edges of the room. A card taller than the room starts at its top and passes its bottom;
 4. when another card has this place, 24 px further right and down. The shift goes on step by step until a place is free. Near an edge, it goes the other way. Without a free place, the card covers the other.
 
+With a `floor`, two choices change:
+
+- the card is level with the left side of its anchor, and its bottom is on the floor;
+- `maxHeight` is the space between the ceiling and the floor. A card taller than this space takes this height, and its description scrolls (rules `.card-column.floating > …` of `style.css`). The band stays at the top of the description, and the favourite lists stay whole.
+
 How `raisedPlace` chooses the `top`:
 
 | Card | `top` |
 |---|---|
-| its bottom is in the room | unchanged |
-| it passes the bottom of the room | raised just enough to show its bottom |
-| it is taller than the room | the top of the room, or the ceiling when it is lower. The card passes the bottom |
+| its bottom is in the room, and above the floor if there is one | unchanged |
+| it passes the bottom of the room, or the floor | raised just enough to show its bottom |
+| it is taller than the room | the top of the room, or the ceiling when it is lower. The card passes the bottom. With a floor, `maxHeight` stops it there |
 
 #### Card that closes by itself (`useCardAutoClose`)
 
@@ -3824,6 +3830,7 @@ The cards of each page:
 | `bar` | optional: an element of the page. No card opens above its top | the tab bar `.subtabs` | none | `root` of the view |
 | `opener` | the element that opens the card of an item, found by its id | the `.tile` whose `data-item-id` is the id (`ItemGrid`, `EquipmentDoll`) | the `button.tile` whose `data-key` is the key of the entry | the element of `openers` whose `data-item-id` is the id |
 | `anchor` | the element beside which the card opens | the `.grid` around the tile. Without a tile, the whole layout. Without a layout, the panel of the tab | the tile | the closest element that matches `anchor`. Without any, `root` |
+| `above` | optional: the window above which the card of an item opens. The top of this window gives the floor | none | none | `above` of the view |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .link, .subtabs` | the found tiles and the names of the last finds | `keep` of the view |
 | `onEscape` | optional: what Escape closes instead of the front card. It returns true when it has closed something | `closeOpened` | none | none |
 
@@ -3855,7 +3862,7 @@ The values of `MoveView` and `FavouritesView` are in [Cards of the hovered items
 | `offset` | its move by its band |
 | `height` | the height for which its place was chosen |
 | `held` | the card was drawn when a read took it away |
-| `anchorTop` | the top of its anchor for the place chosen |
+| `level` | what the card follows, for the place chosen: its floor, or the top of its anchor without a floor |
 
 **A card opens:**
 
@@ -3869,7 +3876,7 @@ flowchart TD
   replace --> limit{"more cards than maxFloatingCards?"}
   add --> limit
   limit -- yes --> oldest["the oldest closes, even pinned"]
-  limit -- no --> place["place computed beside its anchor"]
+  limit -- no --> place["place computed beside its anchor, or above the window given by above"]
   oldest --> place
 ```
 
@@ -3888,12 +3895,13 @@ flowchart TD
 
 While the card is not folded, `bind` gives `folded` as `undefined`. The card of the collection wall has no `folded` prop. So it gets no `folded` attribute.
 
-**The page moves its items** (`follow`): each card that the user has not moved stays beside its anchor.
+**The page moves its items** (`follow`): each card that the user has not moved stays beside its anchor, or above its window.
 
 | Direction | Place |
 |---|---|
 | across | the side of the anchor that has room, as at the opening |
-| down | the card moves as much as its anchor, even out of view. It never passes the top of the page |
+| down, beside an anchor | the card moves as much as its anchor, even out of view. It never passes the top of the page |
+| down, above a window | the card moves as much as the top of this window. `raisedPlace` then keeps it above this window, with the new `maxHeight` |
 
 A card keeps its place in two cases:
 
@@ -3972,6 +3980,7 @@ A **source** tells where an item was hovered. It names a window, and what finds 
 | `describe(source)` | the item of the source, with its `id` and its `source`. `undefined` without an item. The next table tells which item | `Described` | `Shown` |
 | `openers(source)` | the elements drawn where the source was hovered | `tilesOf`: the visible tiles of the window | `rowsOf`: the rows of the open list, or those of the results |
 | `anchor` | the selector of the element beside which the card opens | `.grid, .entry` | `.entry, .result` |
+| `above(source)`, optional | the window above which the card opens. `undefined`: the card opens beside its anchor | `.favourites-panel` for a favourite, `undefined` for the other sources | left out |
 | `keep` | the selector of what can be clicked without closing the cards | `.tile, .entry` | `.entry, .result` |
 | `idAt(spot)`, optional | the id of the item read at this spot. `undefined` without an item. It serves the [items just moved](#items-just-moved-justmoved) | among the items read by the two sides, the one that has this owner, place, cell and content. Hidden items and the items of a closed stash tab count too | left out: nothing is moved in this view |
 

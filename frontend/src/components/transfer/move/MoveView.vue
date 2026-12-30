@@ -143,7 +143,10 @@ function windowOf(source: Source): Element {
 /** tiles shown in the window of a source: those of a closed tab of a stash are left out */
 const tilesOf = (source: Source) =>
   [...windowOf(source).querySelectorAll<HTMLElement>('[data-item-id]')].filter((tile) => tile.checkVisibility())
-/** floating cards of the hovered items: beside their grid or their doll, or beside their tile */
+/**
+ * floating cards of the hovered items: beside their grid or their doll, beside their tile in the buffer, or above the
+ * favourites panel, whose tiles and buttons stay in view
+ */
 const {
   cards,
   shownId,
@@ -157,6 +160,7 @@ const {
   describe,
   openers: tilesOf,
   anchor: '.grid, .entry',
+  above: (source) => ('favourite' in source ? windowOf(source) : undefined),
   keep: '.tile, .entry',
   idAt,
 })

@@ -851,16 +851,24 @@ What a hover does (`hover` of `useHoverCards`):
 
 #### Place and size of a card
 
-| Item hovered | The card opens beside |
+| Item hovered | Where the card opens |
 |---|---|
-| a tile of an owner | its grid or its doll |
-| a tile of the buffer or of the favourites | this tile |
+| a tile of an owner | beside its grid or its doll |
+| a tile of the buffer | beside this tile |
+| a tile of the Favourites panel | above the panel (`.favourites-panel`), level with the left side of this tile |
 
 - The width of a card is 300 px, or 268 px when the sub-tab is 1300 px wide or less.
 - `.item-cards` has `z-index: 5`. So the cards are drawn above the frames of the windows.
 - The cards never pass the top of the sub-tab.
 
-**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile.
+**The card of a favourite never covers the panel.** So its tiles and the buttons of its strip can still be clicked. `MoveView` gives the panel in the field `above` of `useHoverCards`.
+
+- The bottom of the card is 10 px above the panel. The box of the favourite lists is part of the card.
+- The card stays inside the window on the left and on the right.
+- When the card grows, it goes up.
+- The card may be taller than the space above the panel. It then takes this whole space, and its description scrolls. The band and the favourite lists stay in view.
+
+**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile. The card of a favourite stays above the panel.
 
 | What moves it | How `MoveView` knows |
 |---|---|
