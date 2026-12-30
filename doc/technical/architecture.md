@@ -412,13 +412,15 @@ frontend/src/
   moveUndo.ts       offerUndo(): message of the last drop, with its button "Undo", for ten seconds. withdrawUndo() takes it
                     away, as does any newer message. Used by MoveView; ItemMoveDialog withdraws the offer
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
-                    buffer view (routes of the buffer, or a favourite list put in the buffer)
+                    buffer view (routes of the buffer, or favourites put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
                     itemCount() (text of the number of items of a list),
                     actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
-                    thrown), favouritesToBuffer() (puts the found items of a list in the buffer, shows the new buffer, and
-                    gives what became of each item), outcomeParts() (the outcomes to write)
+                    thrown), favouritesToBuffer() (puts the chosen items of a list in the buffer, shows the new buffer,
+                    and gives what became of each item), outcomeParts() (the outcomes to write)
+  favouriteTicks.ts useFavouriteTicks(): items ticked in the favourite list that a place shows, their sending to the
+                    buffer, and the texts of the button that sends them. Shared by FavouriteEntries and FavouritesPanel
   refusal.ts        keepRefusal(): runs an action and keeps the message of its refusal, which its window shows.
                     Shared by FavouriteLists and FavouriteEntries
   collection.ts     collection of the game mode shown, for the Collection tab (TASK-25, TASK-86).
@@ -2471,7 +2473,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Sheets | `FreeSpacePanel` | `common/item-layout/` | free-space strip of a character: the sheet of a mule, and the owners of the Transfer tab |
 | Sheets | `MercenaryCard` | `character-sheet/` | card of the mercenary |
 | Sheets | `GoldLine` | `common/owner/` | gold of a character or of a shared stash, on one line: picture of the gold, place, amount |
-| Sheets | `PickMark` | `common/item-layout/` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll |
+| Sheets | `PickMark` | `common/item-layout/` | tick of an item picked for a move, on its tile in ItemGrid and EquipmentDoll, and of a ticked favourite in FavouriteTick |
 | Items | `ItemsView` | `items/` | Items tab: the query, the results with their active filters and their foot, the card of the chosen item |
 | Items | `ItemFilters` | `items/` | "Search" window of the Items tab: text, help, examples, filters, export. It keeps no value and emits each change |
 | Items | `ItemResultRow` | `items/` | a result of the Items tab: its row, then the column of its buttons |
@@ -2545,9 +2547,10 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `FavouritesView` | `transfer/favourites/` | Favourites sub-tab: its three windows. It keeps what they share: the chosen list, the filter on an item, the floating cards |
 | Favourite lists | `FavouriteLists` | `transfer/favourites/` | window of the lists: choose, create, rename, delete. Filtered on an item, it names this item and offers to show every list |
 | Favourite lists | `ListRename` | `transfer/favourites/` | renaming of a list, in its row |
-| Favourite lists | `FavouriteEntries` | `transfer/favourites/` | window of the open list: its items, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
+| Favourite lists | `FavouriteEntries` | `transfer/favourites/` | window of the open list: its items, their ticks, "Put in the buffer" and its outcome. It removes an item found at once, with "Undo". It removes an item not found after a confirmation, without "Undo" |
+| Favourite lists | `FavouriteTick` | `transfer/` | button that ticks an item of a list, stretched over its entry. Shared by FavouriteEntries and FavouritesPanel |
 | Favourite lists | `FavouriteAddItems` | `transfer/favourites/` | window "Add items". It searches items and adds them to the open list |
-| Favourite lists | `FavouritesPanel` | `transfer/move/` | collapsible favourites panel at the bottom of Transfer › Move |
+| Favourite lists | `FavouritesPanel` | `transfer/move/` | collapsible favourites panel at the bottom of Transfer › Move: the items of a list, their ticks and "Put in the buffer" |
 | Favourite lists | `FavouriteButtons` | `common/item-list/` | star of an item row, pure. It opens the menu of the lists |
 | Favourite lists | `FavouriteListMenu` | `common/item-list/` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
 | Favourite lists | `ItemFavourites` | `common/item-list/` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
@@ -2578,7 +2581,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `BackButton` | `common/` | button that goes back to what was shown before: an arrow, then its text. Used by FavouriteLists, BackupRestore, QuestDetails and SkillDetails |
 | Shared controls | `ButtonIcon` | `common/` | icon of an action, before the text of a button: one drawing per name. Used by BackButton, MoveSelectionBar, CollectionWall, CollectionSelector, CollectionRestoreDialog, FavouritesPanel, FavouriteEntries, FavouriteLists, FavouriteListMenu, ItemSearchPicker, BufferPanel, FolderSidebar, CharacterDetail, ExportMenu, ItemsView, BackupState, BackupSettings, BackupSheet, ScanState, LogPanel, DataPanel and ViewFailed |
-| Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView and MoveSelectionBar |
+| Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView, FavouriteEntries, FavouritesPanel and MoveSelectionBar |
 | Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel, ImportRule and FavouriteLists |
 | Windows and banners | `HardcoreBanner` | `common/owner/` | banner of a hardcore character. Shared by CharacterCard and CharacterDetail |

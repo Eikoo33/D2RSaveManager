@@ -16,6 +16,7 @@ import { favourites } from '../../../favourites'
 import { moveBuffer } from '../../../moveBuffer'
 import { store } from '../../../store'
 import ButtonIcon from '../../common/ButtonIcon.vue'
+import SelectAllButton from '../../common/SelectAllButton.vue'
 import FavouritesPanel from './FavouritesPanel.vue'
 
 enableAutoUnmount(afterEach)
@@ -96,6 +97,14 @@ const opened = async () => {
   return panel()
 }
 const entries = (w: Wrapper) => w.findAll('.entries li')
+/** the button that ticks an item found */
+const tick = (w: Wrapper, i: number) => entries(w)[i].get('button.pick')
+/** names of the ticked items */
+const ticked = (w: Wrapper) => w.findAll('.entries li.picked .name').map((n) => n.text())
+/** the buttons "Select all" and "Unselect all" */
+const all = (w: Wrapper) => w.findAllComponents(SelectAllButton)
+const disabled = (w: Wrapper) =>
+  [...all(w).map((b) => b.element), w.get('button.to-buffer').element].map((b) => (b as HTMLButtonElement).disabled)
 const choose = async (w: Wrapper, name: string) => {
   await w.get('select.list-select').setValue(name)
   await flushPromises()
@@ -141,10 +150,15 @@ describe('favourites panel: chosen list', () => {
       'panel-title',
       'list-select',
       'small',
+      'small',
+      'small',
     ])
+    expect(all(w).map((b) => b.text())).toEqual(['Select all', 'Unselect all'])
+    expect(strip.element.lastElementChild!.classList).toContain('to-buffer')
     await w.get('button.fold').trigger('click')
     expect(w.find('select.list-select').exists()).toBe(false)
     expect(w.find('button.to-buffer').exists()).toBe(false)
+    expect(all(w)).toHaveLength(0)
   })
 
   it('offers the lists, the first one chosen, and shows its items as tiles', async () => {
@@ -231,8 +245,51 @@ describe('favourites panel: chosen list', () => {
   })
 })
 
+describe('favourites panel: ticks', () => {
+  it('ticks an item found by a click, and unticks it by a second one; nothing is ticked at first', async () => {
+    const w = await opened()
+    expect(ticked(w)).toEqual([])
+    await tick(w, 1).trigger('click')
+    expect(ticked(w)).toEqual(['Harlequin Crest'])
+    expect(tick(w, 1).attributes('aria-pressed')).toBe('true')
+    expect(tick(w, 1).attributes('aria-label')).toBe('Harlequin Crest')
+    await tick(w, 1).trigger('click')
+    expect(ticked(w)).toEqual([])
+  })
+
+  it('offers no tick on an item not found', async () => {
+    expect(entries(await opened()).map((e) => e.find('button').exists())).toEqual([true, true, false])
+  })
+
+  it('ticks every item found, unticks everything, each button disabled when it has nothing to do', async () => {
+    const w = await opened()
+    expect(disabled(w)).toEqual([false, true, true])
+    expect(all(w).map((b) => b.attributes('title'))).toEqual([undefined, 'Untick every selected item'])
+    await tick(w, 0).trigger('click')
+    expect(disabled(w)).toEqual([false, false, false])
+    await all(w)[0].trigger('click')
+    expect(ticked(w)).toEqual(['Venom Grip', 'Harlequin Crest'])
+    expect(disabled(w)).toEqual([true, false, false])
+    await all(w)[1].trigger('click')
+    expect(ticked(w)).toEqual([])
+  })
+
+  it('unticks everything in another list, and when the panel is folded', async () => {
+    const w = await opened()
+    await tick(w, 0).trigger('click')
+    await choose(w, 'Lost')
+    expect(disabled(w)).toEqual([true, true, true])
+    await choose(w, 'Build')
+    expect(ticked(w)).toEqual([])
+    await tick(w, 0).trigger('click')
+    await w.get('button.fold').trigger('click')
+    await w.get('button.fold').trigger('click')
+    expect(ticked(w)).toEqual([])
+  })
+})
+
 describe('favourites panel: put in the buffer', () => {
-  it('puts the chosen list in the buffer, by a framed button', async () => {
+  it('puts the ticked items in the buffer, by a framed button, then unticks them', async () => {
     const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '/Eikar#1a2b3c4d' } as BufferedItem
     const put = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
       favourites: VIEW,
@@ -250,12 +307,16 @@ describe('favourites panel: put in the buffer', () => {
     expect(icon.props('name')).toBe('buffer')
     expect(icon.element.parentElement).toBe(button.element)
     expect(button.classes()).not.toContain('ghost')
+    expect(button.attributes('title')).toBe('Click the items to put in the buffer.')
+    await tick(w, 0).trigger('click')
+    expect(button.text()).toBe('Put in the buffer (1)')
     expect(button.attributes('title')).toBe(
-      'Add the items of this list found in the saves to the buffer; the list is unchanged',
+      'Puts 1 ticked item in the buffer of the Move sub-tab. The list does not change.',
     )
     await button.trigger('click')
     await flushPromises()
-    expect(put).toHaveBeenCalledWith('Build')
+    expect(put).toHaveBeenCalledWith('Build', ['1a2b3c4d'])
+    expect(ticked(w)).toEqual([])
     expect(moveBuffer.entries).toEqual([buffered])
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Put in the buffer: Venom Grip.']])
   })
@@ -289,6 +350,7 @@ describe('favourites panel: put in the buffer', () => {
       .mockResolvedValueOnce({ ...answer, added: [], alreadyInBuffer: [], firstCopyOnly: [] })
     const w = await opened()
     for (let i = 0; i < 2; i++) {
+      await tick(w, 0).trigger('click')
       await w.get('button.to-buffer').trigger('click')
       await flushPromises()
     }
@@ -298,21 +360,23 @@ describe('favourites panel: put in the buffer', () => {
     ])
   })
 
-  it('does not offer it for a list without an item found', async () => {
+  it('does not offer it for a list without an item found, and says why', async () => {
     const w = await opened()
-    expect(w.get('button.to-buffer').attributes('disabled')).toBeUndefined()
     for (const name of ['Lost', 'runes']) {
       await choose(w, name)
       expect(w.get('button.to-buffer').attributes('disabled')).toBeDefined()
+      expect(w.get('button.to-buffer').attributes('title')).toBe('No item of this list is found in the saves.')
     }
   })
 
-  it('shows its refusal, cleared by the choice of another list', async () => {
+  it('shows its refusal, cleared by the choice of another list, and keeps the ticks', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await opened()
+    await tick(w, 1).trigger('click')
     await w.get('button.to-buffer').trigger('click')
     await flushPromises()
     expect(w.get('.refused.error-text').text()).toBe('No favourite list is named Build.')
+    expect(ticked(w)).toEqual(['Harlequin Crest'])
     await choose(w, 'runes')
     expect(w.find('.refused').exists()).toBe(false)
   })

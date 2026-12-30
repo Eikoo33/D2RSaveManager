@@ -383,10 +383,10 @@ describe('routes', { tags: ['unit'] }, () => {
     ],
     [
       'favouritesToBuffer',
-      () => api.favouritesToBuffer('Build #1'),
+      () => api.favouritesToBuffer('Build #1', ['1a2b3c4d', '0badc0de']),
       'POST',
       '/api/favourites/Build%20%231/buffer',
-      undefined,
+      { entryIds: ['1a2b3c4d', '0badc0de'] },
     ],
     ['collection', () => api.collection(), 'GET', '/api/collection', undefined],
     ['global collection', () => api.collection({ which: 'global' }), 'GET', '/api/collection', undefined],

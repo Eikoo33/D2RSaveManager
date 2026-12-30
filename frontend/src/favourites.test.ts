@@ -306,8 +306,8 @@ describe('putting a list in the buffer', { tags: ['unit'] }, () => {
         firstCopyOnly: ['Shako'],
       }),
     )
-    const outcome = await favouritesToBuffer('Runes')
-    expect(put).toHaveBeenCalledWith('Runes')
+    const outcome = await favouritesToBuffer('Runes', ['1a2b3c4d', '0badc0de'])
+    expect(put).toHaveBeenCalledWith('Runes', ['1a2b3c4d', '0badc0de'])
     expect(moveBuffer.entries).toEqual([buffered])
     expect(listNames()).toEqual(['Runes'])
     expect(outcomeParts(outcome)).toEqual([
@@ -320,13 +320,13 @@ describe('putting a list in the buffer', { tags: ['unit'] }, () => {
   })
   it('gives only the parts that name an item', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue(result({ notFound: ['Bul-Kathos Wedding Band'] }))
-    expect(outcomeParts(await favouritesToBuffer('Runes')).map((p) => p.kind)).toEqual(['notFound'])
+    expect(outcomeParts(await favouritesToBuffer('Runes', ['deadbeef'])).map((p) => p.kind)).toEqual(['notFound'])
   })
   it('throws the refusal of the backend, without a toast, and keeps the lists', async () => {
     favourites.lists = VIEW.lists
     const refused = new ApiError(404, 'FAVOURITE_LIST_NOT_FOUND', 'Unknown list')
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(refused)
-    await expect(favouritesToBuffer('Runes')).rejects.toBe(refused)
+    await expect(favouritesToBuffer('Runes', ['deadbeef'])).rejects.toBe(refused)
     expect(toasts()).toEqual([])
     expect(favourites.lists).toEqual(VIEW.lists)
   })

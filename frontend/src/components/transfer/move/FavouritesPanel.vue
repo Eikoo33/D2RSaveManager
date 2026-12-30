@@ -1,23 +1,27 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { FavouriteItem } from '../../../api'
-import { favourites, favouritesToBuffer, followFavourites, outcomeParts } from '../../../favourites'
+import { favourites, followFavourites, outcomeParts } from '../../../favourites'
+import { useFavouriteTicks } from '../../../favouriteTicks'
 import { t } from '../../../i18n'
 import { locationLabel, recordOwner } from '../../../ownerLabel'
 import { toast } from '../../../store'
 import ButtonIcon from '../../common/ButtonIcon.vue'
+import SelectAllButton from '../../common/SelectAllButton.vue'
 import ItemTile from '../../common/item-move/ItemTile.vue'
+import FavouriteTick from '../FavouriteTick.vue'
 
 /**
  * Favourites panel of Transfer › Move: a strip folded by default, opened or folded by ▸ / ▾ (state remembered).
  * Open, its title holds the choice of a list (the last one chosen is remembered; the first one when it does not
- * exist or no longer does) and "Put in the buffer". The items of the list are on one row, which scrolls sideways,
- * as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several
+ * exist or no longer does), "Select all", "Unselect all" and "Put in the buffer". The items of the list are on one
+ * row, which scrolls sideways, as tiles like those of the buffer (`ItemTile`: image, name in the colour of its quality, ×N when it has several
  * copies, then the owner and the place of its first copy, each on its line; without a copy, the tile is greyed and
  * says "Not found", followed by the owner where it was last seen, its place under it). The hovering of an item
- * found is signalled, to show the card of its first copy. A brief toast sums up what became of the items put into the
- * buffer, a success if at least one entered it, an information otherwise. A refusal stays shown until another list is
- * chosen or the next try.
+ * found is signalled, to show the card of its first copy. A click on an item found ticks it, or unticks it
+ * (`favouriteTicks.ts`); folding the panel unticks everything. The ticked items go to the buffer. A brief toast sums up
+ * what became of them, a success if at least one entered it, an information otherwise. A refusal stays shown until
+ * another list is chosen or the next try.
  */
 /** `shownId`: API id of the item whose card was shown last, the favourite that has this copy is marked in gold */
 const props = defineProps<{ shownId?: string }>()
@@ -35,12 +39,16 @@ const LIST_KEY = 'favouritesPanelList'
 const open = ref(localStorage.getItem(OPEN_KEY) === 'open')
 function fold() {
   open.value = !open.value
+  untickAll()
   localStorage.setItem(OPEN_KEY, open.value ? 'open' : 'closed')
 }
 
 /** name of the chosen list; the first one when it does not exist (or no longer does) */
 const chosenName = ref(localStorage.getItem(LIST_KEY))
 const current = computed(() => favourites.lists.find((l) => l.name === chosenName.value) ?? favourites.lists[0])
+const { isTicked, count, allTicked, toggle, tickAll, untickAll, toBuffer, label, help } = useFavouriteTicks(
+  () => current.value,
+)
 function choose(name: string) {
   chosenName.value = name
   localStorage.setItem(LIST_KEY, name)
@@ -58,10 +66,10 @@ function lines(e: FavouriteItem): [string, string] {
 
 /** refusal of the last try to put into the buffer */
 const refusal = ref<string | null>(null)
-async function toBuffer() {
+async function send() {
   refusal.value = null
   try {
-    const outcome = await favouritesToBuffer(current.value!.name)
+    const outcome = await toBuffer()
     const parts = outcomeParts(outcome).map(({ key, names }) => t(key, { names: names.join(', ') }))
     toast(parts.join(' '), outcome.added.length > 0 ? 'ok' : 'info')
   } catch (e) {
@@ -92,15 +100,11 @@ async function toBuffer() {
         >
           <option v-for="l in favourites.lists" :key="l.name" :value="l.name">{{ l.name }}</option>
         </select>
-        <button
-          type="button"
-          class="small to-buffer"
-          :disabled="!current.entries.some((e) => e.copies.length > 0)"
-          :title="t('favourites.toBufferHint')"
-          @click="toBuffer"
-        >
+        <SelectAllButton ticked :disabled="allTicked" @click="tickAll" />
+        <SelectAllButton :disabled="count === 0" :title="t('pick.clearHint')" @click="untickAll" />
+        <button type="button" class="small to-buffer" :disabled="count === 0" :title="help" @click="send">
           <ButtonIcon name="buffer" />
-          {{ t('buffer.put') }}
+          {{ label }}
         </button>
       </template>
     </div>
@@ -113,11 +117,12 @@ async function toBuffer() {
             v-for="e in current.entries"
             :key="e.id"
             class="entry"
-            :class="{ missing: e.copies.length === 0, shown: isShown(e) }"
+            :class="{ missing: e.copies.length === 0, shown: isShown(e), picked: isTicked(e) }"
             :aria-current="isShown(e) || undefined"
             :data-item-id="e.copies[0]?.id"
             @mouseenter="e.copies.length > 0 && emit('hover', e)"
           >
+            <FavouriteTick v-if="e.copies.length > 0" :name="e.name" :ticked="isTicked(e)" @click="toggle(e)" />
             <ItemTile
               :item="e"
               :owner="lines(e)[0]"
@@ -142,7 +147,7 @@ async function toBuffer() {
 .favourites-panel:not(:has(> .body)) {
   padding-bottom: 4px;
 }
-/* ▸ / ▾, the title, the choice of the list and its button, one after the other from the left */
+/* ▸ / ▾, the title, the choice of the list and the buttons, one after the other from the left */
 .head {
   display: flex;
   flex-wrap: wrap;
@@ -160,6 +165,10 @@ async function toBuffer() {
   letter-spacing: normal;
   color: var(--text);
 }
+/* as high as "Select all" and "Unselect all" beside it */
+button.to-buffer {
+  padding: 7px 10px;
+}
 /* the items on one row over the full width; a long list scrolls sideways */
 .entries {
   grid-template-columns: none;
@@ -171,6 +180,11 @@ async function toBuffer() {
 }
 p {
   margin: 0;
+}
+/* the button that ticks the item covers it */
+.entry {
+  position: relative;
+  isolation: isolate;
 }
 /* item not found in the saves: greyed tile */
 .entry.missing {

@@ -705,6 +705,7 @@ A favourite list is a named list of items. It can hold the items you are collect
 - **The open list**, in the middle: its items, in the order they were added.
   - Each item gives the owner and the place of each of its copies: "Ilda · Personal stash", "Eikar · Equipment — Head". An archived owner is followed by its folder. A click on the line opens the sheet of the owner on the item.
   - The buffer button puts the item in the buffer, or takes it out.
+  - A click elsewhere on the row ticks the item, to put it in the buffer (see below).
   - ✕ removes the item from the list. The message has an **Undo** button for a few seconds.
 - **Add items**, on the right: type a name or a property (same search syntax as the Items tab).
   - A click on a result, or on its button **Add**, adds the item to the open list.
@@ -727,7 +728,12 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 - **Gold ★ on an item:** an item in at least one list also carries a small gold ★. In the layouts of the sheets and of the Transfer tab, it is in the bottom right corner of the image. In the rows, it is after the name and the buffer mark. The row of a group of copies shows **★×N**, the number of copies in a list. Hover it to see the lists.
 - **Favourites panel**, at the bottom of the **Move** sub-tab: ▸ opens it. It shows the items of the list you choose, each with the owner and the place of its first copy.
 
-**Putting a list in the buffer.** The button **Put in the buffer** is in the Favourites sub-tab and in the Favourites panel. It puts every item found of the list into the move buffer, after what the buffer already holds.
+**Putting favourites in the buffer.** You choose the items, in the Favourites sub-tab or in the Favourites panel.
+
+1. Click each item to put in the buffer. A ticked item turns gold, with a small tick. A second click unticks it. **Select all** ticks every item found, and **Unselect all** unticks everything. An item not found cannot be ticked.
+2. Click **Put in the buffer**. The button gives the number of ticked items. The items go after what the buffer already holds, and everything is unticked.
+
+What happens then:
 
 - A message names the items put in, those already there, and those not found. In the Favourites sub-tab, it stays until you close it, and its button **Open Move** shows the Move sub-tab.
 - Then drag the items from the buffer onto a grid as usual.

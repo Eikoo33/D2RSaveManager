@@ -5,6 +5,7 @@ import { api, type DescribedItem, type ItemRecord, type Status } from '../../api
 import { VIEW } from '../../favourites.fixture'
 import { clearPicks, togglePick } from '../../selection'
 import { openFavourites, store } from '../../store'
+import FavouritesPanel from './move/FavouritesPanel.vue'
 import MoveView from './move/MoveView.vue'
 import TransferView from './TransferView.vue'
 
@@ -179,6 +180,24 @@ describe('TransferView', () => {
     expect(w.get('.entries-column .window-title').text()).toBe('runes')
   })
 
+  it('keeps the ticks of each sub-tab for its return, apart from the items picked for a move', async () => {
+    localStorage.setItem('favouritesPanel', 'open')
+    vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
+    // the panel of the favourites stands for the whole Move sub-tab
+    const w = mount(TransferView, { global: { stubs: { MoveView: FavouritesPanel } } })
+    await flushPromises()
+    await w.get('.favourites-panel button.pick').trigger('click')
+    expect(w.get('.move-selection .count').text()).toBe('0 items selected')
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    expect(w.findAll('.entries li.picked')).toHaveLength(0)
+    await w.findAll('.entries button.pick')[1].trigger('click')
+    await tabs(w)[0].trigger('click')
+    expect(w.findAll('.favourites-panel li.picked .name').map((n) => n.text())).toEqual(['Venom Grip'])
+    await tabs(w)[1].trigger('click')
+    expect(w.findAll('.entries li.picked .item-name').map((n) => n.text())).toEqual(['Harlequin Crest'])
+  })
+
   it('goes to Move from the result of a list put in the buffer', async () => {
     vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
     vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
@@ -192,6 +211,7 @@ describe('TransferView', () => {
     const w = view()
     await tabs(w)[1].trigger('click')
     await flushPromises()
+    await w.get('.entries button.pick').trigger('click')
     await w.get('button.to-buffer').trigger('click')
     await flushPromises()
     await w.get('button.open-move').trigger('click')

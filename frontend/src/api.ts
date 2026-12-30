@@ -2043,9 +2043,9 @@ export const api = {
   /** removes an item from a list by its game identifier (`FavouriteItem.id`) */
   removeFavourite: (list: string, id: string) =>
     request<FavouritesView>('DELETE', `/api/favourites/${enc(list)}/items/${enc(id)}`),
-  /** adds the items found of a list to the buffer, without touching the list */
-  favouritesToBuffer: (list: string) =>
-    request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`),
+  /** adds these items of a list (`FavouriteItem.id`) to the buffer, without touching the list */
+  favouritesToBuffer: (list: string, entryIds: string[]) =>
+    request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`, { entryIds }),
 
   /** collection of the mode shown: the global one by default, its dated collection or one of its trophies */
   collection: (choice: CollectionChoice = { which: 'global' }) =>

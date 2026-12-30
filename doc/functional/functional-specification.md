@@ -2726,7 +2726,7 @@ Moving items between saves, and inside one save.
     | the same item twice | "The item is already in the buffer." / "L'objet est déjà dans le tampon." |
     | an item whose save changed since the last scan, another item being at its place | the message of the move ([RG-DEP-11](#rg-dep-11)) |
 
-    When a favourite list is put in the buffer, an item changed since the last scan is counted as not found.
+    When favourites are put in the buffer, an item changed since the last scan is counted as not found.
   - **At each read**, each reference is looked for in its save, then in the save of the same name in the other archive folders. The character may have been archived since.
 
     | Reference | Result | Message (en / fr) |
@@ -2980,8 +2980,8 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - An empty list shows "This list is empty." / "Cette liste est vide." instead.
     - The items are in the order of the list. A new item goes at the end. An item put back by "Undo" takes its place again ([EF-FAV-07](#ef-fav-07)).
     - Each item has one row. The rows are described below.
-    - The foot has the button "Put in the buffer" / "Mettre dans le tampon" ([EF-FAV-05](#ef-fav-05)). A sentence beside it says what the button does: "Puts the 2 items found in the buffer of the Move sub-tab. The list is unchanged." / "Met les 2 objets trouvés dans le tampon du sous-onglet Déplacer. La liste ne change pas.".
-    - The button is disabled when no item of the list is found. The sentence then says "No item of this list is found in the saves." / "Aucun objet de cette liste n'est trouvé dans les sauvegardes.".
+    - A click on the row of an item found ticks it ([EF-FAV-09](#ef-fav-09)). The links and the buttons of the row keep their role, and never tick it. "Select all" and "Unselect all" are at the right of the first line.
+    - The foot has the button "Put in the buffer" / "Mettre dans le tampon" ([EF-FAV-05](#ef-fav-05)). A sentence beside it says what the button does, or why it is disabled ([EF-FAV-09](#ef-fav-09)). In a narrow window, the sentence is above the button.
   - **Row of an item found**:
     - its image, and its name in the colour of its quality;
     - one line per copy: the owner, then the place ("Bob (Mules) · Inventory"). The line is a link. It opens the owner on the item;
@@ -2991,7 +2991,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Row of a duplicated identifier** ([RG-FAV-05](#rg-fav-05)): it also has:
     - `×N`;
     - the duplicate mark on its image;
-    - "Duplicated identifier: the first copy goes to the buffer" / "Identifiant en double : le premier exemplaire va au tampon". In a narrow window, this sentence is only in the tooltip of `×N`.
+    - "Duplicated identifier: the first copy goes to the buffer" / "Identifiant en double : le premier exemplaire va au tampon". In a narrow window, this sentence is only in the tooltip of the row.
   - **Row of an item not found** ([RG-FAV-03](#rg-fav-03)). Only its image is dimmed. Its texts stay readable. It has no buffer button. It shows:
     - "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". `{place}` is the owner and the place where a scan last found it, as in "Bob (Mules) · Equipment — Head". The equipment slot has the same name as on the doll;
     - "Not found" / "Introuvable" alone, when no scan ever found it;
@@ -3060,11 +3060,11 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
       - under the name, the owner of its first copy. An archived owner is followed by its folder: "Bob (Mules)";
       - its place on the line below;
     - an item without copy has a greyed tile, with "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". This text names the owner where it was last seen, and its place is on the line below. Without a last place, the tile shows "Not found" / "Introuvable" alone;
-    - "Put in the buffer", disabled when no item of the list is found.
+    - "Select all", "Unselect all" and "Put in the buffer", in the strip of the panel. A click on the tile of an item found ticks it ([EF-FAV-09](#ef-fav-09)).
   - **Hover**: hovering a found item opens the floating card of its first copy ([EF-DEP-04](#ef-dep-04)).
   - **Refusal** of "Put in the buffer": it stays shown in the panel until another list is chosen or the next put.
 
-- <a id="ef-fav-05"></a>**EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its found items to the buffer ([RG-FAV-06](#rg-fav-06)). The buffer is in the Move sub-tab, above the panel. The Favourites sub-tab does not show it. A message sums up the outcome. Each part shows only when it names items:
+- <a id="ef-fav-05"></a>**EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its ticked items to the buffer ([EF-FAV-09](#ef-fav-09), [RG-FAV-06](#rg-fav-06)). The buffer is in the Move sub-tab, above the panel. The Favourites sub-tab does not show it. A message sums up the outcome. It speaks of the ticked items only. Each part shows only when it names items:
 
   | Part | Message (en / fr) |
   |---|---|
@@ -3119,6 +3119,39 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
   - **Row of the item**: it has a gold outline in the open list. This outline is thicker than the frame of the other rows.
   - **New list**: a list created in this view does not hold the item. Every list comes back, and the new one opens.
 
+- <a id="ef-fav-09"></a>**EF-FAV-09** Ticking the items to put in the buffer, in the Favourites sub-tab and in the Favourites panel.
+  - **Tick**: a click on an item found ticks it. A second click unticks it. With the keyboard, Tab reaches the item, then Enter or Space does the same.
+  - **Look**: a ticked item has the look of a picked item of the grids. It has a gold frame, a gold background and a small gold tick. An item without a tick shows no empty box.
+  - **An item not found** cannot be ticked.
+  - **Buttons**:
+
+    | Button | What it does | Disabled when |
+    |---|---|---|
+    | "Select all" / "Tout cocher" | ticks every item found of the list | every item found is ticked, or none is found |
+    | "Unselect all" / "Tout décocher" | unticks everything | nothing is ticked |
+    | "Put in the buffer (2)" / "Mettre dans le tampon (2)" | puts the ticked items in the buffer ([EF-FAV-05](#ef-fav-05)). Its label gives their number. Without a tick, it has no number | nothing is ticked |
+
+  - **Sentence about "Put in the buffer"**: it is beside the button in the Favourites sub-tab. It is the tooltip of the button in the panel.
+
+    | Case | Sentence (en / fr) |
+    |---|---|
+    | two items are ticked | "Puts the 2 ticked items in the buffer of the Move sub-tab. The list does not change." / "Met les 2 objets cochés dans le tampon du sous-onglet Déplacer. La liste ne change pas." |
+    | nothing is ticked | "Click the items to put in the buffer." / "Cliquez sur les objets à mettre dans le tampon." |
+    | no item of the list is found | "No item of this list is found in the saves." / "Aucun objet de cette liste n'est trouvé dans les sauvegardes." |
+
+  - **When the ticks go**:
+
+    | Event | Ticks |
+    |---|---|
+    | the application starts, or the panel is opened | nothing is ticked |
+    | another list opens, or the open list is renamed | all go |
+    | an item leaves the list, or is no longer found | its tick goes, and does not come back with the item |
+    | "Put in the buffer" succeeds | all go |
+    | "Put in the buffer" is refused | all stay |
+    | another tab or sub-tab is shown, then this one again | all stay |
+
+  - The sub-tab and the panel each have their own ticks. These ticks are not the picks of an item move ([EF-DEP-02](#ef-dep-02)): the pick bar does not count them.
+
 - <a id="rg-fav-01"></a>**RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.
   - **Kept with the identifier**: the name, base, quality, image and size of the item, and where it was last seen (owner, archive folder, place).
   - **Refreshed**: each scan of the saves takes them again from the first copy of the item, in the item language of the moment. So the list always knows where the item is.
@@ -3149,10 +3182,10 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - "Invalid list name: “{name}”" / "Nom de liste invalide : « {name} »";
     - "Name reserved by Windows: “{name}”" / "Nom réservé par Windows : « {name} »".
 
-- <a id="rg-fav-05"></a>**RG-FAV-05** An identifier held by several items (duplicated item) shows every copy (`×N`). Putting the list in the buffer takes the first copy, in the order of the scan, and says so ([EF-FAV-05](#ef-fav-05)).
+- <a id="rg-fav-05"></a>**RG-FAV-05** An identifier held by several items (duplicated item) shows every copy (`×N`). Putting the item in the buffer takes the first copy, in the order of the scan, and says so ([EF-FAV-05](#ef-fav-05)).
 
-- <a id="rg-fav-06"></a>**RG-FAV-06** Putting a list in the buffer:
-  - adds its found items to the current buffer, never replaces it;
+- <a id="rg-fav-06"></a>**RG-FAV-06** Putting the ticked items of a list in the buffer:
+  - adds them to the current buffer, never replaces it;
   - skips those already in it;
   - reports the others: not found, or refused by the buffer as a source the move does not take ([RG-DEP-03](#rg-dep-03));
   - leaves the list unchanged;

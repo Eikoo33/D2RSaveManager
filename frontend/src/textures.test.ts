@@ -179,6 +179,11 @@ describe('textured elements', () => {
       'the item shown, in the open favourite list',
       '<div class="favourites-view"><ul class="entries"><li class="shown" data-it></li></ul></div>',
     ],
+    ['a ticked item, in the panel of the favourites', '<ul class="tile-grid"><li class="picked" data-it></li></ul>'],
+    [
+      'a ticked item, in the open favourite list',
+      '<div class="favourites-view"><ul class="entries"><li class="picked" data-it></li></ul></div>',
+    ],
     ['a result of "Add items"', '<div class="favourites-view"><ul><li class="result" data-it></li></ul></div>'],
     ['a field', '<input type="text" data-it>'],
     ['a list to choose from', '<select data-it></select>'],
@@ -257,7 +262,8 @@ describe('states and sizes of the textured elements', () => {
 })
 
 describe('tiles of the items of the Transfer tab', () => {
-  const TILES = '#app .tile-grid > li:not(.shown), #app .item-frame, #app .favourites-view .entries > li:not(.shown)'
+  const TILES =
+    '#app .tile-grid > li:not(.shown, .picked), #app .item-frame, #app .favourites-view .entries > li:not(.shown, .picked)'
 
 
   it('darkens the stone of the buttons under the texts, more towards the bottom', () => {

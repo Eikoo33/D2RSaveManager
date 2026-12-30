@@ -214,6 +214,7 @@ describe('FavouritesView, items of the list', () => {
   it('shows the refusal of the buffer, and does not offer it for an empty list', async () => {
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await view()
+    await w.get('.entries button.pick').trigger('click')
     await w.get('button.to-buffer').trigger('click')
     await flushPromises()
     expect(w.get('.entries-column .refused.error-text').text()).toBe('No favourite list is named Build.')
@@ -228,6 +229,7 @@ describe('FavouritesView, items of the list', () => {
   async function refused() {
     vi.spyOn(api, 'favouritesToBuffer').mockRejectedValue(new Error('No favourite list is named Build.'))
     const w = await view()
+    await w.get('.entries button.pick').trigger('click')
     await w.get('button.to-buffer').trigger('click')
     await flushPromises()
     expect(refusal(w)).toBe(true)
