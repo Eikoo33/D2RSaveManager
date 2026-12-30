@@ -3236,10 +3236,10 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 
 - The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
 - `moveBuffer.ts` holds the drawings of the buffer. `BUFFER_TRAY` is the tray alone. `BUFFER_ICON` is the tray with its arrow. The icon `emptyBuffer` of `ButtonIcon` adds a cross to `BUFFER_TRAY`.
-- `sharedIcons.ts` holds two drawings that another component shows too. `BIN_ICON` is the bin of `BinIcon` and of the icon `delete`. `ACTIVE_CHARACTERS_ICON` is the crossed arrows of `FolderSidebar` and of the icon `toActive`.
-- `ViewFailed` is in the files loaded at the start, so `ButtonIcon` is too. The icon shows even when the file of a view cannot be loaded.
+- `sharedIcons.ts` holds two drawings. `ButtonIcon` shares each one with another component. `BIN_ICON` is the bin of `BinIcon` and of the icon `delete`. `ACTIVE_CHARACTERS_ICON` is the crossed arrows of `FolderSidebar` and of the icon `toActive`.
+- The files loaded at the start hold `ViewFailed`. So they hold `ButtonIcon` too. The icon of "Reload the page" shows even when the file of a view cannot be loaded.
 - A new action gets a new name in `ButtonIcon`. An action that already has an icon takes the same name.
-- `BinIcon` stays the bin of the icon-only buttons.
+- `BinIcon` is the bin of the icon-only buttons.
 - `SelectAllButton`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
 
 ### Text with elements inside it (`SlottedText`)
