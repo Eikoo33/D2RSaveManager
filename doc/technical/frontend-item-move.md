@@ -685,7 +685,12 @@ Each drop is checked by `api.previewItemMove`.
 
 - A drop without a dragged item, or after `dragend`, is ignored.
 
-**The message of a drop that moved nothing** is a `RefusedDrop` (`.drop-result`), with a ✕ (`toast.close`). Its place depends on what refused:
+**The message of a drop that moved nothing** is a `RefusedDrop` (`.drop-result`), with a ✕ (`toast.close`).
+
+- The frame is a flex row. It holds the text (`.message`), then the ✕ (`.close`). So the ✕ counts in the height of the frame. The text never goes under it.
+- The sign ✕ is in a `span.error-text`. The class is not on the button, because the colour of `button.ghost` would win over it.
+
+The place of the message depends on what refused:
 
 | What refused | Place of the message |
 |---|---|

@@ -223,7 +223,7 @@ Requirement: [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02).
 | Crate | Module | What it does |
 |---|---|---|
 | `d2r-app` | `favourites::favourites_service` | the use cases: list the lists, create, rename and delete a list, add an item and remove it, write the lists a scan refreshed |
-| `d2r-app` | `favourites::favourite_items` | the lists seen through a snapshot of the saves: the copies of each entry, its refresh, and a list put in the move buffer |
+| `d2r-app` | `favourites::favourite_items` | the lists seen through a snapshot of the saves: the copies of each entry, its refresh, and the entries of a list chosen to go to the move buffer |
 | `d2r-infra` | `json_favourites_store` | the files of the lists: folder `favourites/<mode>/` of the data folder, one file `<list name>.json` per list |
 
 | Rule | In the code and the API |

@@ -117,10 +117,10 @@ mod tests {
     use std::net::{SocketAddr, TcpStream};
     use std::sync::mpsc;
     use std::sync::{Arc, Mutex};
-    use std::time::Duration;
+    use std::time::{Duration, SystemTime};
 
     use axum::Router;
-    use axum::body::Body;
+    use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode, header};
     use axum::response::Response as HttpResponse;
     use axum::routing::get;
@@ -304,6 +304,14 @@ mod tests {
             .unwrap()
     }
 
+    /// The value of the header `name` of `response`, empty if it has none.
+    fn header_of(response: &HttpResponse, name: header::HeaderName) -> String {
+        response
+            .headers()
+            .get(name)
+            .map_or_else(String::new, |value| value.to_str().unwrap().to_owned())
+    }
+
     /// The `Cache-Control` header of `response`, if it has one.
     fn cache_control(response: &HttpResponse) -> Option<&str> {
         response
@@ -364,6 +372,67 @@ mod tests {
 
         assert_eq!(response.status(), StatusCode::NOT_MODIFIED);
         assert_eq!(cache_control(&response), Some("no-cache"));
+    }
+
+    #[tag(unit)]
+    #[tokio::test]
+    async fn a_file_unchanged_since_its_entity_tag_is_not_modified_and_keeps_its_cache_rule() {
+        let web = front_end();
+        let app = app(api(), Some(web.path()));
+
+        for (path, rule) in [
+            ("/", "no-cache"),
+            ("/index.html", "no-cache"),
+            ("/assets/app.js", "public, max-age=31536000, immutable"),
+        ] {
+            let first = get_from(app.clone(), path, &[]).await;
+            let tag = header_of(&first, header::ETAG);
+
+            let response = get_from(app.clone(), path, &[("if-none-match", &tag)]).await;
+
+            assert_eq!(response.status(), StatusCode::NOT_MODIFIED, "{path}");
+            assert_eq!(cache_control(&response), Some(rule), "{path}");
+        }
+    }
+
+    #[tag(unit)]
+    #[tokio::test]
+    async fn the_entry_page_of_a_new_build_is_sent_again_even_with_an_older_date() {
+        let web = front_end();
+        let page = web.path().join("index.html");
+        let app = app(api(), Some(web.path()));
+        let first = get_from(app.clone(), "/", &[]).await;
+        let tag = header_of(&first, header::ETAG);
+        let modified = header_of(&first, header::LAST_MODIFIED);
+        // a page of the same size, whose file is an hour older
+        fs::write(&page, "<HTML>").unwrap();
+        let older = SystemTime::now() - Duration::from_secs(3600);
+        let file = fs::File::options().write(true).open(&page).unwrap();
+        file.set_modified(older).unwrap();
+
+        let known = [
+            ("if-none-match", tag.as_str()),
+            ("if-modified-since", modified.as_str()),
+        ];
+        let response = get_from(app, "/", &known).await;
+
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(cache_control(&response), Some("no-cache"));
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        assert_eq!(&body[..], b"<HTML>");
+    }
+
+    #[tag(unit)]
+    #[tokio::test]
+    async fn the_path_of_a_file_followed_by_a_slash_is_unknown() {
+        let web = front_end();
+        let app = app(api(), Some(web.path()));
+
+        for path in ["/index.html/", "/assets/app.js/"] {
+            let response = get_from(app.clone(), path, &[]).await;
+            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
+            assert_eq!(cache_control(&response), None, "{path}");
+        }
     }
 
     #[tag(unit)]

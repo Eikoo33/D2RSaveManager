@@ -1467,7 +1467,7 @@ The files of `facade/`:
 | `collection_commands.rs` | `CollectionCommands` | the collection of the mode shown, its novelties, its backups and their restore, its dated collection |
 | `data_commands.rs` | `DataCommands` | the data folder exported, a zip of the data inspected and imported |
 | `dated_collections.rs` | no port: public functions of `AppFacade` | the dated collection of the mode shown started, deleted and read. `CollectionCommands` calls these functions |
-| `favourites_commands.rs` | `FavouritesCommands` | the favourite lists of the mode shown changed and put in the move buffer |
+| `favourites_commands.rs` | `FavouritesCommands` | the favourite lists of the mode shown changed, and their entries chosen put in the move buffer |
 | `jobs.rs` | `Jobs` | the jobs the schedulers run: when a job is due next, and its run once it is due |
 | `log_commands.rs` | `LogCommands` | the last events of the logs read, the folder of the logs opened |
 | `move_commands.rs` | `MoveCommands` | a move or a series of moves previewed, a move executed |
@@ -1531,7 +1531,7 @@ The tests follow the same split. `facade/tests.rs` holds the fixtures and the fu
 `FavouritesCommands`:
 
 - list, create, rename and delete a list, add and remove an item. Each answers every list, seen through the snapshot of the settings;
-- put a list in the move buffer, through `BufferService::add_items`, in the item language of the settings.
+- put the entries chosen of a list in the move buffer, through `BufferService::add_items`, in the item language of the settings.
 
 `CollectionCommands` (`inbound/collection_commands.rs`):
 
@@ -2163,7 +2163,7 @@ The favourite lists (Backlog task TASK-26).
 - `view`: the lists seen through a snapshot. Each entry comes with the listed items of the snapshot that hold its game identifier, in the order of the scan, and is refreshed from the first of them.
 - `refreshed`: the lists whose entries a snapshot changes, refreshed.
 - `entry`: the `StoredFavourite` of an item of the snapshot named by its `ItemKey`. Refused when unknown, compact or hidden.
-- `put_in_buffer`: the first copy of each entry added through an `AddToBuffer` callback, in one call. The names of the entries are sorted by outcome.
+- `put_in_buffer`: the first copy of each entry chosen added through an `AddToBuffer` callback, in one call. The names of these entries are sorted by outcome. The number of entries of each outcome is logged.
 
 #### logs/
 
@@ -2790,7 +2790,7 @@ flowchart LR
   | the files of `/assets/` (named by Vite after a hash of their content) | `public, max-age=31536000, immutable` |
   | all the others (`/`, `index.html`, `favicon.svg`…) | `no-cache` |
 
-  So the browser revalidates the entry page at each opening, with `last-modified`. It never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
+  So the browser revalidates the entry page at each opening. It sends back the `ETag` of its copy. `ServeDir` computes this `ETag` from the size and the date of the file. The answer is a 304 when the file did not change. After a new build, the server sends the new page, even when its file has an older date. The browser never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
 
   A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 [`ROUTE_NOT_FOUND`](api.md#route-not-found). That answer and every other answer of the API carry no `Cache-Control`.
 - **Facade.** The router only depends on the `Application` facade (plus the command traits). Two types implement it:

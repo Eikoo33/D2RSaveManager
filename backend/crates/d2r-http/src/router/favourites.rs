@@ -1,7 +1,7 @@
 //! The routes of the favourite lists: the lists read, a list created, renamed or deleted, an
-//! item added to a list or removed from it, each answered with every list; a list put in the
-//! move buffer. They write no save: they are served while the game runs. A failure of the
-//! server is logged with its technical detail, which its message does not give.
+//! item added to a list or removed from it, each answered with every list; entries of a list
+//! put in the move buffer. They write no save: they are served while the game runs. A failure
+//! of the server is logged with its technical detail, which its message does not give.
 
 use axum::extract::Path as PathParam;
 use d2r_app::favourites::favourites_service::FavouritesError;
@@ -37,6 +37,14 @@ struct AddBody {
     item_id: Option<String>,
     /// Its index in the list once added; none for the end of the list.
     position: Option<usize>,
+}
+
+/// Body of `POST /api/favourites/{name}/buffer`.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct BufferBody {
+    /// The entries chosen (`FavouriteItem.id`).
+    entry_ids: Option<Vec<String>>,
 }
 
 /// `GET /api/favourites`: every list.
@@ -101,13 +109,18 @@ pub(super) fn remove_item(
     refused(state, state.app.remove_favourite(&name, &id))
 }
 
-/// `POST /api/favourites/{name}/buffer`: the items of the list `name` put in the move buffer,
-/// then every list, the buffer and the names of the entries by outcome.
+/// `POST /api/favourites/{name}/buffer`: the entries of the body put in the move buffer, taken
+/// from the list `name`, then every list, the buffer and the names of these entries by outcome.
 pub(super) fn put_in_buffer(
     state: &ApiState,
     PathParam(name): PathParam<String>,
+    body: &RequestBody,
 ) -> Result<FavouritesBufferResult, Failure> {
-    refused(state, state.app.put_favourites_in_buffer(&name))
+    let request: BufferBody = json_body(body)?;
+    let entry_ids = request
+        .entry_ids
+        .ok_or(Failure::Missing("entryIds".to_owned()))?;
+    refused(state, state.app.put_favourites_in_buffer(&name, &entry_ids))
 }
 
 /// The answer of a command that ended with `outcome`, its refusal in the interface language;
