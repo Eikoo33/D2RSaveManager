@@ -65,6 +65,7 @@ const openFolder = () => api.openLogFolder().catch(toastError)
       </div>
       <div class="action">
         <button type="button" class="primary" :disabled="inspecting" @click="download!.click()">
+          <ButtonIcon name="exportFile" />
           {{ t('data.export') }}
         </button>
         <a ref="download" :href="api.dataExportUrl()" download hidden></a>
@@ -76,7 +77,10 @@ const openFolder = () => api.openLogFolder().catch(toastError)
       <p>{{ t('data.importText') }}</p>
       <ImportRule />
       <div class="action">
-        <button type="button" :disabled="inspecting" @click="input!.click()">{{ t('data.import') }}</button>
+        <button type="button" :disabled="inspecting" @click="input!.click()">
+          <ButtonIcon name="importFile" />
+          {{ t('data.import') }}
+        </button>
         <input ref="input" type="file" accept=".zip,application/zip" hidden @change="inspect" />
         <span v-if="inspecting" class="progress muted" role="status">{{ t('data.inspecting') }}</span>
       </div>

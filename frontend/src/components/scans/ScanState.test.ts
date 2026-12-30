@@ -5,6 +5,7 @@ import { api, type Status } from '../../api'
 import { newScans, scans } from '../../scans'
 import { scanPage, scanRun, scanStatus } from '../../scans.fixture'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import ScanState from './ScanState.vue'
 
 enableAutoUnmount(afterEach)
@@ -55,6 +56,7 @@ describe('state of the scan', () => {
         + 'Only the date and size of the files are read as long as nothing changes.',
     )
     expect(scanButton(w).text()).toBe('Scan now')
+    expect(scanButton(w).getComponent(ButtonIcon).props('name')).toBe('refresh')
     expect(scanButton(w).classes()).toContain('primary')
     expect(w.get('.scan-now + .field-hint').text()).toBe('Reads the saves at once.')
   })

@@ -5,6 +5,7 @@ import { defineComponent, h, type Component } from 'vue'
 import { store } from './store'
 import type { Status } from './api'
 import { onDemand } from './onDemand'
+import ButtonIcon from './components/common/ButtonIcon.vue'
 
 enableAutoUnmount(afterEach)
 beforeEach(() => {
@@ -80,6 +81,7 @@ describe('view loaded on demand', () => {
     expect(error.attributes('role')).toBe('alert')
     const button = w.get('.empty button.small')
     expect(button.text()).toBe(action)
+    expect(button.getComponent(ButtonIcon).props('name')).toBe('refresh')
     expect(reload).not.toHaveBeenCalled()
     await button.trigger('click')
     expect(reload).toHaveBeenCalledOnce()

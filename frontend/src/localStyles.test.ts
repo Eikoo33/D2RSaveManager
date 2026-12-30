@@ -459,6 +459,12 @@ describe('badge of an archive folder', () => {
   })
 })
 
+describe('button that puts an archived character back in the game', () => {
+  it('wraps its label at 40 % of the header, its icon (17 px) and their gap (8 px) not counted', () => {
+    expect(rule('CharacterDetail', '.restore')).toContain('max-width: calc(40% + 25px);')
+  })
+})
+
 describe('card of an item, a column of blocks', () => {
   /** body of a rule of style.css; its selector is at the start of a line */
   const shared = (selector: string) => css.split(`\n${selector} {`)[1].split('}')[0]

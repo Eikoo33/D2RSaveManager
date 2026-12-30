@@ -1797,7 +1797,7 @@ describe('Transfer tab: several floating cards', () => {
       await flushPromises()
     }
 
-    it('closes the card after 1 second, leaves the item picked and marked, opens it on return', async () => {
+    it('closes the card after 0.5 second, leaves the item picked and marked, opens it on return', async () => {
       const w = await page()
       const shako = () => w.get('.tile[title="Shako"]')
       await pointAt(shako())
@@ -1806,7 +1806,7 @@ describe('Transfer tab: several floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Shako'])
       await pointAt(w.get('.transfer'))
-      await wait(999)
+      await wait(499)
       expect(names(w)).toEqual(['Shako'])
       await wait(1)
       expect(names(w)).toEqual([])
@@ -1821,12 +1821,12 @@ describe('Transfer tab: several floating cards', () => {
       const entry = () => w.get('.buffer-panel .entry')
       await pointAt(entry())
       await pointAt(w.get('.transfer'))
-      await wait(500)
+      await wait(250)
       await pointAt(entry())
       await wait(5000)
       expect(names(w)).toEqual(['Ruby Small Charm'])
       await pointAt(w.get('.transfer'))
-      await wait(1000)
+      await wait(500)
       expect(names(w)).toEqual([])
       expect(entry().attributes('aria-current')).toBe('true')
       expect(moveBuffer.entries).toHaveLength(1)
@@ -1845,7 +1845,7 @@ describe('Transfer tab: several floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Harlequin Crest'])
       await pointAt(w.get('.transfer'))
-      await wait(1000)
+      await wait(500)
       expect(names(w)).toEqual([])
       expect(row().attributes('aria-current')).toBe('true')
     })

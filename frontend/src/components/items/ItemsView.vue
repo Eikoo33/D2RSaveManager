@@ -20,6 +20,7 @@ import { useListKeys } from '../../listKeys'
 import { useNearEnd } from '../../nearEnd'
 import { rereadItem } from '../../rereadItem'
 import { noSaveInMode } from '../../gameMode'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 const PAGE_SIZE = 150
 
@@ -396,7 +397,10 @@ followFavourites()
               </li>
             </ul>
             {{ ' ' }}
-            <button class="small" @click="clear(NO_FILTER)">{{ t('items.reset') }}</button>
+            <button class="small" @click="clear(NO_FILTER)">
+              <ButtonIcon name="resetFilters" />
+              {{ t('items.reset') }}
+            </button>
           </template>
           <template v-else>{{ t('items.noFilter') }}</template>
         </div>
@@ -406,7 +410,10 @@ followFavourites()
         <div ref="listEl" class="list scroll" tabindex="-1" :data-shows="searches">
           <div v-if="!loading && failure" class="empty">
             <p class="error-text" role="alert">{{ failure }}</p>
-            <button class="small" @click="retry">{{ t('items.retry') }}</button>
+            <button class="small" @click="retry">
+              <ButtonIcon name="refresh" />
+              {{ t('items.retry') }}
+            </button>
           </div>
           <div v-else-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">

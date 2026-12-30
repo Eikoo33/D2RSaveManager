@@ -2877,7 +2877,7 @@ So a rule of `style.css` or `textures.css` wins over an equally specific rule of
 The page loads two JavaScript files at the start:
 
 - `index-*.js`: the header, the settings, the dialogs;
-- `_plugin-vue_export-helper-*.js`: Vue, the texts of the interface and the shared modules `i18n.ts`, `api.ts` and `store.ts`. It is the largest file.
+- `ButtonIcon-*.js`: Vue, the texts of the interface and the shared modules `i18n.ts`, `api.ts` and `store.ts`. It is the largest file.
 
 The other shared files are loaded with the first view that needs them (see [Size of the JavaScript files](../development/development.md#size-of-the-javascript-files)).
 
@@ -3168,7 +3168,7 @@ Several screens draw the same elements. Each of these elements exists once, as o
 | `floatingCards.ts` | several floating cards on one page: opening, pin, fold, limit, front card, closing |
 | `sheetCards.ts` | the cards and the chosen item of a sheet (character or shared stash). See [Several floating cards](#several-floating-cards-usefloatingcards) |
 | `hoverCards.ts` | the floating cards that open at the hover of an item. See [Cards of the hovered items](#cards-of-the-hovered-items-usehovercards) |
-| `cardAutoClose.ts` | the closing of a card 1 second after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
+| `cardAutoClose.ts` | the closing of a card 0.5 second after it is left. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
 | `rereadItem.ts` | an item found again in a new read of its owner |
 | `keptScroll.ts` | the scroll positions of a tab, kept behind another one. See [Scroll position kept behind another tab](#scroll-position-kept-behind-another-tab) |
 | `nearEnd.ts` | the next rows of a list, loaded when its end is near. See [Next page loaded by itself](#next-page-loaded-by-itself) |
@@ -3218,13 +3218,29 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `buffer` | `FavouritesPanel` and `FavouriteEntries`: "Put in the buffer" |
 | `emptyBuffer` | `BufferPanel`: "Empty the buffer" |
 | `backUp` | `BackupState`: "Back up now" |
+| `restore` | `CollectionSelector`: "Restore a backup…". `CollectionRestoreDialog` and `BackupSheet`: "Restore" |
+| `newDated` | `CollectionSelector`: "New dated collection" |
+| `delete` | `CollectionSelector`: "Delete the dated collection" |
+| `newFolder` | `FolderSidebar`: "New folder" |
+| `toActive` | `CharacterDetail`: "Back to active characters" |
+| `exportFile` | `ExportMenu`: "Full export". `DataPanel`: "Export the data…" |
+| `importFile` | `DataPanel`: "Import data…" |
+| `resetFilters` | `ItemsView`: "Reset filters" |
+| `openScreen` | `FavouriteEntries`: "Open Move" |
+| `remove` | `FavouriteEntries`: "Remove from the list", the text button of an item not found. `BufferPanel`: "Remove from the buffer", the text button of an unverified reference |
+| `add` | `ItemSearchPicker`: "Add". `FavouriteLists` and `FavouriteListMenu`: "Create" |
+| `defaultText` | `BackupSettings`: "Default message" |
+| `refresh` | `ScanState`: "Scan now". `LogPanel`: "Refresh". `ItemsView`: "Retry". `ViewFailed`: "Reload the page" |
 | `openFolder` | `BackupState`: "Open the backup folder". `LogPanel` and `DataPanel`: "Open the logs folder" |
 | `back` | `BackButton` |
 
 - The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
 - `moveBuffer.ts` holds the drawings of the buffer. `BUFFER_TRAY` is the tray alone. `BUFFER_ICON` is the tray with its arrow. The icon `emptyBuffer` of `ButtonIcon` adds a cross to `BUFFER_TRAY`.
+- `sharedIcons.ts` holds two drawings. `ButtonIcon` shares each one with another component. `BIN_ICON` is the bin of `BinIcon` and of the icon `delete`. `ACTIVE_CHARACTERS_ICON` is the crossed arrows of `FolderSidebar` and of the icon `toActive`.
+- The files loaded at the start hold `ViewFailed`. So they hold `ButtonIcon` too. The icon of "Reload the page" shows even when the file of a view cannot be loaded.
 - A new action gets a new name in `ButtonIcon`. An action that already has an icon takes the same name.
-- `SelectAllButton`, `BinIcon`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
+- `BinIcon` is the bin of the icon-only buttons.
+- `SelectAllButton`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
 
 ### Text with elements inside it (`SlottedText`)
 
@@ -3723,7 +3739,7 @@ How `raisedPlace` chooses the `top`:
 
 #### Card that closes by itself (`useCardAutoClose`)
 
-`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 1 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
+`useCardAutoClose(page)` of `cardAutoClose.ts` closes a card 0.5 second after it is left. Only `useHoverCards` calls it. So the rule holds in `MoveView` and `FavouritesView`. It holds for every source: grids, dolls, buffer, favourites and search results. The other pages keep their cards open.
 
 **What `useHoverCards` gives** (`AutoClosePage`):
 
@@ -3754,7 +3770,7 @@ flowchart TD
   held -- yes --> stop["its timer stops"]
   held -- no --> running{"is its timer already running?"}
   running -- yes --> go["the timer goes on"]
-  running -- no --> start["its timer starts, for 1 second"]
+  running -- no --> start["its timer starts, for 0.5 second"]
   start --> close["at the end, the card closes"]
   close --> front{"was it the front card?"}
   front -- yes --> mark["its item keeps the mark"]
@@ -3891,7 +3907,7 @@ A card keeps its place in two cases:
 | Escape, while no window is open over the page | `front`. In a sheet, all of them (`onEscape`) | back to the tile of the item of `front` |
 | click outside the cards and outside `keep` | those without a pin | stays on the control clicked. When nothing took it, back to the tile |
 
-- In `MoveView` and `FavouritesView`, a card also closes 1 second after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
+- In `MoveView` and `FavouritesView`, a card also closes 0.5 second after it is left ([Card that closes by itself](#card-that-closes-by-itself-usecardautoclose)).
 - A card is known by its drawn element, whatever its component.
 - These callers also use `closeUnpinned`:
 

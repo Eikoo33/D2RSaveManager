@@ -840,7 +840,7 @@ What a hover does (`hover` of `useHoverCards`):
 | otherwise | the card opens. It replaces the last one without a pin |
 
 - `drop` and `putDragged` name the item just moved with `justMoved` ([frontend.md, Items just moved](frontend.md#items-just-moved-justmoved)). `ItemMoveDialog` does it for "Move to…".
-- Leaving the tile and its card closes the card after 1 second. A pinned card stays open. So does a card while the keyboard focus is on its tile or inside it ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
+- Leaving the tile and its card closes the card after 0.5 second. A pinned card stays open. So does a card while the keyboard focus is on its tile or inside it ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)).
 - The click still picks a layout tile, and does nothing special on a tile of the buffer or of the favourites.
 - `startDrag` closes the card without a pin. This card does not come back after the drag. The pinned cards stay.
 
@@ -1158,7 +1158,7 @@ The image and three lines are the component `ItemTile`, shared with the item til
 
 Other content:
 
-- an unverified reference has its message and a framed "Remove from the buffer" button;
+- an unverified reference has its message and a framed "Remove from the buffer" button, with the icon `remove`;
 - "Empty the buffer" asks a confirmation (`confirmDialog`). It is not `danger`, since the items stay in their saves. It is hidden when there is nothing to empty. It closes the messages of the unverified references only;
 - the panel reads the buffer at opening and when `store.revision` changes (`followBuffer`);
 - a read failure is a lasting `.load-error.error-text`;
@@ -1401,7 +1401,7 @@ It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-l
 2. one line per list (`.lines`): the name of the list and its number of items (`itemCount`). The lines scroll when there are many;
 3. the form `.create-form`, always visible:
    - a field (`favourites.newPlaceholder`);
-   - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name;
+   - a `small` button "Create" (`favourite.create`) with the icon `add`, disabled while the field is blank. It emits `create` with the trimmed name;
 4. with `checked` only, `.foot`, with `button.link.manage` "Manage the lists" (`favourite.manage`). It emits `manage`.
 
 | Mode | One line per list | Emits |
@@ -1491,7 +1491,7 @@ From top to bottom:
 5. the refusal of the last action (`.refused.error-text`), out of the part that scrolls;
 6. the foot (`.window-foot`), with the form `.new-list`:
    - the field `favourites.newList`;
-   - the button `favourites.create`, disabled while the field is blank.
+   - the button `favourites.create` with the icon `add`, disabled while the field is blank.
 
 "Show every list" goes away with the filter. Before that, it gives its focus to the `.window-body` of the lists (`tabindex="-1"`). So the next Tab reaches the first button of the first list. With the keyboard, this part then has a gold outline on its inside.
 
@@ -1636,7 +1636,7 @@ What `FavouritesView` adds:
   | a search result | it keeps the same record |
 
 - The cards follow their rows (`followRows`) when `.layout` changes its size, when the open list changes, and when the refusal above the items shows or goes. A `ResizeObserver` watches `.layout` only, not each window.
-- A card closes by itself 1 second after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown` when the card was the front one.
+- A card closes by itself 0.5 second after its row and the card are left ([frontend.md, Card that closes by itself](frontend.md#card-that-closes-by-itself-usecardautoclose)). Its row keeps the class `shown` when the card was the front one.
 - The cards go when another sub-tab is shown, and come back with this one.
 
 ### Search of items to add
@@ -1669,7 +1669,7 @@ What `FavouritesView` adds:
 The row is an `li.result`. It holds two buttons side by side, since a button cannot hold another one:
 
 1. `button.pick`;
-2. `button.add` "+ Add" (`favourites.addItem`). A marked row does not have it.
+2. `button.add` "Add" (`favourites.addItem`), with the icon `add` of [`ButtonIcon`](frontend.md#icon-of-a-text-button-buttonicon). A marked row does not have it.
 
 `button.pick` holds:
 

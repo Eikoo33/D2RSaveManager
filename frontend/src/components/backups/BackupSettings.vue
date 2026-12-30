@@ -6,6 +6,7 @@ import { store, toast, toastError } from '../../store'
 import { config, saveBackup as saveBackupSettings, settingsChanged } from '../../config'
 import { confirmDialog } from '../../dialogs'
 import { t, tCount } from '../../i18n'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 // Settings window of the Backups tab: the settings of the copy of the saves into a dated folder per mode.
 
@@ -269,6 +270,7 @@ async function saveBackup() {
                 :disabled="!git || gitMessage === defaultGitMessage"
                 @click="gitMessage = defaultGitMessage"
               >
+                <ButtonIcon name="defaultText" />
                 {{ t('backup.gitMessageReset') }}
               </button>
             </span>

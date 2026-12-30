@@ -92,7 +92,10 @@ watch([level, category, lines], load)
           <option v-for="c in view?.categories" :key="c" :value="c">{{ c }}</option>
         </select>
       </label>
-      <button type="button" @click="load">{{ t('log.refresh') }}</button>
+      <button type="button" @click="load">
+        <ButtonIcon name="refresh" />
+        {{ t('log.refresh') }}
+      </button>
       <button type="button" class="open-folder" @click="openFolder">
         <ButtonIcon name="openFolder" />
         {{ t('log.openFolder') }}

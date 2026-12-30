@@ -401,7 +401,7 @@ const messages: Record<Key, string> = {
   'favourites.searchHelp': 'Saisissez un nom ou une propriété.',
   'favourites.resultCount': '{n} résultats',
   'favourites.resultCountOne': '{n} résultat',
-  'favourites.addItem': '+ Ajouter',
+  'favourites.addItem': 'Ajouter',
   'favourites.alreadyInList': 'Déjà dans la liste',
   'favourites.noneOpen': 'Aucune liste n’est ouverte.',
   'favourites.listEmpty': 'Cette liste est vide.',
@@ -610,7 +610,7 @@ const messages: Record<Key, string> = {
   'settings.scanMoved': "Les réglages des scans sont dans l'onglet « {scans} », ceux des backups dans l'onglet « {backups} ».",
 
   'sidebar.title': 'Emplacements',
-  'sidebar.new': '+ Nouveau dossier',
+  'sidebar.new': 'Nouveau dossier',
   'sidebar.hint':
     'Glissez des personnages sur un dossier pour les archiver, ou sur <b>Personnages actifs</b> pour les rendre au jeu.',
 

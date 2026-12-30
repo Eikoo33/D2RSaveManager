@@ -90,6 +90,7 @@ import { store } from '../../store'
 import { clearPicks, pickCount, togglePick } from '../../selection'
 import { CLASS_IMAGE } from '../../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import FolderBadge from '../common/owner/FolderBadge.vue'
 
 // the views that follow the favourites close after each test: the next one reads them again when it opens
@@ -988,6 +989,7 @@ describe('sheet of the character', () => {
         expect(currentTab(w)).toBe(tab)
         const button = restoreButton(w)
         expect(button.text()).toBe('Back to active characters')
+        expect(button.getComponent(ButtonIcon).props('name')).toBe('toActive')
         expect(button.classes()).toEqual(['primary', 'restore'])
         // after the title (name and badges), before ✕
         expect(button.element.previousElementSibling!.classList.contains('title')).toBe(true)
