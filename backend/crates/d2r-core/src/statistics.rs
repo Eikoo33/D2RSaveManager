@@ -8,7 +8,7 @@
 //! lines of the advanced statistics in [`advanced`].
 
 use d2r_game_data::codec_tables::CodecTables;
-pub use d2r_game_data::elements::Elements;
+use d2r_game_data::elements::Elements;
 use d2r_game_data::game_kind::GameKind;
 use d2r_game_data::mercenaries::Mercenaries;
 use d2r_game_data::skills_and_classes::SkillsAndClasses;

@@ -6,7 +6,6 @@ pub mod collection_catalogue;
 pub mod describe;
 pub mod game_mode;
 pub mod known_items;
-pub mod language;
 pub mod mercenary_identity;
 pub mod move_buffer;
 pub mod placement;

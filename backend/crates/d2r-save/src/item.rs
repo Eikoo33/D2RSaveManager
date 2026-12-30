@@ -2,9 +2,8 @@
 
 use std::ops::Range;
 
+use d2r_game_data::item_stat::ItemStat;
 use d2r_game_data::save_codec::{CodecTables, ItemBase, StatDefinition};
-
-pub use d2r_game_data::item_stat::ItemStat;
 
 use crate::bit_reader::BitReader;
 use crate::codec_tables::{base_of, stat_of};

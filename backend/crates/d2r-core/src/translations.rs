@@ -227,7 +227,7 @@ mod tests {
             assert!(
                 language.is_some(),
                 "translations/{name} has no language in Language::ALL: add the language to \
-                 Language::ALL (d2r-core/src/language.rs)"
+                 Language::ALL (d2r-game-data/src/language.rs)"
             );
         }
     }

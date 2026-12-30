@@ -444,6 +444,7 @@ mod tests {
 
     use d2r_game_data::codec_tables::CodecTables;
     use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
     use d2r_game_data::language::Language;
     use d2r_game_data::mercenaries::Mercenaries;
     use d2r_game_data::skill_effects::SkillEffects;
@@ -887,7 +888,7 @@ mod tests {
         let command = skills.skill_named("Battle Command").expect("a skill").id;
         // `item_nonclassskill`
         const OTHER_SKILL: i32 = 97;
-        let stat = |(id, layer, value)| item::ItemStat { id, layer, value };
+        let stat = |(id, layer, value)| ItemStat { id, layer, value };
         let given = [
             (OTHER_SKILL, command, 1),
             (OTHER_SKILL, MIGHT, 3),
@@ -939,7 +940,7 @@ mod tests {
             for (skill_id, _) in auras_of_the_game(kind) {
                 let ring = item::Item {
                     code: "rin".to_owned(),
-                    stats: vec![item::ItemStat {
+                    stats: vec![ItemStat {
                         id: ITEM_AURA,
                         layer: skill_id,
                         value: LEVEL,
@@ -1035,7 +1036,7 @@ mod tests {
         const ANY_CLASS_SKILL: i32 = 97;
         const SINGLE_SKILL: i32 = 107;
         let with = |class_id, stat, skill_id| {
-            let stat = item::ItemStat {
+            let stat = ItemStat {
                 id: stat,
                 layer: skill_id,
                 value: 3,
@@ -1117,7 +1118,7 @@ mod tests {
         let mut qarom = reference!("Qarom");
         qarom.merc_items = vec![item::Item {
             code: "cap".to_owned(),
-            stats: vec![item::ItemStat {
+            stats: vec![ItemStat {
                 id: ITEM_AURA,
                 layer: RESIST_FIRE,
                 value: 20,
