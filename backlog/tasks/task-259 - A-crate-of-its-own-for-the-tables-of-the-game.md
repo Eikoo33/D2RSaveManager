@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: In Progress
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T19:52:53Z'
+updated_date: '2026-12-30T20:00:00Z'
 labels:
   - backend
   - game-data
@@ -148,4 +148,16 @@ The way A is under way (2026-12-30): the user asked for the merge of the overlay
 | 2026-12-30 | The raw texts of the codec are closed to the other crates, before the end of this task | user |
 | 2026-12-30 | The two lists of the collection kept by hand stay in `d2r-core` | user |
 | 2026-12-30 | Mutations: run on each new or changed crate after its move, tests added for the survivors | user |
+
+**Baseline (increment 0), at `bb2d26d62`, dev profile, one measure at a time.**
+
+| Measure | Before |
+|---|---|
+| Tests | 4859: 3969 unit, 834 integration, 54 golden, 2 measure |
+| First build of the workspace with its tests | 45.1 s |
+| The same after a change of `codec_tables.rs` (tables) | 14.1 s |
+| The same after a change of `statistics/damage.rs` (engine) | 13.2 to 13.8 s |
+| Build of the server after a change of the engine | 4.7 s |
+| Run of the tests of `d2r-core`, once built | 22.6 s |
+| `xtask verify --without-mutants` | 5 min 15 s, GATES OK |
 <!-- SECTION:NOTES:END -->
