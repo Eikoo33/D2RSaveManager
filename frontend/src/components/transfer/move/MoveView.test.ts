@@ -1847,7 +1847,7 @@ describe('Transfer tab: several floating cards', () => {
       await flushPromises()
     }
 
-    it('closes the card after 0.5 second, leaves the item picked and marked, opens it on return', async () => {
+    it('closes the card after 0.5 second with the mark of its item, which stays picked, opens it on return', async () => {
       const w = await page()
       const shako = () => w.get('.tile[title="Shako"]')
       await pointAt(shako())
@@ -1861,7 +1861,7 @@ describe('Transfer tab: several floating cards', () => {
       await wait(1)
       expect(names(w)).toEqual([])
       expect(isPicked(SHAKO.id)).toBe(true)
-      expect(marked(w)).toEqual(['Shako'])
+      expect(marked(w)).toEqual([])
       await pointAt(shako())
       expect(names(w)).toEqual(['Shako'])
     })
@@ -1873,12 +1873,15 @@ describe('Transfer tab: several floating cards', () => {
       await pointAt(w.get('.transfer'))
       await wait(250)
       await pointAt(entry())
+      await click(entry().element)
       await wait(5000)
+      expect(entry().attributes('aria-current')).toBe('true')
       expect(names(w)).toEqual(['Ruby Small Charm'])
       await pointAt(w.get('.transfer'))
       await wait(500)
       expect(names(w)).toEqual([])
-      expect(entry().attributes('aria-current')).toBe('true')
+      expect(entry().classes()).not.toContain('shown')
+      expect(entry().attributes('aria-current')).toBeUndefined()
       expect(moveBuffer.entries).toHaveLength(1)
       await pointAt(entry())
       expect(names(w)).toEqual(['Ruby Small Charm'])
@@ -1897,16 +1900,23 @@ describe('Transfer tab: several floating cards', () => {
       await pointAt(w.get('.transfer'))
       await wait(500)
       expect(names(w)).toEqual([])
-      expect(row().attributes('aria-current')).toBe('true')
+      expect(row().classes()).not.toContain('shown')
+      expect(row().attributes('aria-current')).toBeUndefined()
     })
 
-    it('keeps a pinned card', async () => {
+    it('keeps a pinned card and the mark of its item, which it gets back when the card in front closes', async () => {
       const w = await page()
       await pointAt(w.get('.tile[title="Shako"]'))
       await pin(w, 0)
       await pointAt(w.get('.transfer'))
       await wait(5000)
       expect(names(w)).toEqual(['Shako'])
+      expect(marked(w)).toEqual(['Shako'])
+      await pointAt(w.get('.tile[title="Ring"]'))
+      expect(marked(w)).toEqual(['Ring'])
+      await pointAt(w.get('.transfer'))
+      await wait(500)
+      expect(marked(w)).toEqual(['Shako'])
     })
   })
 

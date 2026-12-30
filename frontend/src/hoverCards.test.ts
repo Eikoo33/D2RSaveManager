@@ -401,15 +401,17 @@ describe('cards of the hovered items: card that closes by itself', () => {
     expect(document.activeElement).toBe(field)
   })
 
-  it('leaves the item of the closed card marked as the one shown, until another card opens', async () => {
+  it('takes the mark of its item away with the card, until another card opens', async () => {
     const w = page({ 'left-1': RING, 'left-2': HELM })
     expect(w.vm.shownId).toBeUndefined()
     await goOn(w, 'left-1')
     expect(w.vm.shownId).toBe(RING.id)
     await leave(w)
-    await wait(500)
-    expect(names(w)).toEqual([])
+    await wait(499)
     expect(w.vm.shownId).toBe(RING.id)
+    await wait(1)
+    expect(names(w)).toEqual([])
+    expect(w.vm.shownId).toBeUndefined()
     await goOn(w, 'left-2')
     expect(w.vm.shownId).toBe(HELM.id)
     await cards(w)[0].get('.cross').trigger('click')
@@ -429,31 +431,32 @@ describe('cards of the hovered items: card that closes by itself', () => {
     expect(w.vm.shownId).toBe(HELM.id)
   })
 
-  it('gives the mark to the pinned card that the user takes, by a press or by the focus', async () => {
+  it('gives the mark to the pinned card that stays, or that the user takes by a press or by the focus', async () => {
     const w = page({ 'left-1': RING, 'left-2': HELM })
     await goOn(w, 'left-1')
     await pin(w, 0)
     for (const event of ['mousedown', 'focusin']) {
       await goOn(w, 'left-2')
-      await leave(w)
-      await wait(500)
       expect(w.vm.shownId).toBe(HELM.id)
       await cards(w)[0].trigger(event)
+      expect(names(w)).toEqual(['Ring', 'Helm'])
       expect(w.vm.shownId).toBe(RING.id)
     }
-  })
-
-  it('keeps the mark on the item read again under another id, and removes it when the item is gone', async () => {
-    const w = page({ 'left-1': RING })
-    await goOn(w, 'left-1')
+    await goOn(w, 'left-2')
     await leave(w)
     await wait(500)
+    expect(names(w)).toEqual(['Ring'])
+    expect(w.vm.shownId).toBe(RING.id)
+  })
+
+  it('keeps the mark on the item read again under another id while its card is open, never after', async () => {
+    const w = page({ 'left-1': RING })
+    await goOn(w, 'left-1')
     shown['left-1'] = { ...RING, id: 'c1:7' }
     w.vm.refresh()
     expect(w.vm.shownId).toBe('c1:7')
-    shown['left-1'] = undefined
-    w.vm.refresh()
-    shown['left-1'] = RING
+    await leave(w)
+    await wait(500)
     w.vm.refresh()
     expect(w.vm.shownId).toBeUndefined()
   })

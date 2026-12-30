@@ -3780,8 +3780,10 @@ flowchart TD
   running -- no --> start["its timer starts, for 0.5 second"]
   start --> close["at the end, the card closes"]
   close --> front{"was it the front card?"}
-  front -- yes --> mark["its item keeps the mark"]
   front -- no --> same["the mark does not change"]
+  front -- yes --> other{"is another card open?"}
+  other -- yes --> next["its item gets the mark"]
+  other -- no --> none["no item has the mark"]
 ```
 
 | What calls `update` | When |
@@ -3797,11 +3799,7 @@ flowchart TD
 - A card can close in another way, by Escape for example. Its timer then stops too. So it never closes the next card.
 - Escape can [empty a search field](#escape-and-the-character-sheet) instead of closing a card. No timer starts nor stops then.
 
-**Mark of the item.** `shownId` is the id of the item of the front card. When this card closes by itself, `shownId` stays on its item. `useHoverCards` keeps this item in `left`. A card that closes behind the front card does not change `left`. So its item gets no mark. `shownId` leaves the item in `left` in three cases:
-
-- the card of a hovered item opens;
-- an open card comes to the front: its item is hovered, or the card is pressed or focused;
-- `refresh` no longer finds the item.
+**Mark of the item.** `shownId` is the id of the item of the front card. It is `undefined` without an open card. So the mark goes away with the card, whatever closes it.
 
 ### Several floating cards (`useFloatingCards`)
 
@@ -4000,12 +3998,11 @@ The element that opens a card is the one of `openers` whose `data-item-id` is th
 2. the closest element around it that matches `anchor`;
 3. `root`.
 
-**What it returns:** it passes on `cards`, `closeUnpinned` and `follow` of `useFloatingCards`. It wraps `bind`. It adds the other results:
+**What it returns:** it passes on `cards`, `closeUnpinned`, `follow` and `bind` of `useFloatingCards`. It adds the other results:
 
 | Result | What it is |
 |---|---|
 | `shownId` | the id of the item to mark. See [Card that closes by itself](#card-that-closes-by-itself-usecardautoclose) |
-| `bind(card)` | what `bind` of `useFloatingCards` gives, with its own `onFocusin` and `onMousedown`. Both call `take(card)`. `take` empties `left` and brings the card to the front |
 | `hover(source)` | decides whether a card opens (diagram below). No other function decides it |
 | `refresh()` | to call after a new read of the items. It calls `describe` again for each card. The card shows the item given, or closes without one. The card of a search result never changes nor closes here, since `describe` gives the same record |
 
@@ -4025,7 +4022,7 @@ flowchart TD
 ```
 
 - The dragged item is `itemDrag.item`.
-- `take` brings an open card to the front. `open` would also give it the focus.
+- An open card comes to the front through the `onMousedown` of its `bind`. `open` would also give it the focus.
 
 **Key of a card.** The page draws the cards with the key `card.item.key`. This key is a number of the card, not the id of the item. A read can give the id of a closed card to another item. With the id as key, the removal of a card would then fail.
 
@@ -4309,7 +4306,7 @@ What the file holds:
 | `#app :is(button, a).primary` | the stone plate of the main button, or of a link that takes its look, in the gold frame of `style.css` |
 | `#app .grid.cells` | the stone slot of each cell of a grid of items (`ItemGrid`). The slot follows `--cols` and `--rows` of the grid |
 | `.card-column.floating > .card-block`, `.entry-detail.floats` | the very dark stone of a floating card |
-| `#app .tile-grid > li:not(.shown)`, `#app .item-frame`, `#app .favourites-view .entries > li:not(.shown)` | the darkened stone of an item of the Transfer tab or of "Move to…". The item shown stays flat, under its gold |
+| `#app .tile-grid > li:not(.shown, .picked)`, `#app .item-frame`, `#app .favourites-view .entries > li:not(.shown, .picked)` | the darkened stone of an item of the Transfer tab or of "Move to…". The item shown and a ticked favourite stay flat, under their gold |
 | `.section-title`, `.subtabs` | the gold strip of the dividers |
 | `#app :is(.character-card, .character-row):not(.selected, .open)` | the metal of the card and of the row of a character. A ticked card or row, and the row of the open sheet, keep the flat background of their component |
 

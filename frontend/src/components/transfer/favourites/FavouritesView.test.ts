@@ -651,19 +651,20 @@ describe('FavouritesView, floating cards', () => {
     it.each([
       ['.entry', 'Venom Grip'],
       ['.result', 'Arachnid Mesh'],
-    ])('closes the card of %s 0.5 second after it is left, and keeps it marked', async (row, name) => {
+    ])('closes the card of %s 0.5 second after it is left, with the mark of the row', async (row, name) => {
       const w = await opened()
       await search(w)
       await pointAt(w, row)
       await pointAt(w, '.item-card .tooltip')
       await wait(5000)
       expect(names(w)).toEqual([name])
+      expect(marked(w)).toEqual([[row.slice(1), name]])
       await pointAt(w, '.lists-column')
       await wait(499)
       expect(names(w)).toEqual([name])
       await wait(1)
       expect(names(w)).toEqual([])
-      expect(marked(w)).toEqual([[row.slice(1), name]])
+      expect(marked(w)).toEqual([])
       await pointAt(w, row)
       expect(names(w)).toEqual([name])
     })
