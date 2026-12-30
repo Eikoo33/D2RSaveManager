@@ -278,7 +278,7 @@ pub struct ItemTypeRow {
 
 impl CodecTables {
     pub fn item_type(&self, type_code: &str) -> Option<&ItemTypeRow>;
-    pub fn type_family(&self, root: &str) -> HashSet<&str>;   // ItemTypes::descendants
+    pub fn type_family<'a>(&'a self, root: &'a str) -> HashSet<&'a str>;   // ItemTypes::descendants
 }
 ```
 
