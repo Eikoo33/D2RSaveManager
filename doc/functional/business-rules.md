@@ -420,7 +420,7 @@ The fingerprint of an item is a 64-bit hash of its bytes, its socketed items inc
 
 A favourite list is a named list of precise items, kept by the application.
 
-- **User-visible rules**: [`EF-FAV-01`](functional-specification.md#ef-fav-01) to [`EF-FAV-08`](functional-specification.md#ef-fav-08), [`RG-FAV-01`](functional-specification.md#rg-fav-01) to [`RG-FAV-07`](functional-specification.md#rg-fav-07).
+- **User-visible rules**: [`EF-FAV-01`](functional-specification.md#ef-fav-01) to [`EF-FAV-09`](functional-specification.md#ef-fav-09), [`RG-FAV-01`](functional-specification.md#rg-fav-01) to [`RG-FAV-07`](functional-specification.md#rg-fav-07).
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#favourite-lists).
 
 ### An entry is a game identifier
@@ -529,9 +529,9 @@ An entry without copy keeps both as they are. Its last known location stays abse
 
 ### A list put in the buffer
 
-The application adds the first copy of each entry to the current buffer, in the order of the list. The copies go after what the buffer already holds, in one write.
+The user chooses the entries of the list ([`EF-FAV-09`](functional-specification.md#ef-fav-09)). The application adds the first copy of each chosen entry to the current buffer, in the order of the list. The copies go after what the buffer already holds, in one write.
 
-| Case of an entry | What happens | Reported |
+| Case of a chosen entry | What happens | Reported |
 |---|---|---|
 | its copy is already in the buffer | skipped | as already in the buffer |
 | it has no copy | nothing is added | as not found |

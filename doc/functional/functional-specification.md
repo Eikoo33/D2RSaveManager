@@ -3222,6 +3222,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a git command that fails, with the error text of git | warning |
   | git that cannot be started | warning |
   | each item moved or put into the move buffer: the item, where it was, where it goes. A hand of a character is named with its weapon set | information |
+  | each sending of favourites to the move buffer ([EF-FAV-05](#ef-fav-05)). The log gives the list and four numbers: the items asked, added, already there and not found | information |
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
   | the collection of a game mode that cannot be read, its file left untouched | warning |
