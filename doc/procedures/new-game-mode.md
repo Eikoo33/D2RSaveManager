@@ -94,7 +94,7 @@ Each step is a feature increment: test first, then the code, as in [testing.md](
 1. Copy the new characters, and the new hardcore stash if there is one, into `backend/testdata/saves/`, with the user's approval.
 2. Follow [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md). Each new save gets its golden files in `parse/` and `describe/`. Every `api/` golden file that lists characters changes.
 
-### 2. `d2r-game-data` and `d2r-core`: the kind
+### 2. `d2r-game-data` and `d2r-core`: the kind and its tables
 
 The changes of `GameKind` go into `backend/crates/d2r-game-data/src/game_kind.rs`. The other changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests first, in the file of each change. One test on `GameKind` is in `game_mode.rs`: `the_mode_of_a_character_is_its_kind_and_its_hardcore_flag`.
 
@@ -111,19 +111,32 @@ The changes of `GameKind` go into `backend/crates/d2r-game-data/src/game_kind.rs
 - `of_shared_stash` reads a prefix of the file name. Test the new name against the existing ones in both directions. A new name that also starts with `modern` must not be read as Reign of the Warlock.
 - A kind without a shared stash needs nothing in `of_shared_stash`.
 
+**The tables of the new kind**, in `d2r-game-data`. Once the variant exists, the crate does not compile without these tables. The compiler points at the `match` of `PerKind::get`.
+
+1. Add the folder `d2r-game-data/donnees/excel/<kind>/` with every description table, and its codec copy `d2r-game-data/donnees/codec/105-<kind>/` ([Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)).
+2. In `codec_sources.rs`, add a constant that embeds the codec copy, like `SOURCES_105_EXPANSION`.
+3. In `per_kind.rs`, add to `PerKind` a third field and its loader for the new kind.
+4. Each table module passes its loader to `PerKind::new`. They are `codec_tables.rs`, `affixes.rs`, `experience.rs`, `states.rs`, `missiles.rs`, `skills_and_classes.rs`, `uniques_and_sets.rs`, `runewords.rs`, `properties.rs`, `gems.rs` and `mercenaries.rs`.
+5. Extend the test of the kinds of game with the new kind:
+
+   | Module | Test |
+   |---|---|
+   | `per_kind.rs` | `each_kind_of_game_has_its_own_table` |
+   | `states.rs` | `the_states_of_a_group_are_these`: the states of each group, by kind |
+   | `missiles.rs` | `every_missile_of_the_description_of_a_skill_is_a_missile_of_the_same_kind_of_game`: the number of missiles, by kind |
+   | the nine other modules of point 4 | `each_kind_of_game_has_its_own_…` |
+
+6. `GameKind::describing` (`game_kind.rs`) finds the new kind from the new game version, through `of_game_version`. Change its fallback only if the new kind becomes the latest.
+
+The tables of the new kind may lack a base. The scan then ignores the items of this base in the saves of the new kind (`scan::is_ignored`). There is no code to add. The cells of such an item take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
+
 ### 3. `d2r-core`: texts and sizes
 
 1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<kind>`, in its alphabetical place. `mode_label` uses this key.
 2. `scan_labels.rs` `game_version_label`: the label of the new game version, with its key `gameVersion.*` (detailed in [new-save-format.md](new-save-format.md)).
 3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind need other names than "hardcore" / "softcore".
 4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. The user decides which entries the new kind holds, because the tables do not tell it (see [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)). Ask, then pin its counts in `collection_catalogue/tests.rs`.
-5. `d2r-game-data` `per_kind.rs` `PerKind`: a third field and its loader for the new kind. The compiler points at the `match` of `get` as soon as the variant exists.
-   1. Add the folder `d2r-game-data/donnees/excel/<kind>/` with every description table, and its codec copy `d2r-game-data/donnees/codec/105-<kind>/` ([Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)).
-   2. Each table module passes its loader to `PerKind::new`. They are `codec_tables.rs`, `affixes.rs`, `experience.rs`, `states.rs`, `missiles.rs`, `skills_and_classes.rs`, `uniques_and_sets.rs`, `runewords.rs`, `properties.rs`, `gems.rs` and `mercenaries.rs` of `d2r-game-data`.
-   3. Extend the test `each_kind_of_game_has_its_own_…` of each of these modules with a value of the new kind.
-   4. `d2r-game-data` `game_kind.rs` `GameKind::describing`: the new game version gives the new kind by `of_game_version`. Change the fallback only if the new kind becomes the latest.
-   5. A base the tables of the new kind lack is ignored in its saves, with no code to add (`scan::is_ignored`). Its cells take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
-6. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. Today the size is one constant, `Grid::PERSONAL_STASH`, written again in the front end. It must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
+5. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. Today the size is one constant, `Grid::PERSONAL_STASH`, written again in the front end. It must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
 
 ### 4. `d2r-app`
 
@@ -223,6 +236,7 @@ The files without a suffix are handled by:
 - [ ] Game version, stash file names and personal stash size collected; decisions asked.
 - [ ] Reference saves versioned with the user's approval.
 - [ ] `GameKind` (variant, `ALL`, `key`, `of_game_version`), `GameMode::ALL`, `of_shared_stash`, `Display`.
+- [ ] Tables of the kind in `d2r-game-data`: `donnees/excel/<kind>/`, `donnees/codec/105-<kind>/`, `PerKind` and its loaders.
 - [ ] Texts: `gameMode.kind.<kind>` and `gameVersion.*` in `en.json` and `fr.json`; `mode_label`.
 - [ ] Personal stash, if the size differs.
 - [ ] Contract: the three enums of `openapi.yaml`, its copy identical; golden files reviewed.

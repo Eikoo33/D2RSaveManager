@@ -150,7 +150,7 @@ Each message starts with `tags: `.
   - It is the `test` profile without debug information: 14 to 20 % faster to build, same verdicts.
   - `profile = "mutants"` in `backend/.cargo/mutants.toml`, so every cargo-mutants run uses it.
 - **Scope**, in `backend/.cargo/mutants.toml`:
-  - every crate of the workspace (`d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, `d2r-server`, `d2r-overlay`, `d2r-replay`) and `xtask`;
+  - every crate of the workspace (`d2r-game-data`, `d2r-save`, `d2r-core`, `d2r-app`, `d2r-infra`, `d2r-http`, `d2r-server`, `d2r-overlay`, `d2r-replay`) and `xtask`;
   - except `xtask/src/main.rs` and the fakes of the ports of `d2r-app/src/testing/`. `log_capture.rs`, `bounded_wait.rs` and `trash.rs` stay in the scope;
   - except `native.rs`, `desktop.rs` and `main.rs` of `d2r-overlay`, and the function `take_foreground` of its `win32.rs` (`exclude_re`). They only call the windows and the desktop of the user. No automatic test runs them.
 - **Verdicts**:
@@ -394,7 +394,7 @@ A text that agrees with a count has two keys. The plural goes under its key. The
 
 | Side | Test | What it checks |
 |---|---|---|
-| backend | `d2r-core` `language.rs`, `english_takes_the_singular_for_one_only_and_french_for_zero_and_one` | `Language::is_singular` for 0, 1 and 2 in each language |
+| backend | `d2r-game-data` `language.rs`, `english_takes_the_singular_for_one_only_and_french_for_zero_and_one` | `Language::is_singular` for 0, 1 and 2 in each language |
 | backend | `d2r-core` `translations.rs`, `a_counted_text_is_singular_or_plural_by_the_rule_of_its_language` | `text_counted` reads the `One` key or the plural key, for 0, 1 and 2 in each language |
 | backend | `d2r-core` `translations.rs`, `a_counted_key_has_its_singular_with_the_same_parameters_in_every_language` | each key that the sources pass to `text_counted` has its `One` key in every language, with the same `{parameters}` |
 | backend | `d2r-core` `translations.rs`, `a_counted_key_is_the_first_literal_after_each_counted_call` | the helper `counted_keys` finds the key of each call of `text_counted` in the sources |
