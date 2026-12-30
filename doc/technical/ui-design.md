@@ -2626,11 +2626,11 @@ The two lists share the width. Each one keeps at least 165 px, the width of its 
 - 4 px between its lines, and a gap of 4 × 6 between the sizes;
 - the help line shows once for both owners: on the right, or on the left when the right shows no character.
 
-**The message of a refused drop** has a red frame, thicker on its left. Its warnings are yellow. Its ✕ closes it:
+**The message of a refused drop** has a red frame, thicker on its left. Its warnings are yellow. Its ✕ closes it. The look of this ✕:
 
 - it is a small icon-only button (`ghost small`), at the right of the text;
 - it is centred on the first line of the text, whatever the number of lines;
-- it stays inside the frame, and the text never goes under it. A long word wraps;
+- it stays inside the frame. The text never goes under it. A long word wraps;
 - it has the red of the error texts (`--error`), at rest and on hover.
 
 The words "refused here" follow the title of the grid, in error text of 12.5 px.
