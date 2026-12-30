@@ -720,7 +720,7 @@ For each unique and set item found, the Chronicle of a shared stash saves a 16-b
 Five modules read and calculate what a skill does:
 
 - `skill_effects` reads the columns of a skill.
-- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill).
+- `skill_formulas` calculates a formula. The rule is in [calculation-engine.md](../functional/calculation-engine.md#formulas-of-a-skill).
 - `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
 - `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
 - `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.

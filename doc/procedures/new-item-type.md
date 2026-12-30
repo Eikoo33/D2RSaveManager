@@ -112,7 +112,7 @@ Open the new `itemtypes.txt` (from the sources of [game-data-update.md](game-dat
 | **B. New miscellaneous kind to hide** ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | a new consumable under `misc` that should behave like potions or scrolls; a new real quest item | tables, then `MISC_ITEM_TYPES` or `REAL_QUEST_ITEMS` (step 3) |
 | **C. New category** (a chip of its own in the Type facet) | a new root type `talm` "Talismans" under `misc` that users should filter on | tables; a new `Category` variant (step 4); contract (step 6); front pictogram and filters (steps 7–8) |
 | **D. New family with game rules** | a new launcher / ammunition pair; a new weapon family mercenaries can hold; a new two-weapon rule | tables; the rule's hard-coded families (step 2); `business-rules.md` |
-| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | not a table change: see [new-save-format.md](new-save-format.md). Then the flags of `save_codec.rs` (step 5) |
+| **E. The type changes how the item is saved** | a new root that the game reads with defense / durability without descending from `armo` / `weap`, or with extra bits in normal quality | tables (step 1), but they are not enough: see [new-save-format.md](new-save-format.md). Then the flags of `save_codec.rs` (step 5) |
 
 Most patches are case A:
 
@@ -139,7 +139,7 @@ flowchart TD
 
 | Crate | Changes when |
 |---|---|
-| `d2r-game-data` | always: the tables (`donnees/codec/105/`). Cases B, C and E: code |
+| `d2r-game-data` | always: the tables (`donnees/codec/105/`, and `105-expansion/` when the Expansion changes). Cases B, C and E: code |
 | `d2r-save` | case E only: code |
 | `d2r-core` | case A: nothing, unless a hard-coded list must include the type. Cases C and D: code |
 | `d2r-app` | C (new variant: the facet order is automatic, `Sheet::of` and `materials_location` need a decision), B (hidden), D |
@@ -290,7 +290,7 @@ Found by reading the code (2026-12-17).
 | collection | a new base whose `quest` is not 0 | the catalogue of the collection leaves out a unique or a set item on it (`ItemBase.quest_item`, `collected_base` of [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs)). The counts of the catalogue tests change |
 | collection | category other than the armour (helm, body armour, shield, gloves, boots, belt) and jewellery (ring, amulet, jewel, charm) ones | a unique on such a base is in the weapons family (`_ => UniqueFamily::Weapons`, [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs), `UniqueFamily::of`) |
 | materials tab | category other than `Rune` / `Gem` | the stack goes to the "Materials" tab (`_ => Location::StashMaterials`, [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs), `materials_location`) |
-| description | base code unknown to the description tables | `describe_item` panics (`expect("base of a read item")`, [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs)). This cannot happen while the reading and the description use the same `SOURCES_105` of `d2r-game-data` |
+| description | base code unknown to the description tables | `describe_item` panics (`expect("base of a read item")`, [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs)). This cannot happen in Reign of the Warlock: the reading and the description use the same `SOURCES_105` of `d2r-game-data`. In the Expansion, the scan ignores such an item before its description (`scan::is_ignored` of `d2r-app`) |
 
 ### Use cases (`d2r-app`)
 
@@ -334,10 +334,18 @@ Files to replace:
 |---|---|
 | `backend/crates/d2r-game-data/donnees/codec/105/itemtypes.txt` | the item types and their tree |
 | `armor.txt`, `weapons.txt`, `misc.txt` (same folder) | the bases |
+| the same four files of `backend/crates/d2r-game-data/donnees/codec/105-expansion/` | the types and the bases of the Expansion, when the patch changes the Expansion too |
 | `backend/crates/d2r-game-data/donnees/strings/item-names.json` | the strings of the new bases (`Key` = `namestr` of the base, `enUS`, `frFR`) |
 
 - The `.txt` files are tab-separated. Keep the same columns and the same line endings. These files are `-text` (see `backend/.gitattributes`).
-- The reading of a save, the description and the equipment rules use **the same files** (`SOURCES_105`). So there is a single copy to update.
+- Each folder has its uses:
+
+  | Folder | Used by |
+  |---|---|
+  | `105/` | the reading of the saves of both kinds of game, the description of Reign of the Warlock, the body slots and the class of an item type for both kinds |
+  | `105-expansion/` | the description of the Expansion |
+
+- The source of each folder is in [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game).
 
 Steps:
 

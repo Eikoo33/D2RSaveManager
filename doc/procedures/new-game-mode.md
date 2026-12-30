@@ -117,7 +117,15 @@ The changes of `GameKind` go into `backend/crates/d2r-game-data/src/game_kind.rs
 2. In `codec_sources.rs`, add a constant that embeds the codec copy, like `SOURCES_105_EXPANSION`.
 3. In `per_kind.rs`, add to `PerKind` a third field and its loader for the new kind.
 4. Each table module passes its loader to `PerKind::new`. They are `codec_tables.rs`, `affixes.rs`, `experience.rs`, `states.rs`, `missiles.rs`, `skills_and_classes.rs`, `uniques_and_sets.rs`, `runewords.rs`, `properties.rs`, `gems.rs` and `mercenaries.rs`.
-5. Extend the test `each_kind_of_game_has_its_own_…` of each of these modules with a value of the new kind.
+5. Extend the test of the kinds of game with the new kind:
+
+   | Module | Test |
+   |---|---|
+   | `per_kind.rs` | `each_kind_of_game_has_its_own_table` |
+   | `states.rs` | `the_states_of_a_group_are_these`: the states of each group, by kind |
+   | `missiles.rs` | `every_missile_of_the_description_of_a_skill_is_a_missile_of_the_same_kind_of_game`: the number of missiles, by kind |
+   | the nine other modules of point 4 | `each_kind_of_game_has_its_own_…` |
+
 6. `GameKind::describing` (`game_kind.rs`) finds the new kind from the new game version, through `of_game_version`. Change its fallback only if the new kind becomes the latest.
 
 The tables of the new kind may lack a base. The scan then ignores the items of this base in the saves of the new kind (`scan::is_ignored`). There is no code to add. The cells of such an item take its size in the tables of Reign of the Warlock (`occupancy` of `placement/occupancy.rs`). If the reading knows bases that Reign of the Warlock lacks, read their size in the tables of the latest kind instead ([Item of a base unknown to its kind of game](../technical/rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
