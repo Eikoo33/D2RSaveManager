@@ -4,7 +4,7 @@ title: A crate of its own for the tables of the game
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-29T22:54:04Z'
+updated_date: '2026-12-30T19:16:07Z'
 labels:
   - backend
   - game-data
@@ -130,4 +130,6 @@ The durations are estimates of the orchestrator, drawn from the past waves. They
 | C | `main` into the overlay, waves 5 to 8, overlay into `main`, then the crates | 0.5 to 1 day, then 6 to 12 days of waves | new features sooner, order of today in TASK-186 | more code to move, 0.5 to 1 day of rework |
 
 In every way, the two branches are brought together before the crates. The other way round, the conflicts would fall on moved files.
+
+The way A is under way (2026-12-30): the user asked for the merge of the overlay into `main`, done by `7db080dce` (version 2.0.0-beta). The start of the two crates is still the user's decision.
 <!-- SECTION:NOTES:END -->

@@ -4,7 +4,7 @@ title: 'Overlay: reference card of an item never found'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:27Z'
-updated_date: '2026-12-27T13:03:09Z'
+updated_date: '2026-12-30T19:16:04Z'
 labels:
   - backend
   - frontend
@@ -78,4 +78,14 @@ Worktree branches from feature/overlay, merged back into it.
 | 2026-12-27 | A positive range is written with a hyphen, like the game strings; a range that starts below zero is written "(-90 – -70)" without a plus sign | developer, to show the user |
 | 2026-12-27 | The reference card shows the durability of a bow like the card of an owned bow; the damage only for a weapon; a line for the throw damage of a throwing weapon | orchestrator, to show the user |
 | 2026-12-27 | A fixed "Requirements -x%" of the row is applied to the requirements; with a range, the requirement stays unreduced and the line gives the range | orchestrator, to show the user |
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->

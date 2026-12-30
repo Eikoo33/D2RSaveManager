@@ -4,7 +4,7 @@ title: 'Overlay wave 8: finish (screens, measurements, user guide, release 2.0)'
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:11:06Z'
-updated_date: '2026-12-29T22:54:05Z'
+updated_date: '2026-12-30T19:16:05Z'
 labels:
   - backend
   - frontend
@@ -32,7 +32,7 @@ Last wave before the merge of feature/overlay into main for 2.0. Part of the ove
 - [ ] #2 Memory and start-up are measured with the real pages and written in the documentation; frame rate is checked in game with a counter
 - [ ] #3 The user guide describes the overlay, with its screenshots and its PDF
 - [ ] #4 A manual procedure describes the test of the overlay above the game in the three display modes
-- [ ] #5 feature/overlay is merged into main after the final green of the runners
+- [x] #5 feature/overlay is merged into main after the final green of the runners
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,4 +51,18 @@ Last wave before the merge of feature/overlay into main for 2.0. Part of the ove
 |---|---|---|
 | 2026-12-29 | Release 2.0 holds the waves 1 to 8 | user |
 | 2026-12-29 | The moment of the merge of the overlay into main, before or after the waves 5 to 8, is decided when release 1.10 is out. The three ways are compared in the notes of TASK-258 and TASK-259 | user |
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | The overlay is merged into `main` now, before the waves 5 to 8. Each next wave has its own branch, created from `main` | user |
+| 2026-12-30 | `feature/overlay` is deleted on GitHub once the user has pushed `main` | user |
+| 2026-12-30 | The milestone 1.11, empty, is removed: `main` is at 2.0-beta | user |
 <!-- SECTION:NOTES:END -->

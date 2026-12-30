@@ -4,7 +4,7 @@ title: 'Overlay: study document and remaining measurements'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:21Z'
-updated_date: '2026-12-23T22:34:45Z'
+updated_date: '2026-12-30T19:15:59Z'
 labels:
   - docs
   - backend
@@ -61,4 +61,14 @@ The study of TASK-148 lives in a French working note outside git. Its results, i
 | 2026-12-23 | The suspension of a hidden page cannot be measured: `wry` does not support it on Windows; criterion 3 keeps the low memory level and the destroy-then-recreate measurements | finding of the developer |
 
 Increment 1 and 2 done: document written (commits cdca6915, 83fa3aa2, efa25644 on wt/t177), reviewed by doc-reviewer (19 passages), merged into feature/overlay (b92f2fed); doc_links 0 problem. Remaining: the measurements, which wait for the user's go-ahead.
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->

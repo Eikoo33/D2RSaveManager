@@ -4,7 +4,7 @@ title: 'Overlay wave 1: the overlay in game, item search and item card'
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:31Z'
-updated_date: '2026-12-26T07:33:22Z'
+updated_date: '2026-12-30T19:16:00Z'
 labels:
   - backend
   - frontend
@@ -260,4 +260,14 @@ Decisions of 2026-12-26:
 | 2026-12-26 | The program of the overlay gets the icon of the application (done in TASK-180) | user |
 
 Still open before the task is closed: the automatic fold, the place under the band and the forced end were never seen in real windows; they are tried by the user with the trial of TASK-180. The acceptance criteria are checked after that trial.
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->

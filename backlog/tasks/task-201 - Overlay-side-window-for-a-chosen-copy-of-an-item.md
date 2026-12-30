@@ -4,7 +4,7 @@ title: 'Overlay: side window for a chosen copy of an item'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T17:13:54Z'
-updated_date: '2026-12-27T17:41:22Z'
+updated_date: '2026-12-30T19:16:04Z'
 labels:
   - frontend
   - backend
@@ -81,4 +81,14 @@ Worktree branches from feature/overlay, merged back into it.
 | 2026-12-27 | A card that is not pinned nor dragged follows the panel when the setting of its place changes | user |
 | 2026-12-27 | When the list and a card already fit on one side, the list stays on that side; the panel only goes further away for one more pinned card | developer, to show the user |
 | 2026-12-27 | Not seen on a real screen yet: the panel slides under the mouse, a dragged card may split the list and the card, the panel comes back without checking that the remaining cards fit | orchestrator, to show the user |
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->

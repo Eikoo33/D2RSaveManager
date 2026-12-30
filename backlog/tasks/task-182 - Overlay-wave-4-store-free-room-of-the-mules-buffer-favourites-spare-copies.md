@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:46Z'
-updated_date: '2026-12-28T21:58:09Z'
+updated_date: '2026-12-30T19:16:02Z'
 labels:
   - backend
   - frontend
@@ -163,4 +163,14 @@ Fourth wave: where to put an item and what can be given away. Shown in the overl
 | Favourites sub-tab | 150 to 210 ms | 10 to 13 ms |
 | Move, buffer alone | 70 to 100 ms | 8 to 10 ms |
 | Move, two full owners | 100 to 140 ms | 70 to 145 ms: the grids of the owners, not treated |
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->

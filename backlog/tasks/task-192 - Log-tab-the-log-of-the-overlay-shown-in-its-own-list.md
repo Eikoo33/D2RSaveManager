@@ -4,7 +4,7 @@ title: 'Log tab: the log of the overlay shown in its own list'
 status: In Progress
 assignee: []
 created_date: '2026-12-26T07:12:07Z'
-updated_date: '2026-12-26T14:39:09Z'
+updated_date: '2026-12-30T19:16:03Z'
 labels:
   - backend
   - frontend
@@ -73,4 +73,14 @@ Decisions and remarks after the delivery:
 Not checked: the Log tab was not tried against the real backend. Open points kept for the user: an unreadable log of the overlay fails the export while the import skips it; two rare cases of the export documented and not fixed.
 
 | 2026-12-26 | The export of the data succeeds without the log of the overlay when it cannot be read (increment t180-15, `ca2139fd` / `fbdd7c23`, GATES OK 3718 passed, 3 ignored). | user |
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->

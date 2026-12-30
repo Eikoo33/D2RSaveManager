@@ -4,7 +4,7 @@ title: 'Overlay wave 2: card window, search extras, commands, settings and insta
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:36Z'
-updated_date: '2026-12-28T23:50:11Z'
+updated_date: '2026-12-30T19:16:01Z'
 labels:
   - frontend
   - backend
@@ -167,4 +167,14 @@ Remarks of the user after the trial in game (2026-12-29):
 | 2026-12-29 | A card has no scroll bar and shows whole, except when the screen is too small. Cause: windows limited to 728, list of a tab limited to 240 px | user |
 | 2026-12-29 | The process passes the opacity on, rather than a channel between the pages (`BroadcastChannel`), which nobody has measured between two WebView2 windows | orchestrator |
 | 2026-12-29 | The list of the copies and the panel keep their largest heights: the remark is about the cards | orchestrator |
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->

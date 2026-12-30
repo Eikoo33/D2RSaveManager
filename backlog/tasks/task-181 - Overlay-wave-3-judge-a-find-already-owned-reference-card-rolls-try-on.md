@@ -4,7 +4,7 @@ title: 'Overlay wave 3: judge a find (already owned, reference card, rolls, try-
 status: In Progress
 assignee: []
 created_date: '2026-12-23T22:10:41Z'
-updated_date: '2026-12-27T08:31:02Z'
+updated_date: '2026-12-30T19:16:01Z'
 labels:
   - backend
   - frontend
@@ -111,4 +111,14 @@ Decisions of the user (dialogs of 2026-12-26):
 Kept for the user: two separate Vite builds kept after the merge of main; "×3 exemplaires" wraps on a plain row; dead-code candidate: the parameter character_level of rolls / rolled_value / roll_text.
 
 | 2026-12-27 | The parameter character_level of rolls / rolled_value / roll_text is removed (dead code approved); "×3 exemplaires" is kept on one line in the overlay search | user |
+
+**Merge into `main` (2026-12-30).** The user asked for it before the waves 5 to 8. `feature/overlay` is merged into `main` by `7db080dce`, version 2.0.0-beta.
+
+| Check | Result |
+|---|---|
+| Rust, at `4b9e57358` (the backend did not change after it), without mutations | GATES OK, 4856 passed, 3 ignored |
+| Front end, at `7d165359a` (the code did not change after it) | green, 6298 tests, 223 files |
+| groma scan and lint, at `7db080dce` | map unchanged, 35 findings, 35 accepted, 0 new |
+
+The task stays open until the second trial in the game.
 <!-- SECTION:NOTES:END -->
