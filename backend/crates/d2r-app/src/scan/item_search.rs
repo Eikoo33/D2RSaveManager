@@ -323,7 +323,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
-    use d2r_core::scan_labels::Location;
+    use d2r_core::scan_labels::{Location, category_label};
     use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
     use d2r_test_tag::tag;
 
@@ -466,7 +466,7 @@ mod tests {
         item(n, name, |record| {
             let item = &mut record.item;
             item.category = category;
-            item.category_label = category.label(Language::En);
+            item.category_label = category_label(category, Language::En);
             item.quality = quality;
             item.quality_label = quality_label;
             item.base_name = base_name.to_owned();

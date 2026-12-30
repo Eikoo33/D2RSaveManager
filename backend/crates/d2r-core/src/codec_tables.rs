@@ -15,9 +15,7 @@ use d2r_save::txt_table::TxtTable;
 use serde::{Serialize, Serializer};
 
 use crate::game_mode::GameKind;
-use crate::language::Language;
 use crate::per_kind::PerKind;
-use crate::translations;
 
 /// Tables of the game files of version 105 of each kind of game, shared with `d2r-save`.
 /// The bases of Reign of the Warlock only (`cs2`) are unknown to the Expansion: the scan
@@ -151,28 +149,6 @@ impl Category {
             Category::Potion => "poti",
             Category::Misc => "misc",
         }
-    }
-
-    /// Label of the category in `language`.
-    pub fn label(self, language: Language) -> &'static str {
-        let key = match self {
-            Category::Rune => "category.rune",
-            Category::Gem => "category.gem",
-            Category::Jewel => "category.jewel",
-            Category::Charm => "category.charm",
-            Category::Ring => "category.ring",
-            Category::Amulet => "category.amulet",
-            Category::Helm => "category.helm",
-            Category::BodyArmor => "category.bodyArmor",
-            Category::Shield => "category.shield",
-            Category::Gloves => "category.gloves",
-            Category::Boots => "category.boots",
-            Category::Belt => "category.belt",
-            Category::Weapon => "category.weapon",
-            Category::Potion => "category.potion",
-            Category::Misc => "category.misc",
-        };
-        translations::text(language, key)
     }
 }
 
@@ -1426,35 +1402,6 @@ mod tests {
                 }
             }
         }
-    }
-
-    #[tag(unit)]
-    #[test]
-    fn labels_of_the_categories_in_french_and_in_english() {
-        let labels: Vec<_> = Category::PRIORITY
-            .iter()
-            .map(|category| (category.label(Language::Fr), category.label(Language::En)))
-            .collect();
-        assert_eq!(
-            labels,
-            [
-                ("Runes", "Runes"),
-                ("Gemmes", "Gems"),
-                ("Joyaux", "Jewels"),
-                ("Charmes", "Charms"),
-                ("Anneaux", "Rings"),
-                ("Amulettes", "Amulets"),
-                ("Casques", "Helms"),
-                ("Armures de corps", "Body armor"),
-                ("Boucliers", "Shields"),
-                ("Gants", "Gloves"),
-                ("Bottes", "Boots"),
-                ("Ceintures", "Belts"),
-                ("Armes", "Weapons"),
-                ("Potions", "Potions"),
-                ("Divers", "Misc"),
-            ]
-        );
     }
 
     #[tag(unit)]

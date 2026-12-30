@@ -3315,11 +3315,11 @@ The labels of the wall:
 | category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
 | family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
 | type of weapon or of armour | `ItemBase.ui_category` (`Kind::key_and_label`) | the game string of that key (`StringTable::game().get(key, languages.ui)`, from `item-names.json`), except for body armour (below) |
-| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `Category::label(languages.ui)`, the labels of the category facet |
+| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `scan_labels::category_label(category, languages.ui)`, the labels of the category facet |
 | tier | `normal`, `exceptional`, `elite` (`tier_key`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
 | set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
 
-For body armour (`armor`, the constant `BODY_ARMOR`), the label is that of the category `Category::BodyArmor`: `Category::label`, text `category.bodyArmor`, "Body armor" / "Armures de corps". It replaces the game's "Armor" / "Armures".
+For body armour (`armor`, the constant `BODY_ARMOR`), the label is that of the category `Category::BodyArmor`: `scan_labels::category_label`, text `category.bodyArmor`, "Body armor" / "Armures de corps". It replaces the game's "Armor" / "Armures".
 
 Where the type and the tier come from:
 

@@ -172,8 +172,8 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 
   | Module | Texts |
   |---|---|
-  | `scan_labels` | scan labels |
-  | `describe` | the categories, qualities and monster name |
+  | `scan_labels` | scan labels, the categories |
+  | `describe` | the qualities and monster name |
   | `tray` | the notification-area menu |
   | `snapshot` | the root folder label |
   | `backup` | the backup triggers and errors |
@@ -724,7 +724,7 @@ The pure domain.
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
-| `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
+| `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot; `category_label`, the label of an item category |
 | `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the kind whose tables describe a character (`GameKind::describing`); the modes found, in the order of `ALL` (`in_order`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | `utf16_len`: a length counted in UTF-16, like Windows and the `maxlength` of the front end. `not_blank`: a text kept as it is, or none when it is missing or blank |
