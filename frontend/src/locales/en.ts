@@ -400,7 +400,7 @@ const messages = {
   'favourites.searchHelp': 'Type a name or a property.',
   'favourites.resultCount': '{n} results',
   'favourites.resultCountOne': '{n} result',
-  'favourites.addItem': '+ Add',
+  'favourites.addItem': 'Add',
   'favourites.alreadyInList': 'Already in the list',
   'favourites.noneOpen': 'No list is open.',
   'favourites.listEmpty': 'This list is empty.',
@@ -606,7 +606,7 @@ const messages = {
 
   // sidebar
   'sidebar.title': 'Locations',
-  'sidebar.new': '+ New folder',
+  'sidebar.new': 'New folder',
   'sidebar.hint':
     'Drag characters onto a folder to archive them, or onto <b>Active characters</b> to give them back to the game.',
 

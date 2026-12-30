@@ -3218,13 +3218,28 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `buffer` | `FavouritesPanel` and `FavouriteEntries`: "Put in the buffer" |
 | `emptyBuffer` | `BufferPanel`: "Empty the buffer" |
 | `backUp` | `BackupState`: "Back up now" |
+| `restore` | `CollectionSelector`: "Restore a backup…". `CollectionRestoreDialog` and `BackupSheet`: "Restore" |
+| `newDated` | `CollectionSelector`: "New dated collection" |
+| `delete` | `CollectionSelector`: "Delete the dated collection" |
+| `newFolder` | `FolderSidebar`: "New folder" |
+| `toActive` | `CharacterDetail`: "Back to active characters" |
+| `exportFile` | `ExportMenu`: "Full export". `DataPanel`: "Export the data…" |
+| `importFile` | `DataPanel`: "Import data…" |
+| `resetFilters` | `ItemsView`: "Reset filters" |
+| `openScreen` | `FavouriteEntries`: "Open Move" |
+| `remove` | `FavouriteEntries`: "Remove from the list", the text button of an item not found |
+| `add` | `ItemSearchPicker`: "Add" |
+| `defaultText` | `BackupSettings`: "Default message" |
+| `refresh` | `ScanState`: "Scan now". `LogPanel`: "Refresh" |
 | `openFolder` | `BackupState`: "Open the backup folder". `LogPanel` and `DataPanel`: "Open the logs folder" |
 | `back` | `BackButton` |
 
 - The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
 - `moveBuffer.ts` holds the drawings of the buffer. `BUFFER_TRAY` is the tray alone. `BUFFER_ICON` is the tray with its arrow. The icon `emptyBuffer` of `ButtonIcon` adds a cross to `BUFFER_TRAY`.
+- `sharedIcons.ts` holds two drawings that another component shows too. `BIN_ICON` is the bin of `BinIcon` and of the icon `delete`. `ACTIVE_CHARACTERS_ICON` is the crossed arrows of `FolderSidebar` and of the icon `toActive`.
 - A new action gets a new name in `ButtonIcon`. An action that already has an icon takes the same name.
-- `SelectAllButton`, `BinIcon`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
+- `BinIcon` stays the bin of the icon-only buttons.
+- `SelectAllButton`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.
 
 ### Text with elements inside it (`SlottedText`)
 

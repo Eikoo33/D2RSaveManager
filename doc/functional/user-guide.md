@@ -707,7 +707,7 @@ A favourite list is a named list of items. It can hold the items you are collect
   - The buffer button puts the item in the buffer, or takes it out.
   - ✕ removes the item from the list. The message has an **Undo** button for a few seconds.
 - **Add items**, on the right: type a name or a property (same search syntax as the Items tab).
-  - A click on a result, or on its button **+ Add**, adds the item to the open list.
+  - A click on a result, or on its button **Add**, adds the item to the open list.
   - A result already in the open list is marked **✓ Already in the list**. An item can be in as many lists as you like: open another list to add it there too.
   - Runes, gems and the other compact items cannot be added: their results are disabled.
 
@@ -747,7 +747,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **+ Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Ilda.*
+*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Ilda.*
 
 ### Collection
 
@@ -1013,7 +1013,7 @@ Drag one or more characters onto a folder of the **Locations**, or tick them and
 
 - **Ticking characters:** the box of a card or of a line appears when you hover it. **Ctrl+click** ticks a character, Shift+click a range.
 - **Putting a character back into the game:** drop it on **Active characters**. Or open its sheet and click **Back to active characters**, at the right of its header, on any tab. A mule has the same button.
-- **Folders:** **+ New folder** creates one, ✎ renames it and ✕ deletes it. Only an empty folder can be deleted.
+- **Folders:** **New folder** creates one, ✎ renames it and ✕ deletes it. Only an empty folder can be deleted.
 - **One folder per character:** a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
 
 ![An archive folder](images/user-guide/archive.png)

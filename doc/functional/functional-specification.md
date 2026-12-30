@@ -3002,8 +3002,8 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - A search gives the number of items found: "41 results" / "41 résultats". This number counts every copy.
     - Under it, the window shows the first 20 groups of copies ([EF-RECH-05](#ef-rech-05)). An item without another copy is a group of one. Each copy has its row, so the window can hold more than 20 rows.
     - A row shows the image, the name, the owner and the place of the copy. An archived owner is followed by its archive folder, as in "Bob (Mules) · Inventory".
-    - A click on the row adds the item to the open list. Its button "+ Add" / "+ Ajouter" does the same. Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
-    - A result already in the open list has no "+ Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". The tooltip of the row says "Already in the list" / "Déjà dans la liste". The row is not greyed, and its click does nothing.
+    - A click on the row adds the item to the open list. Its button "Add" / "Ajouter" does the same. Both work with the keyboard. Their tooltip is "Add to a favourite list" / "Ajouter à une liste de favoris".
+    - A result already in the open list has no "Add". Its row ends with "✓ Already in the list" / "✓ Déjà dans la liste". The tooltip of the row says "Already in the list" / "Déjà dans la liste". The row is not greyed, and its click does nothing.
     - An item may be in any number of lists. A result that is only in other lists is an ordinary result.
     - A compact item cannot be added ([RG-FAV-02](#rg-fav-02)). Its row and its button are disabled. Their tooltip is "Cannot be a favourite" / "Ne peut pas être un favori".
   - **Card of an item**: hovering an item found or a result opens its floating card beside its row. The keyboard focus on a result opens its card too. An item with several copies opens the card of the first one.

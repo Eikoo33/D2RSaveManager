@@ -262,6 +262,8 @@ frontend/src/
                     jewels by image variant or by unique (assets/charms, assets/jewelry + index.json), own image
                     of uniques and set pieces (assets/uniques + index.json), base items (assets/bases + index.json)
   itemTypeIcons.ts  icon of an item type: real image (itemIcons.ts) or SVG category pictogram; recordIcon() for a read item, shared by ItemGrid and EquipmentDoll
+  sharedIcons.ts    drawings of icons shown by several components: the bin (BinIcon, ButtonIcon) and the crossed arrows of
+                    the active characters (FolderSidebar, ButtonIcon)
   itemBadges.ts     status icons: the statistics chosen by the backend (`DescribedItem.badges`), one drawing per `BadgeStat` (`STAT_BADGES`, vue-tsc refuses a missing one), then ethereal and sockets, decided here. Each one has its meaning in short words, except the skill tree
   itemFilters.ts    filters of the Items tab. NO_FILTER: the empty filters. useReferenceValues(): every value the
                     filters can take in the saves. withReference(): these values with the numbers of the last search,
@@ -2549,7 +2551,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Favourite lists | `FavouriteButtons` | `common/item-list/` | star of an item row, pure. It opens the menu of the lists |
 | Favourite lists | `FavouriteListMenu` | `common/item-list/` | menu of the lists, pure. It holds the field of a new list. It opens under the star of a row or under "Add to a list…" of the pick bar. Under a star, it also leads to the Favourites sub-tab |
 | Favourite lists | `ItemFavourites` | `common/item-list/` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
-| Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "+ Add" emits `pick`. A row marked ✓ by its parent does nothing |
+| Favourite lists | `ItemSearchPicker` | `transfer/favourites/` | search of items to add to lists, with the engine of the Items tab. A click on a row or on its "Add" emits `pick`. A row marked ✓ by its parent does nothing |
 | Favourite lists | `ItemFavouriteLists` | `common/item-card/` | block of the lists that hold an item, second block of its card. A click on a name opens that list in the Favourites sub-tab, among the lists of the item |
 | Favourite lists | `FavouriteMark` | `common/item-list/` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
 | Backups and Scans tabs | `BackupView` | `backups/` | Backups tab: one page of four windows. It reads the state and the history for them (backups.ts), and shows BackupSheet |
@@ -2575,7 +2577,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Shared controls | `ViewFailed` | `common/` | error in place of a view whose file could not be loaded. Its button reloads the page |
 | Shared controls | `ViewSelector` | `common/` | choice among a few views, as joined buttons with their counts. It serves the choice of the saves in the Items tab, the filter of the collection wall, the period of the pace of the finds, the weapon set, and the quests or the waypoints of a character |
 | Shared controls | `BackButton` | `common/` | button that goes back to what was shown before: an arrow, then its text. Used by FavouriteLists, BackupRestore, QuestDetails and SkillDetails |
-| Shared controls | `ButtonIcon` | `common/` | icon of an action, before the text of a button: one drawing per name. Used by BackButton, MoveSelectionBar, CollectionWall, FavouritesPanel, FavouriteEntries, BufferPanel, BackupState, LogPanel and DataPanel |
+| Shared controls | `ButtonIcon` | `common/` | icon of an action, before the text of a button: one drawing per name. Used by BackButton, MoveSelectionBar, CollectionWall, CollectionSelector, CollectionRestoreDialog, FavouritesPanel, FavouriteEntries, ItemSearchPicker, BufferPanel, FolderSidebar, CharacterDetail, ExportMenu, ItemsView, BackupState, BackupSettings, BackupSheet, ScanState, LogPanel and DataPanel |
 | Shared controls | `SelectAllButton` | `common/` | button "Select all" or "Unselect all", with its box. Used by CharactersView and MoveSelectionBar |
 | Shared controls | `LegendRow` | `common/` | row of samples that starts with the word "Legend". Shared by CollectionWall, LayoutLegend and SheetCharacter |
 | Shared controls | `SlottedText` | `common/` | a text of the dictionaries with elements inside it, such as a link. Used by SettingsDialog, LogPanel, DataPanel, ImportRule and FavouriteLists |

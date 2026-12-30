@@ -20,6 +20,7 @@ import { useListKeys } from '../../listKeys'
 import { useNearEnd } from '../../nearEnd'
 import { rereadItem } from '../../rereadItem'
 import { noSaveInMode } from '../../gameMode'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 const PAGE_SIZE = 150
 
@@ -396,7 +397,10 @@ followFavourites()
               </li>
             </ul>
             {{ ' ' }}
-            <button class="small" @click="clear(NO_FILTER)">{{ t('items.reset') }}</button>
+            <button class="small" @click="clear(NO_FILTER)">
+              <ButtonIcon name="resetFilters" />
+              {{ t('items.reset') }}
+            </button>
           </template>
           <template v-else>{{ t('items.noFilter') }}</template>
         </div>

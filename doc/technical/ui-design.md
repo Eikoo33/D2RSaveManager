@@ -1149,13 +1149,28 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   | the tray of the buffer, with its arrow | put in the buffer | "Put in the buffer" (favourites panel, Favourites sub-tab) |
   | the tray of the buffer, with a cross | empty the buffer | "Empty the buffer" |
   | a floppy disk | back up the saves | "Back up now" |
+  | a clock with an arrow that goes back | restore a backup | "Restore a backup…" (Collection tab), "Restore" (sheet of a backup character, choice between two dated collections) |
+  | a calendar with a plus | start a dated collection | "New dated collection" |
+  | a bin | delete | "Delete the dated collection" |
   | an open folder | open a folder in the Explorer | "Open the backup folder", "Open the logs folder" (Log tab and Data tab) |
+  | a folder with a plus | create an archive folder | "New folder" (Characters tab) |
+  | the crossed arrows of the entry "Active characters" | put an archived character back in the game | "Back to active characters" |
+  | a file with an arrow down | export | "Full export" (Items tab), "Export the data…" |
+  | a file with an arrow up | import | "Import data…" |
+  | a funnel with a cross | remove every filter | "Reset filters" |
+  | an arrow in a frame | open another screen | "Open Move" |
+  | a cross | remove from a list | "Remove from the list" (item not found) |
+  | a plus | add to the open list | "Add" (window "Add items") |
+  | an arrow that turns back | put the default text back | "Default message" |
+  | a round arrow, like the sign of "Scan" in the header | read again | "Scan now", "Refresh" (Log tab) |
   | an arrow with two right angles | go back | the back buttons (below) |
 
-  - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer is 17 px. The arrow of the back buttons is a little smaller (see "Back button" below).
-  - The lines are thin, with square ends and sharp corners. The tray keeps the rounded lines of the buffer button of the rows.
+  - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer and the crossed arrows are 17 px. The arrow of the back buttons is a little smaller (see "Back button" below).
+  - The lines are thin, with square ends and sharp corners. The tray keeps the rounded lines of the buffer button of the rows. The bin keeps the rounded lines of the icon-only bins.
   - The icon has the colour of the text of its button, also when the button is disabled. It is decorative (`aria-hidden`).
   - The icon does not change the height of the button. In a button wider than its text, the icon and the text are centred together.
+  - The icon takes the place of a "+" in the text: "New folder" and "Add" have none. The choice "+ New folder…" of a drop-down list keeps its "+", because a list of choices cannot hold an icon.
+  - The buttons that end a dialog have no icon: "Cancel", "Close", "Save", "Create", "Move", and the confirm button of a question.
   - On the main button, the icon is between the left gem and the text.
 - **Back button.** A small text button goes back to what was shown before (`BackButton`). It starts with an arrow with two right angles. The arrow is an SVG of 15 px, 7 px before the text. These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
@@ -2810,19 +2825,19 @@ Each state of a line has its own look:
 
 A result row:
 
-- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "+ Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
+- *(TASK-26)* The row is a button (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Padding 3 × 4, gap 8, left-aligned. Hovering the button lights the whole line of the result with the `--panel-3` background. Hovering "Add" does not. A compact item and an item already in the list never light their line. On focus, the button has its gold outline.
 - The button stays transparent. So the background and the gold bar of the line show through.
 - The row shows the 26 px image. With a real image, its frame is 39 px high for an item of three rows, 52 px for four. With a pictogram, the frame stays 26 px high. The row grows with the frame. So the frame never leaves the row.
 - After the image comes the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). `recordPlace` writes "owner · place", so an archived owner shows its folder.
-- The button "+ Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
+- The button "Add" is at the end of the row. It does the same as the row. It shows that the row can be clicked.
 - A click adds the item to the open list, without a menu (TASK-26).
 
 States of a result row:
 
 | Item | Look | Click |
 |---|---|---|
-| already in the open list | **marked** with "✓ Already in the list" (below), without "+ Add" | does nothing |
-| a compact item | the row and "+ Add" are disabled: 45 % opacity, the reason as tooltip | — |
+| already in the open list | **marked** with "✓ Already in the list" (below), without "Add" | does nothing |
+| a compact item | the row and "Add" are disabled: 45 % opacity, the reason as tooltip | — |
 | in other lists only | neither marked nor greyed | adds it |
 
 The mark of an item already in the open list:

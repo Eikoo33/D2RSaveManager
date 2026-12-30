@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type CharacterRef, type FolderInfo, type MoveResult, type Status } from '../../api'
 import { dialog } from '../../dialogs'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import FolderIcon from '../common/owner/FolderIcon.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import source from './FolderSidebar.vue?raw'
@@ -101,7 +102,8 @@ describe('side bar of the folders', () => {
       ['Vide', '0', ''],
     ])
     expect(w.findAll('li').map((l) => l.classes('sub-entry'))).toEqual([false, true, true, true, false, false])
-    expect(w.get('.new').text()).toBe('+ New folder')
+    expect(w.get('.new').text()).toBe('New folder')
+    expect(w.get('.new').getComponent(ButtonIcon).props('name')).toBe('newFolder')
     expect(w.get('.hint').html()).toContain('onto <b>Active characters</b> to give them back to the game.')
   })
 
@@ -149,7 +151,7 @@ describe('side bar of the folders', () => {
       'Renommer',
       'Seul un dossier vide peut être supprimé',
     ])
-    expect(w.get('.new').text()).toBe('+ Nouveau dossier')
+    expect(w.get('.new').text()).toBe('Nouveau dossier')
     expect(w.get('.hint').html()).toContain('ou sur <b>Personnages actifs</b> pour les rendre au jeu.')
   })
 

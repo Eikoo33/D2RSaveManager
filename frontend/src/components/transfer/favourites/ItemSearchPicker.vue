@@ -6,6 +6,7 @@ import { formatNumber, t, tCount } from '../../../i18n'
 import { recordPlace } from '../../../ownerLabel'
 import { noSaveInMode } from '../../../gameMode'
 import ItemTypeIcon from '../../common/item-list/ItemTypeIcon.vue'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 
 /**
  * Search of items to add to a favourite list: the engine of the Items tab (first page), each copy of a group on its
@@ -117,6 +118,7 @@ function pick(r: ItemRecord) {
           :title="pickLabel(r)"
           @click="emit('pick', r)"
         >
+          <ButtonIcon name="add" />
           {{ t('favourites.addItem') }}
         </button>
       </li>

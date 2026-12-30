@@ -66,6 +66,7 @@ import { useCollapsedGroups } from '../../collapsedGroups'
 import { provideSourceTones } from '../../charmTones'
 import { skillKey } from '../../skillKeys'
 import { weaponSetOptions } from '../../weaponSets'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -569,6 +570,7 @@ async function restore() {
       </div>
       <!-- archived character: put it back in the active characters, from each tab -->
       <button v-if="character.archived && !readOnly" class="primary restore" @click="restore">
+        <ButtonIcon name="toActive" />
         {{ t('detail.backToActiveCharacters') }}
       </button>
       <slot name="actions" />
@@ -906,10 +908,10 @@ header {
   min-width: 0;
 }
 /* button of an archived character, on the right of the title: in a narrow header, its label wraps on two lines rather
-   than reducing the name and the badges to less than half of the width */
+   than reducing the name and the badges to less than half of the width. The 25 px are its icon and the gap after it */
 .restore {
   flex: 0 1 auto;
-  max-width: 40%;
+  max-width: calc(40% + 25px);
 }
 /* stuck to the top edge of the sheet (its top padding is 16 px) */
 .hc-banner {

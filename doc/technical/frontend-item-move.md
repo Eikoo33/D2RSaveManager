@@ -1669,7 +1669,7 @@ What `FavouritesView` adds:
 The row is an `li.result`. It holds two buttons side by side, since a button cannot hold another one:
 
 1. `button.pick`;
-2. `button.add` "+ Add" (`favourites.addItem`). A marked row does not have it.
+2. `button.add` "Add" (`favourites.addItem`), with the icon `add` of [`ButtonIcon`](frontend.md#icon-of-a-text-button-buttonicon). A marked row does not have it.
 
 `button.pick` holds:
 

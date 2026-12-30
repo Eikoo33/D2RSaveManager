@@ -6,6 +6,7 @@ import { collection } from '../../collection'
 import { dialog } from '../../dialogs'
 import { formatDate } from '../../i18n'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import CollectionSelector from './CollectionSelector.vue'
 
 const STARTED = Date.UTC(2026, 11, 1, 10)
@@ -161,6 +162,8 @@ describe('restore and delete buttons', () => {
       [DELETE, false],
     ])
     expect(help(w)).toEqual([TO_SHOW_FIRST])
+    expect(w.get('button.restore').getComponent(ButtonIcon).props('name')).toBe('restore')
+    expect(w.get('button.delete').getComponent(ButtonIcon).props('name')).toBe('delete')
     await w.get('button.restore').trigger('click')
     expect(w.emitted('restore')).toHaveLength(1)
   })
@@ -319,6 +322,7 @@ describe('new dated collection', () => {
     const w = await open(overview())
     const button = w.get('button.start')
     expect(button.text()).toBe('New dated collection')
+    expect(button.getComponent(ButtonIcon).props('name')).toBe('newDated')
     expect(button.classes()).toEqual(['start', 'small'])
   })
 

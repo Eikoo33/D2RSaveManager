@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { api, EXPORT_FORMATS } from '../../api'
 import { useDropdown } from '../../dropdown'
 import { t } from '../../i18n'
+import ButtonIcon from '../common/ButtonIcon.vue'
 
 /**
  * "Full export" button at the bottom of the search window, and menu of the formats, which opens above the button.
@@ -23,6 +24,7 @@ const { open, show, close } = useDropdown(root)
       :aria-expanded="open"
       @click="open ? close() : show()"
     >
+      <ButtonIcon name="exportFile" />
       {{ t('items.export') }}
     </button>
     <ul v-if="open" class="options floats" role="menu">

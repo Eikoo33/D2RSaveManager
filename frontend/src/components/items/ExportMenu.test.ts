@@ -2,6 +2,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Status } from '../../api'
 import { store } from '../../store'
+import ButtonIcon from '../common/ButtonIcon.vue'
 import ExportMenu from './ExportMenu.vue'
 import source from './ExportMenu.vue?raw'
 
@@ -29,6 +30,7 @@ describe('export of the inventory', () => {
   }, () => {
     const button = trigger(menu())
     expect(button.text()).toBe('Full export')
+    expect(button.getComponent(ButtonIcon).props('name')).toBe('exportFile')
     expect(button.classes()).toEqual(['export'])
     expect(button.attributes('title')).toBe('Export the whole inventory, whatever the search')
     expect(button.attributes('aria-haspopup')).toBe('menu')
