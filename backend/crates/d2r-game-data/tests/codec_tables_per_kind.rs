@@ -37,7 +37,7 @@ fn table(name: &str) -> Table {
     .expect(name)
 }
 
-/// The columns `d2r-game-data` and `d2r-core` read in each table.
+/// The columns `d2r-game-data` reads in each table.
 const READ: [(&str, &[&str]); 5] = [
     (
         "itemstatcost",

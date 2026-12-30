@@ -15,9 +15,7 @@ use d2r_game_data::codec_tables::{CodecTables, ItemBase};
 use d2r_game_data::mercenaries::{Mercenaries, MercenaryKind};
 use d2r_game_data::skills_and_classes::CLASS_CODES;
 use d2r_save::character::Character;
-use d2r_save::codec_tables::{ItemTypes, SOURCES_105};
 use d2r_save::item::{Item, Mode};
-use d2r_save::txt_table::TxtTable;
 
 use crate::describe::item_describer::ItemDescriber;
 use crate::describe::required_attributes::required_attributes;
@@ -509,7 +507,7 @@ fn check_hands(class: Option<&str>, item: &ItemBase, other: &ItemBase) -> Result
         .map(|launchers| (launchers, other))
         .or_else(|| TYPES.launchers(other).map(|launchers| (launchers, item)));
     if let Some((launchers, weapon)) = quiver {
-        return if launchers.contains(&weapon.type_code) {
+        return if launchers.contains(weapon.type_code.as_str()) {
             Ok(())
         } else {
             Err(EquipRefusal::QuiverMismatch)
@@ -527,8 +525,8 @@ fn check_hands(class: Option<&str>, item: &ItemBase, other: &ItemBase) -> Result
             },
         );
     }
-    let weapon = |base: &ItemBase| TYPES.weapons.contains(&base.type_code);
-    let claw = |base: &ItemBase| TYPES.claws.contains(&base.type_code);
+    let weapon = |base: &ItemBase| TYPES.weapons.contains(base.type_code.as_str());
+    let claw = |base: &ItemBase| TYPES.claws.contains(base.type_code.as_str());
     if weapon(item) && weapon(other) {
         let allowed = match (claw(item), claw(other)) {
             (true, true) => class == Some(ASSASSIN),
@@ -551,7 +549,7 @@ fn in_both_hands(class: Option<&str>, base: &ItemBase) -> bool {
 /// `beside` is a grimoire that `class` holds next to the two-handed `weapon`
 /// ([`takes_a_grimoire`]).
 fn held_with_a_grimoire(class: Option<&str>, weapon: &ItemBase, beside: &ItemBase) -> bool {
-    takes_a_grimoire(class, weapon) && TYPES.grimoires.contains(&beside.type_code)
+    takes_a_grimoire(class, weapon) && TYPES.grimoires.contains(beside.type_code.as_str())
 }
 
 /// `base` is a two-handed weapon that `class` can hold with a grimoire: any of them but a bow
@@ -579,57 +577,33 @@ fn worn_on(items: &[Item], slot: Slot) -> Option<&Item> {
         .find(|item| item.mode == Mode::Equipped && item.body_location == slot as u8)
 }
 
-/// Item types of the game, as far as the body slots need them.
-static TYPES: LazyLock<EquipmentTypes> =
-    LazyLock::new(|| EquipmentTypes::parse(SOURCES_105.itemtypes));
+/// Item types of the game, as far as the body slots need them: those of Reign of the Warlock,
+/// whatever the kind of game of the save.
+static TYPES: LazyLock<EquipmentTypes<'static>> =
+    LazyLock::new(|| EquipmentTypes::of(CodecTables::game(GameKind::Warlock)));
 
-/// A row of `itemtypes.txt`, as far as the body slots need it.
-struct TypeRow {
-    /// `BodyLoc1`, `BodyLoc2`.
-    body_locations: [String; 2],
-    /// Class the type is restricted to (`Class`), empty for all classes.
-    class: String,
-}
-
-/// The rows of the item types and the families the hands need.
-struct EquipmentTypes {
-    rows: HashMap<String, TypeRow>,
+/// The tables of the item types and the families the slots need.
+struct EquipmentTypes<'a> {
+    tables: &'a CodecTables,
     /// Descendants of `weap`.
-    weapons: HashSet<String>,
+    weapons: HashSet<&'a str>,
     /// Descendants of `h2h`.
-    claws: HashSet<String>,
+    claws: HashSet<&'a str>,
     /// Descendants of `grim`.
-    grimoires: HashSet<String>,
+    grimoires: HashSet<&'a str>,
     /// Quivers and the weapons that shoot from them: arrows (`bowq`) for the bows (`bow`),
     /// bolts (`xboq`) for the crossbows (`xbow`).
-    quivers: [(HashSet<String>, HashSet<String>); 2],
+    quivers: [(HashSet<&'a str>, HashSet<&'a str>); 2],
     /// Descendants of each root of `MERCENARY_FAMILIES`.
-    mercenary_families: HashMap<&'static str, HashSet<String>>,
+    mercenary_families: HashMap<&'static str, HashSet<&'a str>>,
 }
 
-impl EquipmentTypes {
-    /// Reads `itemtypes.txt`.
-    fn parse(itemtypes: &str) -> EquipmentTypes {
-        let table = TxtTable::parse(itemtypes);
-        let rows = (0..table.size())
-            .map(|row| {
-                let column = |name| table.get(row, name).to_owned();
-                let type_row = TypeRow {
-                    body_locations: [column("BodyLoc1"), column("BodyLoc2")],
-                    class: column("Class"),
-                };
-                (column("Code"), type_row)
-            })
-            .collect();
-        let tree = ItemTypes::parse(itemtypes);
-        let family = |root| {
-            tree.descendants(root)
-                .into_iter()
-                .map(str::to_owned)
-                .collect()
-        };
+impl<'a> EquipmentTypes<'a> {
+    /// The item types of `tables`.
+    fn of(tables: &'a CodecTables) -> EquipmentTypes<'a> {
+        let family = |root| tables.type_family(root);
         EquipmentTypes {
-            rows,
+            tables,
             weapons: family("weap"),
             claws: family("h2h"),
             grimoires: family("grim"),
@@ -649,13 +623,13 @@ impl EquipmentTypes {
         let in_family = takes
             .families
             .iter()
-            .any(|root| self.mercenary_families[root].contains(&base.type_code));
+            .any(|root| self.mercenary_families[root].contains(base.type_code.as_str()));
         in_family && !(takes.one_handed && base.two_handed)
     }
 
     /// Slots that accept an item of type `type_code`, in the order of their numbers.
     fn slots(&self, type_code: &str) -> Vec<Slot> {
-        let row = self.rows.get(type_code);
+        let row = self.tables.item_type(type_code);
         Slot::ALL
             .into_iter()
             .filter(|slot| {
@@ -667,7 +641,7 @@ impl EquipmentTypes {
     /// Identifier of the class that items of type `type_code` are restricted to, `None` for
     /// all classes.
     fn class_id(&self, type_code: &str) -> Option<u8> {
-        let class = &self.rows.get(type_code)?.class;
+        let class = &self.tables.item_type(type_code)?.class;
         (0..)
             .zip(CLASS_CODES)
             .find(|&(_, code)| code == class)
@@ -675,10 +649,10 @@ impl EquipmentTypes {
     }
 
     /// The weapons that shoot from `base` if it is a quiver.
-    fn launchers(&self, base: &ItemBase) -> Option<&HashSet<String>> {
+    fn launchers(&self, base: &ItemBase) -> Option<&HashSet<&'a str>> {
         self.quivers
             .iter()
-            .find(|(quivers, _)| quivers.contains(&base.type_code))
+            .find(|(quivers, _)| quivers.contains(base.type_code.as_str()))
             .map(|(_, launchers)| launchers)
     }
 
@@ -686,7 +660,7 @@ impl EquipmentTypes {
     fn is_launcher(&self, base: &ItemBase) -> bool {
         self.quivers
             .iter()
-            .any(|(_, launchers)| launchers.contains(&base.type_code))
+            .any(|(_, launchers)| launchers.contains(base.type_code.as_str()))
     }
 }
 

@@ -579,7 +579,7 @@ First ask the user:
 - how it is shown: where on the doll, its name in both languages;
 - what it takes: the code the game uses in `BodyLoc1` / `BodyLoc2` of `itemtypes.txt` (see [the body location codes](#d2r-core-locations-grids-slots)).
 
-1. **Game tables**: if the patch adds a body location code, update `itemtypes.txt` of the codec tables (`backend/crates/d2r-save/donnees/codec/105/`). `d2r-core` reads it through `SOURCES_105.itemtypes` (`placement/equipment.rs`). Procedure: [game-data-update.md](game-data-update.md).
+1. **Game tables**: if the patch adds a body location code, update `itemtypes.txt` of the codec tables (`backend/crates/d2r-save/donnees/codec/105/`). `d2r-core` reads it through `CodecTables::item_type` of `d2r-game-data` (`placement/equipment.rs`). Procedure: [game-data-update.md](game-data-update.md).
 2. **`d2r-save`** (`backend/crates/d2r-save/src/item_position.rs`): widen `SLOTS` (`1..=12`). Test first, in its `tests` module:
    - add the new slot to `PLACEMENTS`, the list of positions each test item is moved to. The test checks that bits 35 to 52 are written and that nothing else changed;
    - add it to the out-of-range test.

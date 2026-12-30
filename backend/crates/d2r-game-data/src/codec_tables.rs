@@ -2,10 +2,10 @@
 //! their description fields and description groups, base items with their name, types,
 //! category, category in the interface of the game, tier, required level, inventory size,
 //! durability and, for a weapon, its damage and attribute bonuses, for an armour, its defense
-//! range. The game files are those of `codec_sources`, read with `TxtTable` and with the tree of
-//! the item types (`ItemTypes`).
+//! range, and the item types with their body locations and their class. The game files are those
+//! of `codec_sources`, read with `TxtTable` and with the tree of the item types (`ItemTypes`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde::{Serialize, Serializer};
 
@@ -244,6 +244,15 @@ pub struct ItemBase {
     pub max_sockets: i32,
 }
 
+/// An item type: a row of `itemtypes.txt`.
+#[derive(Debug, PartialEq)]
+pub struct ItemTypeRow {
+    /// Codes of the body locations the type goes on (`BodyLoc1`, `BodyLoc2`), empty for none.
+    pub body_locations: [String; 2],
+    /// Code of the class the type is restricted to (`Class`), empty for every class.
+    pub class: String,
+}
+
 /// Codec tables of the description.
 pub struct CodecTables {
     /// One slot per stat identifier, kept on the heap: as an array, the 512 slots (about
@@ -252,6 +261,7 @@ pub struct CodecTables {
     desc_groups: HashMap<i32, Vec<i32>>,
     items: HashMap<String, ItemBase>,
     types: ItemTypes,
+    type_rows: HashMap<String, ItemTypeRow>,
 }
 
 impl CodecTables {
@@ -268,6 +278,7 @@ impl CodecTables {
             desc_groups,
             items: parse_items(sources),
             types: ItemTypes::parse(sources.itemtypes),
+            type_rows: parse_type_rows(sources.itemtypes),
         }
     }
 
@@ -314,6 +325,16 @@ impl CodecTables {
     /// Whether the item type `item_type` is `root` or descends from it (`itemtypes.txt`).
     pub fn is_type(&self, item_type: &str, root: &str) -> bool {
         self.types.descends_from(item_type, root)
+    }
+
+    /// The item type of code `type_code`, `None` if unknown.
+    pub fn item_type(&self, type_code: &str) -> Option<&ItemTypeRow> {
+        self.type_rows.get(type_code)
+    }
+
+    /// The item type `root` and all the types that descend from it.
+    pub fn type_family<'a>(&'a self, root: &'a str) -> HashSet<&'a str> {
+        self.types.descendants(root)
     }
 
     /// Base items of the category `category`, by code.
@@ -368,6 +389,21 @@ fn parse_stats(itemstatcost: &str) -> Stats {
         });
     }
     (stats, desc_groups)
+}
+
+/// One item type per code: the last row of a code wins, the rows without a code included.
+fn parse_type_rows(itemtypes: &str) -> HashMap<String, ItemTypeRow> {
+    let table = TxtTable::parse(itemtypes);
+    (0..table.size())
+        .map(|row| {
+            let text = |column| table.get(row, column).to_owned();
+            let item_type = ItemTypeRow {
+                body_locations: [text("BodyLoc1"), text("BodyLoc2")],
+                class: text("Class"),
+            };
+            (text("Code"), item_type)
+        })
+        .collect()
 }
 
 /// Root item types whose descendants are miscellaneous items: potions, tomes, scrolls, keys,
@@ -472,11 +508,12 @@ fn tier(table: &TxtTable, row: usize, code: &str) -> Option<Tier> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Category, CodecTables, ItemBase, StatDef, Tier, ethereal_value};
+    use super::{Category, CodecTables, ItemBase, ItemTypeRow, StatDef, Tier, ethereal_value};
     use crate::codec_sources::CodecSources;
     use crate::game_kind::GameKind;
     use crate::language::Language;
     use d2r_test_tag::tag;
+    use std::collections::HashSet;
     use std::ptr;
 
     #[tag(unit)]
@@ -992,6 +1029,48 @@ mod tests {
                 expected,
                 "{item_type} {root}"
             );
+        }
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn an_item_type_gives_its_body_locations_and_its_class() {
+        let types = "Code\tBodyLoc1\tBodyLoc2\tClass\n\
+                     ring\trrin\tlrin\t\n\
+                     orb\thead\t\tama\n\
+                     \tfeet\t\t\n\
+                     orb\trarm\t\tsor\n";
+        let tables = items(types, NO_ITEMS, NO_ITEMS, NO_ITEMS);
+        let row = |first: &str, second: &str, class: &str| ItemTypeRow {
+            body_locations: [first.to_owned(), second.to_owned()],
+            class: class.to_owned(),
+        };
+        assert_eq!(tables.item_type("ring"), Some(&row("rrin", "lrin", "")));
+        // the last row of a code wins, and a row without a code counts
+        assert_eq!(tables.item_type("orb"), Some(&row("rarm", "", "sor")));
+        assert_eq!(tables.item_type(""), Some(&row("feet", "", "")));
+        assert_eq!(tables.item_type("zzz"), None);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn a_type_family_is_the_type_and_its_descendants() {
+        let types = "Code\tEquiv1\tEquiv2\n\
+                     axe\tmele\t\n\
+                     mele\tweap\t\n\
+                     taxe\tmisc\taxe\n\
+                     misc\t\t\n\
+                     weap\t\t\n";
+        let tables = items(types, NO_ITEMS, NO_ITEMS, NO_ITEMS);
+        for (root, family) in [
+            ("weap", &["weap", "mele", "axe", "taxe"][..]),
+            ("misc", &["misc", "taxe"]),
+            ("taxe", &["taxe"]),
+            // a type absent from the table is alone in its family
+            ("zzz", &["zzz"]),
+        ] {
+            let expected: HashSet<&str> = family.iter().copied().collect();
+            assert_eq!(tables.type_family(root), expected, "{root}");
         }
     }
 

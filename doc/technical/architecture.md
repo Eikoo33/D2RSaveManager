@@ -601,14 +601,14 @@ The tables and the texts of the game, embedded in the binary. This crate depends
 
 | Module | What it does |
 |---|---|
-| `codec_sources` | the texts of the codec tables: `CodecSources` and the constants `SOURCES_*`. `ItemTypes` is the tree of item types: `descendants` lists the types under a root, `descends_from` climbs from one type. `stat_id` gives the identifier of a row of `itemstatcost.txt`. `STAT_COUNT` is the number of possible identifiers. Also used by `d2r-core` |
+| `codec_sources` | the texts of the codec tables: `CodecSources` and the constants `SOURCES_*`. `ItemTypes` is the tree of item types: `descendants` lists the types under a root, `descends_from` climbs from one type. `stat_id` gives the identifier of a row of `itemstatcost.txt`. `STAT_COUNT` is the number of possible identifiers. Only `CodecSources` is public: no other crate gets the text of a game file |
 | `save_codec` | what the reading of a save needs: stat widths, and item families per version 97 / 99 / 105. `CodecTables::for_version` gives the tables of a save version. `stat` and `item` give a row, or nothing when it is absent |
 | `item_stat` | `ItemStat`: a stat of an item (identifier, layer, value) |
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `game_kind` | the kinds of game, `GameKind` (Expansion, Reign of the Warlock): their keys (`key`, `from_key`); the kind of a character by its game version (`of_game_version`); the kind whose tables describe a character (`describing`) |
 | `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `experience`, `states`, `skills_and_classes`, `missiles`, `properties`, `gems`, `uniques_and_sets`, `runewords` and `mercenaries` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
-| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `codec_sources`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
+| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `codec_sources`. `items_of` gives the base items of a category. `item_type` gives the body locations and the class of an item type, `type_family` gives a type and its descendants. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
 | `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
@@ -808,7 +808,7 @@ The save format, without input / output: bytes in, model out.
 |---|---|
 | `bit_reader` | `BitReader`: reads the bits of a save, least significant bit first |
 | `huffman` | Huffman decoding of the item codes |
-| `codec_tables` | `stat_of` and `base_of`: a row of the tables of `save_codec` of `d2r-game-data`. An absent row is a `ReadError`. The module also gives `d2r-core` the names of `codec_sources` |
+| `codec_tables` | `stat_of` and `base_of`: a row of the tables of `save_codec` of `d2r-game-data`. An absent row is a `ReadError` |
 | `item` | the items of a save and the reading of an item |
 | `weapon_set` | `WeaponSet`: the weapon set I or II, a tab of the game. It exchanges the slots of the hands between the file and the tabs |
 | `character` | `read_d2s`, v97 to v105: the character, its weapon set in hand, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |

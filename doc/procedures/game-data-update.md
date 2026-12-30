@@ -459,7 +459,8 @@ The codec tables tell the reader how many bits each field of an item takes.
 |---|---|---|---|
 | `itemstatcost.txt` | `d2r-save` `parse_stats` (reading) | `*ID` (else `ID`, else the row number: `stat_id`), `Save Bits`, `Save Add`, `Save Param Bits`, `CSvBits` | stat identifier (9 bits in the save, 0 to 511; 511 ends a list) |
 | `itemstatcost.txt` | `d2r-game-data` `codec_tables.rs` `parse_stats` (description) | `Stat`, `descpriority`, `descfunc`, `descstrpos`, `descstrneg`, `descstr2`, `dgrp`, `dgrpfunc`, `dgrpstrpos`, `dgrpstr2`, `op`, `op param`, `op stat1`, `advdisplay`, `damagerelated` | same identifier; the last row of an identifier wins |
-| `itemtypes.txt` | `ItemTypes::parse` (both crates) | `Code`, `Equiv1`, `Equiv2`; `d2r-core` `placement/equipment.rs` also reads `BodyLoc1`, `BodyLoc2`, `Class` | type code |
+| `itemtypes.txt` | `ItemTypes::parse` of `d2r-game-data` `codec_sources.rs` | `Code`, `Equiv1`, `Equiv2` | type code |
+| same | `d2r-game-data` `codec_tables.rs` `parse_type_rows` (`CodecTables::item_type`, used by `d2r-core` `placement/equipment.rs`) | `Code`, `BodyLoc1`, `BodyLoc2`, `Class` | same; the last row of a code wins |
 | `weapons.txt`, `armor.txt`, `misc.txt` | `d2r-save` `parse_items` | `code`, `type`, `stackable`, `quest`, `questdiffcheck` | base code; read in the order weapons, armour, misc; the first row of a code wins |
 | same | `d2r-game-data` `codec_tables.rs` `parse_items` | `code`, `namestr`, `type`, `normcode`, `ubercode`, `ultracode`, `levelreq`, `reqstr`, `reqdex`, `2handed`, `1or2handed`, `mindam`, `maxdam`, `2handmindam`, `2handmaxdam`, `minmisdam`, `maxmisdam`, `StrBonus`, `DexBonus`, `minac`, `maxac`, `durability`, `quest`, `invwidth`, `invheight`, `gemsockets` | same |
 

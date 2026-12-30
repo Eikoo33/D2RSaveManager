@@ -280,9 +280,8 @@ fn set_bonus_list<'a>(item: &'a Item, set_bonuses: &'a [Properties], list: u8) -
 
 #[cfg(test)]
 mod tests {
-    use d2r_save::codec_tables::{SOURCES_105, SOURCES_105_EXPANSION};
+    use d2r_game_data::txt_table::TxtTable;
     use d2r_save::item::{FLAG_IDENTIFIED, FLAG_RUNEWORD, Item, ItemFlags, ItemStat, QualityData};
-    use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::{Carrier, Property, Roll, RollPlace, RolledValue};
@@ -670,13 +669,13 @@ mod tests {
     fn the_type_of_a_base_never_takes_less_than_the_highest_number_of_sockets_shown() {
         let expansion = (
             GameKind::Expansion,
-            SOURCES_105_EXPANSION.itemtypes,
+            include_str!("../../../d2r-game-data/donnees/codec/105-expansion/itemtypes.txt"),
             include_str!("../../../d2r-game-data/donnees/excel/expansion/uniqueitems.txt"),
             include_str!("../../../d2r-game-data/donnees/excel/expansion/setitems.txt"),
         );
         let warlock = (
             GameKind::Warlock,
-            SOURCES_105.itemtypes,
+            include_str!("../../../d2r-game-data/donnees/codec/105/itemtypes.txt"),
             include_str!(
                 "../../../d2r-game-data/donnees/excel/reign-of-the-warlock/uniqueitems.txt"
             ),

@@ -1260,7 +1260,7 @@ Two types are named `CodecTables`:
 | Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
 | Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
 | Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
-| Equipment slots | `d2r-core` | `EquipmentTypes` of `placement::equipment` | one set, read from `itemtypes.txt` of Reign of the Warlock (see the tables kept once, below) |
+| Equipment slots | `d2r-core` | `EquipmentTypes` of `placement::equipment` | one set, taken from `CodecTables::game(GameKind::Warlock)` of `codec_tables` (see the tables kept once, below) |
 | Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | each save takes the tables of its kind. `MiscItems::hides` and `is_hidden` take the kind |
 | Move, buffer | `d2r-app` | `save_kind` of `item_move::move_service`, `ReadSave::kind` of `item_move::buffer` (the save read by the buffer) | the kind of the save that holds the item |
 | Snapshot reads | `d2r-app` | `set_info`, the wall of the collection, the export | the kind of the mode shown (`Snapshot.game_mode`) |

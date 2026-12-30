@@ -8,7 +8,7 @@ pub mod bit_reader;
 mod bit_writer;
 pub mod character;
 pub mod chronicle;
-pub mod codec_tables;
+mod codec_tables;
 pub mod error;
 pub mod graft;
 pub mod huffman;
@@ -17,5 +17,3 @@ pub mod item_position;
 pub mod stash;
 pub mod stash_graft;
 pub mod weapon_set;
-
-pub use d2r_game_data::txt_table;

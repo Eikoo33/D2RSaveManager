@@ -74,9 +74,9 @@ impl Lasting {
 mod tests {
     use d2r_game_data::missiles::Missiles;
     use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses};
+    use d2r_game_data::txt_table::TxtTable;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode};
-    use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::LastingSpell;
