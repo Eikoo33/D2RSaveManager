@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:56:55Z'
-updated_date: '2026-12-30T19:58:11Z'
+updated_date: '2026-12-30T19:59:00Z'
 labels:
   - backend
   - frontend
@@ -54,6 +54,16 @@ A copy found before the patch keeps its old properties. A copy found after it ha
 
 The comparison of the two sets of tables already gives the list of the items that changed. For the next patches, the tables replaced at each update must be kept, or the list of the changes recorded.
 
+**Requirement of the user (2026-12-30): generic.** A patch of the game must not oblige the user to update the application by hand for the detection to work. The comparison with the embedded tables alone does not meet it: the tables are as old as the application.
+
+| Way | How | Limits |
+|---|---|---|
+| A. The copies compared with each other (advice) | Each copy of a unique, set item or runeword has a signature: the list of its properties, and the values that are fixed. Two copies with different signatures are of two versions. The application remembers the signatures already seen, starting with those of the embedded tables. A find with a signature never seen is a new version | which one is the newer comes from the date of the first scan. A change of a range only is seen when a value leaves the range known so far. What a socket, a runeword or a personal choice adds must stay out of the signature |
+| B. The tables read from the installed game | The application reads the tables of the game on the machine, when the version of the game changes | the archives of the game must be read by the application: a library to find, its licence, the time, a format that can change. The game folder is only read |
+| C. The tables downloaded | A file of tables published for each patch | someone must publish it, and the application must go on the network |
+
+A property that did not exist in the game before the patch (a new row of `itemstatcost.txt`) still needs an update: without the width of the property, the save itself cannot be read. The way B is the only one that could avoid it.
+
 **Links with other tasks.** TASK-232 (last finds) shows what was just found: the natural place for the mark. TASK-185 has an alert of a new find in the overlay. TASK-259 moves the tables of the game into `d2r-game-data`: this task comes after it.
 
 **Open points, to ask the user when the task is launched** (proposals of the orchestrator).
@@ -62,7 +72,8 @@ The comparison of the two sets of tables already gives the list of the items tha
 |---|---|---|
 | 1 | Which items: uniques, set items, runewords, or also the magic and rare ones | uniques, set items and runewords: they have a row to compare with |
 | 2 | Which patches count as "the last ones" | every change known between two sets of tables, with the version of the patch |
-| 3 | Where the older tables come from, and with which licence | for the changes already made: the tables of the Expansion, already embedded. For the next patches: keep the tables taken from the game by `tools/game-data/extract.sh` |
+| 3 | The way to detect without an update of the application (table above) | A, with the embedded tables as the starting point. The study says if B is possible at a reasonable cost |
+| 3 bis | Where the older tables come from, and with which licence | for the changes already made: the tables of the Expansion, already embedded. For the next patches: keep the tables taken from the game by `tools/game-data/extract.sh` |
 | 4 | A copy that fits both the old and the new tables | say "cannot be told", never a guess |
 | 5 | Is every change worth keeping both copies, even a weaker one | yes, both are kept: the player decides. The card shows what changed |
 | 6 | "Not as good" and the two versions | one copy of each version is always kept, the best one of each. The comparison only runs between copies of the same version |
@@ -84,6 +95,7 @@ The comparison of the two sets of tables already gives the list of the items tha
 - [ ] #6 The copies that are not as good never hold the only copy, nor the best one, of a version
 - [ ] #7 The procedure of the update of the game data says how the changes of a patch are recorded
 - [ ] #8 The rules are in business-rules.md with their sources, the visible behaviour in functional-specification.md
+- [ ] #9 A new version made by a patch later than the application is detected without an update of the application, as long as the save can be read: checked with a copy whose properties are not in the embedded tables
 <!-- AC:END -->
 
 ## Definition of Done
