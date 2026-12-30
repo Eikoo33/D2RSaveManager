@@ -2787,7 +2787,7 @@ flowchart LR
   | the files of `/assets/` (named by Vite after a hash of their content) | `public, max-age=31536000, immutable` |
   | all the others (`/`, `index.html`, `favicon.svg`…) | `no-cache` |
 
-  So the browser revalidates the entry page at each opening, with `last-modified`. It never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
+  So the browser revalidates the entry page at each opening. It sends back the `ETag` of its copy. `ServeDir` computes this `ETag` from the size and the date of the file. The answer is a 304 when the file did not change. After a new build, the server sends the new page, even when its file has an older date. The browser never shows a new version with the assets of an old one. Otherwise an update would show a blank page until a Ctrl+F5.
 
   A path that names no file of the front end goes to the API router. Its answer is the one of an unknown route: a 404 [`ROUTE_NOT_FOUND`](api.md#route-not-found). That answer and every other answer of the API carry no `Cache-Control`.
 - **Facade.** The router only depends on the `Application` facade (plus the command traits). Two types implement it:
