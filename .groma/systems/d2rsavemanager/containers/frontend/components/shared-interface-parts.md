@@ -43,6 +43,8 @@ groma:
       file: frontend/src/components/common/ViewSelector.vue
     - scanner: vue
       file: frontend/src/components/common/BackButton.vue
+    - scanner: vue
+      file: frontend/src/components/common/ButtonIcon.vue
   technology: Vue 3, TypeScript
 description: 'Small building blocks that several screens share: the window over a page, joined view buttons, card tools, legend rows and icons'
 ---
