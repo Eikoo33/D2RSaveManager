@@ -3,10 +3,6 @@
 
 use d2r_game_data::save_codec::{CodecTables, ItemBase, StatDefinition};
 
-pub use d2r_game_data::codec_sources::{
-    CodecSources, ItemTypes, SOURCES_105, SOURCES_105_EXPANSION, STAT_COUNT, stat_id,
-};
-
 use crate::error::ReadError;
 
 /// Definition of stat `id`.

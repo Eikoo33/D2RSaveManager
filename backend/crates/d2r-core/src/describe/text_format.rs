@@ -5,7 +5,7 @@
 //! The cases that the game tables never contain panic: an agreement rule without
 //! noun, an argument index out of range, a `%` at the end of a format.
 
-use d2r_save::txt_table::trim;
+use d2r_game_data::txt_table::trim;
 
 use crate::language::Language;
 

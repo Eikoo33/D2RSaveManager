@@ -446,9 +446,9 @@ mod tests {
     use d2r_game_data::mercenaries::Mercenaries;
     use d2r_game_data::skill_effects::SkillEffects;
     use d2r_game_data::skills_and_classes::SkillsAndClasses;
+    use d2r_game_data::txt_table::TxtTable;
     use d2r_save::character::{Character, FIXED_POINT, read_d2s};
     use d2r_save::item;
-    use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};

@@ -212,7 +212,7 @@ For a version **below** 97:
 
 **`d2r-core`**, only when the description must use the new tables:
 
-- `SOURCES_105` → the new constant, in `d2r-game-data/src/codec_tables.rs` and `d2r-core/src/placement/equipment.rs`;
+- `SOURCES_105` → the new constant, in `GAME_TABLES` of `d2r-game-data/src/codec_tables.rs`. The body slots follow: `placement/equipment.rs` takes its item types from these tables;
 - a new `game_version` value (new expansion) → `scan_labels::game_version_label` and the `gameVersion.*` keys of `translations/en.json` and `fr.json`. `game_version_label` (`scan_labels.rs`) gives the name of the game version of a character. Its last arm is `_ => ""` today;
 - a new `ReadError` variant or `Section` → its translation keys.
 
@@ -385,9 +385,9 @@ Only if the tables of the new game version differ from `donnees/codec/105/` in a
       ```
 
    3. Update the doc comment of `for_version`.
-4. **Current tables of the description**: `pub const SOURCES_105` (`codec_tables.rs`) is "the current game tables", read by `d2r-game-data/src/codec_tables.rs` and by `d2r-core`. When the new tables become current:
-   1. add `pub const SOURCES_106`, or rename to a version-neutral name such as `SOURCES_CURRENT` (a choice to record in `architecture.md`);
-   2. switch `GAME_TABLES` of `d2r-game-data/src/codec_tables.rs` and `TYPES` of `d2r-core/src/placement/equipment.rs` (the tables of the description and of the body slots);
+4. **Current tables of the description**: `SOURCES_105` (`d2r-game-data/src/codec_sources.rs`) is "the current game tables", read by `d2r-game-data/src/codec_tables.rs`. When the new tables become current:
+   1. add `pub(crate) const SOURCES_106`, or rename to a version-neutral name such as `SOURCES_CURRENT` (a choice to record in `architecture.md`);
+   2. switch `GAME_TABLES` of `d2r-game-data/src/codec_tables.rs` (the tables of the description). The body slots follow, because `TYPES` of `d2r-core/src/placement/equipment.rs` takes its item types from them;
    3. keep `TABLES_105` built from its own folder;
    4. the tests that read the game tables then show what changed. They are the `codec_tables.rs` tests of `d2r-game-data` and `golden_describe_stats.rs` of `d2r-core`, which covers stats 0 to 519. Regenerate their golden files and review the diff (see step 9).
 
@@ -659,7 +659,7 @@ If chosen:
 - [ ] Backlog task, feature branch, user's approval for the reference saves
 - [ ] Pair of saves (old / new version) and values noted in the game
 - [ ] Layout differences found (markers, header bytes, items, codec tables) and written in the task's notes
-- [ ] `donnees/codec/<version>/` and `for_version` arm, if the tables changed; `SOURCES_*` of `d2r-core` switched if they become current
+- [ ] `donnees/codec/<version>/` and `for_version` arm, if the tables changed; `GAME_TABLES` of `d2r-game-data` switched if they become current
 - [ ] `character.rs` header / sections, `item.rs` fields, `stash.rs` tab header: tests first, both sides of each boundary
 - [ ] Position bits, size and checksum checked (`item_position.rs`, `graft.rs`, `stash_graft.rs`)
 - [ ] New errors / sections translated (`en.json`, `fr.json`, `error_messages.rs`)

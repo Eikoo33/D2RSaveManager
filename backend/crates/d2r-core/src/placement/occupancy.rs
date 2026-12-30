@@ -146,9 +146,9 @@ fn occupancy<'a>(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_sources::CodecSources;
     use d2r_game_data::codec_tables::CodecTables;
     use d2r_save::character::{Character, read_d2s};
-    use d2r_save::codec_tables::CodecSources;
     use d2r_save::item::{Item, Mode};
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
     use d2r_test_tag::tag;

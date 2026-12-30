@@ -288,7 +288,7 @@ Found by reading the code (2026-12-17).
 | collection | a new base whose `quest` is not 0 | the catalogue of the collection leaves out a unique or a set item on it (`ItemBase.quest_item`, `collected_base` of [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs)). The counts of the catalogue tests change |
 | collection | category other than the armour (helm, body armour, shield, gloves, boots, belt) and jewellery (ring, amulet, jewel, charm) ones | a unique on such a base is in the weapons family (`_ => UniqueFamily::Weapons`, [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs), `UniqueFamily::of`) |
 | materials tab | category other than `Rune` / `Gem` | the stack goes to the "Materials" tab (`_ => Location::StashMaterials`, [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs), `materials_location`) |
-| description | base code unknown to the description tables | `describe_item` panics (`expect("base of a read item")`, [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs)). This cannot happen while both crates read the same `SOURCES_105`. The description reads the codec files of `d2r-save` |
+| description | base code unknown to the description tables | `describe_item` panics (`expect("base of a read item")`, [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs)). This cannot happen while the reading and the description use the same `SOURCES_105` of `d2r-game-data` |
 
 ### Use cases (`d2r-app`)
 
@@ -373,7 +373,7 @@ These lists are **not** derived from the tables. Reread each one against the new
 | `MISC_ITEM_TYPES` (`poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot`, `play`) | `d2r-game-data/src/codec_tables.rs` | hidden items ([`RG-OBJ-01`](../functional/functional-specification.md#rg-obj-01)) | case B, a new root of consumables |
 | `REAL_QUEST_ITEMS` (14 codes, table below) | same file | quest items that are hidden | case B, a new quest item that is a real quest item (others of type `ques` stay listed) |
 | `["char", "tpot"]` | same file, `parse_items` | `charm`, `throwing_potion` (never exported) | a new throwing consumable outside `tpot` |
-| `family("weap")`, `family("h2h")` | `d2r-core/src/placement/equipment.rs` `EquipmentTypes::parse` | two weapons (barbarian), two claws (assassin) | a new claw-like family |
+| `family("weap")`, `family("h2h")` | `d2r-core/src/placement/equipment.rs` `EquipmentTypes::of` | two weapons (barbarian), two claws (assassin) | a new claw-like family |
 | quiver pairs `(bowq, bow)`, `(xboq, xbow)` | same, `quivers` | ammunition only with its launcher | a new launcher / ammunition pair |
 | `MERCENARY_FAMILIES` and `mercenary_slots` | same | what each mercenary holds | a new type a mercenary can hold |
 | `family("grim")` | same, `grimoires` | what a Warlock holds next to a two-handed weapon | a new type a Warlock holds that way and that does not descend from `grim` |
@@ -384,7 +384,7 @@ These lists are **not** derived from the tables. Reread each one against the new
 | `Sheet::of` | `d2r-app/src/export/sheet.rs` | export sheet | a new category that should not follow "normal misc = materials" |
 | `stash_scan` counters `runes`, `gems` | `d2r-app/src/scan/stash_scan.rs` | the summary of a shared stash | a new counted kind. It is a DTO field: see [new-item-quality-or-field.md](new-item-quality-or-field.md) |
 
-The quiver pairs are hard-coded in `EquipmentTypes::parse`. The code does not read the `Shoots` / `Quiver` columns of `itemtypes.txt`.
+The quiver pairs are hard-coded in `EquipmentTypes::of`. The code does not read the `Shoots` / `Quiver` columns of `itemtypes.txt`.
 
 The 14 codes of `REAL_QUEST_ITEMS` (base codes of `misc.txt`, all of type `ques`):
 
@@ -565,9 +565,9 @@ Only when a response changes: case C, or a reference item changes category, size
   - The `Category` enum of `openapi.yaml` must list every `Category` code (`poti` included).
   - Only `contract_golden.rs` fails on a response with a value outside the enum. So no test checks a category that no reference save holds.
 - **One `ItemTypes` tree.**
-  - `d2r-save::codec_tables::ItemTypes` is the only tree of the types (`Code`, `Equiv1`, `Equiv2`).
-  - Two functions reuse it with `SOURCES_105`: `parse_items` of `codec_tables.rs` (`d2r-game-data`) and `EquipmentTypes::parse` of `placement/equipment.rs` (`d2r-core`).
-  - These two functions also read other columns of `itemtypes.txt` themselves: `UICategory` for `parse_items`, `BodyLoc1`, `BodyLoc2` and `Class` for `EquipmentTypes::parse`.
+  - `ItemTypes` of `codec_sources.rs` (`d2r-game-data`) is the only tree of the types (`Code`, `Equiv1`, `Equiv2`). It is private to its crate.
+  - `EquipmentTypes::of` of `placement/equipment.rs` (`d2r-core`) reaches it through `CodecTables::type_family`.
+  - `codec_tables.rs` (`d2r-game-data`) also reads other columns of `itemtypes.txt`: `UICategory` in `parse_items`, `BodyLoc1`, `BodyLoc2` and `Class` in `parse_type_rows`. `CodecTables::item_type` gives the last three.
   - Do not copy the tables into `d2r-core`.
 - **Lints.**
   - `unreachable_pub`: a new helper not used outside its crate is `pub(crate)`.

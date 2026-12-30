@@ -41,19 +41,19 @@ pub(crate) const SOURCES_99: CodecSources<'static> = sources!("99");
 
 /// The five game files of version 105, the current game tables: the tables of the item
 /// description (`codec_tables`) are built from them too.
-pub const SOURCES_105: CodecSources<'static> = sources!("105");
+pub(crate) const SOURCES_105: CodecSources<'static> = sources!("105");
 
 /// The five game files of version 105 of the Expansion: the tables that describe the items of
 /// a save of the Expansion (`codec_tables`) are built from them. A save of either kind of game
 /// is read with [`SOURCES_105`]: both give every field the same width.
-pub const SOURCES_105_EXPANSION: CodecSources<'static> = sources!("105-expansion");
+pub(crate) const SOURCES_105_EXPANSION: CodecSources<'static> = sources!("105-expansion");
 
 /// Number of possible stat identifiers (9 bits).
-pub const STAT_COUNT: usize = 512;
+pub(crate) const STAT_COUNT: usize = 512;
 
 /// Identifier of the stat of row `row` of `itemstatcost.txt`: `*ID`, else `ID`, else the row
 /// number (a cell that is empty or not numeric counts as absent).
-pub fn stat_id(itemstatcost: &TxtTable, row: usize) -> i32 {
+pub(crate) fn stat_id(itemstatcost: &TxtTable, row: usize) -> i32 {
     // a table has far fewer than `i32::MAX` rows: the fallback is never taken
     let number = itemstatcost.get_int_or(row, "ID", i32::try_from(row).unwrap_or(i32::MAX));
     itemstatcost.get_int_or(row, "*ID", number)
@@ -61,13 +61,13 @@ pub fn stat_id(itemstatcost: &TxtTable, row: usize) -> i32 {
 
 /// Tree of the item types of `itemtypes.txt`: each type that has a code, with its parents
 /// (`Equiv1`, `Equiv2`).
-pub struct ItemTypes {
+pub(crate) struct ItemTypes {
     links: Vec<(String, String, String)>,
 }
 
 impl ItemTypes {
     /// Reads `itemtypes.txt`; rows without a code are ignored.
-    pub fn parse(itemtypes: &str) -> ItemTypes {
+    pub(crate) fn parse(itemtypes: &str) -> ItemTypes {
         let table = TxtTable::parse(itemtypes);
         let links = (0..table.size())
             .map(|row| {
@@ -83,7 +83,7 @@ impl ItemTypes {
     /// passes: each one adds the types one of whose parents is already in the set. An
     /// incomplete pass adds at least one type, so as many passes as links are enough, cycles
     /// included (an early exit would make the mutant of its condition loop forever).
-    pub fn descendants<'a>(&'a self, root: &'a str) -> HashSet<&'a str> {
+    pub(crate) fn descendants<'a>(&'a self, root: &'a str) -> HashSet<&'a str> {
         let mut set = HashSet::from([root]);
         for _ in 0..self.links.len() {
             for (code, parent1, parent2) in &self.links {
@@ -98,7 +98,7 @@ impl ItemTypes {
     /// Whether the type `item_type` is `root` or descends from it: whether `root` is among the
     /// types met by climbing the links from `item_type`, one level at a time. A chain is as long
     /// as the links at most, cycles included.
-    pub fn descends_from<'a>(&'a self, item_type: &'a str, root: &str) -> bool {
+    pub(crate) fn descends_from<'a>(&'a self, item_type: &'a str, root: &str) -> bool {
         let parents = |types: &Vec<&'a str>| {
             let links = self.links.iter();
             let parents: Vec<&str> = links
