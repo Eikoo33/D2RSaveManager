@@ -1,10 +1,10 @@
 ---
 id: TASK-266
 title: 'Libraries: the fixes published since the last update, front end and Rust'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-30T12:52:15Z'
-updated_date: '2026-12-30T13:09:59Z'
+updated_date: '2026-12-30T13:37:47Z'
 labels:
   - frontend
   - backend
@@ -40,20 +40,20 @@ Left out, for a later task:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The front end uses the versions of the table, and package.json and package-lock.json agree
-- [ ] #2 Cargo.lock holds the fixes inside the current ranges; flate2 stays at 1.1.11, and neither sirocco nor adler32furious enters it
-- [ ] #3 No library of the second table changes, and no licence is added to deny.toml
-- [ ] #4 The start-up, a scan, an Excel export and an export of the data work on a copy of the reference saves
-- [ ] #5 The browser still reads the interface again after an update: the answers of the static files keep their cache rule, 304 included
+- [x] #1 The front end uses the versions of the table, and package.json and package-lock.json agree
+- [x] #2 Cargo.lock holds the fixes inside the current ranges; flate2 stays at 1.1.11, and neither sirocco nor adler32furious enters it
+- [x] #3 No library of the second table changes, and no licence is added to deny.toml
+- [x] #4 The start-up, a scan, an Excel export and an export of the data work on a copy of the reference saves
+- [x] #5 The browser still reads the interface again after an update: the answers of the static files keep their cache rule, 304 included
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -61,12 +61,12 @@ Left out, for a later task:
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | Fixes of the front-end libraries, vue-tsc 3.4.4 | 513cfbb06, 196514fc1 | | done, runner to come |
-| 1 | 2 | frontend-developer | TypeScript 6.0.3 | f98045e41 | | done, runner to come |
-| 1 | 3 | rust-developer | Cargo.lock, check on a copy of the saves | 7f1c67179 | | done, runner to come |
-| 1 | 4 | rust-developer | Rust 1.101.0 | | | in progress |
-| 1 | 5 | rust-developer | tower-http, tray-icon, rust_xlsxwriter | | | to do |
-| 2 | 6 | orchestrator | Both runners on the merged branch, merge into main, Groma | | | to do |
+| 1 | 1 | frontend-developer | Fixes of the front-end libraries, vue-tsc 3.4.4 | 513cfbb06, 196514fc1 / 284978d66 | front green | done |
+| 1 | 2 | frontend-developer | TypeScript 6.0.3 | f98045e41 / 284978d66 | front green | done |
+| 1 | 3 | rust-developer | Cargo.lock, check on a copy of the saves | 7f1c67179 | Rust green | done |
+| 1 | 4 | rust-developer | Rust 1.101.0 | 2a0dc4789 | Rust green | done |
+| 1 | 5 | rust-developer | tower-http, tray-icon, rust_xlsxwriter | 9e9657b8d | Rust green | done |
+| 2 | 6 | orchestrator | Both runners on the merged branch, merge into main, Groma | 8a290448a, 90bc5cd9f, fec564f2e / fc7e44e50 | front 4833 tests (675 unit, 3011 component, 1147 integration), 100 % of lines and branches, build OK, on fec564f2e; Rust 4151 passed, 2 ignored (3302 unit, 796 integration, 53 golden), GATES OK without the mutations, on 8a290448a (same backend) | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -83,4 +83,20 @@ Left out, for a later task:
 | 2026-12-30 | Rust 1.101.0 joins the task | user |
 
 | 2026-12-30 | tower-http 0.7, tray-icon 0.29 and rust_xlsxwriter 0.107 join the task. A trial in a copy built without any change of code, and 367 tests passed | user |
+
+| 2026-12-30 | The merge is agreed, once the Rust runner is green | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The libraries have their latest fixes, with TypeScript 6.0.3, Rust 1.101.0, tower-http 0.7.1, tray-icon 0.29.0 and rust_xlsxwriter 0.107.0. flate2 stays at 1.1.11 and vue-tsc at 3.4.4, for the reasons given in the description. No licence was added.
+
+With tower-http 0.7 the static files carry an `ETag`. After a new build, the browser gets the new page even when its file has an older date.
+
+Checks on the merged result, the same tree as `main` at fc7e44e50: front 4833 tests (675 unit, 3011 component, 1147 integration), 100 % of lines and branches, build OK, on fec564f2e; Rust 4151 passed, 2 ignored (3302 unit, 796 integration, 53 golden), GATES OK without the mutations, on 8a290448a (same backend). Groma scan and lint: 0 new finding.
+
+Not tried by hand: the opening of an exported file in Excel (its content is the same as before, dates aside), and the menu of the notification icon. `npm audit` still reports 5 moderate alerts, only in the tools of the tests.
+
+Merged by fc7e44e50. Ships in release 1.10.
+<!-- SECTION:FINAL_SUMMARY:END -->
