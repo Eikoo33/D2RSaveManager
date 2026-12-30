@@ -4,7 +4,7 @@ title: A crate of its own for the calculation engine
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:34:07Z'
-updated_date: '2026-12-30T19:16:06Z'
+updated_date: '2026-12-30T19:43:34Z'
 labels:
   - backend
 dependencies:
@@ -121,4 +121,11 @@ The durations are estimates of the orchestrator, drawn from the past waves. They
 In every way, the two branches are brought together before the crates. The other way round, the conflicts would fall on moved files.
 
 The way A is under way (2026-12-30): the user asked for the merge of the overlay into `main`, done by `7db080dce` (version 2.0.0-beta). The start of the two crates is still the user's decision.
+
+**Study of the two crates (2026-12-30).** `doc/design/tables-and-engine-crates-study.md` treats this task and the other crate as one path. It is a proposal: its open points are asked to the user before any code. It confirms the order, tables then engine, with the links cut in place first. The orchestrator checked by script that only the links listed there block the moves, and that the three lots B2a, B2b, B2c do not depend on a later one.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-30 | Fable designs and reviews, Opus moves the code, Haiku runs the tests | user |
+| 2026-12-30 | The study treats the two crates as one path, and is versioned | user |
 <!-- SECTION:NOTES:END -->
