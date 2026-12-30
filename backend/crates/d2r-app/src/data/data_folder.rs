@@ -297,8 +297,8 @@ pub trait DataFolder {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
     use d2r_test_tag::tag;
 
     use super::DataFile;

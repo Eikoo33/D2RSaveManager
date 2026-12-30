@@ -199,7 +199,8 @@ pub fn merged_trophies(mut kept: Vec<Trophy>, brought: &[Trophy]) -> Vec<Trophy>
 mod tests {
     use std::collections::BTreeMap;
 
-    use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
     use tracing::Level;
 

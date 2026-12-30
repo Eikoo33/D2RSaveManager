@@ -1,7 +1,7 @@
 //! Messages of a start or a deletion of a dated collection refused while a backup or a work
 //! runs, each with the code of what runs.
 
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 
 use crate::collection::dated_service::{DatedAction, DatedBlocked};
 use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport, error, owned};
@@ -49,7 +49,7 @@ impl ToErrorReport for DatedBlocked {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use crate::collection::dated_service::{DatedAction, DatedBlocked};

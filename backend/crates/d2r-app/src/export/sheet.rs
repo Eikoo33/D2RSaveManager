@@ -1,10 +1,10 @@
 //! Sheets of the export: the kind of an item, one sheet (an `.xlsx` tab, a CSV file) per kind.
 
 use d2r_core::describe::described_item::DescribedItem;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::translations;
 use d2r_game_data::codec_tables::{Category, CodecTables};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 
 /// A sheet of the export.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -117,8 +117,8 @@ impl Sheet {
 mod tests {
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_save::character::read_d2s;
     use d2r_save::item::{FLAG_RUNEWORD, Item, QualityData, RareAffixes, RareName};
     use d2r_save::stash::read_d2i;

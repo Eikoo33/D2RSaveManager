@@ -1,6 +1,7 @@
 //! The commands of the settings through the facade: each change applied, the scans it causes and its refusals.
 
-use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::game_kind::GameKind;
 use d2r_test_tag::tag;
 
 use crate::history::history_store::HistoryPageSize;

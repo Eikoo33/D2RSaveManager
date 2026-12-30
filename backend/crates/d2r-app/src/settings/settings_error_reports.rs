@@ -3,9 +3,9 @@
 
 use std::fmt::Display;
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::translations::text_with;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 
 use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport, bad_request, error, owned};
 use crate::settings::SettingsError;
@@ -90,7 +90,7 @@ impl ToErrorReport for SettingsError {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{self, En, Fr};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use serde_json::Value;
 

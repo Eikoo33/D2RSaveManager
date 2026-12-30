@@ -18,10 +18,11 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
-use d2r_core::game_mode::{GameKind, GameMode};
-use d2r_core::language::Language;
+use d2r_core::game_mode::GameMode;
 use d2r_core::text::{not_blank, utf16_len};
 use d2r_core::translations::text;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use regex::{Regex, RegexBuilder};
 use thiserror::Error;
 
@@ -1189,9 +1190,9 @@ mod tests {
     use std::panic::{self, AssertUnwindSafe};
     use std::path::PathBuf;
 
-    use d2r_core::game_mode::GameKind::{self, Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
-    use d2r_core::language::Language::{self, En, Fr};
+    use d2r_game_data::game_kind::GameKind::{self, Expansion, Warlock};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use tracing::Level;
 

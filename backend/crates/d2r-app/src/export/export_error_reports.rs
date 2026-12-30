@@ -1,7 +1,7 @@
 //! Message of an export file that could not be written, with the code `IO_ERROR`.
 
-use d2r_core::language::Language;
 use d2r_core::translations::text_with;
+use d2r_game_data::language::Language;
 
 use crate::error_messages::{ErrorReport, ToErrorReport, io_error};
 use crate::export::table::ExportWriteError;
@@ -18,7 +18,7 @@ impl ToErrorReport for ExportWriteError {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use crate::error_messages::{ErrorCode, ErrorReport, ToErrorReport};

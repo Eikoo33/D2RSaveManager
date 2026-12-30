@@ -27,7 +27,7 @@ mod tests {
     use crate::scan::item_id::OwnerId;
     use crate::scan::saves_dto::CharacterInfo;
     use crate::time::timestamp::Timestamp;
-    use d2r_core::game_mode::GameKind;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     /// The character `name` of `folder`.

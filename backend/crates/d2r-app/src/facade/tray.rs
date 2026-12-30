@@ -1,7 +1,7 @@
 //! The facade seen by the icon of the notification area: the state of the game and of the
 //! last copy, and the actions of its menu.
 
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 
 use crate::backup::{BackupError, BackupTrigger};
 use crate::game_process::GameProbe;

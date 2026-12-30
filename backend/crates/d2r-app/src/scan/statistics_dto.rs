@@ -9,9 +9,10 @@ use d2r_core::statistics::defense::Defense as CoreDefense;
 use d2r_core::statistics::two_weapons::{HeldWeapon, HeldWeaponWithSkills};
 use d2r_core::statistics::with_skills::{ValueWithSkills as CoreValue, WithSkills};
 use d2r_core::statistics::{
-    Breakdown, CharacterStatistics, Contribution, Detail, Elements as CoreElements,
-    MercenaryStatistics, Source, StatValues as CoreValues,
+    Breakdown, CharacterStatistics, Contribution, Detail, MercenaryStatistics, Source,
+    StatValues as CoreValues,
 };
+use d2r_game_data::elements::Elements as CoreElements;
 use serde::Serialize;
 
 use crate::scan::auras_dto::origin_text;
@@ -920,9 +921,10 @@ pub(crate) mod tests {
     use d2r_core::statistics::two_weapons::{HeldWeapon, HeldWeaponWithSkills};
     use d2r_core::statistics::with_skills::{ValueWithSkills as CoreValue, WithSkills};
     use d2r_core::statistics::{
-        Breakdown, CharacterStatistics, Contribution, Detail, Elements, MercenaryStatistics,
-        Source, StatValues as CoreValues,
+        Breakdown, CharacterStatistics, Contribution, Detail, MercenaryStatistics, Source,
+        StatValues as CoreValues,
     };
+    use d2r_game_data::elements::Elements;
     use d2r_test_tag::tag;
 
     use d2r_core::statistics::defense::Defense as CoreDefense;

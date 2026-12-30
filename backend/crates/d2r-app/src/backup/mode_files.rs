@@ -9,8 +9,8 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
 use d2r_core::save_files::{base_name, extension, is_character_extension, may_be_archive_folder};
+use d2r_game_data::language::Language;
 use d2r_save::character::read_d2s_without_items;
 use d2r_save::error::ReadError;
 
@@ -288,9 +288,9 @@ fn failure(path: &Path, reason: String) -> CopyFailure {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
-    use d2r_core::language::Language;
+    use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
 
     use super::{KeptCharacter, ModeFiles, SelectedFiles, character_mode, files_by_mode};

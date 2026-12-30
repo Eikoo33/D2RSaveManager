@@ -251,7 +251,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_core::game_mode::GameMode;
-    use d2r_core::language::Language;
+    use d2r_game_data::language::Language;
 
     use super::{LibraryScans, ScanScheduler, Scans, update_settings};
     use crate::game_process::GameProbe;

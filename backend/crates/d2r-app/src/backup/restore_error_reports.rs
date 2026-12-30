@@ -1,8 +1,8 @@
 //! Messages of the refusals of the reading of the backups and of the restore of a character,
 //! each with its code.
 
-use d2r_core::language::Language;
 use d2r_core::translations::{text, text_with};
+use d2r_game_data::language::Language;
 
 use crate::backup::restore_error::RestoreError;
 use crate::error_messages::{
@@ -113,8 +113,8 @@ impl ToErrorReport for RestoreError {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_core::language::Language::{En, Fr};
     use d2r_core::save_files::FolderNameError;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use crate::backup::restore_error::RestoreError;

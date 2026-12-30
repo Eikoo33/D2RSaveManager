@@ -6,11 +6,11 @@
 
 use std::path::Path;
 
-use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
 use d2r_core::scan_labels::Location;
+use d2r_game_data::language::Language;
 use d2r_save::character::read_d2s;
 use d2r_save::graft::{ListKind, move_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};

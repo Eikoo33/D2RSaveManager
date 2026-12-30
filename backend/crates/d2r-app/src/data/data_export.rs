@@ -58,8 +58,8 @@ fn file_name(at: DateTime) -> String {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::GameKind::Expansion;
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind::Expansion;
     use d2r_test_tag::tag;
     use tracing::Level;
 
