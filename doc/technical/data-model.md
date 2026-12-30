@@ -1265,13 +1265,13 @@ The snapshot holds the name, baseName, quality and category keys, base code, ima
 - `ownerName` is the name of a character, or the label of a shared stash in the interface language of the scan that saw it last.
 - `location` is stored as its key (`ItemRecord.location`) in the list file ([storage.md](storage.md)). Renaming a key of `Location` leaves the old key in the `lastSeen` of the lists written before.
 
-**`FavouritesBufferResult`**: the answer of `POST /api/favourites/{name}/buffer`.
+**`FavouritesBufferResult`**: the answer of `POST /api/favourites/{name}/buffer`. Its names are those of the entries that the request chose (`entryIds`, [api.md](api.md#favourite-lists)).
 
 | Field | Meaning |
 |---|---|
 | `favourites` | every list, unchanged by the route |
 | `buffer` | the buffer once the items were added (labels in the interface language) |
-| `added` | the names of the entries (`FavouriteItem.name`) whose item was added |
+| `added` | the names of the chosen entries (`FavouriteItem.name`) whose item was added |
 | `alreadyInBuffer` | those whose item the buffer already held |
 | `notFound` | those without copy, or whose first copy the buffer refused |
 | `firstCopyOnly` | those whose identifier several items hold. Only the first copy was taken. Each is also in one of the three lists above |

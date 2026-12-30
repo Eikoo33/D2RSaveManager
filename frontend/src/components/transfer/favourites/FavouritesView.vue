@@ -206,4 +206,10 @@ onDeactivated(() => (active.value = false))
     width: 268px;
   }
 }
+/* the foot of the open list writes its sentence above its button */
+@container favourites-view (width <= 1050px) {
+  .layout {
+    --foot-height: 110px;
+  }
+}
 </style>

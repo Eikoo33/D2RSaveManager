@@ -170,7 +170,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | PATCH / DELETE | `/favourites/{name}` | `{ newName }` → `FavouritesView`: renames the list `name`, found regardless of case. DELETE deletes it → `FavouritesView` |
 | POST | `/favourites/{name}/items` | `{ itemId, position? }` → `FavouritesView`: adds an item of the last scan to the list, at the end or at `position` |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
-| POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
+| POST | `/favourites/{name}/buffer` | `{ entryIds }` → `FavouritesBufferResult`: puts the chosen entries of the list in the move buffer |
 | GET | `/collection?which=&started=` | `CollectionView`: the collection of the game mode shown, its dated collection or one of its trophies (see [Collection](#collection)) |
 | GET / POST / DELETE | `/collection/dated` | `DatedCollections`: the dated collection of the mode shown and its trophies. POST starts the dated collection → **201** + `DatedCollectionStarted`. DELETE deletes it → `DatedCollectionDeleted` |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown and of its dated collection |
@@ -197,7 +197,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | [`EF-MOD-01`](../functional/functional-specification.md#ef-mod-01) to [`EF-MOD-04`](../functional/functional-specification.md#ef-mod-04), [`RG-MOD-01`](../functional/functional-specification.md#rg-mod-01) to [`RG-MOD-10`](../functional/functional-specification.md#rg-mod-10) |
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | [`EF-RECH-01`](../functional/functional-specification.md#ef-rech-01) to [`EF-RECH-05`](../functional/functional-specification.md#ef-rech-05), [`EF-OBJ-02`](../functional/functional-specification.md#ef-obj-02), [`EF-OBJ-06`](../functional/functional-specification.md#ef-obj-06), [`RG-OBJ-06`](../functional/functional-specification.md#rg-obj-06), [`EF-EXP-01`](../functional/functional-specification.md#ef-exp-01) to [`EF-EXP-03`](../functional/functional-specification.md#ef-exp-03) |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | [`EF-DEP-01`](../functional/functional-specification.md#ef-dep-01) to [`EF-DEP-07`](../functional/functional-specification.md#ef-dep-07) |
-| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08) |
+| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-09`](../functional/functional-specification.md#ef-fav-09) |
 | Collection | `GET /api/collection`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`, `GET/POST/DELETE /api/collection/dated`; the number of novelties through `GET /api/status` | [`EF-COL-01`](../functional/functional-specification.md#ef-col-01) to [`EF-COL-08`](../functional/functional-specification.md#ef-col-08), [`EF-COL-11`](../functional/functional-specification.md#ef-col-11) to [`EF-COL-16`](../functional/functional-specification.md#ef-col-16) |
 | Backups | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | [`EF-COP-01`](../functional/functional-specification.md#ef-cop-01) to [`EF-COP-04`](../functional/functional-specification.md#ef-cop-04), [`RG-COP-08`](../functional/functional-specification.md#rg-cop-08), [`EF-GIT-01`](../functional/functional-specification.md#ef-git-01) to [`EF-GIT-03`](../functional/functional-specification.md#ef-git-03) |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | [`EF-RST-01`](../functional/functional-specification.md#ef-rst-01) to [`EF-RST-04`](../functional/functional-specification.md#ef-rst-04), [`RG-RST-08`](../functional/functional-specification.md#rg-rst-08) |
@@ -1797,16 +1797,25 @@ Named lists of items, kept in the data folder. Each entry is keyed by the **game
 - **`DELETE /favourites/{name}/items/{id}`**: removes the entry `id`.
   - `id` is a `FavouriteItem.id`, 8 lower-case hexadecimal digits, compared regardless of ASCII case: `F4A3BC82` removes `f4a3bc82`.
   - No entry matching answers [`NOT_FOUND`](#not-found).
-- **`POST /favourites/{name}/buffer`** (no body): puts the list in the move buffer, see below.
+- **`POST /favourites/{name}/buffer`** `{ entryIds }`: puts the chosen entries in the move buffer, see below.
 
-**Put a list in the buffer.**
+**Put favourites in the buffer.**
 
-1. For each entry, in the order of the list, the first of its copies in the last scan is taken.
-2. These items are added after what the buffer holds. The buffer is written once: `d2r-app` `BufferService::add_items` adds several items to the buffer in one write.
+`entryIds` is the array of the chosen entries. It is required.
+
+- Each value is a `FavouriteItem.id`, compared regardless of ASCII case.
+- The order of the values has no effect. A value given twice counts once.
+- A value that is not in the list is left out, without error. The entry may have been removed in the meantime.
+- An empty array puts nothing in the buffer. The answer is 200, and its four lists of names are empty.
+
+The route then does this:
+
+1. For each chosen entry, in the order of the list, it takes the first of its copies in the last scan.
+2. It adds these items after what the buffer holds. The buffer is written once: `d2r-app` `BufferService::add_items` adds several items to the buffer in one write.
 3. The items are named in the item language of the settings.
 4. The list is unchanged.
 
-The answer `FavouritesBufferResult` gives every list, the buffer (`BufferView`, labelled in the interface language) and the names of the entries (`FavouriteItem.name`) by outcome:
+The answer `FavouritesBufferResult` gives every list, the buffer (`BufferView`, labelled in the interface language) and the names of the chosen entries (`FavouriteItem.name`) by outcome. It does not name the other entries of the list. The outcomes:
 
 | Outcome | Entries |
 |---|---|
@@ -1821,7 +1830,7 @@ Only a failure to write the buffer fails the request ([`IO_ERROR`](#io-error), 5
 
 | Status | Code | When | Message (en / fr) |
 |---|---|---|---|
-| 400 | [`MISSING_PARAMETER`](#missing-parameter) | `name`, `newName` or `itemId` missing from the body | `Missing parameter: name` / `Paramètre manquant : name` |
+| 400 | [`MISSING_PARAMETER`](#missing-parameter) | `name`, `newName`, `itemId` or `entryIds` missing from the body | `Missing parameter: name` / `Paramètre manquant : name` |
 | 400 | [`MALFORMED_BODY`](#malformed-body), 415 [`UNSUPPORTED_MEDIA_TYPE`](#unsupported-media-type), 413 [`PAYLOAD_TOO_LARGE`](#payload-too-large) | a refused body | as for every route |
 | 400 | [`BAD_REQUEST`](#bad-request) | name empty once trimmed ([`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04)) | `Empty list name` / `Nom de liste vide` |
 | 400 | [`BAD_REQUEST`](#bad-request) | name too long, with a forbidden character, or a leading or trailing dot ([`RG-FAV-04`](../functional/functional-specification.md#rg-fav-04)) | `Invalid list name: “a/b”` / `Nom de liste invalide : « a/b »` (the name as sent) |

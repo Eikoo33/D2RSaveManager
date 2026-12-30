@@ -543,6 +543,13 @@ describe('card of an item, a column of blocks', () => {
     expect(styles).not.toMatch(/overflow(-[xy])?:/)
   })
 
+  it('scrolls the description of a floating card limited in height, under its band alone', () => {
+    expect(shared('.card-column.floating > .description')).toMatch(/flex-shrink: 1;\s*overflow-y: auto;/)
+    // the favourite lists stay whole: only the description gives its height
+    expect(shared('.card-column.floating > .item-favourite-lists')).toContain('flex: none;')
+    expect(shared('.card-column.floating > .description > .where')).toMatch(/position: sticky;\s*z-index: 1;\s*top: 0;/)
+  })
+
   it('keeps the images of a block in the same small square, for a runeword like for a unique', () => {
     expect(shared('.card-block .type-icon.small')).toContain('height: 26px !important;')
   })

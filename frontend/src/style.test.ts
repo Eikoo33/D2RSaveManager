@@ -690,7 +690,7 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
   it('dims only the image of a favourite not found: its texts and its button stay clear', () => {
     const entries = scoped('FavouriteEntries')
     expect(rule(entries, '.entry.missing .icon-box')).toContain('opacity: 0.35;')
-    expect(entries).not.toContain('.entry.missing {')
+    expect(entries).not.toMatch(/\.entry\.missing \{[^}]*opacity/)
     expect(rule(entries, '.not-found')).toContain('color: var(--warn);')
   })
 
@@ -700,7 +700,7 @@ describe('frame of the windows of the page and of the dialogs', { tags: ['integr
     expect(rule(entries, '.outcome .lines')).toMatch(/max-height: 112px;[^}]*overflow-y: auto;/)
   })
 
-  it('hides the note of a duplicated favourite in a narrow page, where the hint of its ×2 gives it', () => {
+  it('hides the note of a duplicated favourite in a narrow page, where the hint of its row gives it', () => {
     expect(scoped('FavouriteEntries')).toMatch(
       /@container favourites-view \(width <= 1300px\) \{\s*\.first-copy \{\s*display: none;/,
     )
@@ -1387,6 +1387,8 @@ describe('words of the status marks', { tags: ['integration'] }, () => {
 
 /** a tile of an item: the entries of a grid of tiles, and the tiles of "Move to…", which stand above a reason */
 const TILE = ':is(.tile-grid > li, .item-frame)'
+/** the item shown among the tiles, and the ticked favourites in both places */
+const MARKED = '#app :is(.tile-grid > li:is(.shown, .picked), .favourites-view li.picked)'
 /** the image of a tile, and the one of a row of the Favourites sub-tab */
 const IMAGE = '#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon'
 
@@ -1423,7 +1425,7 @@ describe('tiles of the buffer and of the favourites panel', { tags: ['integratio
     // its stone is in textures.css, hovered or not: a lighter one would take the contrast of the names
     expect(rule(css, `${TILE}:hover`)!.trim()).toBe('border-color: var(--gold);')
     // the gold is translucent: it lies on the background of the tile, not on the texture
-    expect(declared('#app .tile-grid > li.shown', 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
+    expect(declared(MARKED, 'background')).toMatch(/^linear-gradient\(.*\), var\(--panel-2\)$/)
   })
 })
 
@@ -1495,12 +1497,43 @@ describe('rows of the Favourites sub-tab', { tags: ['integration'] }, () => {
   })
 
   it('lays the gold of the item shown over the background of its row, which nothing hides', () => {
-    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)')
+    const mark = rule(css, '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked))')
     expect(mark).toContain('background-image:')
     expect(mark).not.toMatch(/background(-color)?:/)
     // the button of a result covers its row: it stays transparent, hovered or not
     expect(declared(results, '.pick', 'background')).toBe('transparent')
     expect(declared(results, '.pick:hover:not(:disabled)', 'background')).toBe('transparent')
+  })
+
+  it('writes what the button does above it in a narrow window, in feet that stay as high as each other', () => {
+    expect(scoped('FavouritesView')).toMatch(
+      /@container favourites-view \(width <= 1050px\) \{\s*\.layout \{\s*--foot-height: 110px;/,
+    )
+    const [, narrow] = entries.split('@container favourites-view (width <= 1050px) {')
+    expect(rule(narrow, '.window-foot')).toMatch(/flex-direction: column;\s*align-items: stretch;/)
+    // the button of an item not found goes under its texts
+    expect(rule(narrow, '.entry.missing')).toContain('flex-wrap: wrap;')
+    expect(rule(narrow, '.entry.missing .text')).toContain('flex-basis: 180px;')
+  })
+
+  it('gives the button of the panel the height of "Select all" beside it', () => {
+    expect(rule(scoped('FavouritesPanel'), 'button.to-buffer')).toContain('padding: 7px 10px;')
+  })
+
+  it('stretches the tick over the whole row, under its links and its buttons, which keep their role', () => {
+    const tick = scoped('FavouriteTick')
+    expect(declared(tick, '.pick', 'position')).toBe('absolute')
+    expect(declared(tick, '.pick', 'inset')).toBe('0')
+    expect(declared(tick, '.pick', 'background')).toBe('transparent')
+    expect(declared(tick, '.pick:hover:not(:disabled)', 'background')).toBe('transparent')
+    // the outline of the focus stays inside the row, which a scroll would cut
+    expect(declared(tick, '.pick:focus-visible', 'outline-offset')).toBe('-4px')
+    const above = Number(declared(tick, '.pick', 'z-index'))
+    expect(Number(declared(entries, '.owner-link,\n.buffer-toggle,\n.remove', 'z-index'))).toBeGreaterThan(above)
+    for (const place of [entries, scoped('FavouritesPanel')]) {
+      expect(declared(place, '.entry', 'position')).toBe('relative')
+      expect(declared(place, '.entry', 'isolation')).toBe('isolate')
+    }
   })
 
   it('never cuts the image of a result: its row has no height of its own', () => {
@@ -1557,7 +1590,7 @@ describe('vertical gold bar of a selection', () => {
       'SheetCharacter.vue .simulation',
       'SkillDetails.vue .facts tr.shown > :first-child',
       'style.css #app .result:has(> .row.child.sel)',
-      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)',
+      'style.css #app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked))',
     ])
   })
 
@@ -1595,7 +1628,7 @@ describe('vertical gold bar of a selection', () => {
 describe('marks of the item shown and of the item picked', { tags: ['integration'] }, () => {
   // an id wins over every scoped rule, hovering included, whatever the order of the style sheets
   const tile = '#app .tile:is(.sel, .picked, .shown)'
-  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown)'
+  const row = '#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked))'
   const child = '#app .result:has(> .row.child.sel)'
   const owners = [
     'ItemGrid',
@@ -1614,8 +1647,8 @@ describe('marks of the item shown and of the item picked', { tags: ['integration
     expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
   })
 
-  it('marks the tile of the item shown in the buffer and in the favourites like the one of a grid', () => {
-    const mark = rule(css, '#app .tile-grid > li.shown')
+  it('marks the tile of the item shown, and a ticked favourite in both places, like the one of a grid', () => {
+    const mark = rule(css, MARKED)
     expect(mark).toContain('border-color: var(--gold);')
     expect(mark).toContain('box-shadow: inset 0 0 0 1px var(--gold);')
     expect(mark).toContain('background: linear-gradient(')
@@ -1687,10 +1720,12 @@ describe('line between the rows of a list of items', { tags: ['integration'] }, 
 })
 
 describe('buttons "Select all" and "Unselect all"', { tags: ['integration'] }, () => {
-  it('are drawn by one component, in the list of the characters and in the bar of the picked items', () => {
+  it('are drawn by one component, in the list of the characters, in the favourites and in the bar of the picks', () => {
     const drawn = Object.keys(byName).filter((name) => /t\('chars\.(un)?selectAll'\)/.test(byName[name]))
     expect(drawn).toEqual(['SelectAllButton'])
     expect(template('CharactersView').match(/<SelectAllButton\b/g)).toHaveLength(2)
+    expect(template('FavouritesPanel').match(/<SelectAllButton\b/g)).toHaveLength(2)
+    expect(template('FavouriteEntries').match(/<SelectAllButton\b/g)).toHaveLength(2)
     expect(template('MoveSelectionBar').match(/<SelectAllButton\b/g)).toHaveLength(1)
   })
 

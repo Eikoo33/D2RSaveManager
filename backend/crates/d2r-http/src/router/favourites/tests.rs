@@ -230,9 +230,11 @@ async fn a_position_that_is_not_a_natural_number_is_a_malformed_body_before_any_
 
 #[tag(unit)]
 #[tokio::test]
-async fn a_list_put_in_the_buffer_answers_the_lists_the_buffer_and_the_names_by_outcome() {
+async fn the_entries_chosen_put_in_the_buffer_answer_the_lists_the_buffer_and_the_names_by_outcome()
+{
     let app = app_with(None, Language::En);
-    let (status, answer) = send(&app, "POST", "/api/favourites/Runes/buffer", None).await;
+    let body = r#"{"entryIds":["0a1b2c3d","00000099"]}"#;
+    let (status, answer) = send(&app, "POST", "/api/favourites/Runes/buffer", Some(body)).await;
     assert_eq!(
         (status, answer),
         (
@@ -249,8 +251,47 @@ async fn a_list_put_in_the_buffer_answers_the_lists_the_buffer_and_the_names_by_
     );
     assert_eq!(
         received(&app),
-        [FavouritesCommand::PutInBuffer("Runes".to_owned())]
+        [FavouritesCommand::PutInBuffer {
+            list: "Runes".to_owned(),
+            entry_ids: vec!["0a1b2c3d".to_owned(), "00000099".to_owned()],
+        }]
     );
+}
+
+#[tag(unit)]
+#[tokio::test]
+async fn an_empty_choice_is_a_command_like_another() {
+    let app = app_with(None, Language::En);
+    let path = "/api/favourites/Runes/buffer";
+    let (status, _) = send(&app, "POST", path, Some(r#"{"entryIds":[]}"#)).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        received(&app),
+        [FavouritesCommand::PutInBuffer {
+            list: "Runes".to_owned(),
+            entry_ids: Vec::new(),
+        }]
+    );
+}
+
+#[tag(unit)]
+#[tokio::test]
+async fn a_choice_that_is_not_an_array_of_texts_or_no_body_is_malformed_before_any_command() {
+    let cases = [
+        Some(r#"{"entryIds":"0a1b2c3d"}"#),
+        Some(r#"{"entryIds":[1]}"#),
+        None,
+    ];
+    for body in cases {
+        let app = app_with(None, Language::En);
+        let answer = send(&app, "POST", "/api/favourites/Runes/buffer", body).await;
+        assert_eq!(
+            (answer.0, &answer.1["code"]),
+            (400, &json!("MALFORMED_BODY")),
+            "{body:?}"
+        );
+        assert!(received(&app).is_empty(), "{body:?}");
+    }
 }
 
 #[tag(unit)]
@@ -261,6 +302,7 @@ async fn a_missing_field_is_named_before_any_command() {
         ("POST", LISTS, r#"{"name":null}"#, "name"),
         ("PATCH", "/api/favourites/Runes", "{}", "newName"),
         ("POST", "/api/favourites/Runes/items", "{}", "itemId"),
+        ("POST", "/api/favourites/Runes/buffer", "{}", "entryIds"),
     ];
     for (method, path, body, field) in cases {
         let app = app_with(None, Language::En);
@@ -411,7 +453,7 @@ async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refus
         (
             "POST",
             "/api/favourites/Gone/buffer",
-            None,
+            Some(r#"{"entryIds":["0a1b2c3d"]}"#),
             || FavouritesError::ListNotFound {
                 name: "Gone".to_owned(),
             },
@@ -422,7 +464,7 @@ async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refus
         (
             "POST",
             "/api/favourites/Runes/buffer",
-            None,
+            Some(r#"{"entryIds":["0a1b2c3d"]}"#),
             || FavouritesError::Buffer(BufferError::Unwritable("disk full".to_owned())),
             500,
             "IO_ERROR",
@@ -446,14 +488,15 @@ fn a_failure_of_the_disk_is_logged_once_with_its_technical_detail_and_a_refusal_
     let runtime = tokio::runtime::Builder::new_current_thread()
         .build()
         .unwrap();
-    let answer = |refusal, method, path| {
+    let answer = |refusal, method, path, body| {
         let app = app_with(Some(refusal), Language::En);
-        captured_above_debug(|| runtime.block_on(send(&app, method, path, None)))
+        captured_above_debug(|| runtime.block_on(send(&app, method, path, body)))
     };
     let (_, logged) = answer(
         FavouritesError::Buffer(BufferError::Unwritable("disk full".to_owned())),
         "POST",
         "/api/favourites/Runes/buffer",
+        Some(r#"{"entryIds":["0a1b2c3d"]}"#),
     );
     assert_eq!(
         logged,
@@ -470,6 +513,7 @@ fn a_failure_of_the_disk_is_logged_once_with_its_technical_detail_and_a_refusal_
         },
         "DELETE",
         "/api/favourites/Runes",
+        None,
     );
     assert!(logged.is_empty(), "{logged:?}");
 }
@@ -552,11 +596,17 @@ async fn the_answers_of_the_lists_respect_the_contract() {
             None,
             200,
         ),
-        ("POST", "/api/favourites/Runes/buffer", None, None, 200),
         (
             "POST",
             "/api/favourites/Runes/buffer",
+            Some(r#"{"entryIds":["0a1b2c3d"]}"#),
             None,
+            200,
+        ),
+        (
+            "POST",
+            "/api/favourites/Runes/buffer",
+            Some(r#"{"entryIds":["0a1b2c3d"]}"#),
             Some(FavouritesError::Unreadable("access denied".to_owned())),
             500,
         ),

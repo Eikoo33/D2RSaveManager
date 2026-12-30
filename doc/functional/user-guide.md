@@ -662,7 +662,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 - **Moving:** drag an item onto a cell or a slot. The cells it would take are outlined in white, in red when it does not fit.
 - **Undo:** the message of the move has an **Undo** button for 10 seconds. The button goes sooner when another message arrives, or when you change the game mode. It puts the item back in its place. Only the last move can be undone. The undo is refused when the game runs, or when another item has taken the place. There is no **Undo** after **Move to…**, nor for a hidden miscellaneous item taken out of a shared stash.
 - **Refusal:** the item stays where it was. The reason is written at the top of the window of the owner that refused, and **refused here** stands beside the title of the grid. The message stays until you close it with ✕, drop another item, or choose another owner on that side. When the game is running, the reason comes in an alert window instead.
-- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 0.5 second after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open.
+- **Item card:** hover an item to open its card. The card floats over the windows, beside the grid of the item. For an item of the Favourites panel, it opens above the panel. So the other items stay in reach. You can move it, fold it, pin it and close it, as on the sheet of a character. It does not list the other copies of the item. It closes by itself 0.5 second after the mouse leaves the item and the card. It stays open while the keyboard focus is on the item or in the card. It also closes when you drag an item. A pinned card stays open.
 - **Moving to the other side:** pick items of one owner only. A button then shows **Move to** and the name of the other owner. It opens **Move to…** on that other owner.
 
 **Buffer.** It keeps items aside to drop them later.
@@ -685,7 +685,7 @@ The button **Full export** is in the Items tab, at the bottom of the **Search** 
 
 ![The Transfer tab](images/user-guide/transfer.png)
 
-*The **Move** sub-tab of the Transfer tab: Eikar on the left, the mule MuleItemV on the right, and three items in the buffer between them. Magefist is picked: the selection bar is at the top. The Favourites panel, at the bottom, is open on the list "For Ilda", with the owner and the place of each item under its name. The card of the hovered favourite floats over the windows, with the box of its lists. The items in a favourite list carry a small gold ★ on their image.*
+*The **Move** sub-tab of the Transfer tab: Eikar on the left, the mule MuleItemV on the right, and three items in the buffer between them. Magefist is picked: the selection bar is at the top. The Favourites panel, at the bottom, is open on the list "For Ilda", with the owner and the place of each item under its name. Two of its items are ticked for the buffer. The card of the hovered favourite floats over the windows, with the box of its lists. The items in a favourite list carry a small gold ★ on their image.*
 
 ![The Undo button after a move](images/user-guide/transfer-undo.png)
 
@@ -705,6 +705,7 @@ A favourite list is a named list of items. It can hold the items you are collect
 - **The open list**, in the middle: its items, in the order they were added.
   - Each item gives the owner and the place of each of its copies: "Ilda · Personal stash", "Eikar · Equipment — Head". An archived owner is followed by its folder. A click on the line opens the sheet of the owner on the item.
   - The buffer button puts the item in the buffer, or takes it out.
+  - A click elsewhere on the row ticks the item, to put it in the buffer (see below).
   - ✕ removes the item from the list. The message has an **Undo** button for a few seconds.
 - **Add items**, on the right: type a name or a property (same search syntax as the Items tab).
   - A click on a result, or on its button **Add**, adds the item to the open list.
@@ -727,8 +728,21 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 - **Gold ★ on an item:** an item in at least one list also carries a small gold ★. In the layouts of the sheets and of the Transfer tab, it is in the bottom right corner of the image. In the rows, it is after the name and the buffer mark. The row of a group of copies shows **★×N**, the number of copies in a list. Hover it to see the lists.
 - **Favourites panel**, at the bottom of the **Move** sub-tab: ▸ opens it. It shows the items of the list you choose, each with the owner and the place of its first copy.
 
-**Putting a list in the buffer.** The button **Put in the buffer** is in the Favourites sub-tab and in the Favourites panel. It puts every item found of the list into the move buffer, after what the buffer already holds.
+**Putting favourites in the buffer.** You choose the items, in the Favourites sub-tab or in the Favourites panel.
 
+1. Click each item to put in the buffer. A ticked item turns gold, with a small tick.
+2. Click **Put in the buffer**. The button gives the number of ticked items.
+
+About the ticks:
+
+- A second click unticks an item.
+- **Select all** ticks every item found. **Unselect all** unticks everything.
+- An item not found cannot be ticked.
+- The ticks stay when you fold the panel.
+
+What happens then:
+
+- The items go after what the buffer already holds. Everything is unticked.
 - A message names the items put in, those already there, and those not found. In the Favourites sub-tab, it stays until you close it, and its button **Open Move** shows the Move sub-tab.
 - Then drag the items from the buffer onto a grid as usual.
 - The list itself does not change.
@@ -747,7 +761,7 @@ Hover an item or a result to open its card beside its row. The card floats, as i
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". The card of the hovered Harlequin Crest of shared stash tab 1 floats beside its row, with the box naming its list, For Ilda.*
+*The **Favourites** sub-tab: three lists on the left, the list "Magic find" open in the middle. Goblin Toe is found twice: it is a duplicated item. The Meat Scraper is no longer in the saves. It was last seen in the inventory of MuleItemVI. On the right, a search for "harlequin": **Add** adds a result to Magic find. Eikar's Harlequin Crest is already in it, so it is marked "✓ Already in the list". Two items are ticked, and the button **Put in the buffer** gives their number. The card of the hovered Harlequin Crest of shared stash tab 5 floats beside its row.*
 
 ### Collection
 

@@ -242,7 +242,7 @@ pub(crate) fn routes() -> Vec<Route> {
         route(
             Method::POST,
             "/api/favourites/{name}/buffer",
-            without_body(favourites::put_in_buffer),
+            with_body(favourites::put_in_buffer),
         ),
         read("/api/collection", collection::collection),
         route(

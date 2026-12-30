@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/favourites/Gone/buffer",
     "params": {},
-    "body": null
+    "body": "{\"entryIds\":[\"f4a3bc82\"]}"
   },
   "response": {
     "status": 404,

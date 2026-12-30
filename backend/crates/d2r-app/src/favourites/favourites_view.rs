@@ -1,6 +1,7 @@
 //! The favourite lists as the API answers them (`FavouritesView`): each list with its entries,
 //! each entry being the item kept by the list and the copies of the last scan that hold its
-//! game identifier; and what "put in the buffer" did with a list (`FavouritesBufferResult`).
+//! game identifier; and what "put in the buffer" did with the entries chosen
+//! (`FavouritesBufferResult`).
 
 use serde::Serialize;
 
@@ -35,8 +36,8 @@ pub struct FavouriteItem {
     pub copies: Vec<ItemRecord>,
 }
 
-/// What "put in the buffer" did with a list: every list and the buffer once the items were
-/// added, and the names of the entries by outcome.
+/// What "put in the buffer" did with the entries chosen of a list: every list and the buffer
+/// once the items were added, and the names of these entries by outcome.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct FavouritesBufferResult {
     /// Every list, unchanged by the command.
@@ -48,8 +49,8 @@ pub struct FavouritesBufferResult {
     pub names: BufferedFavourites,
 }
 
-/// The names of the entries of a list put in the buffer, by outcome, each in the order of the
-/// list.
+/// The names of the entries of a list chosen to go to the buffer, by outcome, each in the order
+/// of the list.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BufferedFavourites {
@@ -147,7 +148,7 @@ mod tests {
 
     #[tag(unit)]
     #[test]
-    fn a_list_put_in_the_buffer_is_written_with_the_names_of_its_entries_by_outcome() {
+    fn the_entries_put_in_the_buffer_are_written_with_their_names_by_outcome() {
         let names = |names: &[&str]| names.iter().map(|name| (*name).to_owned()).collect();
         let result = FavouritesBufferResult {
             favourites: FavouritesView { lists: Vec::new() },

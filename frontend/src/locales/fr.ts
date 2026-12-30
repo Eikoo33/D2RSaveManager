@@ -427,13 +427,13 @@ const messages: Record<Key, string> = {
   'favourites.removed': '{item} retiré de {list}',
   'favourites.undo': 'Annuler',
   'favourites.order': 'Dans l’ordre de leur ajout.',
+  'favourites.toBufferCount': 'Mettre dans le tampon ({n})',
   'favourites.toBufferHelp':
-    'Met les {n} objets trouvés dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+    'Met les {n} objets cochés dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
   'favourites.toBufferHelpOne':
-    'Met {n} objet trouvé dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+    'Met {n} objet coché dans le tampon du sous-onglet Déplacer. La liste ne change pas.',
+  'favourites.toBufferNone': 'Cliquez sur les objets à mettre dans le tampon.',
   'favourites.noneFound': 'Aucun objet de cette liste n’est trouvé dans les sauvegardes.',
-  'favourites.toBufferHint':
-    'Ajoute au tampon les objets de cette liste trouvés dans les sauvegardes ; la liste ne change pas',
   'favourites.added': 'Mis dans le tampon : {names}.',
   'favourites.alreadyInBuffer': 'Déjà dans le tampon : {names}.',
   'favourites.notFoundNames': 'Introuvables : {names}.',

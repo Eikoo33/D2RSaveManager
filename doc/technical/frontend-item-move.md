@@ -851,16 +851,24 @@ What a hover does (`hover` of `useHoverCards`):
 
 #### Place and size of a card
 
-| Item hovered | The card opens beside |
+| Item hovered | Where the card opens |
 |---|---|
-| a tile of an owner | its grid or its doll |
-| a tile of the buffer or of the favourites | this tile |
+| a tile of an owner | beside its grid or its doll |
+| a tile of the buffer | beside this tile |
+| a tile of the Favourites panel | above the panel (`.favourites-panel`), level with the left side of this tile |
 
 - The width of a card is 300 px, or 268 px when the sub-tab is 1300 px wide or less.
 - `.item-cards` has `z-index: 5`. So the cards are drawn above the frames of the windows.
 - The cards never pass the top of the sub-tab.
 
-**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile.
+**The card of a favourite does not cover the panel**, unless the user moves it. So its tiles and the buttons of its strip can still be clicked. `MoveView` gives the panel in the field `above` of `useHoverCards`.
+
+- The bottom of the card is 10 px above the panel. The box of the favourite lists is part of the card.
+- The card stays inside the window on the left and on the right.
+- When the card grows, it goes up.
+- The card may be taller than the space above the panel. It then takes this whole space, and its description scrolls. The band and the favourite lists stay in view.
+
+**What opens a card can move.** `MoveView` then calls `follow` ([frontend.md, Several floating cards](frontend.md#several-floating-cards-usefloatingcards)). Each card stays beside its grid, its doll or its tile. The card of a favourite stays above the panel.
 
 | What moves it | How `MoveView` knows |
 |---|---|
@@ -1189,11 +1197,13 @@ An entry dropped on a cell or slot:
 
 ## Favourite lists
 
-(Backlog task TASK-26, [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-08`](../functional/functional-specification.md#ef-fav-08), [`RG-FAV-01`](../functional/functional-specification.md#rg-fav-01) to [`RG-FAV-07`](../functional/functional-specification.md#rg-fav-07))
+(Backlog task TASK-26, [`EF-FAV-01`](../functional/functional-specification.md#ef-fav-01) to [`EF-FAV-09`](../functional/functional-specification.md#ef-fav-09), [`RG-FAV-01`](../functional/functional-specification.md#rg-fav-01) to [`RG-FAV-07`](../functional/functional-specification.md#rg-fav-07))
 
 | File or component | What it does |
 |---|---|
 | `favourites.ts` | shared module: the lists, their reading and their actions |
+| `favouriteTicks.ts` | the ticks of a favourite list, for the open list and for the panel |
+| `FavouriteTick` | the button that ticks an item of a list |
 | `TransferView` | the Transfer tab, with its Move and Favourites sub-tabs |
 | `FavouritesView` | the Favourites sub-tab: its three windows, the chosen list, the filter on an item, the floating cards |
 | `FavouriteLists` | the window of the lists |
@@ -1265,7 +1275,7 @@ For the favourites views, each refusal is thrown, and the view shows it in place
 | `addToList(list, itemId)` | adds an item at the end |
 | `putBackInList(list, itemId, position)` | adds an item at an index of the entries, for "Undo" |
 | `removeFromList(list, id)` | removes an entry by its game identifier |
-| `favouritesToBuffer(list)` | puts the found items in the buffer, see below |
+| `favouritesToBuffer(list, ids)` | puts the chosen items in the buffer, see below |
 
 `keepRefusal(refusal, action)` of `refusal.ts` runs such an action for a window. `FavouriteLists` and `FavouriteEntries` use it.
 
@@ -1286,7 +1296,7 @@ For the favourites views, each refusal is thrown, and the view shows it in place
 
 A refusal of the backend is an error toast and stops the series (no summary). The lists keep what was already added.
 
-`favouritesToBuffer(list)` (`api.favouritesToBuffer`):
+`favouritesToBuffer(list, ids)` (`api.favouritesToBuffer`) sends the game identifiers (`FavouriteItem.id`) of the chosen items. Then it:
 
 1. applies the lists received;
 2. shows the new buffer with `showBuffer` of `moveBuffer.ts`. `showBuffer` applies a `BufferView`, like the routes of the buffer;
@@ -1305,6 +1315,54 @@ Each view joins the names by ", ". Then it writes the parts its own way:
 
 - `FavouriteEntries` writes one line per part, in its window. It reads `favourites.notFoundNames` with `tCount`, by the number of names;
 - `FavouritesPanel` joins the parts by a space in a toast. The toast is a success when `added` is not empty, an information otherwise.
+
+#### Ticks
+
+(`favouriteTicks.ts`, [`EF-FAV-09`](../functional/functional-specification.md#ef-fav-09))
+
+`useFavouriteTicks(list)` holds the ticks of the list that a place shows. `list` is a function that gives this list. `FavouriteEntries` and `FavouritesPanel` each call it. So each one has its own ticks. The ticks are apart from `selection.ts`. So `MoveSelectionBar` does not see them.
+
+| What it returns | What it is |
+|---|---|
+| `isTicked(entry)`, `toggle(entry)` | the tick of an item, and its change |
+| `count` | the number of ticked items |
+| `allTicked` | every item found is ticked. It is also true when none is found |
+| `tickAll()`, `untickAll()` | tick every item found, untick everything |
+| `toBuffer()` | sends the ticked items with `favouritesToBuffer`, in the order of the list. It returns the `BufferOutcome`. A refusal is thrown |
+| `label` | the text of the button: `favourites.toBufferCount` ("Put in the buffer (2)"), or `buffer.put` without a tick |
+| `help` | what the button does, or why it is disabled |
+
+| Case | `help` |
+|---|---|
+| no item is found | `favourites.noneFound` |
+| nothing is ticked | `favourites.toBufferNone` |
+| otherwise | `favourites.toBufferHelp`, read with `tCount` |
+
+What takes the ticks away:
+
+```mermaid
+flowchart TD
+  read["the list shown changes"] --> same{"same name?"}
+  same -- no --> clear[everything is unticked]
+  same -- yes --> prune["the ticks of the items gone or without a copy are deleted"]
+  send["toBuffer()"] --> answer{accepted?}
+  answer -- no --> keep["the ticks stay, the refusal is thrown"]
+  answer -- yes --> open{"this list still shown?"}
+  open -- yes --> clear
+  open -- no --> other["the ticks of the other list stay"]
+```
+
+- The name tells whether the list is the same, since each reading replaces the objects of the lists.
+- `FavouritesPanel` keeps its ticks while it is collapsed. It still follows the list then. So an item gone or without a copy loses its tick.
+- The sub-tabs stay alive in the `KeepAlive` of `TransferView`. So the ticks are still there when their sub-tab is shown again. The ticked characters of `CharactersView` stay in the same way with their tab.
+
+`FavouriteTick` is the button that ticks an item. An entry without a copy does not have it.
+
+- Its props are `name` and `ticked`. `name` is its `aria-label`. `ticked` is its `aria-pressed`. The parent handles its click.
+- It is transparent, and stretched over the whole `li.entry`. A button cannot hold another one. So the links and the buttons of the row are outside it. They are drawn above it (`z-index`).
+- It holds the [`PickMark`](frontend.md#pick-mark-pickmark) of a ticked item, in the bottom left corner.
+- It has the class `pick`. `textures.css` leaves this class without a stone plate.
+- The entry of a ticked item has the class `picked`. See [Marks of the item shown and of the picked items](frontend.md#marks-of-the-item-shown-and-of-the-picked-items).
 
 #### Lists box under a card
 
@@ -1538,10 +1596,10 @@ From top to bottom:
 
 1. the title: the name of the list, or `favourites.panelList` without a list;
 2. the refusal (`.refused.error-text`);
-3. `.summary`: the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
+3. `.head`: `.summary`, then "Select all" and "Unselect all" ([`SelectAllButton`](frontend.md#selectallbutton)). In a narrow window, these two buttons wrap under `.summary`. `.summary` gives the numbers of items and of items found, then `favourites.order`. The number of items not found stands before `favourites.order` when it is above 0. An empty list shows `favourites.listEmpty` instead;
 4. `ul.entries`, one `li.entry` per entry, in the order of the API;
 5. `.outcome` (`role="status"`), the outcome of "Put in the buffer": the lines of `outcomeParts`, then "Open Move" (`favourites.openMove`) and ✕;
-6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer` (`buffer.put`).
+6. the foot: the help `.to-buffer-help`, then `button.primary.to-buffer`. Their texts are `help` and `label` of [Ticks](#ticks). When the sub-tab is 1050 px wide or less, the help is above the button.
 
 The outcome disappears in four cases:
 
@@ -1550,20 +1608,16 @@ The outcome disappears in four cases:
 - the opening of another list;
 - the rename of the open list, since the component watches the name of the list.
 
-The foot depends on the entries:
-
-| Entries | Help | Button |
-|---|---|---|
-| one at least has a copy | `favourites.toBufferHelp` | enabled |
-| none has a copy | `favourites.noneFound` | disabled |
+The button is disabled while nothing is ticked.
 
 An entry holds:
 
+- with a copy, the button `FavouriteTick` (see [Ticks](#ticks)). With several copies, its `title` is `favourites.firstCopyGoes`;
 - `ItemTypeIcon`, with the snapshot of the entry as `item`, as in `ItemTile`. The rule `#app :is(.tile-grid, .item-frame, .favourites-view .entries) .type-icon` of `style.css` gives the image the same area as in a tile;
 - its name, with the global class `.item-name`;
 - with several copies:
   - `DuplicateMark` on its image;
-  - `×N` (`.times`), with `favourites.firstCopyGoes` as its `title`;
+  - `×N` (`.times`);
   - `.first-copy`, which writes `favourites.firstCopyGoes` in full;
 - one line per copy (`.copy`):
   - an `OwnerLink` with the place as `detail`;
@@ -1700,7 +1754,7 @@ The row is an `li.result`. It holds two buttons side by side, since a button can
 - The panel is a `section.favourites-panel.window`, a window of the page. It stands at the bottom of `MoveView`, over the whole width.
 - Its head is a title strip (`.head.title-strip`) with a `ghost` ▸ / ▾ button, then the `panel-title` `favourites.panelTitle`. The button is not `small`. It uses `favourites.panelShow` / `favourites.panelHide` and has `aria-expanded`.
 - Its state is in `localStorage`, key `favouritesPanel`. The value `open` opens it. Any other value collapses it, so it is collapsed by default.
-- When the panel is open and a list exists, the strip also holds the list selector and "Put in the buffer". When the panel is collapsed, only the strip is left.
+- When the panel is open and a list exists, the strip also holds the list selector, "Select all", "Unselect all" and "Put in the buffer". When the panel is collapsed, only the strip is left.
 
 #### Open panel
 
@@ -1711,11 +1765,12 @@ The row is an `li.result`. It holds two buttons side by side, since a button can
 | otherwise | the entries as tiles |
 
 - The list selector is a `select` of the lists (`title` `favourites.panelList`). The choice is kept in `localStorage`, key `favouritesPanelList`. When the kept list no longer exists, the panel takes the first list.
-- The `small` "Put in the buffer" (`buffer.put`, `favourites.toBufferHint`) is disabled when no entry has a copy. Its refusal (`.refused.error-text`) stays until another list is chosen or the next put. Its outcome is a toast (see [Actions](#actions)).
+- "Select all" and "Unselect all" are [`SelectAllButton`](frontend.md#selectallbutton).
+- The `small` "Put in the buffer" sends the ticked items. Its text and its `title` are `label` and `help` of [Ticks](#ticks). It is disabled while nothing is ticked. Its refusal (`.refused.error-text`) stays until another list is chosen or the next put. Its outcome is a toast (see [Actions](#actions)).
 
 The entries are tiles laid out like those of the buffer (TASK-26):
 
-- `ul.entries.tile-grid`, on one row. A long list scrolls sideways. Each `li.entry` holds an `ItemTile`, with the favourite snapshot as `item` and no ✕;
+- `ul.entries.tile-grid`, on one row. A long list scrolls sideways. Each `li.entry` holds an `ItemTile`, with the favourite snapshot as `item` and no ✕. With a copy, it also holds a `FavouriteTick`;
 - the name in its quality colour (UI font, no `.item-name`), followed by `×N` (`times`, from two copies on);
 - then `.owner` (`recordOwner` of the first copy) and `.place` (`locationLabel` of its location), on their own lines.
 

@@ -809,6 +809,20 @@ input::placeholder {
   background: linear-gradient(rgba(16, 13, 11, 0.98), rgba(6, 5, 5, 0.98));
   box-shadow: var(--shadow-float);
 }
+/* only a card limited in height by its place (`maxHeight` of floatingPlace.ts) scrolls: its description, under the
+   band, whose buttons stay in view. The favourite lists stay whole */
+.card-column.floating > .description {
+  flex-shrink: 1;
+  overflow-y: auto;
+}
+.card-column.floating > .item-favourite-lists {
+  flex: none;
+}
+.card-column.floating > .description > .where {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
 /* list and, at its right, the docked card of the chosen item: .card-beside holds the list, then ItemCardColumn. It takes
    the height left in its window; the list and the card scroll apart, and without a card the list has the whole width.
    The threshold is the room of the list and the card together, so the zoom of the page does not matter: 1002 px in the
@@ -1060,17 +1074,18 @@ kbd {
 #app .tile:is(.sel, .picked, .shown):not(.unusable) {
   background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35));
 }
-/* the item shown, among the tiles of the buffer and of the favourites (.tile-grid): the same mark, over the background
-   of the tile */
-#app .tile-grid > li.shown {
+/* the same mark, over the background of the entry: the item shown among the tiles of the buffer and of the favourites
+   (.tile-grid), and a ticked favourite, in this panel and in the open list of Transfer › Favourites */
+#app :is(.tile-grid > li:is(.shown, .picked), .favourites-view li.picked) {
   border-color: var(--gold);
   box-shadow: inset 0 0 0 1px var(--gold);
   background: linear-gradient(rgba(120, 92, 40, 0.55), rgba(70, 54, 26, 0.35)), var(--panel-2);
 }
 /* row of the item shown: gold highlight, a gold bar on its left, and the values of its status marks (ItemBadges) in the
    main text colour, readable on the highlight. The bar starts at the edge of the row, under its border: a gold border
-   (open list of Transfer › Favourites) draws its first pixel and adds nothing to it */
-#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown) {
+   (open list of Transfer › Favourites) draws its first pixel and adds nothing to it. A ticked favourite keeps its own
+   mark, above */
+#app :is(.result:has(> .row.sel), .row:has(> .item.sel), .favourites-view li.shown:not(.picked)) {
   background-image:
     linear-gradient(var(--gold), var(--gold)),
     linear-gradient(90deg, rgba(120, 92, 40, 0.42), rgba(70, 54, 26, 0.3));

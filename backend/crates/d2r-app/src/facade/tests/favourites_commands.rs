@@ -79,7 +79,7 @@ fn lists_that_cannot_be_read_are_an_error_of_every_command() {
     );
     assert_eq!(facade.remove_favourite("Runes", "9eb45d0e"), unreadable());
     assert_eq!(
-        facade.put_favourites_in_buffer("Runes"),
+        facade.put_favourites_in_buffer("Runes", &[]),
         Err(FavouritesError::Unreadable("access denied".to_owned()))
     );
 }
@@ -293,7 +293,9 @@ fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     let item = expansion_staff();
     let added = facade.add_favourite("Runes", &item, None).unwrap();
     assert_eq!(added.lists[1].entries[0].entry.id, item.to_string());
-    let buffered = facade.put_favourites_in_buffer("Runes").unwrap();
+    let buffered = facade
+        .put_favourites_in_buffer("Runes", &[item.to_string()])
+        .unwrap();
     assert_eq!(buffered.names.added.len(), 1);
     // into the buffer of the mode shown, as listed back
     assert_eq!(buffered.buffer.entries.len(), 1);
@@ -421,7 +423,7 @@ fn an_unknown_list_is_not_found_before_the_item_is_checked() {
 
 #[tag(integration)]
 #[test]
-fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
+fn the_favourites_chosen_are_put_in_the_buffer_after_the_items_it_already_holds() {
     let fixture = with_lydia("fr");
     let facade = fixture.facade();
     let second = game_key(LYDIA, 1);
@@ -436,7 +438,9 @@ fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
     let held = facade.add_to_buffer(&venom_grip()).unwrap();
     fixture.game.set_running(true);
 
-    let result = facade.put_favourites_in_buffer("GLOVES").unwrap();
+    let result = facade
+        .put_favourites_in_buffer("GLOVES", &[venom_grip().to_string(), second.to_string()])
+        .unwrap();
 
     assert_eq!(result.favourites, favourites);
     assert_eq!(
@@ -458,7 +462,7 @@ fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
     );
     assert_eq!(result.buffer.entries[0].location_label, "Personal stash");
     assert_eq!(
-        facade.put_favourites_in_buffer("Runes"),
+        facade.put_favourites_in_buffer("Runes", &[]),
         Err(FavouritesError::ListNotFound {
             name: "Runes".to_owned()
         })
@@ -486,7 +490,12 @@ fn a_favourite_whose_save_changed_since_the_scan_is_not_found_without_stopping_t
         .clone()
         .with_file("C:\\D2R\\saves\\Lydia.d2s", lydia_without(1));
 
-    let result = facade.put_favourites_in_buffer("Gloves").unwrap();
+    let result = facade
+        .put_favourites_in_buffer(
+            "Gloves",
+            &[venom_grip().to_string(), game_key(LYDIA, 1).to_string()],
+        )
+        .unwrap();
 
     assert_eq!(
         result.names,

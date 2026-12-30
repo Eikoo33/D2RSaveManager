@@ -59,6 +59,35 @@ describe('opening place of a floating card beside its anchor', () => {
   })
 })
 
+describe('opening place of a floating card above a window', () => {
+  /** the same card, above a window whose top leaves it down to 600 px; its anchor is a tile of this window */
+  const above = (over = {}) => open({ anchor: box(400, 660, 220, 60), floor: 600, ...over })
+
+  it('opens level with the left of its anchor, its bottom on the floor', () => {
+    expect(above()).toEqual({ left: '400px', top: '200px', maxHeight: '550px' })
+  })
+
+  it.each([
+    ['right', 900, '720px'],
+    ['left', -80, '20px'],
+  ])('stays in the room when its anchor passes the %s', (_, left, expected) => {
+    expect(above({ anchor: box(left, 660, 220, 60) }).left).toBe(expected)
+  })
+
+  it('is no higher than the space between the ceiling and the floor', () => {
+    const place = above({ card: { width: 300, height: 900 }, ceiling: 90 })
+    expect(place).toEqual({ left: '400px', top: '90px', maxHeight: '510px' })
+  })
+
+  it('stops at the bottom of the room when the floor is lower', () => {
+    expect(above({ floor: 800 })).toEqual({ left: '400px', top: '350px', maxHeight: '700px' })
+  })
+
+  it('leaves the place of another card, without passing the floor', () => {
+    expect(above({ taken: [above()] })).toEqual({ left: '424px', top: '176px', maxHeight: '550px' })
+  })
+})
+
 describe('opening place of a floating card whose place is taken', () => {
   const RIGHT = { left: '610px', top: '120px' }
 
@@ -137,6 +166,15 @@ describe('measures of a floating card read in the page', () => {
     expect(measureFloating(card, anchor, origin).ceiling).toBeUndefined()
   })
 
+  it('has a floor just above the window over which the card opens', () => {
+    const { card, anchor, origin, bar } = sheet()
+    const under = placed(origin, 100, 450, 800, 200)
+    expect(measureFloating(card, anchor, origin, bar, under).floor).toBe(390)
+    expect(measureFloating(card, anchor, origin, bar).floor).toBeUndefined()
+    const zoomed = sheet(2)
+    expect(measureFloating(zoomed.card, zoomed.anchor, zoomed.origin, zoomed.bar, under).floor).toBe(190)
+  })
+
   it('takes the room where the card can be moved: what scrolls around it limits it', () => {
     const { card, anchor, origin } = sheet()
     origin.style.overflow = 'auto'
@@ -177,5 +215,14 @@ describe('place of an open card whose height changes', () => {
     ['stops at the ceiling', 900, 60, '60px'],
   ])('%s', (_, height, ceiling, top) => {
     expect(raised(height, ceiling)).toEqual({ left: '150px', top })
+  })
+
+  it('goes up from the floor, and takes the height that it leaves', () => {
+    const measures = { card: { width: 300, height: 300 }, room, floor: 600 }
+    expect(raisedPlace({ left: '150px', top: '450px' }, measures)).toEqual({
+      left: '150px',
+      top: '300px',
+      maxHeight: '580px',
+    })
   })
 })
