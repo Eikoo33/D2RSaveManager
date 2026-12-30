@@ -391,7 +391,7 @@ Other backgrounds a text sits on:
 | status icons of a statistic, each in the colour that `itemBadges.ts` gives it | `--panel`: 6.10 for `life` and `lifeLeech` (`#ff5a5a`), 5.89 for `mana`, `manaPerKill` and `manaLeech` (`#5a8cff`), 6.50 for `magicFind` (`#8c8cff`) | the pictogram and the value of a status icon on a row of a list | one colour per statistic: the colour tells the statistics apart |
 | `--muted` | a folder under dragged characters (14 % of `--gold` over `--panel`): 6.95 | the character count of that folder in the left menu | a transient state: it lasts while the characters are dragged over the folder |
 | `--gold` | `--panel-3` and `--chosen-bg`: 6.73 | the line of the open list among the favourite lists, the star of a row with its menu open | gold marks what is chosen. It is an accent on a warm background, not the secondary text |
-| `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action | a red light enough to read as text and red enough to read as an error |
+| `--error` | `--panel` 6.68, `--panel-2` 6.20, floating 6.91, `--panel-3` 5.65 | error messages (`.error-text`), the failure text of a message of the last action, the ✕ of a refused drop (on `--panel-3` when hovered) | a red light enough to read as text and red enough to read as an error |
 | `--game-red` | `--panel` 5.71, `--panel-2` 5.29, `--panel-3` 4.83, item card 6.20 | an unmet requirement on an item card, the name of a Warlock, the cause of a failed backup in the history | a colour of the game, kept as the game writes it |
 | `--red` | `--panel` 4.70, item card 5.11 | "Unidentified" on an item card, a statistic lowered by the items or by a skill | the red of the game for these two lines |
 | `--blue` | `--panel` 5.81, `--panel-3` 4.91 | a statistic or a level raised by the items | the blue of the game's character screen |
@@ -2626,7 +2626,14 @@ The two lists share the width. Each one keeps at least 165 px, the width of its 
 - 4 px between its lines, and a gap of 4 × 6 between the sizes;
 - the help line shows once for both owners: on the right, or on the left when the right shows no character.
 
-**The message of a refused drop** has a red frame, thicker on its left, and a ✕. Its warnings are yellow. The words "refused here" follow the title of the grid, in error text of 12.5 px.
+**The message of a refused drop** has a red frame, thicker on its left. Its warnings are yellow. Its ✕ closes it. The look of this ✕:
+
+- it is a small icon-only button (`ghost small`), at the right of the text;
+- it is centred on the first line of the text, whatever the number of lines;
+- it stays inside the frame. The text never goes under it. A long word wraps;
+- it has the red of the error texts (`--error`), at rest and on hover.
+
+The words "refused here" follow the title of the grid, in error text of 12.5 px.
 
 **Grids:**
 
@@ -3600,7 +3607,8 @@ A toast is the message of the last action.
   - the invalid mule regex;
   - the git repository line in error;
   - the refusal of the start of a collection;
-  - the refusal of a file to import or of an import.
+  - the refusal of a file to import or of an import;
+  - the reason of a refused drop, and the ✕ of its message.
 - The "unreadable" status of the scans also uses `var(--error)`.
 - Examples of yellow warnings: the "folder not found" banner, the "partial" badge, an imported collection that holds fewer finds than the current one.
 
