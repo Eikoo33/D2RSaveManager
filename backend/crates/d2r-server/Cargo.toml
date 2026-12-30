@@ -22,11 +22,11 @@ tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-th
 # The requests run on the blocking threads (`ServiceExt::oneshot`).
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 # Files of the compiled front end.
-tower-http = { version = "0.6", default-features = false, features = ["fs"] }
+tower-http = { version = "0.7", default-features = false, features = ["fs"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 # Logs written to the console and to the log file of the data folder.
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
-tray-icon = { version = "0.28", default-features = false }
+tray-icon = { version = "0.29", default-features = false }
 winit = { version = "0.30", default-features = false }
 
 [dev-dependencies]
