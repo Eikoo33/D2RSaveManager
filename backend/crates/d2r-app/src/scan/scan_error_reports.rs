@@ -1,7 +1,7 @@
 //! Messages of the queries that name what does not exist, with the code `NOT_FOUND`.
 
-use d2r_core::language::Language;
 use d2r_core::translations::text_with;
+use d2r_game_data::language::Language;
 
 use crate::error_messages::{ErrorReport, ToErrorReport, not_found};
 use crate::scan::read_queries::NotFound;
@@ -26,7 +26,7 @@ impl ToErrorReport for NotFound {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{self, En, Fr};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use serde_json::Value;
 

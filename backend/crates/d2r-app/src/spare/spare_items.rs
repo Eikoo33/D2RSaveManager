@@ -3,10 +3,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use d2r_core::codec_tables::{Category, CodecTables};
 use d2r_core::scan_labels::Location;
 use d2r_core::search::sort_text;
 use d2r_core::spare_copies::{HeldCopy, Holding, SpareCopy, better_copies, spare_copies};
+use d2r_game_data::codec_tables::{Category, CodecTables};
 
 use crate::scan::item_key::ItemKey;
 use crate::scan::item_keys::ItemKeys;
@@ -209,10 +209,12 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::{GameKind, GameMode};
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_core::game_mode::GameMode;
     use d2r_core::scan_labels::Location;
-    use d2r_save::item::{FLAG_IDENTIFIED, Item, ItemStat, QualityData};
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language::{En, Fr};
+    use d2r_save::item::{FLAG_IDENTIFIED, Item, QualityData};
     use d2r_test_tag::tag;
 
     use super::spare_items;

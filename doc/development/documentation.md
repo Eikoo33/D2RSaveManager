@@ -182,7 +182,7 @@ The script holds the list of the ambiguous keys. This list is `ambiguous`, in th
 | Ambiguous key | What else it names |
 |---|---|
 | `savesDir` | a field of the status and of a scan of the history |
-| `language` | a field of the status and of a scan of the history, a module of `d2r-core` |
+| `language` | a field of the status and of a scan of the history, a module of `d2r-game-data` |
 | `itemLanguage` | a field of the status and of a scan of the history |
 | `muleRegex` | a field of the status, a function of the front end |
 | `scanIntervalMinutes` | a field of the status |

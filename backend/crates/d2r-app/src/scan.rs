@@ -49,13 +49,14 @@ pub mod stash_scan;
 pub mod statistics_dto;
 pub mod timed_skills_dto;
 
-use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
+use d2r_core::known_items::knows;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::item::{Item, Mode};
 
 use crate::scan::item_id::{ItemId, OwnerId};
@@ -129,7 +130,7 @@ pub(crate) fn is_hidden(kind: GameKind, record: &ItemRecord, misc_items: MiscIte
 /// in a save of the Expansion). An ignored item is neither listed, nor searched, nor counted,
 /// nor moved; only its cells stay taken.
 pub(crate) fn is_ignored(kind: GameKind, item: &Item) -> bool {
-    !CodecTables::game(kind).knows(item)
+    !knows(CodecTables::game(kind), item)
 }
 
 /// The describer of `item`, of a save of the kind of game `kind`: the tables of its kind, or
@@ -242,9 +243,9 @@ pub(crate) fn position(item: &Item) -> (u16, u16) {
 #[cfg(test)]
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_save::item::Item;
     use d2r_test_tag::tag;
 

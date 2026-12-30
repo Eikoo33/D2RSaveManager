@@ -1,17 +1,17 @@
 //! The shapes of a Druid: a skill can ask for one of them (`State1` and `State2` of
 //! `skills.txt`), and each shape changes the values of its skills.
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::skill_effects::SkillEffects;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::Character;
 use serde::Serialize;
 
 use super::Source;
 use super::auras::sheet_totals;
 use super::skills::{CharacterSkill, CharacterSkills, character_skills};
-use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet};
-use crate::skill_effects::SkillEffects;
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// A shape of a Druid.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -160,15 +160,16 @@ pub(super) fn shape_bonuses(
 mod tests {
     use std::collections::BTreeSet;
 
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::Shape::{self, Werebear, Werewolf};
     use super::{active_shape_of, possible_shapes};
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::auras::AuraChoice;
     use crate::statistics::damage::DamageKind;
     use crate::statistics::selected_skill::{SelectedSkill, character_selected_skill};

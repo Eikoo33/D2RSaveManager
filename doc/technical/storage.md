@@ -127,7 +127,7 @@ A move buffer keeps the **references** of the items put aside to be moved, never
 | Expansion, softcore | `expansion` |
 | Expansion, hardcore | `expansion-hardcore` |
 
-- The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
+- The suffix is the key of the kind of game (`GameKind::key` of `d2r-game-data`), followed by `-hardcore` for a hardcore mode.
 - The application reads and writes the buffer of the mode shown. A write to one file never touches another. An unreadable file only empties the buffer of its mode.
 - **The buffers of older versions.** The key of Reign of the Warlock was `warlock`. Before the modes, the buffer had no suffix. The application takes these files over:
 
@@ -184,7 +184,7 @@ The folder `collection/` holds the collection of each game mode, one file per mo
 | Expansion, softcore | `collection/expansion.json` |
 | Expansion, hardcore | `collection/expansion-hardcore.json` |
 
-- The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
+- The suffix is the key of the kind of game (`GameKind::key` of `d2r-game-data`), followed by `-hardcore` for a hardcore mode.
 - No file means that the collection of the mode is not started. No scan has found a save of the mode yet. The first scan that finds one writes the file.
 - A write to one file never touches another.
 - `d2r-infra` `JsonCollectionStore` writes the files. It is the adapter of the port `CollectionStore` of `d2r-app`: the trait through which the use cases read and write a collection.

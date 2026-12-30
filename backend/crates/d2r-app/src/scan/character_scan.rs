@@ -4,16 +4,12 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::experience::Experience;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
-use d2r_core::mercenaries::Mercenaries;
+use d2r_core::mercenary_identity;
 use d2r_core::placement::attributes::{WeaponSet, character_unusable, mercenary_unusable};
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
 use d2r_core::save_files::base_name;
 use d2r_core::scan_labels::{Location, character_location, game_version_label};
-use d2r_core::skills_and_classes::class_name;
 use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
@@ -36,6 +32,11 @@ use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
 };
+use d2r_game_data::experience::Experience;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
+use d2r_game_data::mercenaries::Mercenaries;
+use d2r_game_data::skills_and_classes::class_name;
 use d2r_save::character::Character;
 use d2r_save::item::Item;
 
@@ -603,23 +604,23 @@ fn wearers(
                 }
             },
         );
-    let mercenary = Mercenaries::game(kind)
-        .identity(
-            character,
-            describer.strings,
-            describer.skills_and_classes,
-            languages.ui,
+    let mercenary = mercenary_identity::identity(
+        Mercenaries::game(kind),
+        character,
+        describer.strings,
+        describer.skills_and_classes,
+        languages.ui,
+    )
+    .map(|identity| {
+        let skill_level =
+            mercenary_variant_skill_level(kind, describer.skills_and_classes, character);
+        MercenaryInfo::new(
+            identity,
+            skill_level.unwrap_or_default(),
+            mercenary_item_auras(kind, character),
+            &mercenary_skill_names,
         )
-        .map(|identity| {
-            let skill_level =
-                mercenary_variant_skill_level(kind, describer.skills_and_classes, character);
-            MercenaryInfo::new(
-                identity,
-                skill_level.unwrap_or_default(),
-                mercenary_item_auras(kind, character),
-                &mercenary_skill_names,
-            )
-        });
+    });
     Wearers {
         stats: CharacterStats {
             mercenary_timed_skills,
@@ -693,22 +694,21 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::Category;
-    use d2r_test_tag::tag;
-
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
     use d2r_core::placement::attributes::WeaponSet;
     use d2r_core::quest_status::QuestState;
     use d2r_core::scan_labels::Location;
-    use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
     use d2r_core::statistics::{character_statistics, mercenary_statistics};
-    use d2r_core::string_table::StringTable;
-    use d2r_save::error::ReadError;
-
+    use d2r_game_data::codec_tables::Category;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
+    use d2r_game_data::skills_and_classes::{SkillsAndClasses, tree_name};
+    use d2r_game_data::string_table::StringTable;
     use d2r_save::character::{Character, read_d2s};
-    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_save::error::ReadError;
+    use d2r_save::item::{Item, Mode, QualityData};
+    use d2r_test_tag::tag;
 
     use super::{Source, readable, scan_character, statistics_with};
     use crate::save_store::{SaveError, SaveStore, SaveStoreError};

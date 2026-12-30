@@ -222,8 +222,9 @@ mod tests {
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, Settings, SettingsUpdate, TimeOfDay,
     };
     use d2r_app::testing::log_capture::captured;
-    use d2r_core::game_mode::{GameKind, GameMode};
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
 
     use super::JsonSettingsStore;

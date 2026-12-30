@@ -3,6 +3,11 @@
 //! lines with their ranges (`table_rows`), the other effects of the properties
 //! (`properties::effects`) and the bonuses of the set.
 
+use d2r_game_data::codec_tables::ItemBase;
+use d2r_game_data::language::Language;
+use d2r_game_data::properties::Property;
+use d2r_game_data::properties::effects::Effect;
+use d2r_game_data::uniques_and_sets::{OwnBonusCondition, SetItemDef};
 use serde::Serialize;
 
 use super::item_describer::ItemDescriber;
@@ -10,12 +15,7 @@ use super::reference_base::{BaseRange, ReferenceBase, ReferenceBaseError};
 use super::stats::{Line, SpanStat};
 use super::table_rows::{RowStats, WithoutLine};
 use super::text_format::plain;
-use crate::codec_tables::ItemBase;
-use crate::language::Language;
-use crate::properties::Property;
-use crate::properties::effects::Effect;
 use crate::translations;
-use crate::uniques_and_sets::{OwnBonusCondition, SetItemDef};
 
 // itemstatcost.txt
 /// Levels of the skills of a class.
@@ -259,15 +259,15 @@ impl ItemDescriber<'_> {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind::{self, Expansion, Warlock};
+    use d2r_game_data::language::Language::{self, En, Fr};
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
+    use d2r_game_data::uniques_and_sets::UniquesAndSets;
     use d2r_test_tag::tag;
 
     use super::{ReferenceItem, ReferenceSetBonus};
     use crate::describe::item_describer::ItemDescriber;
     use crate::describe::reference_base::{BaseRange, ReferenceBaseError};
-    use crate::game_mode::GameKind::{self, Expansion, Warlock};
-    use crate::language::Language::{self, En, Fr};
-    use crate::skills_and_classes::SkillsAndClasses;
-    use crate::uniques_and_sets::UniquesAndSets;
 
     fn described(kind: GameKind, key: &str, language: Language) -> ReferenceItem {
         let item = ItemDescriber::game(kind).describe_reference(key, language);

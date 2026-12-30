@@ -8,14 +8,16 @@ use std::path::Path;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::describe::table_rows::WithoutLine;
-use d2r_core::game_mode::{GameKind, GameMode};
-use d2r_core::language::Language;
-use d2r_core::properties::Property;
-use d2r_core::properties::ranges::Carrier;
-use d2r_core::skills_and_classes::SkillsAndClasses;
-use d2r_core::uniques_and_sets::UniquesAndSets;
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::language::Language;
+use d2r_game_data::properties::Property;
+use d2r_game_data::properties::ranges::Carrier;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
+use d2r_game_data::uniques_and_sets::UniquesAndSets;
 use d2r_save::character::read_d2s;
-use d2r_save::item::{Item, ItemStat, QualityData};
+use d2r_save::item::{Item, QualityData};
 use d2r_save::stash::read_d2i;
 use d2r_test_tag::tag;
 

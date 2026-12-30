@@ -1,16 +1,16 @@
 //! The values of the character sheet that the skills with a duration change, on the reference
 //! saves. They follow from the tables of the game: they are to check in the game.
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
-use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, available_auras};
 use d2r_core::statistics::timed_skills::available_timed_skills;
 use d2r_core::statistics::with_skills::{
     ValueWithSkills, WithSkills, character_with_skills, mercenary_with_skills,
 };
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::{Character, read_d2s};
 use d2r_test_tag::tag;
 

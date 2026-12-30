@@ -2,6 +2,10 @@
 //! give to its values: the same bonuses for the sheet, for each of two weapons and for a selected
 //! skill.
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::missiles::Missiles;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::Character;
 
 use super::Source;
@@ -11,11 +15,7 @@ use super::passives::{passive_bonuses, weapon_mastery};
 use super::shapes::stays_with_the_shape;
 use super::skills::CharacterSkills;
 use super::timed_skills::{TimedCaster, levels_with, mercenary_skills_with};
-use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
-use crate::missiles::Missiles;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_totals};
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The bonuses of the skills of a character with its items of a weapon set.
 pub(super) struct SkillBonuses {

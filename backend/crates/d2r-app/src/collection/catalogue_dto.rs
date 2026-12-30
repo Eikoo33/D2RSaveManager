@@ -57,7 +57,7 @@ impl CatalogueKind {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::Category;
+    use d2r_game_data::codec_tables::Category;
     use d2r_test_tag::tag;
 
     use super::{CatalogueKind, CatalogueMatch};

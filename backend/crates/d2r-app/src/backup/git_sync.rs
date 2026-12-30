@@ -22,8 +22,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use d2r_core::language::Language;
 use d2r_core::translations::{text, text_with};
+use d2r_game_data::language::Language;
 use serde::{Deserialize, Serialize};
 
 use crate::backup::{BackupTrigger, CommitSaves, LEFT_OUT_EXTENSIONS};
@@ -608,7 +608,7 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_test_tag::tag;
     use tracing::Level;
 

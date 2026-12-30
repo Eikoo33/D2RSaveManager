@@ -51,7 +51,7 @@ The game texts of the interface language, and the function that reads each one:
 | Text | Function |
 |---|---|
 | class names | `skills_and_classes::class_name` |
-| mercenary identity | `Mercenaries::identity` |
+| mercenary identity | `mercenary_identity::identity` |
 | quest titles and waypoint areas | `quest_names::quest_name`, `quest_names::waypoint_name` |
 
 The game texts of the item language:
@@ -89,7 +89,8 @@ The game's string files have one column per game locale. The application reads `
 | Layer | What changes | Where |
 |---|---|---|
 | `d2r-save` | nothing: a save holds no text in a language; a character's name is kept as is | — |
-| `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` |
+| `d2r-game-data` | the `Language` enum (variant, `ALL`, `key`); the game string tables (one more column) and `string_table::Entry` | `src/language.rs`, `donnees/strings/*.json`, `src/string_table.rs` |
+| `d2r-core` | the translation file and its registration; the golden describe tests | `translations/<code>.json`, `src/translations.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` |
 | `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs`, `src/scan/scan_error_reports.rs`, `src/settings/settings_error_reports.rs`, `src/backup/backup_error_reports.rs`, `src/archive/archive_error_reports.rs` (tests) |
 | `d2r-infra` | nothing: `settings.json` and `history/scans.json` write `Language::key()` / serde | — |
 | `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
@@ -99,15 +100,20 @@ The game's string files have one column per game locale. The application reads `
 | Installer | one line of `FillLangs` (the lists and the `/LANGUAGE=`, `/ITEMLANGUAGE=` values); optionally the wizard's own language | `installer/windows/D2RSaveManager.iss` |
 | User guide | settings and variables, search examples. The guide and its PDF are always in English ([`EF-ETAT-02`](../functional/functional-specification.md#ef-etat-02)) | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
 
-What the files of `d2r-core` do:
+What the files of `d2r-game-data` do:
 
 | File | What it does |
 |---|---|
 | `src/language.rs` | the `Language` enum: its variants, `ALL` (every language, in order), `key` (the code), `parse`, `from_key` and `is_singular` (whether a count takes the singular in the language) |
-| `translations/<code>.json` | the backend texts of one language |
-| `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up: `text`, `text_with` for a text with parameters, `text_counted` for a text that agrees with a count |
 | `donnees/strings/*.json` | the game string tables |
 | `src/string_table.rs` | reads the string tables. `Entry` is one string with its text in each language |
+
+What the files of `d2r-core` do:
+
+| File | What it does |
+|---|---|
+| `translations/<code>.json` | the backend texts of one language |
+| `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up: `text`, `text_with` for a text with parameters, `text_counted` for a text that agrees with a count |
 | `tests/golden_describe.rs`, `tests/golden_describe_stats.rs`, `tests/golden_reference.rs` | compare the descriptions of the reference items and statistics with the golden files |
 
 ## What happens today with an unknown language code
@@ -118,7 +124,7 @@ Read from the code (2026-12-17).
 
 **Settings file.** Source: `settings.json` ([`language`](../technical/configuration.md#language), [`itemLanguage`](../technical/configuration.md#itemlanguage)), read at start-up.
 
-- `settings::start_up_language` (`d2r-app`) calls `Language::parse` (`d2r-core`).
+- `settings::start_up_language` (`d2r-app`) calls `Language::parse` (`d2r-game-data`).
 - `Language::parse` accepts a key regardless of case, surrounding spaces and region (`FR`, `fr-CA`, `fr_FR`), and nothing else.
 - A blank value keeps the configured language.
 - Result for `"de"`: **English, with a warning in the log** (`Unknown language 'de' for the setting language of the settings file, English used`).
@@ -147,7 +153,7 @@ Read from the code (2026-12-17).
 
 **Game string tables.**
 
-- `Entry::text` (`d2r-core` `string_table.rs`) names every language: a new variant **does not compile** until it has its column.
+- `Entry::text` (`d2r-game-data` `string_table.rs`) names every language: a new variant **does not compile** until it has its column.
 - An empty text falls back to English.
 - Result: English only for a text the game does not translate.
 
@@ -198,7 +204,7 @@ flowchart LR
     C2 --> F1[F1 front dictionary] --> I1[I1 installer] --> D[Checks and documents]
 ```
 
-### B1. The `Language` enum (`backend/crates/d2r-core/src/language.rs`)
+### B1. The `Language` enum (`backend/crates/d2r-game-data/src/language.rs`)
 
 1. **Tests first**, in the `tests` module of `language.rs`:
    - extend `the_key_of_a_language_is_its_lower_case_name` (`De.key() == "de"`);
@@ -291,7 +297,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
 1. **Get the strings** from the source used for the existing tables: D2ItemToolkit `data/d2r/strings/`, see [game-data-update.md](game-data-update.md#sources-of-the-game-tables).
    - Take the **same game version** as the embedded tables. Otherwise the English and French columns change too: that is a game-data update, done separately.
    - The game's string files have one column per game locale (see [Game language columns](#game-language-columns)). Check the header of the source file.
-2. **Rebuild the twelve files** of `backend/crates/d2r-core/donnees/strings/`:
+2. **Rebuild the twelve files** of `backend/crates/d2r-game-data/donnees/strings/`:
 
    | File | What it holds |
    |---|---|
@@ -313,7 +319,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - `quests.json` and `levels.json` keep only the 27 quest titles and the 39 waypoint areas, matched on their `enUS` value as before.
    - There is no script for this reduction in the repository: write a throw-away one in the scratchpad.
    - Check with `git diff --stat` that only the new column was added. The `enUS` / `frFR` values must be unchanged: compare the files with the new column removed against the committed ones.
-3. **Tests first** (`backend/crates/d2r-core/src/string_table.rs`, module `tests`):
+3. **Tests first** (`backend/crates/d2r-game-data/src/string_table.rs`, module `tests`):
    - `text_in_the_asked_language`: an entry with a German text returns it for `Language::De`;
    - the fallback test (`StringTable::parse` with an absent or `null` `frFR`): an absent or `null` `deDE` gives an empty text, and `text(De)` falls back to English;
    - a test on the real table: `StringTable::game().find("<key of a known item>", Language::De)` gives the German game name.

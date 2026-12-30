@@ -6,11 +6,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::attributes::WeaponSet;
-use d2r_core::skill_formulas::{FormulaLevel, evaluate};
-use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::advanced::{
     AdvancedLine, character_advanced_lines, mercenary_advanced_lines,
 };
@@ -40,6 +36,10 @@ use d2r_core::statistics::{
     Breakdown, Contribution, Source, StatValues, character_breakdown, character_statistics,
     mercenary_breakdown, mercenary_statistics,
 };
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
+use d2r_game_data::skill_formulas::{FormulaLevel, evaluate};
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::{Character, read_d2s};
 use d2r_test_tag::tag;
 

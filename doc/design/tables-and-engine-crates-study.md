@@ -15,7 +15,7 @@ The facts were read in the code at the commit `9461847e4`. A module that changed
 5. **Main risk, not in the tasks: the mutation gate.** cargo-mutants runs only the tests of the crate it mutates. A mutant killed today by a test of another module may survive after a move. Coverage will not show it. Not measured.
 6. **Frank view.** The tables crate is worth doing. The engine crate has a weaker gain: `statistics` is already a closed module tree, and about 33 internal items of `d2r-core` must become public for it. Measure the build times first (increment 0), then decide.
 7. **TASK-250 (runeword workshop) does not need the engine.** Its criteria name no statistic. It needs the tables and the scan.
-8. **Taken into account:** both crates are done; one address for each type at the end; the raw texts are closed; the mutants run on each new or changed crate, with tests added for the survivors; the entry of the engine is the last step. Left to approve during the work: the 7 lines of `tools/groma-accepted.txt` that name moved paths.
+8. **Taken into account:** the work stops after the crate of the tables, and the crate of the engine starts only on a new request; one address for each type at the end; the raw texts are closed; the mutants run on each new or changed crate, with tests added for the survivors; the entry of the engine is the last step. The three lines of `tools/groma-accepted.txt` that name moved tables are approved. The four lines that name `statistics` need the same approval in C2.
 9. **Nothing was compiled, tested or mutated.** Every link below was read in the code. The section [What was not checked](#what-was-not-checked) gives the rest.
 
 ## Target and global path
@@ -30,7 +30,7 @@ d2r-core --+   |          d2r-core -> d2r-save, d2r-game-data
 d2r-calculation-engine ----+          d2r-calculation-engine -> d2r-core, d2r-save, d2r-game-data
    ^
 d2r-app                   -> d2r-calculation-engine, d2r-core, d2r-save, d2r-game-data
-d2r-http                  -> d2r-app, d2r-core, d2r-calculation-engine; d2r-game-data for its tests only
+d2r-http                  -> d2r-app, d2r-core, d2r-calculation-engine, d2r-game-data
 d2r-infra                 -> d2r-game-data; d2r-server and d2r-replay: for their tests only
 ```
 
@@ -87,7 +87,7 @@ Both modules have a `CodecTables` and an `ItemBase`. Their module tells them apa
 | 4 | `Mercenaries::identity(&self, &Character, …)`, `MercenaryIdentity`, `kind_name` | new module `mercenary_identity` of `d2r-core`: `pub fn identity(mercenaries: &Mercenaries, character: &Character, strings: &StringTable, skills: &SkillsAndClasses, language: Language) -> Option<MercenaryIdentity>` | `d2r-app` `scan/character_scan.rs` (1 call, plus the imports of `MercenaryIdentity`), `d2r-core/tests/mercenary_level_reference_saves.rs`. The 6 identity tests and their helpers (`identities`, `identity_strings`, `identity_skills`, `hiring`) move. It only needs what is already public: `mercenary`, `level`, `level_experience`, `name_key`, the fields of `MercenaryDef` |
 | 5 | `ItemStat` | defined in `d2r_game_data::item_stat`, with a temporary re-export in `d2r_save::item` | 45 import lines, at the increments O1 to O4 |
 | 6 | `GameKind` | `d2r_game_data::game_kind`. `d2r_core::game_mode` keeps `pub use` | none outside. The moved files change `crate::game_mode::GameKind` to `crate::game_kind::GameKind` |
-| 7 | Tests of `properties/effects.rs` | 6 of its tests read described lines (`describe_stats`): they move to `d2r-core`. The other tests stay and take their tables from `CodecTables::game`, `Properties::game`, `SkillsAndClasses::game`, `UniquesAndSets::game` in place of `ItemDescriber::game(kind).codec` (the same static objects) | test code only |
+| 7 | Tests of `properties/effects.rs` | 8 of its tests, and 1 of `properties.rs`, read described lines (`describe_stats`): they move to `d2r-core/tests/described_properties.rs`. The other tests stay and take their tables from `CodecTables::game`, `Properties::game`, `SkillsAndClasses::game`, `UniquesAndSets::game` in place of `ItemDescriber::game(kind).codec` (the same static objects) | test code only |
 | 8 | One test of `properties.rs` calls `ItemDescriber::summed_stat_text` | that test moves to `d2r-core` | test code only |
 
 **Links the task does not list:**
@@ -107,11 +107,11 @@ Both modules have a `CodecTables` and an `ItemBase`. Their module tells them apa
 
 | Crate | Items |
 |---|---|
-| tables (16) | `chronicle_sources::source_entry`, `StatDef::acts_by_itself`, `mercenaries::SKILLS`, `properties::{PER_LEVEL, CHANCE_TO_CAST, STAT_FUNCTIONS}`, `Properties::functions`, `DamageByLevel::{at, in_256ths}`, `skill_formulas::{Named, evaluate_with_params, evaluate_with_percent}`, `SkillUse::accepts_bare_hands`, `skills_and_classes::CLASS_CODES`, `uniques_and_sets::OwnBonusCondition`, `UniquesAndSets::own_bonus_condition` |
+| tables (17) | `chronicle_sources::source_entry`, `StatDef::acts_by_itself`, `mercenaries::SKILLS`, `properties::{PER_LEVEL, CHANCE_TO_CAST, STAT_FUNCTIONS}`, `Properties::functions`, `DamageByLevel::{at, in_256ths}`, `skill_formulas::{Named, evaluate_with_params, evaluate_with_percent}`, `SkillUse::accepts_bare_hands`, `skills_and_classes::CLASS_CODES`, `uniques_and_sets::OwnBonusCondition`, `UniquesAndSets::own_bonus_condition`, `SetItemDef::permanent_bonuses` |
 | core, for the engine (about 33) | in `placement/attributes.rs`: 18 functions (`character_detailed_totals`, `character_counted_items`, `mercenary_level`, the `*_hit_totals`, `*_sheet_totals`, `*_source_stats`, `mercenary_skill_bonuses`…), `ItemSource`, `SourceTotals`, `DetailedTotals` and their fields, `EIGHTHS`, 6 methods of `StatTotals`. In `describe`: `stat::shown_fraction`, `ItemDescriber::shown_sign`, `stats::mean_length` |
 | engine | nothing. Its internals are already `pub(super)` or in private modules |
 
-**Kept private:** `PerKind`, `excel!`, `properties::columns`, the `read` functions of the skill modules, `skill_effects::{damage, by_level, formula, texts_with_formulas}`.
+**Kept private:** `PerKind`, `excel!`, `properties::columns`, the `read` functions of the skill modules, `skill_description::description_lines`, `skill_effects::{damage, by_level, formula, texts_with_formulas}`.
 
 **Privacy of the raw files.** The five codec texts of version 105 are public (`SOURCES_105`). The `excel/` and `strings/` texts are private. The work closes the codec texts too: see [The raw texts closed](#the-raw-texts-closed).
 
@@ -191,7 +191,7 @@ O1 to O3 can run in parallel: each touches one crate, and the old address still 
 
 ### What a script can do, what needs an eye
 
-Every reference to these modules is a one-line `use`. There is no path in a doc link, in a macro or in a `serde` attribute.
+Almost every reference to these modules is a one-line `use`. Four paths `item::ItemStat` in the tests of `statistics/auras.rs` are not, and the message of a test of `translations.rs` names the file `language.rs`. Only the build without the re-exports finds the four paths.
 
 | Edit | Lines | How |
 |---|---|---|
@@ -260,7 +260,7 @@ pub(crate) fn base_of<'a>(tables: &'a CodecTables, code: &str) -> Result<&'a Ite
 Tests of the file (14):
 
 - `refuses_an_unknown_stat` and `refuses_an_unknown_item` stay in `d2r-save`, on `stat_of` and `base_of`.
-- The 12 others move with the file. Their expected values change shape only: `Ok(&x)` becomes `Some(&x)`, `is_err()` becomes `is_none()`, `is_ok()` becomes `is_some()`. At most 29 lines, to read one by one.
+- The 12 others move with the file. Their expected values change shape only: `Ok(&x)` becomes `Some(&x)`, `is_err()` becomes `is_none()`, `is_ok()` becomes `is_some()`. 26 lines, to read one by one.
 - The 4 tests of `stat_id` and `ItemTypes` go to `codec_sources.rs`.
 
 Consequence for the mutations: the reader tables lose the tests of `d2r-save` as killers (`item.rs`, `reference_saves`, `golden_parse`). They keep their 12 tests. The mutation run of `d2r-game-data` covers `save_codec.rs`.
@@ -278,7 +278,7 @@ pub struct ItemTypeRow {
 
 impl CodecTables {
     pub fn item_type(&self, type_code: &str) -> Option<&ItemTypeRow>;
-    pub fn type_family(&self, root: &str) -> HashSet<&str>;   // ItemTypes::descendants
+    pub fn type_family<'a>(&'a self, root: &'a str) -> HashSet<&'a str>;   // ItemTypes::descendants
 }
 ```
 
@@ -308,7 +308,7 @@ Two unit tests are added in `d2r-game-data`, for `item_type` and `type_family`.
 | `stat_id`, `STAT_COUNT`, `ItemTypes` | `pub(crate)`: nobody outside uses them once `equipment.rs` is changed |
 | `PerKind`, `excel!` | `pub(crate)`, as today |
 | `CodecSources` | public: a struct of five texts given by the caller. Tests of three crates fill it with text of their own |
-| `TxtTable`, `trim` | public: a parser of any text. `describe/text_format.rs` uses `trim` in production, four test modules use `TxtTable` |
+| `TxtTable`, `trim` | public: a parser of any text. `describe/text_format.rs` uses `trim` in production, three test modules use `TxtTable` |
 | the `parse` constructors of the tables | public, for the same tests |
 
 No public item of the crate returns the text of a game file any more. This is the complete closure that is reasonable. Two things stay possible, and are accepted:
@@ -425,6 +425,8 @@ After this, the link "`skills_and_classes` uses the engine" of TASK-258 disappea
 | `tools/groma-accepted.txt` | 7 lines name moved paths. Changing a line needs the approval of the user |
 | Documents | `architecture.md` (tree, diagram, crate table, module sections), `rules-implementation.md` (196 mentions of the two crates), `testing.md`, `development.md`, `CLAUDE.md`, `.claude/agents/rust-developer.md`, `game-data-update.md` (90 mentions) and 8 other procedures, `game-data-extraction.md`, `calculation-engine.md` (its link to the modules). `openapi.yaml` names no crate: untouched |
 
+**The coverage trap.** The coverage tool counts two copies of a crate apart: the one built for its unit tests, and the one that `tests/` uses. A branch half covered by each copy counts as missed. When a test leaves for `tests/`, a unit test must still run both sides of each branch.
+
 **The mutation problem.** `cargo mutants --help` says of `--test-workspace`: "If false, only the tests in the mutated package are run", and nothing in the configuration sets it. Consequences:
 
 - tables code loses the tests of `describe`, `statistics` and `golden_describe` as killers;
@@ -435,7 +437,7 @@ Options: (a) after each move, run the mutants of the new or changed crate, then 
 
 ## 7. Is the gain worth it?
 
-**Tables: yes.** One data folder, and one direction. Today `d2r-core` reaches into `d2r-save` for `TxtTable` and the raw sources, which is odd. The cost is moderate: 8 cuts, 16 items made public, one mutation check.
+**Tables: yes.** One data folder, and one direction. Today `d2r-core` reaches into `d2r-save` for `TxtTable` and the raw sources, which is odd. The cost is moderate: 8 cuts, 17 items made public, one mutation check.
 
 **Engine: doubtful as a crate.**
 
@@ -447,7 +449,7 @@ Options: (a) after each move, run the mutants of the new or changed crate, then 
 
 **A simpler way for most of the gain:** cut 1, then a layers file for `d2r-core`. The gate exists for `d2r-app` (`xtask/src/layers.rs`), but its source folder is fixed in the code (`APP_SOURCES`), and it only sees top-level modules. `describe` and `placement` cite each other, so two ledger lines would be needed.
 
-Both crates are done. The measures of the increment 0 are used as a before / after.
+The increments up to the stop point 1 are done. The next ones wait for a request of the user. The measures of the increment 0 are used as a before / after.
 
 ## Increments
 
@@ -460,10 +462,10 @@ Each increment has its own worktree and two commits: the `git mv` alone, then th
 | **0** | Baseline, no code: test counts per type, sorted test names, blob hashes of both `donnees/`, build and test times | the before / after of every later check | — | figures in the task notes |
 | **A1** | `Elements` to a new `d2r-core/src/elements.rs`. `mercenaries.rs` imports it there. `statistics.rs` keeps a temporary `pub use` | removes the only link from the tables to the engine | yes | `verify --without-mutants` |
 | **A2** | `Category::label` becomes `scan_labels::category_label(category, language)`. 7 call sites, 1 test moved | `codec_tables` no longer needs `translations` | yes | same |
-| **A3** | `CodecTables::knows` becomes `known_items::knows(tables, item)`. 3 call sites, 1 test moved | `codec_tables` no longer needs `Item` | after A2 (same file) | same |
+| **A3** | `CodecTables::knows` becomes `known_items::knows(tables, item)`. 3 call sites, 1 test moved | `codec_tables` no longer needs `Item`. One test added: the tables say by themselves that `cs2` is only in Reign of the Warlock | after A2 (same file) | same |
 | **A4** | `Mercenaries::identity`, `MercenaryIdentity` and `kind_name` to a new `mercenary_identity` module. 2 call sites, 6 tests and their helpers moved | `mercenaries` no longer needs `Character` nor `translations` | after A1 (same file) | same |
 | **A5** | `GameKind`, its methods and its tests to a new `game_kind.rs`. `game_mode.rs` keeps `GameMode`, `is_classic` and a temporary `pub use` | `GameKind` can move alone | yes | same |
-| **A6** | Tests of `properties`: 6 tests of `effects.rs` and 1 of `properties.rs` that read described lines go to `d2r-core/tests`. The others take their tables from `CodecTables::game`, `Properties::game`, `SkillsAndClasses::game`, `UniquesAndSets::game` | `properties` can move with its tests | yes | same, plus the mutants of `properties/effects.rs` |
+| **A6** | Tests of `properties`: 8 tests of `effects.rs` and 1 of `properties.rs` that read described lines go to `d2r-core/tests/described_properties.rs`. The others take their tables from `CodecTables::game`, `Properties::game`, `SkillsAndClasses::game`, `UniquesAndSets::game` | `properties` can move with its tests | yes | same, plus the mutants of `properties/effects.rs` |
 | **B1** | New crate `d2r-game-data`, with its line in `mutants.toml`. `git mv`: `txt_table.rs`; `codec_tables.rs` of `d2r-save` to `save_codec.rs`; `donnees/codec/`; the 2 licences; `tests/codec_tables_per_kind.rs`. New `codec_sources.rs` and `item_stat.rs`. `stat` and `item` return `Option`. `d2r-save` gets `stat_of`, `base_of`, its 2 error tests, 11 call sites, and the temporary re-exports | the bottom of the workspace exists; `d2r-save` depends on it | — | verify; blob hashes equal; `golden_parse` green without rewriting |
 | **B2a** | `git mv`: `language`, `game_kind`, `per_kind`, `string_table`, `codec_tables`, `elements`, `affixes`, `experience`, `states`, `quest_names`, `chronicle_sources`; `donnees/excel/`, `donnees/strings/`, `LICENSE-d2data.txt`; `game_tables_per_kind.rs`, `codec_tables_stack.rs`. Temporary one-line `d2r_core::language`. Imports of the files that stay (`crate::x` to `d2r_game_data::x`), of `d2r-app` and `d2r-http`. Raw paths of `rolls.rs`, `auras.rs`, `lasting_damage.rs` | the base tables are below | — | verify; test counts equal |
 | **B2b** | `git mv`: `skill_formulas`, `skill_effects`, `skill_buttons`, `skill_description`, `skill_screen`, `skill_use`, `skills_and_classes`, `missiles`. Visibility of the items the other crates use | the skills are below | — | same |
@@ -496,7 +498,7 @@ Each increment has its own worktree and two commits: the `git mv` alone, then th
 - The runner's green on `cargo xtask verify --without-mutants`.
 - `git status --porcelain backend/testdata doc/technical/openapi.yaml` empty after the tests. `D2R_GOLDEN_UPDATE` is never set.
 - `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-- The number of tests of each type equal to the baseline, plus the tests added: 2 in B3, those of B5 and C3, those of D1.
+- The number of tests of each type equal to the baseline, plus the tests added: 1 in A3, 1 in B2c, 2 in B3, 10 in B5, those of C3, those of D1.
 - The sorted names of the tests equal, apart from the crate prefix.
 - The blob hashes of the data files equal.
 
@@ -521,10 +523,10 @@ Each increment has its own worktree and two commits: the `git mv` alone, then th
 
 ## Main files
 
-- `backend/crates/d2r-core/src/codec_tables.rs`
+- `backend/crates/d2r-game-data/src/codec_tables.rs`
 - `backend/crates/d2r-save/src/codec_tables.rs`
 - `backend/crates/d2r-core/src/placement/attributes.rs`
-- `backend/crates/d2r-core/src/mercenaries.rs`
+- `backend/crates/d2r-game-data/src/mercenaries.rs`
 - `backend/crates/d2r-app/src/scan/character_scan.rs`
 - `backend/.cargo/mutants.toml`
-- `backend/crates/d2r-core/src/properties/effects.rs`
+- `backend/crates/d2r-game-data/src/properties/effects.rs`

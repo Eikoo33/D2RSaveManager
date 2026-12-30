@@ -9,12 +9,12 @@ use d2r_app::scan::character_scan::scan_character;
 use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::{Languages, MiscItems, ScanView};
 use d2r_app::time::timestamp::Timestamp;
-use d2r_core::codec_tables::CodecTables;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::Rect;
 use d2r_core::placement::occupancy::character_occupancy;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::character::read_d2s;
 use d2r_test_tag::tag;
 

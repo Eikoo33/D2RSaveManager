@@ -4,10 +4,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::num::NonZeroU16;
 use std::sync::Mutex;
 
-use d2r_core::codec_tables::Category;
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::codec_tables::Category;
+use d2r_game_data::language::Language;
 use d2r_test_tag::tag;
 
 use super::tests::{

@@ -271,7 +271,7 @@ mod tests {
     use std::collections::BTreeSet;
     use std::path::Path;
 
-    use d2r_core::language::Language;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
 
     use super::API_REQUESTS;

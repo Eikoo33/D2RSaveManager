@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_test_tag::tag;
 
 use crate::backup::{BackupError, BackupTrigger};

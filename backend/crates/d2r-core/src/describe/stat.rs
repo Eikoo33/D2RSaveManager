@@ -1,12 +1,13 @@
 //! Text of a stat, with the choice of the key and of the value of a stat described alone.
 
+use d2r_game_data::codec_tables::StatDef;
+use d2r_game_data::language::Language;
+
 use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::span::Span;
 use super::stats::PerLevel;
 use super::text_format::{Arg, format, plain};
-use crate::codec_tables::StatDef;
-use crate::language::Language;
 use crate::translations;
 
 /// Text of a statistic summed over several items.
@@ -327,12 +328,12 @@ fn per_level(value: i64, character_level: i32, op_param: i32) -> i64 {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
 
     use super::{PerLevel, Span, SummedStatText};
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{self, En, Fr};
 
     /// Texts of stat `id` alone, without parameter, in English and in French, for a character
     /// of level 50.

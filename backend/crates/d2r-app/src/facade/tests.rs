@@ -2,7 +2,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::game_kind::GameKind;
 use d2r_save::character::read_d2s;
 use d2r_save::graft::{ListKind, remove_item};
 use d2r_save::stash::read_d2i;

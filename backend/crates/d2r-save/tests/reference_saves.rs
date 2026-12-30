@@ -3,12 +3,12 @@
 
 use std::path::Path;
 
+use d2r_game_data::save_codec::CodecTables;
 use d2r_save::bit_reader::BitReader;
 use d2r_save::character::{
     Character, FIXED_POINT, QUEST_COUNT, SkillButtons, WAYPOINT_COUNT, read_d2s,
 };
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
-use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
 use d2r_save::stash::{TAB_SIZE_OFFSET, TabKind, read_d2i};
@@ -193,7 +193,7 @@ fn reads_the_older_formats() {
 }
 
 /// Starting strength and dexterity of a sorceress and of a barbarian (`str` and `dex` of
-/// `charstats.txt`, `d2r-core/donnees/excel/`): a level 1 character has spent no point.
+/// `charstats.txt`, `d2r-game-data/donnees/excel/`): a level 1 character has spent no point.
 const SORCERESS_START: (u32, u32) = (10, 25);
 const BARBARIAN_START: (u32, u32) = (30, 20);
 /// Starting strength and dexterity of the warlock (`charstats.txt`).

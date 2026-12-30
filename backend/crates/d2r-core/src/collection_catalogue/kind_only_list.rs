@@ -5,8 +5,9 @@
 
 use std::collections::HashSet;
 
+use d2r_game_data::language::Language;
+
 use super::Catalogue;
-use crate::language::Language;
 
 /// What only exists in one kind of game: catalogue keys, each checked against the catalogue of
 /// the game tables.

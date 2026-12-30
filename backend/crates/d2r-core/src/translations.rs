@@ -8,7 +8,7 @@ use std::collections::HashMap;
 use std::fmt::Display;
 use std::sync::LazyLock;
 
-use crate::language::Language;
+use d2r_game_data::language::Language;
 
 /// The texts of each language, read on first use.
 static TEXTS: LazyLock<HashMap<Language, HashMap<String, String>>> = LazyLock::new(|| {
@@ -89,12 +89,12 @@ mod tests {
     use std::fmt;
     use std::path::Path;
 
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use serde::Deserialize;
     use serde::de::{Deserializer, MapAccess, Visitor};
 
     use super::{file, text, text_counted, text_with};
-    use crate::language::Language::{self, En, Fr};
 
     /// The entries of a translation file, in the order of the file, duplicates included.
     struct Entries(Vec<(String, String)>);
@@ -227,7 +227,7 @@ mod tests {
             assert!(
                 language.is_some(),
                 "translations/{name} has no language in Language::ALL: add the language to \
-                 Language::ALL (d2r-core/src/language.rs)"
+                 Language::ALL (d2r-game-data/src/language.rs)"
             );
         }
     }

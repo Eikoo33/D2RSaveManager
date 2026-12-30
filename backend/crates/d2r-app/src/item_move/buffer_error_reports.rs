@@ -2,8 +2,8 @@
 //! they give the reason only, never the name of the item; the technical details (paths of the
 //! store, reason of a failed write) stay in the logs.
 
-use d2r_core::language::Language;
 use d2r_core::translations::text_with;
+use d2r_game_data::language::Language;
 
 use super::move_error_reports::{dead_hardcore_character, source_key};
 use crate::error_messages::read_error_message;
@@ -64,7 +64,7 @@ impl ToErrorReport for BufferError {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_game_data::language::Language::{En, Fr};
     use d2r_save::error::ReadError;
     use d2r_save::item::Mode;
     use d2r_test_tag::tag;

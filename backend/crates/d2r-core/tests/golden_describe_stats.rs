@@ -9,9 +9,9 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
-use d2r_save::item::ItemStat;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::language::Language;
 use d2r_test_tag::tag;
 use serde_json::Value;
 

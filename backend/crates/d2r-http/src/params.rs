@@ -36,8 +36,8 @@ use axum::http::StatusCode;
 use axum::http::request::Parts;
 use axum::response::Response;
 use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
-use d2r_core::language::Language;
 use d2r_core::translations::{text, text_with};
+use d2r_game_data::language::Language;
 use serde::de::value::MapDeserializer;
 use serde::de::{self, DeserializeOwned, Deserializer, IntoDeserializer, Visitor};
 
@@ -466,7 +466,7 @@ mod tests {
 
     use axum::http::StatusCode;
     use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
-    use d2r_core::language::Language::{self, En, Fr};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use serde::Deserialize;
     use serde::de::Visitor;

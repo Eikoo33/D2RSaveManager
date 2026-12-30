@@ -2,11 +2,12 @@
 //! of the card of the item, each value the game picks written with its range, each value per
 //! character level written with its rule.
 
+use d2r_game_data::language::Language;
+use d2r_game_data::properties::{CHANCE_TO_CAST, PER_LEVEL, Property, STAT_FUNCTIONS};
+
 use super::item_describer::ItemDescriber;
 use super::span::Span;
 use super::stats::{Line, PerLevel, SpanStat, StatKey};
-use crate::language::Language;
-use crate::properties::{CHANCE_TO_CAST, PER_LEVEL, Property, STAT_FUNCTIONS};
 
 /// The functions of `properties.txt` outside [`STAT_FUNCTIONS`] that a property can have: a skill (12) or a class (36) picked at
 /// random, sockets (14), charges (19), indestructible (20), ethereal (23), the monster an item
@@ -182,13 +183,13 @@ fn with_known_value(function: Option<i32>, property: &Property) -> Option<Proper
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language::{self, En, Fr};
+    use d2r_game_data::properties::Property;
     use d2r_test_tag::tag;
 
     use super::{RowLine, WithoutLine};
     use crate::describe::item_describer::ItemDescriber;
-    use crate::game_mode::GameKind;
-    use crate::language::Language::{self, En, Fr};
-    use crate::properties::Property;
 
     /// A property: its code, its parameter, its minimum and its maximum.
     type Row = (&'static str, i32, i32, i32);

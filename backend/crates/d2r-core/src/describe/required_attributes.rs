@@ -6,10 +6,10 @@
 //! `dexterity_req`), the warnings of the equipment (`placement::equipment`) and the items that
 //! count for their wearer (`placement::attributes`) all read them here.
 
+use d2r_game_data::codec_tables::ItemBase;
 use d2r_save::item::Item;
 
 use super::item_describer::ItemDescriber;
-use crate::codec_tables::ItemBase;
 use crate::placement::attributes::given_stats;
 
 /// Points an ethereal item requires less, in strength and in dexterity.

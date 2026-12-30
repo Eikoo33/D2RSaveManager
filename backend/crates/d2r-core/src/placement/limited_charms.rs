@@ -3,13 +3,14 @@
 //! six sunder charms, one group). The personal stash, the cube and the shared stashes are not
 //! limited.
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::uniques_and_sets::UniquesAndSets;
 use d2r_save::character::Character;
 use d2r_save::item::{Item, QualityData};
 
-use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
+use crate::known_items::knows;
 use crate::scan_labels::{Location, character_location};
-use crate::uniques_and_sets::UniquesAndSets;
 
 /// The unique row (`*ID`) and the `carry1` group of `item` if it is a limited unique in the
 /// tables of the kind of game `kind`.
@@ -34,7 +35,7 @@ fn inventory_limited(
         .iter()
         .enumerate()
         .filter(move |(_, held)| {
-            character_location(held) == Location::Inventory && CodecTables::game(kind).knows(held)
+            character_location(held) == Location::Inventory && knows(CodecTables::game(kind), held)
         })
         .filter_map(move |(index, held)| Some((index, limited_unique(kind, held)?)))
 }
@@ -71,12 +72,12 @@ pub fn inventory_conflicts(kind: GameKind, character: &Character) -> Vec<Vec<usi
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::character::Character;
     use d2r_save::item::{Item, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{inventory_already_holds, inventory_conflicts};
-    use crate::game_mode::GameKind;
 
     /// `*ID` of Gheed's Fortune, Annihilus and Hellfire Torch.
     const GHEED: u16 = 359;

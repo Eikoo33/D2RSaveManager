@@ -2,7 +2,8 @@
 //! `D2Common`): the affixes of its quality or its unique / set row, its base, its socketed
 //! items, the skills it carries, then the required level stat.
 
-use d2r_save::item::{Item, ItemStat, QualityData, RareAffixes};
+use d2r_game_data::item_stat::ItemStat;
+use d2r_save::item::{Item, QualityData, RareAffixes};
 
 use super::item_describer::ItemDescriber;
 

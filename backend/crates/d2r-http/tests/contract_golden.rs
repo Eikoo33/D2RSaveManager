@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_http::contract::Contract;
 use d2r_test_tag::tag;
 use serde_json::Value;

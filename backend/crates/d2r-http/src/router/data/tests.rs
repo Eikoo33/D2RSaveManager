@@ -17,7 +17,8 @@ use d2r_app::data::data_dto::{
 use d2r_app::data::data_folder::UnreadableDataFile;
 use d2r_app::data::data_import::DataImportError;
 use d2r_app::time::timestamp::Timestamp;
-use d2r_core::game_mode::{GameKind, GameMode};
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::game_kind::GameKind;
 use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;

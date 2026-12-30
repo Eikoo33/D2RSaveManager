@@ -423,7 +423,7 @@ As `SkillCell`, and:
 SkillElement    'fire' | 'cold' | 'lightning' | 'poison' | 'magic' | null
 ```
 
-The damage element of a skill, from the column `EType` of `skills.txt` (rule in business-rules.md). `d2r-core` `skills_and_classes::SkillElement` is this enum.
+The damage element of a skill, from the column `EType` of `skills.txt` (rule in business-rules.md). `d2r-game-data` `skills_and_classes::SkillElement` is this enum.
 
 | `EType` | `SkillElement` |
 |---|---|

@@ -1,6 +1,7 @@
 //! The auras that can act on a character, and those that can act on its mercenary: those of the
 //! character, of its items, of its mercenary and of the items its mercenary wears, with the
-//! statistics each one gives to it (`skills.txt`, read by [`skill_effects`](crate::skill_effects)).
+//! statistics each one gives to it (`skills.txt`, read by
+//! [`skill_effects`](d2r_game_data::skill_effects)).
 //!
 //! An aura gives its `aurastat…` to the allies it reaches. To its bearer, it also gives its
 //! `passivestat…` while it is active, unless the skill keeps them when its aura is not active
@@ -9,6 +10,11 @@
 
 use std::collections::BTreeSet;
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::skill_effects::{SkillEffects, StatFormula};
+use d2r_game_data::skill_formulas::{FormulaLevel, evaluate_with_percent};
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::Character;
 
 use super::skill_bonuses::percent_of;
@@ -17,12 +23,7 @@ use super::spell_damage::mastery;
 use super::timed_skills::{TimedSkillId, levels_with, mercenary_skills_with};
 use super::with_skills::NOT_FOR_A_MERCENARY;
 use super::{SkillLevel, Source};
-use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, mercenary_level};
-use crate::skill_effects::{SkillEffects, StatFormula};
-use crate::skill_formulas::{FormulaLevel, evaluate_with_percent};
-use crate::skills_and_classes::SkillsAndClasses;
 
 /// The statistics of the auras that the sheet has a value for. The others are left out: the
 /// life of each pulse, the damage returned in percent, the chance of an
@@ -441,9 +442,16 @@ pub(super) fn character_level(
 mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
+    use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::language::Language;
+    use d2r_game_data::mercenaries::Mercenaries;
+    use d2r_game_data::skill_effects::SkillEffects;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
+    use d2r_game_data::txt_table::TxtTable;
     use d2r_save::character::{Character, FIXED_POINT, read_d2s};
     use d2r_save::item;
-    use d2r_save::txt_table::TxtTable;
     use d2r_test_tag::tag;
 
     use super::AuraOrigin::{Item, Mercenary, MercenaryItem, Own};
@@ -451,13 +459,7 @@ mod tests {
         AuraChoice, AuraOrigin, AvailableAura, SHEET_STATS, Wearer, active_auras, available_auras,
         available_mercenary_auras, character_level, helps_allies, permanent_bonuses, totals_of,
     };
-    use crate::codec_tables::CodecTables;
-    use crate::game_mode::GameKind;
-    use crate::language::Language;
-    use crate::mercenaries::Mercenaries;
     use crate::placement::attributes::{StatTotals, WeaponSet};
-    use crate::skill_effects::SkillEffects;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::skills::{CharacterSkill, CharacterSkills, character_skills};
     use crate::statistics::with_skills::{character_with_skills, mercenary_with_skills};
     use crate::statistics::{SkillLevel, Source};
@@ -571,12 +573,14 @@ mod tests {
         for (kind, table, expected) in [
             (
                 GameKind::Expansion,
-                include_str!("../../donnees/excel/expansion/skills.txt"),
+                include_str!("../../../d2r-game-data/donnees/excel/expansion/skills.txt"),
                 &expansion[..],
             ),
             (
                 GameKind::Warlock,
-                include_str!("../../donnees/excel/reign-of-the-warlock/skills.txt"),
+                include_str!(
+                    "../../../d2r-game-data/donnees/excel/reign-of-the-warlock/skills.txt"
+                ),
                 &warlock,
             ),
         ] {
@@ -642,11 +646,13 @@ mod tests {
         for (kind, table) in [
             (
                 GameKind::Expansion,
-                include_str!("../../donnees/excel/expansion/hireling.txt"),
+                include_str!("../../../d2r-game-data/donnees/excel/expansion/hireling.txt"),
             ),
             (
                 GameKind::Warlock,
-                include_str!("../../donnees/excel/reign-of-the-warlock/hireling.txt"),
+                include_str!(
+                    "../../../d2r-game-data/donnees/excel/reign-of-the-warlock/hireling.txt"
+                ),
             ),
         ] {
             let skills = SkillsAndClasses::game(kind);
@@ -882,7 +888,7 @@ mod tests {
         let command = skills.skill_named("Battle Command").expect("a skill").id;
         // `item_nonclassskill`
         const OTHER_SKILL: i32 = 97;
-        let stat = |(id, layer, value)| item::ItemStat { id, layer, value };
+        let stat = |(id, layer, value)| ItemStat { id, layer, value };
         let given = [
             (OTHER_SKILL, command, 1),
             (OTHER_SKILL, MIGHT, 3),
@@ -934,7 +940,7 @@ mod tests {
             for (skill_id, _) in auras_of_the_game(kind) {
                 let ring = item::Item {
                     code: "rin".to_owned(),
-                    stats: vec![item::ItemStat {
+                    stats: vec![ItemStat {
                         id: ITEM_AURA,
                         layer: skill_id,
                         value: LEVEL,
@@ -1030,7 +1036,7 @@ mod tests {
         const ANY_CLASS_SKILL: i32 = 97;
         const SINGLE_SKILL: i32 = 107;
         let with = |class_id, stat, skill_id| {
-            let stat = item::ItemStat {
+            let stat = ItemStat {
                 id: stat,
                 layer: skill_id,
                 value: 3,
@@ -1112,7 +1118,7 @@ mod tests {
         let mut qarom = reference!("Qarom");
         qarom.merc_items = vec![item::Item {
             code: "cap".to_owned(),
-            stats: vec![item::ItemStat {
+            stats: vec![ItemStat {
                 id: ITEM_AURA,
                 layer: RESIST_FIRE,
                 value: 20,

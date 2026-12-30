@@ -4,13 +4,13 @@
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-use d2r_core::codec_tables::Category;
 use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::describe::described_item::DescribedItem;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::search::{normalize, sort_text};
 use d2r_core::text::not_blank;
+use d2r_game_data::codec_tables::Category;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 
 use crate::scan::items_dto::{Facet, ItemGroup, ItemPage, ItemRecord};
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
@@ -319,11 +319,11 @@ fn ordered(mut facet: Vec<Facet>, rank: impl Fn(&str) -> Option<usize>) -> Vec<F
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::Category;
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language;
-    use d2r_core::scan_labels::Location;
+    use d2r_core::scan_labels::{Location, category_label};
+    use d2r_game_data::codec_tables::Category;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
     use d2r_test_tag::tag;
 
@@ -466,7 +466,7 @@ mod tests {
         item(n, name, |record| {
             let item = &mut record.item;
             item.category = category;
-            item.category_label = category.label(Language::En);
+            item.category_label = category_label(category, Language::En);
             item.quality = quality;
             item.quality_label = quality_label;
             item.base_name = base_name.to_owned();

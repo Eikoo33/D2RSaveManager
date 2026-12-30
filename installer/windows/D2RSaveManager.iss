@@ -259,7 +259,7 @@ const
   // not hold it, so they are not keys of IsSetupKey.
   KindKey = '"gameKind"';
   HardcoreKey = '"hardcore"';
-  // values of the kind of game (GameKind::key of d2r-core), in the order of the list; the first is the default
+  // values of the kind of game (GameKind::key of d2r-game-data), in the order of the list; the first is the default
   KindRotw = 'rotw';
   KindExpansion = 'expansion';
   // key where the updater of Microsoft Edge writes the version of the WebView2 runtime (value pv), documented by
@@ -426,7 +426,7 @@ begin
   LangNames[N] := Name;
 end;
 
-// the languages of the application (Language::ALL of d2r-core); the first one is the default
+// the languages of the application (Language::ALL of d2r-game-data); the first one is the default
 procedure FillLangs();
 begin
   AddLang('en', 'English');

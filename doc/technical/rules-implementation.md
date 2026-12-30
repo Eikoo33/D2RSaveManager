@@ -21,7 +21,7 @@ Feature "hidden consumables". Requirement: [`RG-OBJ-01`](../functional/functiona
 
 | Rule | Crate | Module, type or field | What it does |
 |---|---|---|---|
-| Which items | `d2r-core` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
+| Which items | `d2r-game-data` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
 | Setting | | [`showMiscItems`](configuration.md#showmiscitems) | the setting "Show miscellaneous items in the item lists" |
 | Setting | `d2r-app` | `scan::MiscItems::Hidden` / `MiscItems::Listed` | the setting as the scan reads it: off, on |
 | Hiding | `d2r-app` | `scan::is_hidden` | keeps them out of `items`, of the search index, of the counts and of the export |
@@ -242,7 +242,7 @@ Requirement: [`RG-DEP-02`](../functional/functional-specification.md#rg-dep-02).
 
 Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 
-- **The kinds of game and the modes**: `d2r-core` `game_mode` defines `GameKind` and `GameMode { game_kind, hardcore }`. `GameKind` is `Expansion` or `Warlock`, with the keys `expansion` and `rotw`.
+- **The kinds of game and the modes**: `game_kind` of `d2r-game-data` defines `GameKind`, and `game_mode` of `d2r-core` defines `GameMode { game_kind, hardcore }`. `GameKind` is `Expansion` or `Warlock`, with the keys `expansion` and `rotw`.
 - **Classic character ignored**:
   - `game_mode::is_classic(game_version)` recognises it (game version 1);
   - the scan drops it in `Walk::read_folder` of `scan/snapshot.rs` (`is_classic_read`) and logs it once through `SaveCache::newly_ignored`;
@@ -721,12 +721,12 @@ The lines logged, category `data`:
 |---|---|---|---|
 | Monster names | `d2r-core` | `describe::stat` | describes a statistic. It knows the monster names |
 | Name of a rare item | `d2r-core` | `rare_name` of `describe::name` | writes the name from its two words, in the order of the game text `RareFormat` |
-| Name of a rare item | `d2r-core` | `Affixes::rare_affix_key` | gives the key of a word from its number in the save: the rows of `raresuffix.txt`, then those of `rareprefix.txt` |
+| Name of a rare item | `d2r-game-data` | `Affixes::rare_affix_key` | gives the key of a word from its number in the save: the rows of `raresuffix.txt`, then those of `rareprefix.txt` |
 | Name of a rare item, name of a magic item | `d2r-core` | `affix_entry` of `describe::name` | gives the texts of a key (below) |
 | Name of a magic item | `d2r-core` | `magic_name` of `describe::name` | writes the name from the base, the prefix and the suffix, in the order of the game text `MagicFormat`. With one affix, it uses the game text `ItemNameMagicFormatPrefixOnly` or `ItemNameMagicFormatSuffixOnly` |
-| Name of a magic item | `d2r-core` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
+| Name of a magic item | `d2r-game-data` | `Affixes::magic_prefix_key`, `Affixes::magic_suffix_key` | give the key of an affix from its number in the save. The number is a row of `magicprefix.txt` or `magicsuffix.txt` |
 | Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
-| Properties of an item read from its row alone | `d2r-core` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
+| Properties of an item read from its row alone | `d2r-game-data` | `properties::effects` | gives what a saved item would hold for a property of a row. See [Properties of an item read from its row alone](#properties-of-an-item-read-from-its-row-alone) |
 | Lines of an item described from its row | `d2r-core` | `describe::table_rows` | gives the lines of a unique item or of a set item from its row, with the ranges. See [Lines of an item described from its row](#lines-of-an-item-described-from-its-row) |
 | Ranges of the variable values | `d2r-core` | `describe::rolls` | gives the value and the range of each roll. Served in the field `DescribedItem.rolls`. See [Ranges of the variable values of an item](#ranges-of-the-variable-values-of-an-item) |
 | Sockets in the searched text | `d2r-core` | `search::socket_text` | writes the text of the sockets, from the words of `SOCKET_WORDS` (below) |
@@ -737,7 +737,7 @@ The lines logged, category `data`:
 | Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
 | Required strength and dexterity | `d2r-core` | `placement::attributes::given_stats` | lists the statistics an item gives |
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
-| Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
+| Required class | `d2r-game-data` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
 
 `given_stats` lists the statistics in this order:
 
@@ -758,8 +758,8 @@ Three computations read this list:
 
 `affix_entry` looks for a key in two tables of strings, in this order:
 
-1. `StringTable::game()`, the texts that describe the items;
-2. `chronicle_sources::source_entry`, the names of the monsters, characters and objects (`monsters.json`, `npcs.json`, `objects.json`).
+1. `StringTable::game()` of `d2r-game-data`, the texts that describe the items;
+2. `chronicle_sources::source_entry` of `d2r-game-data`, the names of the monsters, characters and objects (`monsters.json`, `npcs.json`, `objects.json`).
 
 - Each table looks for the exact key first, then for the key without case.
 - `affix_text` calls `affix_entry` and gives the text in a language. It gives the key itself when neither table has it.
@@ -980,17 +980,17 @@ Where the rules come from, in the repository:
 
 | Origin | Folder |
 |---|---|
-| the data tables of the game, embedded in the binary | `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/` |
+| the data tables of the game, embedded in the binary | `backend/crates/d2r-game-data/donnees/` |
 | the reference saves on which the save format was established | `backend/testdata/saves/` |
 
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
-| Item bases | `d2r-core` | `codec_tables` `ItemBase.defense`, `durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
+| Item bases | `d2r-game-data` | `codec_tables`, `save_codec` | read the tables of the bases and of the types |
+| Item bases | `d2r-game-data` | `codec_tables` `ItemBase.defense`, `durability`, `throw_damage` | the defense range, the durability and the throw damage of a base (below) |
 | Whole description of an item from the tables | `d2r-core` | `describe::reference` `ItemDescriber::describe_reference` | builds the whole description of a unique or set item from its key. See [Whole description of an item from the tables](#whole-description-of-an-item-from-the-tables) |
 | Base of an item described from the tables | `d2r-core` | `describe::reference_base` `ItemDescriber::reference_base` | builds the base part of a unique or set item from its key (below) |
 | Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
-| Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
+| Item types | `d2r-game-data` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
 | Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
 | Grids | | [`UNKNOWN_SIZE`](api.md#unknown-size) | the API code of the refusal to move an item of unknown size |
 | Where an item lies | `d2r-save` | `item` | reads the mode, the page, the body slot and the cell of an item |
@@ -1247,20 +1247,20 @@ Two types are named `CodecTables`:
 
 | Type | Crate | Use | How it is reached |
 |---|---|---|---|
-| `d2r_save::codec_tables::CodecTables` | `d2r-save` | reading a save | `CodecTables::for_version(version)`: the tables of a save version, the same for both kinds |
-| `d2r_core::codec_tables::CodecTables` | `d2r-core` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `CodecTables::knows` tells whether they know the base of an item |
+| `d2r_game_data::save_codec::CodecTables` | `d2r-game-data` | reading a save | `CodecTables::for_version(version)`: the tables of a save version, the same for both kinds |
+| `d2r_game_data::codec_tables::CodecTables` | `d2r-game-data` | describing an item | `CodecTables::game(kind)`: the tables of a kind of game. `known_items::knows` tells whether they know the base of an item |
 
 | Part | Crate | Module, function or type | What it does |
 |---|---|---|---|
-| Reading | `d2r-save` | `CodecTables::for_version` of `d2r-save` | the codec of the save version reads both kinds |
-| Codec tables of the Expansion | `d2r-save`, `d2r-core` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. `d2r-save` defines the constant, but no code of `d2r-save` reads it. Only `CodecTables::game(GameKind::Expansion)` of `d2r-core` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-save` reads the files on its own |
-| Loader | `d2r-core` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
-| Loader | `d2r-core` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
-| Tables | `d2r-core` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `d2r-core`, `UniquesAndSets`, `Runewords`, `Affixes`, `Properties`, `Gems`, `Experience`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
+| Reading | `d2r-game-data` | `CodecTables::for_version` of `save_codec` | the codec of the save version reads both kinds |
+| Codec tables of the Expansion | `d2r-game-data` | `SOURCES_105_EXPANSION` | the texts of `codec/105-expansion/`. The reading of a save never uses this constant. Only `CodecTables::game(GameKind::Expansion)` of `codec_tables` parses it, for the description. The test `codec_tables_per_kind.rs` of `d2r-game-data` reads the files on its own |
+| Loader | `d2r-game-data` | `per_kind::PerKind` | two tables. Each one is parsed on its first use (`LazyLock`). `get(kind)` gives the table of a `GameKind` |
+| Loader | `d2r-game-data` | `per_kind::excel!` | the path of a table in `donnees/excel/expansion/` or `donnees/excel/reign-of-the-warlock/` |
+| Tables | `d2r-game-data` | `<Table>::game(kind)` | the set of a kind: `CodecTables` of `codec_tables`, `Affixes`, `Experience`, `States`, `UniquesAndSets`, `Runewords`, `Properties`, `Gems`, `Mercenaries`, `Missiles`, `SkillsAndClasses` |
 | Describer | `d2r-core` | `ItemDescriber::game(kind)` | gathers the tables of a kind. `property_stats` and `socketed_properties` of `placement::attributes` take it |
-| Kind of a character | `d2r-core` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
+| Kind of a character | `d2r-game-data` | `GameKind::describing` | `of_game_version`, else `GameKind::Warlock` |
 | Kind of a stash | `d2r-core` | `GameMode::of_shared_stash` | from the file name |
-| Equipment slots | `d2r-core` | `EquipmentTypes` of `placement::equipment` | one set, read from `itemtypes.txt` of Reign of the Warlock (see the tables kept once, below) |
+| Equipment slots | `d2r-core` | `EquipmentTypes` of `placement::equipment` | one set, taken from `CodecTables::game(GameKind::Warlock)` of `codec_tables` (see the tables kept once, below) |
 | Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | each save takes the tables of its kind. `MiscItems::hides` and `is_hidden` take the kind |
 | Move, buffer | `d2r-app` | `save_kind` of `item_move::move_service`, `ReadSave::kind` of `item_move::buffer` (the save read by the buffer) | the kind of the save that holds the item |
 | Snapshot reads | `d2r-app` | `set_info`, the wall of the collection, the export | the kind of the mode shown (`Snapshot.game_mode`) |
@@ -1271,12 +1271,12 @@ Tables kept once, for both kinds:
 
 | Table | Module | Why one copy | Can a save of the Expansion read a value that differs? |
 |---|---|---|---|
-| reading tables of version 105 | `d2r-save` `codec_tables` (`TABLES_105`) | both kinds write their items with the same fields and widths | no |
-| game texts (`donnees/strings/`) | `d2r-core` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
+| reading tables of version 105 | `d2r-game-data` `save_codec` (`TABLES_105`) | both kinds write their items with the same fields and widths | no |
+| game texts (`donnees/strings/`) | `d2r-game-data` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
 | item types of the equipment | `d2r-core` `EquipmentTypes` of `placement::equipment` | the two kinds differ only for `csch` (the type of `cs2`, Reign of the Warlock only) and the column `Class` of `warl` and `grim` (empty in the Expansion) | no: no base of the Expansion has these types |
 | collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So the base catalogue is built once, from the tables of Reign of the Warlock. The Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference. Each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |
-| names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock. The name of a rare item uses these texts too, in both kinds of game | no |
-| quest and level names | `d2r-core` `quest_names` | game texts | no |
+| names of the Chronicle sources | `d2r-game-data` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock. The name of a rare item uses these texts too, in both kinds of game | no |
+| quest and level names | `d2r-game-data` `quest_names` | game texts | no |
 
 The runewords of each kind (`Runewords::game`) are named with the same game texts.
 
@@ -1284,13 +1284,14 @@ Tests:
 
 | Test | File | What it checks |
 |---|---|---|
-| `each_kind_of_game_has_its_own_…` | each table module of `d2r-core` | one value per kind, e.g. `lvl req` of The Battlebranch 25 / 17 |
+| `each_kind_of_game_has_its_own_…` | each table module of `d2r-game-data` | one value per kind, e.g. `lvl req` of The Battlebranch 25 / 17 |
 | `the_required_level_of_a_unique_is_that_of_the_tables_of_its_kind_of_game` | `describe/described_item.rs` | The Battlebranch 25 / 17, The Atlantean 42 / 35 |
 | `a_row_of_reign_of_the_warlock_only_is_an_unknown_row_in_the_expansion` | `describe/described_item.rs` | unique 430 in the Expansion: no unique, no panic |
 | `the_lines_are_ordered_by_the_priorities_of_the_kind_of_game` | `describe/stats.rs` | "Indestructible" and "chance to cast" in both orders |
 | `the_full_set_bonuses_are_those_of_the_tables_of_the_kind_of_game` | `statistics.rs` | Isenhart's Armory and Angelical Raiment worn whole |
-| `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion` | `codec_tables.rs` | `cs2` unknown to the Expansion, alone or in a socket |
-| `a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock` | `game_mode.rs` | an unknown game version is described with the tables of Reign of the Warlock |
+| `the_crafted_sunder_charm_is_only_in_the_tables_of_reign_of_the_warlock` | `codec_tables.rs` | `cs2` in the tables of Reign of the Warlock, not in those of the Expansion |
+| `a_base_of_reign_of_the_warlock_only_is_unknown_to_the_expansion` | `known_items.rs` | `cs2` unknown to the Expansion, alone or in a socket |
+| `a_character_is_described_with_the_tables_of_its_kind_else_of_reign_of_the_warlock` | `game_kind.rs` | an unknown game version is described with the tables of Reign of the Warlock |
 | `an_occupant_of_a_base_unknown_to_its_tables_takes_its_size_in_reign_of_the_warlock` | `placement/occupancy.rs` | `cs2` takes 1 × 3 cells in a grid of the Expansion |
 | `an_item_of_a_base_unknown_to_the_kind_of_game_is_ignored_but_its_cells_stay_taken` | `d2r-app` `scan/character_scan.rs`, `scan/stash_scan.rs` | not listed nor counted, no statistics, its cells in `hiddenCells` |
 | `an_ignored_item_worn_by_the_character_or_its_mercenary_is_not_listed_as_unusable`, `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_socket`, `an_ignored_limited_unique_of_the_inventory_makes_no_carry_conflict` | `d2r-app` `scan/character_scan.rs` | no part of the detail cites an ignored item |
@@ -1311,7 +1312,7 @@ The rule: [Item of a base unknown to its kind of game](../functional/business-ru
 
 | Part | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Known item | `d2r-core` | `CodecTables::knows` of `d2r-core` | whether the tables know the base of an item and those of its socketed items |
+| Known item | `d2r-core` | `known_items::knows` | whether the tables know the base of an item and those of its socketed items |
 | Ignored item | `d2r-app` | `scan::is_ignored` | true for an item that the tables of its kind of game do not know |
 | Description of an ignored item | `d2r-app` | `scan::describer_of` | describes an ignored item with the tables of Reign of the Warlock |
 | Scan | `d2r-app` | `scan::character_scan`, `scan::stash_scan` | the ignored items leave `items`. Their cells in a grid or a normal tab go to `hiddenCells`. They never go to `hiddenItems` |
@@ -1342,15 +1343,15 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|
-| Experience of a character | `d2r-core` | `experience` | reads `experience.txt` and gives the experience bounds of a level |
+| Experience of a character | `d2r-game-data` | `experience` | reads `experience.txt` and gives the experience bounds of a level |
 | Experience of a character | | `CharacterInfo.level`, `CharacterDetail.experience` | the saved level, and the experience bounds (null for a level outside 1 to 99) |
-| Mercenaries | `d2r-core` | `mercenaries` | reads `hireling.txt`: type, kind, level |
-| Mercenaries | `d2r-core` | `Mercenaries::attributes` | the base values of a mercenary at its level. Its base damage is `MercenaryAttributes.damage` |
+| Mercenaries | `d2r-game-data` | `mercenaries` | reads `hireling.txt`: type, kind, level |
+| Mercenaries | `d2r-game-data` | `Mercenaries::attributes` | the base values of a mercenary at its level. Its base damage is `MercenaryAttributes.damage` |
 | Mercenaries | | `MercenaryStats.level` | the level served with the statistics |
 | Mercenary identity | `d2r-save` | `character` | reads the mercenary of a `.d2s`: flags, type, name number, experience |
-| Mercenary identity | `d2r-core` | `mercenaries` | turns them into the name, the kind, the act, the difficulty and the variant |
+| Mercenary identity | `d2r-core` | `mercenary_identity` | turns them into the name, the kind, the act, the difficulty and the variant |
 | Mercenary identity | | `mercenary.kind.rogueScout`, `mercenary.kind.ironWolf` | the backend texts of the two kinds the embedded game strings do not hold |
-| Level of the variant skill | `d2r-core` | `Mercenaries::attributes` | the row of the mercenary at its level. `MercenaryAttributes.skill_levels` holds the level of each skill |
+| Level of the variant skill | `d2r-game-data` | `Mercenaries::attributes` | the row of the mercenary at its level. `MercenaryAttributes.skill_levels` holds the level of each skill |
 | Level of the variant skill | `d2r-core` | `statistics::mercenary_variant_skill_level` | the level, base and with items, with its detail |
 | Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
 | Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail. Served as `MercenaryStats.defense` |
@@ -1385,7 +1386,7 @@ The test `no_part_of_the_detail_cites_an_item_that_holds_an_ignored_item_in_a_so
 
 ### Copies of a runeword
 
-The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `codec_tables.rs`). It is computed from the item type of the base, by the order of [Item types](../functional/business-rules.md#item-types). Its key is `Category::code`, the string the API serves in `category`:
+The category of a base is `DescribedItem.category` (`Category` of `d2r-game-data` `codec_tables.rs`). It is computed from the item type of the base, by the order of [Item types](../functional/business-rules.md#item-types). Its key is `Category::code`, the string the API serves in `category`:
 
 | Key | Category |
 |---|---|
@@ -1419,7 +1420,7 @@ The name asked is in the item language, as `DescribedItem.name` is. The same run
 
 ### Properties of an item read from its row alone
 
-`d2r-core` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item. It reads one property at a time. The lines of a whole item, with their ranges, come from `describe_rows`: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
+`d2r-game-data` `properties/effects.rs` gives what a property of a row would put on a saved item. It needs no item. It reads one property at a time. The lines of a whole item, with their ranges, come from `describe_rows`: see [Lines of an item described from its row](#lines-of-an-item-described-from-its-row).
 
 | Function or type | What it does |
 |---|---|
@@ -1460,7 +1461,7 @@ The parameter of the function 17 can be empty. Each function of the code then ta
 
 The function 17 of `dmg-cold` comes last: its value stays 0.
 
-Two tests check the number of properties of each effect, in both kinds of game:
+Two tests of `tests/described_properties.rs` check the number of properties of each effect, in both kinds of game:
 
 | Test | Table |
 |---|---|
@@ -1469,7 +1470,7 @@ Two tests check the number of properties of each effect, in both kinds of game:
 
 ### Ranges of the variable values of an item
 
-`d2r-core` `properties/ranges.rs` tells whether a property is a roll, and where an item saves its value.
+`d2r-game-data` `properties/ranges.rs` tells whether a property is a roll, and where an item saves its value.
 
 | Function or type | What it does |
 |---|---|
@@ -2048,7 +2049,7 @@ Rules: [Attack rating of the mercenary](../functional/calculation-engine.md#atta
 | Quest state | `d2r-core` | `quest_status::quest_status`, `QuestState` | gives the state of a quest: `done`, `started` or `notStarted` |
 | Reward not collected yet | `d2r-core` | `QuestReward` | the reward to collect: `imbue`, `socket`, `personalize`, `pending` or `scroll` |
 | What each quest gives | front end | texts `quests.rewardOf.<id>` | one text per quest, in each language |
-| Waypoints | `d2r-core` | `quest_names`, `waypoint_act` | the names of the quests and waypoints, and the act of a waypoint |
+| Waypoints | `d2r-game-data` | `quest_names`, `waypoint_act` | the names of the quests and waypoints, and the act of a waypoint |
 | Waypoints | `d2r-app` | `QuestAct::all` | groups the quests and the waypoints by act. Served as `CharacterDetail.quests` |
 
 Names of the bits in the code:
@@ -2066,12 +2067,12 @@ Names of the bits in the code:
 
 | Rule | Crate | Function, type or field | What it does |
 |---|---|---|---|
-| Layout of the skill trees | `d2r-core` | `skills_and_classes::class_skill_tree`, `SkillTreeCell` | the 30 skills of a class with their tree, row, column, prerequisites and required level |
-| Layout of the skill trees | `d2r-core` | `CLASS_CODES` | the 8 class codes, in the order of the column `charclass` |
-| Order of the skills in a save | `d2r-core` | `skills_and_classes::class_skill_ids` | the identifiers of the skills of a class, in the order of the save |
-| Names | `d2r-core` | `skills_and_classes::skill_name`, `tree_name` | the name of a skill, and the name of a tree |
+| Layout of the skill trees | `d2r-game-data` | `skills_and_classes::class_skill_tree`, `SkillTreeCell` | the 30 skills of a class with their tree, row, column, prerequisites and required level |
+| Layout of the skill trees | `d2r-game-data` | `CLASS_CODES` | the 8 class codes, in the order of the column `charclass` |
+| Order of the skills in a save | `d2r-game-data` | `skills_and_classes::class_skill_ids` | the identifiers of the skills of a class, in the order of the save |
+| Names | `d2r-game-data` | `skills_and_classes::skill_name`, `tree_name` | the name of a skill, and the name of a tree |
 | Icon of a skill | front end | `SkillTreeCell.icon`, files of `frontend/src/assets/skills/` | the name of the icon file, and the files |
-| Damage element of a skill | `d2r-core` | `skills_and_classes::SkillElement`, `skill_element` | the element of a skill. Served as `SkillCell.element` and `ItemSkillLine.element` |
+| Damage element of a skill | `d2r-game-data` | `skills_and_classes::SkillElement`, `skill_element` | the element of a skill. Served as `SkillCell.element` and `ItemSkillLine.element` |
 | Level of a skill of the class | `d2r-core` | `statistics::skills::character_skills` | the levels of the skills of a character. Served as `CharacterSkills.class`: one `CharacterSkill { skill_id, level: SkillLevel }` per skill, in the order of the save |
 | Level of a skill of the class | `d2r-core` | `SkillLevel` | `base` is the points invested (from `Character.skills`), `with_items` the level with the items, `detail` the lines of the detail |
 | Level of a skill of the class | `d2r-core` | `placement::attributes::character_source_stats` | the raw statistics of each source of the active items |
@@ -2079,8 +2080,8 @@ Names of the bits in the code:
 | Item auras | | `CharacterSkills.auras`, `ItemSkillLine.aura` | the auras of the items of the character |
 | Item auras of the mercenary | `d2r-core` | `statistics::skills::mercenary_item_auras` | the auras of the items of the mercenary. Served as `MercenaryInfo.auras` |
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
-| Formulas of a skill | `d2r-core` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
-| Damage of a missile | `d2r-core` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
+| Formulas of a skill | `d2r-game-data` | `skills_and_classes::skill_effects`, `skill_effects::SkillEffects` | the parameters of a skill, its attack rating, its elemental damage, its passive statistics and those of its aura ([below](#formulas-of-a-skill)) |
+| Damage of a missile | `d2r-game-data` | `missiles::Missiles`, `missiles::Missile` | the damage of a missile by level ([below](#damage-of-a-missile)) |
 | Skills of the two buttons | `d2r-core` | `statistics::usable_skills::usable_skills`, `statistics::button_choice::ChosenButtons::of` | the skills that a character can put on a button, and those that its buttons hold ([below](#skills-of-the-two-buttons)) |
 | Skills of the mercenary | `d2r-core` | `statistics::mercenary_skills`, `statistics::selected_skill::mercenary_selected_skill` | the skills of a mercenary and their values ([below](#skills-of-the-mercenary)) |
 | Values of a selected skill | `d2r-core` | `statistics::selected_skill::character_selected_skill` | the attack rating and the damages of a selected skill, spells included ([below](#values-of-a-selected-skill)) |
@@ -2089,7 +2090,7 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ### Formulas of a skill
 
-The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill). The code is in three modules of `d2r-core`: `skill_effects`, `skill_formulas` and `skill_screen`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
+The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill). The code is in three modules of `d2r-game-data`: `skill_effects`, `skill_formulas` and `skill_screen`. `statistics::passives` reads the formulas of the passive skills (see [below](#passive-skills-in-the-statistics)). `statistics::auras` reads those of the auras (see [below](#auras-that-act-on-a-character)).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -2166,7 +2167,7 @@ Rules: [Skills of the two buttons](../functional/calculation-engine.md#skills-of
 | Skills that a character can use | `UsableSkill.place` | its place in the skill trees (`SkillTreeCell`) |
 | Skills that a character can use | `UsableSkill.aura`, `UsableSkill.buttons` | whether it is an aura, and the buttons that accept it |
 | Skills that a character can use | `usable_skills::ATTACK` | the identifier of Attack |
-| Buttons that accept a skill | `skill_buttons::AcceptedButtons`, `SkillsAndClasses::accepted_buttons(id)` | the columns `leftskill` and `rightskill` |
+| Buttons that accept a skill | `d2r-game-data` `skill_buttons::AcceptedButtons`, `SkillsAndClasses::accepted_buttons(id)` | the columns `leftskill` and `rightskill` |
 | Skill that a button holds | `statistics::button_choice::ChosenButtons::of(usable, saved, asked)` | the two skills of a weapon set |
 | Skill that a button holds | `button_choice::AskedButtons` | the skills that the user asks for. `None` stands for the skill of the save |
 | Aura of the buttons | `ChosenButtons::own_aura(usable)` | the aura of the right button, for `AuraChoice.own` |
@@ -2186,7 +2187,7 @@ Rules: [Skills of the two buttons](../functional/calculation-engine.md#skills-of
 | Test | File | What it checks |
 |---|---|---|
 | the tests of `usable_skills.rs` | `src/statistics/usable_skills.rs` | the skills of the class and of the items, the thrown weapons, the skills left out |
-| the tests of `skill_buttons.rs` | `src/skill_buttons.rs` | the two columns. For every class skill of both kinds of game: no button for a passive skill, no left button for an aura |
+| the tests of `skill_buttons.rs` | `d2r-game-data` `src/skill_buttons.rs` | the two columns. For every class skill of both kinds of game: no button for a passive skill, no left button for an aura |
 | the tests of `button_choice.rs` | `src/statistics/button_choice.rs` | each branch of the diagram, and the own aura |
 | the four tests of the reference characters | `tests/button_choice_reference_saves.rs` | the examples of the rule. The aura of Baltazar counts in every value of his weapon set I, those of his mercenary included. It does not count with his weapon set II |
 
@@ -2215,8 +2216,8 @@ Rules: [Values of a selected skill](../functional/calculation-engine.md#values-o
 | `shapes::Shape` | `Werewolf` or `Werebear`. `Shape::ALL` holds them in order, the default one first |
 | `shapes::possible_shapes(kind, character, weapon_set, skill_id)` | the shapes in which the character can use the skill, the default one first. Empty for a skill without a shape |
 | `shapes::shape_bonuses` | what the active shape gives. Without an active shape that the skill accepts, the first possible shape counts. `None` when the character has no skill of an accepted shape: the selected skill, spell or not, then has no value |
-| `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
-| `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
+| `d2r-game-data` `skill_use::SkillUse`, `SkillsAndClasses::skill_use` | the columns of `skills.txt` that tell how a skill uses a weapon |
+| `d2r-game-data` `skill_screen::SkillScreen` | `descatt`, `descdam`, the formulas of the damage, the formula of the converted part (`converted_percent`) and the missile of the description |
 | `skill_bonuses::SkillBonuses` | what the passive skills, the masteries and the auras give. `with_skills` and `two_weapons` use it too |
 | `attack::character_rating`, `damage::weapon_damage` | the attack rating and the damages from the bonuses |
 | `ItemBase.throw_damage` of `codec_tables` | `minmisdam` and `maxmisdam` of `weapons.txt` |
@@ -2283,7 +2284,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `berserk_with_bare_hands_has_the_values_that_the_game_shows` | `tests/selected_skill_reference_saves.rs` | the captures of Attack and of Berserk of Picsou with both hands empty |
 | `a_skill_that_asks_for_a_kind_of_weapon_does_not_work_with_bare_hands` | `src/statistics/selected_skill.rs` | the skills of four classes that work with bare hands, and a weapon that the character cannot use |
 | `the_synergies_only_raise_a_minimum_that_grows_with_the_level` | `tests/spell_damage_reference_saves.rs` | the captures of Lightning, of Charged Bolt and of Nova of Ilda |
-| `the_skills_whose_minimum_never_grows_have_a_minimum_of_one_point_of_lightning`, `the_missiles_with_a_synergy_and_a_minimum_that_never_grows_have_one_point_of_lightning` | `src/statistics/spell_damage.rs`, `src/missiles.rs` | the lists of the skills and of the missiles whose minimum never grows |
+| `the_skills_whose_minimum_never_grows_have_a_minimum_of_one_point_of_lightning`, `the_missiles_with_a_synergy_and_a_minimum_that_never_grows_have_one_point_of_lightning` | `src/statistics/spell_damage.rs`, `d2r-game-data` `src/missiles.rs` | the lists of the skills and of the missiles whose minimum never grows |
 | `the_charges_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | Fists of Fire, Claws of Thunder, Blades of Ice and Royal Strike of Anjali |
 | `dragon_claw_and_tiger_strike_of_the_reference_assassin` | `tests/selected_skill_reference_saves.rs` | the captures of Dragon Claw and of Tiger Strike of Anjali |
 | `the_damage_of_holy_freeze_and_of_holy_shock_that_the_game_shows`, `the_damage_of_holy_fire_that_its_tooltip_shows` | `tests/selected_skill_reference_saves.rs` | the captures of the auras of Clood and of Qarom |
@@ -2294,7 +2295,7 @@ A skill of `OWN_DAMAGE_ALONE` or of `AROUND_THE_BEARER` gives `Hits` when it has
 | `the_class_skills_that_have_a_value_are_these` | `src/statistics/selected_skill.rs` | what each class skill gives, by number of `descdam`. It is a weapon, a shield, boots, a spell, a damage per second, an attack rating alone or nothing |
 | the tests of `selected_skill.rs` | `src/statistics/selected_skill.rs` | each number of `descdam` and of `descatt`, the weapon condition, the shapes, the thrown weapons, the skills without a value |
 | the tests of `shapes.rs` | `src/statistics/shapes.rs` | every class skill that asks for a shape, with and without it, Fire Claws in each shape and without a choice, the skills of one shape, Shock Wave, the possible shapes |
-| the tests of `skill_use.rs` | `src/skill_use.rs` | the reading of the columns |
+| the tests of `skill_use.rs` | `d2r-game-data` `src/skill_use.rs` | the reading of the columns |
 
 #### Smite and the kicks
 
@@ -2416,7 +2417,7 @@ Rules: [Skills of the mercenary](../functional/calculation-engine.md#skills-of-t
 
 ### Damage of a missile
 
-The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-core`. `statistics::spell_damage` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
+The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of-a-missile). The code is in the module `missiles` of `d2r-game-data`. `statistics::spell_damage` of `d2r-core` uses it for the [damage per second of a spell](#damage-per-second-of-a-spell).
 
 | Rule | Function or field | What it does |
 |---|---|---|
@@ -2427,11 +2428,10 @@ The rule is in [business-rules.md](../functional/calculation-engine.md#damage-of
 | Columns of a missile | `Missile.element`, `source_damage`, `skill` | `EType`, `SrcDamage`, `Skill`, as the table writes them |
 | Columns of a missile | `Missile.range` | `Range`, without the double quotes around it. The formula of the range is not calculated |
 | Columns of a missile | `Missile.params` | `Param1` to `Param5` |
-| Damage of a missile at a level | `Missile::physical_damage(level)`, `Missile::elemental_damage(level)` | a `MissileDamage` in 256ths of a point, without the synergy. `None` beyond 64 bits |
-| Damage of a missile at a level | `MissileDamage::whole_points` | the same damage in whole points. A caller that adds a synergy adds it before |
-| Length of the elemental damage of a missile | `Missile.length`, `Missile::elemental_length(level)` | the length in frames. `ELevLen3` fills the last three brackets of a `DamageByLevel` |
+| Damage of a missile at a level | `DamageByLevel::in_256ths(hit_shift, level)` | the minimum or the maximum in 256ths of a point, without the synergy. `None` beyond 64 bits. The application only calculates the elemental damage, in `Cast::elemental` of `spell_damage` |
+| Length of the elemental damage of a missile | `Missile.length` | a `DamageByLevel`, in frames. `ELevLen3` fills its last three brackets. The application does not use this length |
 
-The damage and the length use the same `DamageByLevel::at` as the skills. The levels of the brackets are written once, in `BRACKETS`.
+The damage uses the same `DamageByLevel::at` as the skills. The levels of the brackets are written once, in `BRACKETS`.
 
 ### Passive skills in the statistics
 
@@ -2461,7 +2461,7 @@ Rules: [Passive skills in the statistics](../functional/calculation-engine.md#pa
 | `passive_lines::LINES` | the statistics that give a line, each one with the formula of its line in `skilldesc.txt` |
 | `passives::passive_statistics` | the statistics of the passive skills whose type of weapon counts, each with the level that counts. `passive_bonuses` and `weapon_mastery` read it too |
 | `SkillUse.weapon_types` | the types of weapon of the two hands. The second one makes Weapon Block ask for two claws |
-| `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, as `DescriptionLine { text_key, formula }` of the module `skill_description` of `d2r-game-data` |
 | `d2r-app` `PassiveSkill::new` | the skill of the API, with its name. Served as `CharacterStats.passiveSkills`, one list per weapon set |
 
 A line of `skilldesc.txt` names its value by a symbol of `skillcalc.txt`, such as `macr`. `skill_formulas` does not evaluate these symbols. So the value comes from the statistic of `skills.txt`, and the description only gives the text.
@@ -3315,24 +3315,24 @@ The labels of the wall:
 | category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
 | family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
 | type of weapon or of armour | `ItemBase.ui_category` (`Kind::key_and_label`) | the game string of that key (`StringTable::game().get(key, languages.ui)`, from `item-names.json`), except for body armour (below) |
-| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `Category::label(languages.ui)`, the labels of the category facet |
+| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `scan_labels::category_label(category, languages.ui)`, the labels of the category facet |
 | tier | `normal`, `exceptional`, `elite` (`tier_key`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
 | set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
 
-For body armour (`armor`, the constant `BODY_ARMOR`), the label is that of the category `Category::BodyArmor`: `Category::label`, text `category.bodyArmor`, "Body armor" / "Armures de corps". It replaces the game's "Armor" / "Armures".
+For body armour (`armor`, the constant `BODY_ARMOR`), the label is that of the category `Category::BodyArmor`: `scan_labels::category_label`, text `category.bodyArmor`, "Body armor" / "Armures de corps". It replaces the game's "Armor" / "Armures".
 
 Where the type and the tier come from:
 
 | Value | Read by | Source |
 |---|---|---|
-| `ItemBase.ui_category` | `parse_items` of `d2r-core` `codec_tables.rs`, from the item type of the base | `itemtypes.txt`, column `UICategory` of the row of the `type`. Empty when the type has none |
+| `ItemBase.ui_category` | `parse_items` of `d2r-game-data` `codec_tables.rs`, from the item type of the base | `itemtypes.txt`, column `UICategory` of the row of the `type`. Empty when the type has none |
 | `ItemBase.tier` | `codec_tables::tier` | `weapons.txt` / `armor.txt`, columns `normcode`, `ubercode`, `ultracode` |
 
 The tests:
 
 | Test | What it checks |
 |---|---|
-| `the_ui_category_is_that_of_the_item_type_empty_without_one` (`d2r-core` `codec_tables.rs`) | `ItemBase.ui_category` comes from the `UICategory` of the type of the base, not from a parent type, and is empty for a type without one or unknown |
+| `the_ui_category_is_that_of_the_item_type_empty_without_one` (`d2r-game-data` `codec_tables.rs`) | `ItemBase.ui_category` comes from the `UICategory` of the type of the base, not from a parent type, and is empty for a type without one or unknown |
 | `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (same file) | every weapon base and every armour base (helm, body armour, shield, gloves, boots, belt) of the game has a `UICategory` whose label the game strings hold: a patch that breaks it fails here |
 | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` (`d2r-app` `collection_service/view_tests.rs`) | the types of each family, their order, the tiers of each type with their totals, in both kinds of game |
 | `a_weapon_or_an_armour_whose_type_has_no_ui_category_goes_in_the_category_of_its_base` (`d2r-app` `collection_view.rs`) | the fallback: a weapon or armour base with an empty `ui_category` goes to the type of its `Category` (`weap`, `helm`…), a base with one to its `UICategory` |

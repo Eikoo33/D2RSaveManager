@@ -1,14 +1,14 @@
 //! The skills of the mercenary of a character, as the API answers them: those that it has, the one
 //! whose values are shown, and its aura.
 
-use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet;
-use d2r_core::skills_and_classes::SkillElement;
 use d2r_core::statistics::auras::AuraChoice;
 use d2r_core::statistics::mercenary_skills::{ShownMercenarySkills, mercenary_skills};
 use d2r_core::statistics::selected_skill::mercenary_selected_skill;
 use d2r_core::statistics::skills::CharacterSkill;
 use d2r_core::statistics::timed_skills::counted_level_of_the_mercenary;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::skills_and_classes::SkillElement;
 use d2r_save::character::Character;
 use serde::Serialize;
 
@@ -135,11 +135,11 @@ impl MercenarySkill {
 #[cfg(test)]
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
-    use d2r_core::language::Language;
-    use d2r_core::mercenaries::Mercenaries;
     use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
     use d2r_core::statistics::mercenary_skills::ShownMercenarySkills;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
+    use d2r_game_data::mercenaries::Mercenaries;
     use d2r_save::character::Character;
     use d2r_test_tag::tag;
     use serde_json::{Value, json};

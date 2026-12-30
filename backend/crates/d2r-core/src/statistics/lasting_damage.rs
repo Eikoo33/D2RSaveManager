@@ -1,9 +1,10 @@
 //! The damage per second of the spells whose damage lasts, as the character screen of the game
 //! counts it. The tests also hold Rabies and Blood Boil, whose damage is their own alone.
 
+use d2r_game_data::skill_formulas::FormulaLevel;
+
 use super::damage::Damage;
 use super::spell_damage::Caster;
-use crate::skill_formulas::FormulaLevel;
 
 /// The number of `descdam` of a flame that its caster channels, and the hits per second of its
 /// description (`enms*12/256` in `skilldesc.txt`). `ddam calc1` and `ddam calc2` are empty.
@@ -71,16 +72,17 @@ impl Lasting {
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::missiles::Missiles;
+    use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses};
+    use d2r_game_data::txt_table::TxtTable;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
-    use d2r_save::txt_table::TxtTable;
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::LastingSpell;
-    use crate::game_mode::GameKind;
-    use crate::missiles::Missiles;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
     use crate::statistics::Source;
     use crate::statistics::auras::AuraChoice;
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};
@@ -453,8 +455,8 @@ mod tests {
     #[test]
     fn the_descriptions_of_the_skills_give_the_hits_per_second() {
         for skilldesc in [
-            include_str!("../../donnees/excel/expansion/skilldesc.txt"),
-            include_str!("../../donnees/excel/reign-of-the-warlock/skilldesc.txt"),
+            include_str!("../../../d2r-game-data/donnees/excel/expansion/skilldesc.txt"),
+            include_str!("../../../d2r-game-data/donnees/excel/reign-of-the-warlock/skilldesc.txt"),
         ] {
             let channelled = ["enms*12/256", "exms*12/256"];
             assert_eq!(descriptions(skilldesc, "8"), vec![channelled; 3]);

@@ -1,7 +1,7 @@
 //! Sets and unique items, with the copies owned of each one.
 
-use d2r_core::codec_tables::Category;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::codec_tables::Category;
 use serde::Serialize;
 
 use crate::scan::items_dto::OwnerKind;
@@ -91,8 +91,8 @@ pub struct SetOwner {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::Category;
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::codec_tables::Category;
     use d2r_test_tag::tag;
 
     use super::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};

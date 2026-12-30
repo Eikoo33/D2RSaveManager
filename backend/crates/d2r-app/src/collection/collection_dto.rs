@@ -1,9 +1,9 @@
 //! The Collection tab: the collection of the game mode shown, its wall of entries in four
 //! categories, where each entry owned lies, and its statistics.
 
-use d2r_core::codec_tables::{Category, ItemBase};
 use d2r_core::collection_catalogue::{CatalogueEntry, EntryKind};
 use d2r_core::game_mode::GameMode;
+use d2r_game_data::codec_tables::{Category, ItemBase};
 use serde::Serialize;
 
 use crate::scan::sets_and_uniques_dto::SetOwner;
@@ -305,9 +305,10 @@ pub struct CollectionRestored {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::codec_tables::Category;
-    use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_core::game_mode::GameMode;
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::codec_tables::Category;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::{

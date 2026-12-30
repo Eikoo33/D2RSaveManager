@@ -9,9 +9,9 @@
 use std::fmt::Display;
 use std::path::Path;
 
-use d2r_core::language::Language;
 use d2r_core::save_files::FolderNameError;
 use d2r_core::translations::{text, text_with};
+use d2r_game_data::language::Language;
 use d2r_save::error::{ReadError, Section};
 use serde::Serialize;
 
@@ -288,7 +288,7 @@ pub(crate) fn owned(language: Language, key: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{self, En, Fr};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use serde_json::Value;
 

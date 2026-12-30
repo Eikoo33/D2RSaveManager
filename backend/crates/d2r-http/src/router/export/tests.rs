@@ -16,8 +16,8 @@ use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
+use d2r_game_data::language::Language;
 use d2r_save::item::{Item, QualityData};
 use d2r_test_tag::tag;
 use serde_json::{Value, json};
@@ -27,7 +27,7 @@ use tracing::Level;
 use super::super::router;
 use super::super::tests::contract;
 use crate::fakes::{FakeApp, captured_above_debug, empty_snapshot, error_now, fake_export};
-use d2r_core::game_mode::GameKind;
+use d2r_game_data::game_kind::GameKind;
 
 /// An answer of the router: status, headers read as text, and the bytes of its body.
 struct Answer {

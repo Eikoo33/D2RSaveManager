@@ -5267,7 +5267,7 @@ A view that shows several numbers calls `tCount` once per number. It joins the t
 
 ### Character status badges
 
-They use the French terms of the game (`ui.json`, a string table of the game embedded in `d2r-core`):
+They use the French terms of the game (`ui.json`, a string table of the game embedded in `d2r-game-data`):
 
 | Key | English | French | Where |
 |---|---|---|---|

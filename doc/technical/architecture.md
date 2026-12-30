@@ -10,7 +10,7 @@ The Rust backend (`backend/`, Cargo workspace) separates four zones. Dependencie
 
 | Zone | Crates | What it holds |
 |---|---|---|
-| the domain | `d2r-save`, `d2r-core` | computations, no input / output |
+| the domain | `d2r-game-data`, `d2r-save`, `d2r-core` | computations, no input / output |
 | the application | `d2r-app` | the use cases, and the **ports** (traits) through which they reach the outside world |
 | inbound adapters | `d2r-http`, and in `d2r-server` the timers and the notification-area icon | the requests from outside |
 | outbound adapters | `d2r-infra` | the implementations of the ports |
@@ -50,7 +50,7 @@ The domain knows neither HTTP, nor the files, nor the system.
                     ▼                                              ▼
         ┌──────────────────────────┐            ┌──────────────────────────────┐
         │ d2r-core: pure domain    │            │ d2r-infra: outbound adapters │
-        │ game tables, item        │            │ (implement the ports): files,│
+        │ statistics, item         │            │ (implement the ports): files,│
         │ description, search,     │            │ settings, histories, move    │
         │ labels, name rules       │            │ buffer and favourite lists   │
         └───────────┬──────────────┘            │ JSON, zip of the data, git   │
@@ -62,8 +62,15 @@ The domain knows neither HTTP, nor the files, nor the system.
         │ .d2s / .d2i saves        │     single instance, clean stop, --quit / --open,
         │ (reading; writing        │     two executables (d2r-server.exe, d2r-save-manager.exe)
         │ designed, not written)   │
-        └──────────────────────────┘     d2r-overlay: a separate process (d2r-overlay.exe), above the game
-                                         tooling: d2r-replay (golden files), xtask (gates, measure, compare)
+        └───────────┬──────────────┘     d2r-overlay: a separate process (d2r-overlay.exe), above the game
+                    ▼                    tooling: d2r-replay (golden files), xtask (gates, measure, compare)
+        ┌──────────────────────────┐
+        │ d2r-game-data: tables    │
+        │ and texts of the game    │
+        │ (also used by d2r-core,  │
+        │ d2r-app, d2r-infra and   │
+        │ d2r-http)                │
+        └──────────────────────────┘
 ```
 
 Dependencies between the crates of the workspace (the "Depends on" column of the table below):
@@ -76,11 +83,16 @@ graph TD
   server --> core["d2r-core"]
   http --> app
   http --> core
+  http --> data["d2r-game-data"]
   infra --> app
   infra --> core
+  infra --> data
   app --> core
   app --> save["d2r-save"]
+  app --> data
   core --> save
+  core --> data
+  save --> data
   replay["d2r-replay"] --> http
   xtask["xtask"] --> replay
   overlay["d2r-overlay"] --> server
@@ -88,17 +100,18 @@ graph TD
   overlay --> app
 ```
 
-The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests only.
+The diagram leaves out the dependencies that only the tests use. So `d2r-test-tag` is not in it. Every other crate uses it for its tests. `d2r-server` and `d2r-replay` also use `d2r-game-data` in their tests.
 
 ### Crates
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
-| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
-| `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
-| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
-| `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
+| `d2r-game-data` | domain | tables and en / fr strings of the game, embedded in the binary. There are the tables that the reading of a save needs. There are also those of the bases, affixes, experience, states, skills, missiles, properties, gems, uniques and sets, runewords and mercenaries. The crate also holds the languages and the kinds of game. Modules: [d2r-game-data modules](#d2r-game-data-modules) | — | `serde`, `serde_json` |
+| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | `d2r-game-data` | `serde`, `thiserror` |
+| `d2r-core` | domain | item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment), comparison of the copies of an item. Modules: [d2r-core modules](#d2r-core-modules) | `d2r-game-data`, `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-game-data`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
+| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`), the data folder as a whole and the zip of its export (`FsDataFolder`) | `d2r-app`, `d2r-core`, `d2r-game-data` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
+| `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core`, `d2r-game-data` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, start and stop of the overlay, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit`, `process-wrap` |
 | `d2r-overlay` | overlay above the game, a separate process | the executable `d2r-overlay.exe`: logic of the overlay (events, commands, messages of the page, places, addresses), its windows behind a trait, its shortcut, the orders of the icon, the watch of the backend. Modules: [d2r-overlay modules](#d2r-overlay-modules) | `d2r-server`, `d2r-infra`, `d2r-app` (the type of the shortcut) | `tao`, `wry`, `global-hotkey`, `windows`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `tracing-subscriber` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
@@ -145,7 +158,7 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
   - No error of `d2r-app` or `d2r-core` names an HTTP parameter.
 - **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
 - **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes). The domain and the use cases stay synchronous, and the server runs them on blocking threads.
-- **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes. Reading or moving files stays in `d2r-infra`.
+- **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes. It takes the widths of the fields from the codec tables of `d2r-game-data`. Reading or moving files stays in `d2r-infra`.
 - **No `unsafe`, except in one module.** System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
   - The workspace sets `unsafe_code = forbid`. Every crate inherits it, except `d2r-overlay`.
   - `d2r-overlay` sets `unsafe_code = deny`. Only its module `win32` allows `unsafe`, for the Win32 calls of the windows. A test checks that no other file of the crate holds `unsafe` code.
@@ -172,8 +185,8 @@ The diagram leaves out `d2r-test-tag`. Every other crate uses it, for its tests 
 
   | Module | Texts |
   |---|---|
-  | `scan_labels` | scan labels |
-  | `describe` | the categories, qualities and monster name |
+  | `scan_labels` | scan labels, the categories |
+  | `describe` | the qualities and monster name |
   | `tray` | the notification-area menu |
   | `snapshot` | the root folder label |
   | `backup` | the backup triggers and errors |
@@ -200,17 +213,18 @@ backend/
   .cargo/mutants.toml       mutation scope of cargo-mutants
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
-    d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
+    d2r-game-data/ tables and texts of the game, languages, kinds of game          → d2r-game-data modules
       donnees/codec/          embedded tables: <97|99|105>/ read the saves (105/ is Reign of the Warlock),
                               105-expansion/ the same five tables of the Expansion
-    d2r-core/     pure domain: game tables, item description, search, labels,
+      donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
+      donnees/strings/        embedded texts of the game
+    d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
+    d2r-core/     pure domain: item description, search, labels,
                   name rules, placement, statistics                                → d2r-core modules
       src/describe/           description of an item
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, passives, passive_lines, passive_chances, auras, timed_skills, skill_bonuses, with_skills, two_weapons, usable_skills,
                               button_choice, mercenary_skills, selected_skill, attacker, shapes, shares, shield_and_boots, spell_damage, lasting_damage, defense, attack, damage, advanced)
-      donnees/excel/          embedded tables, one folder per kind of game: reign-of-the-warlock/, expansion/
-      donnees/strings/        embedded texts of the game
       donnees/collection/     lists kept by hand of what only exists in one kind of game
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
@@ -584,6 +598,214 @@ tools/              groma_lint.py: groma lint without the accepted findings (gro
                     game-data/: extract.sh takes the tables and texts out of the installed game (casc_extract.cpp, built with CascLib), compare.sh lists what changed against the embedded ones (compare.py); tests in test_game_data.py (see game-data-extraction.md)
 ```
 
+### d2r-game-data modules
+
+The tables and the texts of the game, embedded in the binary. This crate depends on no other crate of the application.
+
+Why the tables have a crate of their own:
+
+- **They are at the bottom of the workspace.** `d2r-save` needs them to read a save. `d2r-core` needs them to describe an item. Both take them from the same place. No crate of the application is below this one.
+- **The raw texts of the game files are private.** The code of the other crates gets parsed tables, never the text of a file. So one crate alone reads the columns of the game files. A few tests of `d2r-core` open a file themselves, to compare a result with it.
+- **`d2r-save` reads a save with them.** It asks `save_codec` for the tables of the version of the save. It holds no game file.
+
+| Module | What it does |
+|---|---|
+| `codec_sources` | the texts of the codec tables: `CodecSources` and the constants `SOURCES_*`. `ItemTypes` is the tree of item types: `descendants` lists the types under a root, `descends_from` climbs from one type. `stat_id` gives the identifier of a row of `itemstatcost.txt`. `STAT_COUNT` is the number of possible identifiers. Only `CodecSources` is public: no other crate gets the text of a game file |
+| `save_codec` | what the reading of a save needs: stat widths, and item families per version 97 / 99 / 105. `CodecTables::for_version` gives the tables of a save version. `stat` and `item` give a row, or nothing when it is absent |
+| `item_stat` | `ItemStat`: a stat of an item (identifier, layer, value) |
+| `txt_table` | reading of a tab-separated `.txt` game table |
+| `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
+| `game_kind` | the kinds of game, `GameKind` (Expansion, Reign of the Warlock). `key` and `from_key` convert a kind to its key and back. `of_game_version` gives the kind of a character from its game version. `describing` gives the kind whose tables describe a character |
+| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` embeds the text of a table of `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `experience`, `states`, `skills_and_classes`, `missiles`, `properties`, `gems`, `uniques_and_sets`, `runewords` and `mercenaries` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
+| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `codec_sources`. `items_of` gives the base items of a category. `item_type` gives the body locations and the class of an item type. `type_family` gives a type and its descendants. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
+| `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
+| `affixes` | the affixes of the items. The module reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
+| `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
+| `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
+| `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `skill_description` | the lines of the description of a skill (`skilldesc.txt`), their text and their formula: [below](#skill_effects-and-skill_formulas) |
+| `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
+| `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
+| `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
+| `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
+| `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
+| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
+| `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
+| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`). Each row says whether the game's Chronicle leaves it out (`disableChronicle`). Their properties are described under the table |
+| `runewords` | the runewords of the game (`runes.txt`), in the order of the table. Each one says whether the game makes it (`complete`) and gives its runes in order (`Rune1` to `Rune6`). Their properties are described under the table |
+| `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
+| `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
+| `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
+| `elements` | `Elements<T>`: a value for each element of the resistances (fire, cold, lightning, poison) |
+| `donnees/codec/` | embedded tables. `97/`, `99/` and `105/` read the saves, one folder per save version. `105/` is Reign of the Warlock. `105-expansion/` holds the same five tables for the Expansion. They describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
+| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
+| `donnees/strings/` | embedded texts of the game (below) |
+
+The properties that `uniques_and_sets` and `runewords` read:
+
+| Field | What it holds |
+|---|---|
+| `UniqueDef.properties`, `SetItemDef.properties` | the properties of a unique and of a set item, each with its minimum and its maximum |
+| `SetItemDef.own_bonuses` | the own set bonuses of a set item, each with the number of its list, from 1 to 5 |
+| `RunewordDef.properties` | the properties of a runeword, each with its minimum and its maximum. The properties of its runes are left out |
+
+Embedded tables of `donnees/`:
+
+- `mercenaries.json`: the mercenary names.
+- `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names. They come from D2ItemToolkit, reduced to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. They are compact JSON without BOM, like the other string tables.
+- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game. Every entry is kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
+- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
+- `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
+- `missiles.txt` and `states.txt` of both folders come from the game's own archives.
+- Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
+
+#### experience
+
+- `Experience::level(level)` gives `LevelExperience`: the experience that reaches a level of a character, and the one that reaches the next level.
+- There is no next level at the highest level (the `MaxLvl` row, 99). There is nothing for a level outside 1 to 99.
+- Every class has the same values. The module reads the `Amazon` column.
+- `d2r-app` `character_scan` reads it into `CharacterDetail.experience`. The scan stores it in `Snapshot.experiences`.
+
+#### quest_names
+
+Names of the quests and of the waypoints in a language, from `quests.json` and `levels.json`, trimmed.
+
+| Function | What it gives |
+|---|---|
+| `quest_name(index, language)` | the name of one of the 27 quests, in the order of the save: act I 1–6, II 1–6, III 1–6, IV 1–3, V 1–6. Its key is `qstsa<act>q<n>` |
+| `quest_act_number(index)` | the act and number of a quest |
+| `waypoint_name(index, language)` | the name of one of the 39 waypoints, in the bit order of the save. The function looks it up by its key in `levels.json` (`WAYPOINT_KEYS`) |
+| `waypoint_act(index)` | the act of a waypoint: 9 waypoints per act, 3 in act IV |
+
+- The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
+- `d2r-app` `QuestAct::all` reads them, with `quest_status`, into `CharacterDetail.quests`, in the interface language.
+
+#### chronicle_sources
+
+For each unique and set item found, the Chronicle of a shared stash saves a 16-bit source. This source is the numeric identifier (`id`) of a game string: the name of the monster that dropped the item, or of the object opened.
+
+| Function | What it gives |
+|---|---|
+| `source_name(source, language)` | the name of the source in the language (below) |
+| `source_entry(key)` | the texts of a key of the three files (below) |
+
+- `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
+- It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
+- The `name` module of `describe` calls `source_entry` for a word of a magic or rare name when the item texts do not have it ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
+- The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
+- Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
+
+#### skills_and_classes
+
+| Function or type | What it does |
+|---|---|
+| `class_name` | the name of a class in a language, read by the describer and by `d2r-app` |
+| `SkillsAndClasses::parse` | reads the skills. It leaves out a row of `skills.txt` without `*Id` (the skill identifier). The Expansion keeps the rows of the Warlock's skills, but without this identifier |
+| `class_skill_ids` | the 30 skills of a class in save order |
+| `class_skill_tree` | the layout of its skill trees, `SkillTreeCell` |
+| `tree_name`, `skill_name` | names of a tree and of a skill in a language |
+| `skill_icon` | the icon key of any skill, empty if unknown |
+| `element_skills_name` | the game's wording of an element skill bonus, without its value |
+| `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
+| `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
+| `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
+| `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
+| `SkillsAndClasses::skill_description` | the lines of the description of a skill, `DescriptionLine`. Empty for an unknown skill |
+| `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
+| `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
+
+#### skill_effects and skill_formulas
+
+Five modules read and calculate what a skill does:
+
+- `skill_effects` reads the columns of a skill.
+- `skill_formulas` calculates a formula. The rule is in [calculation-engine.md](../functional/calculation-engine.md#formulas-of-a-skill).
+- `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
+- `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
+- `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
+
+These submodules of `statistics` of `d2r-core` use them:
+
+| Submodule | Modules it uses | For |
+|---|---|---|
+| `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
+| `statistics::passive_lines` | `skill_description`, `skill_use` | the lines of the passive skills |
+| `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
+| `statistics::timed_skills` | `skill_effects`, `skill_formulas`, `skill_use`, `states` | the skills with a duration |
+| `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
+| `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
+
+| Function or type | Module | What it does |
+|---|---|---|
+| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, the statistics of its aura, its physical damage, the length of its elemental damage and its share of the damage of the weapon. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
+| `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
+| `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
+| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
+| `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
+| `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
+| `evaluate_with_percent` | `skill_formulas` | the same with a percent of the element. `enms` and `exms` count this percent |
+| `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters |
+| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`) and the first missile of the description. `missile_with_mastery` says whether the description shows the damage of this missile with the mastery of its element. `evaluate` calculates these formulas |
+| `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
+
+A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
+
+#### missiles
+
+`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [calculation-engine.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` of `d2r-core` uses it for the damage per second of a spell.
+
+| Function or type | What it does |
+|---|---|
+| `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
+| `Missile` | the columns of a missile: its damages by level, its length by level, its element, the formula of its range, the skill that gives its damage, its parameters |
+
+#### properties
+
+`Properties::stats(tables, property)` gives the stats of a `Property` (code, parameter, minimum `value`, `max`). `CodecTables::stat_id` finds the stat.
+
+The function of the property row decides the value and the layer of the stat (`ItemStat.layer`, the parameter the stat carries):
+
+| Function | What it gives |
+|---|---|
+| 16 | the value is the maximum |
+| 17 | the value is the parameter, even when it is empty |
+| 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
+| 10 | the layer is the skill tab: class × 8 + tab |
+| 11 | the layer is the skill × 64 + its level, for a chance to cast. The skill is the parameter. The level is the maximum |
+| 22 | the layer is the parameter: the skill |
+| other | the layer is 0 |
+| 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
+
+For the function 10, the parameter of the table is class × 3 + tab. An item saves class × 8 + tab.
+
+For the function 17, an empty parameter gives 0. Example: the full set bonus `fade` of Natalya's Odium. Nothing reads this statistic.
+
+The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. `PropertyStat::layer` gives the layer to `Properties::stats` and to `Properties::roll`. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
+
+The module `properties::effects` adds `Properties::effect(tables, skills, base, property)`. It gives an `Effect`: what a saved item would hold for this property. It also handles the functions that `Properties::stats` does not: 12, 14, 19, 20, 23, 24 and 36. It gives `None` when the tables cannot describe the property. See [Properties of an item read from its row alone](rules-implementation.md#properties-of-an-item-read-from-its-row-alone).
+
+#### mercenaries
+
+The kinds of mercenary, from `hireling.txt`, expansion rows only. The tables below name the columns read.
+
+| Function | What it gives |
+|---|---|
+| `Mercenaries::mercenary(mercenary_type)` | `MercenaryDef`: `MercenaryKind`, the equivalent class and the names of its skills |
+| `Mercenaries::level(mercenary_type, experience)` | the level of a mercenary by the game's rule: `Exp/Lvl` (experience per level) of the row of its level, capped at 98 |
+| `Mercenaries::attributes(mercenary_type, level)` | its base values at its level (below). It also gives its base life and resistances, see [statistics](#statistics) |
+| `Mercenaries::level_experience(mercenary_type, level)` | the experience of a level (`LevelStep::experience_of`, shared with `level`) |
+
+Base values given by `Mercenaries::attributes`:
+
+| Value | Columns of `hireling.txt` |
+|---|---|
+| strength and dexterity | `Str` / `Dex` of the row of its level, raised by `Str/Lvl` / `Dex/Lvl` eighths per level |
+| level of each of its skills (`skill_levels`) | `Level1` to `Level6`, each raised by its `LvlPerLvl` thirty-seconds per level |
+| defense | `Defense`, raised by `Def/Lvl` per level |
+| attack rating | `AR`, raised by `AR/Lvl` per level |
+| damage | `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` eighths per level |
+
 ### d2r-save modules
 
 The save format, without input / output: bytes in, model out.
@@ -592,8 +814,7 @@ The save format, without input / output: bytes in, model out.
 |---|---|
 | `bit_reader` | `BitReader`: reads the bits of a save, least significant bit first |
 | `huffman` | Huffman decoding of the item codes |
-| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types (`descendants` lists the types under a root, `descends_from` climbs from one type); `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
-| `txt_table` | reading of a tab-separated `.txt` game table |
+| `codec_tables` | `stat_of` and `base_of`: a row of the tables of `save_codec` of `d2r-game-data`. An absent row is a `ReadError` |
 | `item` | the items of a save and the reading of an item |
 | `weapon_set` | `WeaponSet`: the weapon set I or II, a tab of the game. It exchanges the slots of the hands between the file and the tabs |
 | `character` | `read_d2s`, v97 to v105: the character, its weapon set in hand, its skill buttons, quests, waypoints, base stats and skills section (points invested per class skill) |
@@ -604,7 +825,6 @@ The save format, without input / output: bytes in, model out.
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
 | `error` | `ReadError` |
 | `bit_writer` | bit writer that only serves the tests |
-| `donnees/codec/` | embedded tables. `97/`, `99/` and `105/` read the saves, one folder per save version. `105/` is Reign of the Warlock. `105-expansion/` holds the same five tables for the Expansion. They describe its items and never read a save ([game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game)) |
 
 A full writer (re-encoding items) is designed, not implemented. The item move only grafts bytes (`item_position`, `graft`, `stash_graft`).
 
@@ -705,57 +925,27 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `per_kind` | `PerKind` holds a game table for each kind of game and parses it on first use. `excel!` gives the path of a table in `donnees/excel/<kind>/`. The table modules `codec_tables`, `affixes`, `runewords`, `uniques_and_sets`, `skills_and_classes`, `experience`, `gems`, `properties`, `mercenaries` and `missiles` give the set of a kind with `::game(kind)`. `string_table` has one set for both kinds: `StringTable::game()` takes no kind |
-| `codec_tables` | the codec tables on the description side, one set per kind of game. The families and the categories come from the `ItemTypes` of `d2r-save`. `items_of` gives the base items of a category. `ItemBase` holds the damage, the defense range and the durability of a base. `ethereal_value` raises a defense or a damage for an ethereal item |
-| `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
-| `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
-| `runewords` | the runewords of the game (`runes.txt`), in the order of the table. Each one says whether the game makes it (`complete`) and gives its runes in order (`Rune1` to `Rune6`). Their properties are described under the table |
-| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`). Their properties are described under the table |
+| `known_items` | `knows(tables, item)`: whether the codec tables of a kind of game know the base of an item and those of its socketed items |
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item or of an item as a save holds it ([rules-implementation.md](rules-implementation.md#collection)) |
 | `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `collection_catalogue/search` | the search of the catalogue by name, `search_names`. Its rules are under the table |
-| `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
-| `skill_description` | the lines of the description of a skill (`skilldesc.txt`), their text and their formula: [below](#skill_effects-and-skill_formulas) |
-| `skill_effects` | what a skill gives to the statistics: its parameters, its passive statistics and those of its aura: [below](#skill_effects-and-skill_formulas) |
-| `skill_formulas` | the evaluation of a formula of `skills.txt` or `skilldesc.txt` for a level of the skill: [below](#skill_effects-and-skill_formulas) |
-| `skill_screen` | what the character screen of the game shows for a skill (`skilldesc.txt`): [below](#skill_effects-and-skill_formulas) |
-| `skill_use` | how a skill uses the weapons (`skills.txt`): [below](#skill_effects-and-skill_formulas) |
-| `skill_buttons` | which of the two skill buttons of the game accept a skill (`skills.txt`), `AcceptedButtons` |
-| `language` | the languages of the game texts. `Language::is_singular` tells whether a count takes the singular in a language |
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching, the words of the sockets and their searched text (`socket_text`) |
-| `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
-| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the kind whose tables describe a character (`GameKind::describing`); the modes found, in the order of `ALL` (`in_order`) |
+| `scan_labels` | locations, serialized by their API key, and labels. `slot_name` gives the name of an equipment slot. `category_label` gives the label of an item category |
+| `game_mode` | the game modes, `GameMode` (a kind of game, softcore or hardcore). The kind is `GameKind` of `d2r-game-data`. `of_character` gives the mode of a character. `of_shared_stash` gives the mode of a shared stash from its file name. `in_order` gives the modes found, in the order of `ALL`. `is_classic` recognises a Classic character |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | `utf16_len`: a length counted in UTF-16, like Windows and the `maxlength` of the front end. `not_blank`: a text kept as it is, or none when it is missing or blank |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |
 | `move_buffer` | references of the items to move: [below](#move_buffer) |
-| `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
-| `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
-| `properties` | `properties.txt`: the stats of a property: [below](#properties). `properties::ranges`: whether a property is rolled, and where the item saves its value. `properties::effects`: what a property gives to an item, from its row alone. `properties::columns`: reads the properties of a row of `uniqueitems.txt`, `setitems.txt`, `sets.txt` or `runes.txt` |
-| `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
-| `missiles` | the missiles of the skills, from `missiles.txt`: [below](#missiles) |
-| `states` | the groups of the states that skills put on a character, from `states.txt`: `States::game(kind).group(name)`. Two states of the same group exclude each other |
+| `mercenary_identity` | the name, the kind, the variant and the level of the mercenary of a character, in a language: [below](#mercenary_identity) |
 | `quest_status` | the state of a quest and its reward not collected yet, [`RG-QUE-01`](../functional/functional-specification.md#rg-que-01): [below](#quest_status) |
 | `statistics` | the statistics of a wearer, [`EF-PERS-08`](../functional/functional-specification.md#ef-pers-08) / [`EF-PERS-09`](../functional/functional-specification.md#ef-pers-09): [below](#statistics) |
-| `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
-| `chronicle_sources` | names of the sources of the Chronicle finds in a language, and texts of some words of the magic and rare names: [below](#chronicle_sources) |
 | `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)` gives the rune of the rank just below and how many of it make one rune `code`: 3 up to Pul, 2 from Um, none for El. Deduced from the game, since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `spare_copies` | compares the copies of one item by their rolls and their defense. `spare_copies` gives the copies that you do not need. `better_copies` gives the copies better than a worn one ([rules-implementation.md](rules-implementation.md#spare-copies)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with`, and `text_counted` for a text that agrees with a count |
-| `donnees/excel/reign-of-the-warlock/`, `donnees/excel/expansion/` | embedded tables of each kind of game (below). Each save is described with the tables of its kind ([rules-implementation.md](rules-implementation.md#tables-of-each-kind-of-game)) |
-| `donnees/strings/` | embedded texts of the game (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
-
-The properties that `uniques_and_sets` and `runewords` read:
-
-| Field | What it holds |
-|---|---|
-| `UniqueDef.properties`, `SetItemDef.properties` | the properties of a unique and of a set item, each with its minimum and its maximum |
-| `SetItemDef.own_bonuses` | the own set bonuses of a set item, each with the number of its list, from 1 to 5 |
-| `RunewordDef.properties` | the properties of a runeword, each with its minimum and its maximum. The properties of its runes are left out |
 
 How `search_names` searches the catalogue by name:
 
@@ -764,83 +954,6 @@ How `search_names` searches the catalogue by name:
 - It finds an entry whether the saves hold it or not.
 - A result is a `NameMatch`: the entry of the catalogue, its name and the name of its base. A runeword has no name of a base.
 - The entries whose name has exactly the typed words come first. Accents and case do not count. The others follow in the order of the catalogue.
-
-Embedded tables of `donnees/`:
-
-- `mercenaries.json`: the mercenary names.
-- `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
-- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Only `chronicle_sources` reads these files.
-- `excel/reign-of-the-warlock/`: the tables of Reign of the Warlock at patch 3.4. The values of blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`) are applied on the game files. `gems.txt`, `properties.txt` and `experience.txt` are converted from d2data.
-- `excel/expansion/`: the tables of the Expansion. They come from D2ItemToolkit `data/d2r/excel/base/`. The six tables that D2ItemToolkit does not have come from d2data `json/base/`.
-- `missiles.txt` and `states.txt` of both folders come from the game's own archives.
-- Where each table comes from: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
-
-#### skills_and_classes
-
-| Function or type | What it does |
-|---|---|
-| `class_name` | the name of a class in a language, read by the describer and by `d2r-app` |
-| `SkillsAndClasses::parse` | reads the skills. It leaves out a row of `skills.txt` without `*Id` (the skill identifier). The Expansion keeps the rows of the Warlock's skills, but without this identifier |
-| `class_skill_ids` | the 30 skills of a class in save order |
-| `class_skill_tree` | the layout of its skill trees, `SkillTreeCell` |
-| `tree_name`, `skill_name` | names of a tree and of a skill in a language |
-| `skill_icon` | the icon key of any skill, empty if unknown |
-| `element_skills_name` | the game's wording of an element skill bonus, without its value |
-| `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
-| `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
-| `SkillsAndClasses::skill_effects` | what a skill gives to the statistics, `SkillEffects`. None for an unknown skill |
-| `SkillsAndClasses::skill_screen` | what the character screen shows for a skill, `SkillScreen`. None for an unknown skill |
-| `SkillsAndClasses::skill_description` | the lines of the description of a skill, `DescriptionLine`. Empty for an unknown skill |
-| `SkillsAndClasses::skill_use` | how a skill uses the weapons, `SkillUse`. None for an unknown skill |
-| `SkillsAndClasses::accepted_buttons` | the skill buttons that accept a skill, `AcceptedButtons`. No button for an unknown skill |
-
-#### skill_effects and skill_formulas
-
-Five modules read and calculate what a skill does:
-
-- `skill_effects` reads the columns of a skill.
-- `skill_formulas` calculates a formula. The rule is in [business-rules.md](../functional/calculation-engine.md#formulas-of-a-skill).
-- `skill_screen` reads how the game shows a skill, in the columns of `skilldesc.txt`.
-- `skill_description` reads the texts of the description of a skill and their formulas, in `skilldesc.txt`.
-- `skill_use` reads how a skill uses the weapons, in the columns of `skills.txt`.
-
-These submodules of `statistics` use them:
-
-| Submodule | Modules it uses | For |
-|---|---|---|
-| `statistics::passives` | `skill_effects`, `skill_formulas` | the passive skills |
-| `statistics::passive_lines` | `skill_description`, `skill_use` | the lines of the passive skills |
-| `statistics::auras` | `skill_effects`, `skill_formulas` | the auras |
-| `statistics::timed_skills` | `skill_effects`, `skill_formulas`, `skill_use`, `states` | the skills with a duration |
-| `statistics::selected_skill` | `skill_screen`, `skill_use` | the values of a selected skill |
-| `statistics::spell_damage` | `skill_effects`, `skill_formulas`, `skill_use` | the damage that a skill deals by itself |
-
-| Function or type | Module | What it does |
-|---|---|---|
-| `SkillEffects` | `skill_effects` | the numbers of a skill, its passive statistics with the weapon they ask for, the statistics of its aura, its physical damage, the length of its elemental damage and its share of the damage of the weapon. `SkillsAndClasses::parse` builds it with `SkillEffects::read` |
-| `StatFormula` | `skill_effects` | the name of a statistic and its formula, without the double quotes of the table |
-| `StatFormula::value` | `skill_effects` | the value of the statistic for the numbers and the level of a skill |
-| `SkillNumbers` | `skill_formulas` | the numbers that the formulas of a skill use: its parameters, its attack rating, its `ElementalDamage` and its numbered formulas (`calc1` to `calc10`) |
-| `FormulaLevel` | `skill_formulas` | the level of a skill: the points invested (`base`) and the level with the items (`with_items`) |
-| `evaluate` | `skill_formulas` | the value of a formula. None when the formula holds something unknown, or when its calculation has no result. It never panics on a formula of the game |
-| `evaluate_with_percent` | `skill_formulas` | the same with a percent of the element, that `enms` and `exms` count. It is internal to `d2r-core` |
-| `evaluate_with_params` | `skill_formulas` | the same for a formula that names a skill or a missile (`Named`) and reads its parameters. It is internal to `d2r-core` |
-| `SkillScreen` | `skill_screen` | the number of the calculation of the attack rating, the number of the calculation of the damage, the two formulas of the damage, the formula of the converted percent (`converted_percent`), the first missile of the description, and whether the description shows the damage of this missile with the mastery of its element (`missile_with_mastery`). `evaluate` calculates these formulas |
-| `SkillUse` | `skill_use` | the hand and the types of weapon that a skill asks for (`WeaponChoice`, `WeaponTypes`), the shape it asks for, the formula of its attack rating, the part of the damage of the weapon it keeps, and its own damage (`OwnDamage`) |
-
-A formula can use the level of another skill. The caller gives `evaluate` a function for that. This function takes the name of a skill and gives its level.
-
-#### missiles
-
-`missiles` reads the missiles of the skills, one table per kind of game. The rule is in [calculation-engine.md](../functional/calculation-engine.md#damage-of-a-missile). It reuses `DamageByLevel` and `ElementalDamage` of `skill_formulas`. `statistics::spell_damage` uses it for the damage per second of a spell.
-
-| Function or type | What it does |
-|---|---|
-| `Missiles::missile` | a missile by its name, in any case. None for an unknown name |
-| `Missile` | the columns of a missile: its damages, its length, its element, the formula of its range, the skill that gives its damage, its parameters |
-| `Missile::physical_damage`, `Missile::elemental_damage` | its damage at a level, a `MissileDamage` in 256ths of a point |
-| `MissileDamage::whole_points` | the same damage in whole points |
-| `Missile::elemental_length` | the length of its elemental damage at a level, in frames |
 
 #### describe
 
@@ -974,7 +1087,7 @@ Two values decide which own set bonus lists the active pieces unlock:
 | `character_counted_items(kind, character, WeaponSet)` | crate-internal | the active items of the character that `counted` keeps. Read by the totals, by the raw stats of the sources and by `statistics::damage` for its weapons |
 | `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
 | `character_unusable(kind, character, WeaponSet)`, `mercenary_unusable(kind, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
-| `known` | private | the items that the tables of the kind know (`CodecTables::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |
+| `known` | private | the items that the tables of the kind know (`known_items::knows`). The tables must know the base of the item and the bases of its socketed items. Only these items can be active. So an item the scan ignores never counts and is never unusable |
 
 Arguments that several of these functions take:
 
@@ -1016,59 +1129,9 @@ The scan calls `counted` for each value of each weapon set, so a round is kept s
 | `content_hash` | FNV-1a of the bytes of the item, without the position bits |
 | `MoveBuffer` | the move buffer |
 
-#### experience
+#### mercenary_identity
 
-- `Experience::level(level)` gives `LevelExperience`: the experience that reaches a level of a character, and the one that reaches the next level.
-- There is no next level at the highest level (the `MaxLvl` row, 99). There is nothing for a level outside 1 to 99.
-- Every class has the same values: the `Amazon` column is read.
-- `d2r-app` `character_scan` reads it into `CharacterDetail.experience`. The scan stores it in `Snapshot.experiences`.
-
-#### properties
-
-`Properties::stats(tables, property)` gives the stats of a `Property` (code, parameter, minimum `value`, `max`). The stat is found by `CodecTables::stat_id`.
-
-The function of the property row decides the value and the layer of the stat (`ItemStat.layer`, the parameter the stat carries):
-
-| Function | What it gives |
-|---|---|
-| 16 | the value is the maximum |
-| 17 | the value is the parameter, even when it is empty |
-| 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
-| 10 | the layer is the skill tab: class × 8 + tab |
-| 11 | the layer is the skill × 64 + its level, for a chance to cast. The skill is the parameter. The level is the maximum |
-| 22 | the layer is the parameter: the skill |
-| other | the layer is 0 |
-| 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
-
-For the function 10, the parameter of the table is class × 3 + tab. An item saves class × 8 + tab.
-
-For the function 17, an empty parameter gives 0. Example: the full set bonus `fade` of Natalya's Odium. Nothing reads this statistic.
-
-The module `properties::ranges` adds `Properties::roll(tables, property)`. It gives a `Roll`: the range of a value that the game picks when it makes the item. The `Carrier` of the roll says where the item saves this value. `PropertyStat::layer` gives the layer to `Properties::stats` and to `Properties::roll`. See [Ranges of the variable values of an item](rules-implementation.md#ranges-of-the-variable-values-of-an-item).
-
-The module `properties::effects` adds `Properties::effect(tables, skills, base, property)`. It gives an `Effect`: what a saved item would hold for this property. It also handles the functions that `Properties::stats` does not: 12, 14, 19, 20, 23, 24 and 36. It gives `None` when the tables cannot describe the property. See [Properties of an item read from its row alone](rules-implementation.md#properties-of-an-item-read-from-its-row-alone).
-
-#### mercenaries
-
-The kinds of mercenary, from `hireling.txt`, expansion rows only. The columns read are named in the table.
-
-| Function | What it gives |
-|---|---|
-| `Mercenaries::mercenary(mercenary_type)` | `MercenaryDef`: `MercenaryKind`, the equivalent class and the names of its skills |
-| `Mercenaries::level(mercenary_type, experience)` | the level of a mercenary by the game's rule: `Exp/Lvl` (experience per level) of the row of its level, capped at 98 |
-| `Mercenaries::attributes(mercenary_type, level)` | its base values at its level (below); also its base life and resistances, see [statistics](#statistics) |
-| `Mercenaries::level_experience(mercenary_type, level)` | the experience of a level (`LevelStep::experience_of`, shared with `level`) |
-| `Mercenaries::identity(character, strings, skills, language)` | the `MercenaryIdentity` (below), stored by the scan in `Snapshot.mercenaries` and served as `CharacterDetail.mercenary` |
-
-Base values given by `Mercenaries::attributes`:
-
-| Value | Columns of `hireling.txt` |
-|---|---|
-| strength and dexterity | `Str` / `Dex` of the row of its level, raised by `Str/Lvl` / `Dex/Lvl` eighths per level |
-| level of each of its skills (`skill_levels`) | `Level1` to `Level6`, each raised by its `LvlPerLvl` thirty-seconds per level |
-| defense | `Defense`, raised by `Def/Lvl` per level |
-| attack rating | `AR`, raised by `AR/Lvl` per level |
-| damage | `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` eighths per level |
+`identity(mercenaries, character, strings, skills, language)` names the mercenary of a character in a language. It gives a `MercenaryIdentity`. The scan stores it in `Snapshot.mercenaries`. The API serves it as `CharacterDetail.mercenary`.
 
 `MercenaryIdentity` holds:
 
@@ -1384,35 +1447,6 @@ The details are in [Damage per second of a spell](rules-implementation.md#damage
 | the values with the passive skills | `CharacterStats.with_skills` (`StatsWithSkills::new`) |
 | the values of each of two weapons | `CharacterStats.two_weapons` / `MercenaryStats.two_weapons` (`WeaponStats::new`) |
 | the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
-
-#### quest_names
-
-Names of the quests and of the waypoints in a language, from `quests.json` and `levels.json`, trimmed.
-
-| Function | What it gives |
-|---|---|
-| `quest_name(index, language)` | the name of one of the 27 quests, in the order of the save: act I 1–6, II 1–6, III 1–6, IV 1–3, V 1–6; key `qstsa<act>q<n>` |
-| `quest_act_number(index)` | the act and number of a quest |
-| `waypoint_name(index, language)` | the name of one of the 39 waypoints, in the bit order of the save, looked up by its key in `levels.json` (`WAYPOINT_KEYS`) |
-| `waypoint_act(index)` | the act of a waypoint: 9 waypoints per act, 3 in act IV |
-
-- The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
-- `d2r-app` `QuestAct::all` reads them, with `quest_status`, into `CharacterDetail.quests`, in the interface language.
-
-#### chronicle_sources
-
-For each unique and set item found, the Chronicle of a shared stash saves a 16-bit source. This source is the numeric identifier (`id`) of a game string: the name of the monster that dropped the item, or of the object opened.
-
-| Function | What it gives |
-|---|---|
-| `source_name(source, language)` | the name of the source in the language (below) |
-| `source_entry(key)` | the texts of a key of the three files (below) |
-
-- `source_name` looks the `id` up in `monsters.json`, then `npcs.json`, then `objects.json`. The first file that has the `id` wins.
-- It gives None for 0 (no source, as for a runeword) and for an unknown `id`.
-- The `name` module of `describe` calls `source_entry` for a word of a magic or rare name when the item texts do not have it ([rules-implementation.md](rules-implementation.md#name-of-a-rare-item)).
-- The three files have their own `StringTable`, apart from the texts of the item describer. Some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`). In the same table, they would change the describer's texts.
-- Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 
 ### d2r-app modules
 
@@ -1803,7 +1837,7 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 `quests_dto`:
 
 - `QuestAct`, `QuestLine`, `WaypointLine`: the quests and waypoints of `CharacterDetail.quests`, by act.
-- Made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_core::quest_names` and `quest_status::QuestStatus` (served as is).
+- Made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_game_data::quest_names` and `quest_status::QuestStatus` (served as is).
 - Named in the interface language. Stored by the scan in `Snapshot.quests`.
 
 `skills_dto`:
@@ -3602,7 +3636,7 @@ flowchart LR
      - the cells that the hidden items of the grids and tabs take are kept in `hiddenCells` (`Snapshot.hidden_cells`).
 
      With the setting true, nothing is hidden.
-   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. It is also the case of an item that holds such an item in a socket (`CodecTables::knows` checks the socketed items too). The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
+   - **Ignored items.** The scan ignores an item when the tables of the kind of its save do not know its base (`scan::is_ignored`). This is the case of the Crafted Sunder Charm in a save of the Expansion. It is also the case of an item that holds such an item in a socket (`known_items::knows` checks the socketed items too). The scan describes the item with the tables of Reign of the Warlock (`scan::describer_of`). Then it leaves the item out of the lists, the counts and `hiddenItems`. Its cells go to `hiddenCells`. The read of its save logs it (`Analysis::ignored_items` of `scan::cached_read`, [rules-implementation.md](rules-implementation.md#item-of-a-base-unknown-to-its-kind-of-game)).
    - A stack of the materials tab takes its size as quantity.
    - **Item keys** (TASK-49). Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save:
      - the game identifiers held by several items;

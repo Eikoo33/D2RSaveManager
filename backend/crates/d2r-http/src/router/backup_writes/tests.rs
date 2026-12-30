@@ -10,7 +10,7 @@ use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::backup::{BackupError, BackupTrigger};
 use d2r_app::settings::{BackupUpdate, SettingsError};
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;

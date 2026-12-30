@@ -8,8 +8,6 @@ groma:
   code:
     - scanner: rust
       file: backend/crates/d2r-core/src/quest_status.rs
-    - scanner: rust
-      file: backend/crates/d2r-core/src/quest_names.rs
   technology: Rust, crate d2r-core
 description: State, pending reward and names of quests and waypoints
 ---

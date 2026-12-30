@@ -2,6 +2,11 @@
 //! game shows them for a skill of one of the two buttons of the mouse, and those of its mercenary
 //! with one of its skills.
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::skill_formulas::{FormulaLevel, evaluate};
+use d2r_game_data::skill_use::{SkillUse, WeaponChoice, WeaponTypes};
+use d2r_game_data::skills_and_classes::{SkillElement, SkillsAndClasses};
 use d2r_save::character::Character;
 
 use super::attacker::Attacker;
@@ -16,12 +21,7 @@ use super::skills::{CharacterSkill, CharacterSkills};
 use super::spell_damage::{Caster, joined, mastery};
 use super::with_skills::ValueWithSkills;
 use super::{Bonuses, Source};
-use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
 use crate::placement::attributes::{StatTotals, WeaponSet, character_totals, mercenary_level};
-use crate::skill_formulas::{FormulaLevel, evaluate};
-use crate::skill_use::{SkillUse, WeaponChoice, WeaponTypes};
-use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
 pub use super::shield_and_boots::holy_shield_changes;
 
@@ -700,17 +700,18 @@ pub(super) fn learned_level(levels: &CharacterSkills, skill_id: i32) -> Option<F
 
 #[cfg(test)]
 pub(super) mod tests {
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::Character;
-    use d2r_save::item::{Item, ItemStat, Mode};
+    use d2r_save::item::{Item, Mode};
     use d2r_test_tag::tag;
 
     use super::{
         ConvertedPart, SelectedSkill, SkillHit, SkillHits, character_item_auras,
         character_selected_skill,
     };
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::SkillsAndClasses;
     use crate::statistics::Source;
     use crate::statistics::auras::{AuraChoice, AuraOrigin};
     use crate::statistics::damage::{Damage, DamageKind, DamagePart};

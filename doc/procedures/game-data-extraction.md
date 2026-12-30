@@ -113,12 +113,7 @@ The script does not extract the images of the items. The application takes them 
 | `rows not compared: the key column … is missing` | the game renamed the column that names the rows. Compare this table by hand |
 | `the game no longer has this file` | the file moved or disappeared |
 
-The name after `==` tells where the file of the application is:
-
-| Start of the name | Folder |
-|---|---|
-| `codec/` | `backend/crates/d2r-save/donnees/` |
-| any other | `backend/crates/d2r-core/donnees/` |
+The name after `==` is the path of the file of the application, in `backend/crates/d2r-game-data/donnees/`.
 
 Two points help to read the lines:
 

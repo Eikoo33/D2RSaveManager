@@ -9,11 +9,12 @@
 
 use std::path::{Path, PathBuf};
 
-use d2r_core::codec_tables::Tier;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::{GameKind, GameMode};
-use d2r_core::language::Language;
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::codec_tables::Tier;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::character::read_d2s;
 use d2r_save::item::Item;
 use d2r_save::stash::read_d2i;

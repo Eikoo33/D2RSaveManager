@@ -6,10 +6,10 @@
 //! `<owner>/<place>`, the owner prefixed by its archive folder if it has one.
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameKind;
-use d2r_core::language::Language;
 use d2r_core::placement::equipment::Wearer;
 use d2r_core::scan_labels::{Location, character_location, slot_name};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::item::Item;
 use d2r_save::item_position::Placement;
 

@@ -18,6 +18,7 @@ contract = ["dep:regex", "dep:serde-saphyr"]
 [dependencies]
 d2r-app = { path = "../d2r-app" }
 d2r-core = { path = "../d2r-core" }
+d2r-game-data = { path = "../d2r-game-data" }
 # The router only: the server (hyper, tokio) is chosen by d2r-server.
 axum = { version = "0.8.9", default-features = false }
 # Query strings decoded like the Java server (repeated parameters kept).

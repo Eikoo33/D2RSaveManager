@@ -33,13 +33,14 @@ use d2r_app::settings::TimeOfDay;
 use d2r_app::settings::overlay_place::OverlayPlace;
 use d2r_app::settings::overlay_shortcut::OverlayShortcut;
 use d2r_app::time::timestamp::Timestamp;
-use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::{GameKind, GameMode};
-use d2r_core::language::Language;
+use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
-use d2r_core::scan_labels::Location;
+use d2r_core::scan_labels::{Location, category_label};
+use d2r_game_data::codec_tables::Category;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::error::ReadError;
 use d2r_save::item::Item;
 use d2r_test_tag::tag;
@@ -688,7 +689,7 @@ async fn a_runeword_lists_its_copies_made_in_a_base_of_the_category_asked() {
         copy.record.item.runeword = true;
         copy.record.item.name = "Spirit".to_owned();
         copy.record.item.category = category;
-        copy.record.item.category_label = category.label(Language::En);
+        copy.record.item.category_label = category_label(category, Language::En);
         copy
     };
     snapshot.items = vec![copy(0, Category::Shield), copy(1, Category::Weapon)];

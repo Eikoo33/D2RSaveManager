@@ -20,10 +20,9 @@ BACKEND="$ROOT/backend"
 # the icon of the setup and the one embedded in the executables: two copies written by make_icon.py
 ICON="$INST/windows/d2r-save-manager.ico"
 EXE_ICON="$BACKEND/crates/d2r-server/icons/d2r-save-manager.ico"
-# licences of the game data (d2r-core holds them all: those of d2r-save, which embeds game data
-# too, and LICENSE-d2data.txt for the values of the Reign of the Warlock tables and for gems.txt,
-# properties.txt and experience.txt)
-GAME_LICENSES="$BACKEND/crates/d2r-core/donnees"
+# licences of the game data embedded by d2r-game-data (LICENSE-d2data.txt: the values of the Reign of the
+# Warlock tables, gems.txt, properties.txt and experience.txt)
+GAME_LICENSES="$BACKEND/crates/d2r-game-data/donnees"
 # licences of the two fonts shipped with the front end (SIL Open Font License 1.1), kept next to the font files
 FONTS="$ROOT/frontend/src/assets/fonts"
 # licence of the loader of WebView2 (BSD 3-Clause, Microsoft): the crate webview2-com-sys links it into the overlay,

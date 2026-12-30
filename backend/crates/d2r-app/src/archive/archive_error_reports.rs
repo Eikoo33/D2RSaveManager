@@ -1,8 +1,8 @@
 //! Messages of the refusals of the archiving of the characters and of the archive folders,
 //! each with its code.
 
-use d2r_core::language::Language;
 use d2r_core::translations::text_with;
+use d2r_game_data::language::Language;
 
 use crate::archive::ArchiveError;
 use crate::error_messages::{
@@ -93,8 +93,8 @@ impl ToErrorReport for ArchiveError {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_core::language::Language::{self, En, Fr};
     use d2r_core::save_files::FolderNameError;
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
     use serde_json::Value;
 

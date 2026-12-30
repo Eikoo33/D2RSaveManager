@@ -1,13 +1,14 @@
 //! Search of the catalogue by name: what there is to find under a typed name, whether the saves
 //! hold it or not.
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
+use d2r_game_data::string_table::StringTable;
+
 use super::{Catalogue, CatalogueEntry};
-use crate::codec_tables::CodecTables;
 use crate::describe::text_format::plain;
-use crate::game_mode::GameKind;
-use crate::language::Language;
 use crate::search::{matches, parse_query, words};
-use crate::string_table::StringTable;
 
 /// An entry of the catalogue whose name matches a search.
 #[derive(Debug, PartialEq)]
@@ -56,11 +57,11 @@ fn base_name(entry: &CatalogueEntry, codec: &CodecTables, language: Language) ->
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::game_kind::GameKind::{self, Expansion, Warlock};
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_test_tag::tag;
 
     use super::{Catalogue, NameMatch, search_names};
-    use crate::game_mode::GameKind::{self, Expansion, Warlock};
-    use crate::language::Language::{self, En, Fr};
 
     /// Keys of the entries found.
     fn keys(kind: GameKind, text: &str, language: Language) -> Vec<&'static str> {

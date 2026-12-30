@@ -7,15 +7,16 @@
 //! [`defense`], [`attack`] and [`damage`], the levels of the skills in [`skills`] and the
 //! lines of the advanced statistics in [`advanced`].
 
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::elements::Elements;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::mercenaries::Mercenaries;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::{Character, FIXED_POINT};
 
-use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
-use crate::mercenaries::Mercenaries;
 use crate::placement::attributes::{
     DetailedTotals, EIGHTHS, ItemSource, StatTotals, WeaponSet, mercenary_level,
 };
-use crate::skills_and_classes::SkillsAndClasses;
 use auras::AuraOrigin;
 use damage::{sheet_totals, sheet_totals_of_the_mercenary};
 use shares::{Steps, shared, shared_lines};
@@ -43,41 +44,6 @@ pub mod timed_skills;
 pub mod two_weapons;
 pub mod usable_skills;
 pub mod with_skills;
-
-/// A value for each element of the resistances.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Elements<T> {
-    /// Fire.
-    pub fire: T,
-    /// Cold.
-    pub cold: T,
-    /// Lightning.
-    pub lightning: T,
-    /// Poison.
-    pub poison: T,
-}
-
-impl<T> Elements<T> {
-    /// The values `f` makes of each value.
-    pub fn map<U>(self, mut f: impl FnMut(T) -> U) -> Elements<U> {
-        Elements {
-            fire: f(self.fire),
-            cold: f(self.cold),
-            lightning: f(self.lightning),
-            poison: f(self.poison),
-        }
-    }
-
-    /// The pairs of the values of `self` and `other`, element by element.
-    pub fn zip<U>(self, other: Elements<U>) -> Elements<(T, U)> {
-        Elements {
-            fire: (self.fire, other.fire),
-            cold: (self.cold, other.cold),
-            lightning: (self.lightning, other.lightning),
-            poison: (self.poison, other.poison),
-        }
-    }
-}
 
 /// The statistics of a wearer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -850,8 +816,12 @@ pub fn mercenary_variant_skill_level(
 
 #[cfg(test)]
 mod tests {
+    use d2r_game_data::codec_tables::CodecTables;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::item_stat::ItemStat;
+    use d2r_game_data::skills_and_classes::SkillsAndClasses;
     use d2r_save::character::{Character, FIXED_POINT};
-    use d2r_save::item::{Item, ItemStat, Mode, QualityData};
+    use d2r_save::item::{Item, Mode, QualityData};
     use d2r_test_tag::tag;
 
     use super::{
@@ -859,10 +829,7 @@ mod tests {
         StatValues, character_breakdown, character_statistics, mercenary_breakdown,
         mercenary_statistics, mercenary_variant_skill_level,
     };
-    use crate::codec_tables::CodecTables;
-    use crate::game_mode::GameKind;
     use crate::placement::attributes::{WeaponSet, character_totals};
-    use crate::skills_and_classes::SkillsAndClasses;
 
     const STRENGTH: i32 = 0;
     const ENERGY: i32 = 1;

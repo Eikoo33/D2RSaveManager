@@ -7,12 +7,12 @@
 
 use std::path::{Path, PathBuf};
 
-use d2r_core::codec_tables::CodecTables;
-use d2r_core::game_mode::GameKind;
 use d2r_core::placement::occupancy::{Occupancy, character_occupancy, item_size, stash_occupancy};
 use d2r_core::placement::packing::pack;
 use d2r_core::placement::{Cell, Rect, Size};
 use d2r_core::scan_labels::Location;
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind;
 use d2r_save::item_position::Placement;
 
 use super::{
@@ -268,10 +268,10 @@ fn grid_occupancy(kind: GameKind, save: &Save, grid: Location) -> Occupancy {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::GameKind;
     use d2r_core::placement::equipment::{Slot, Wearer};
     use d2r_core::placement::{Cell, Grid};
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_save::item_position::StoragePage;
     use d2r_save::stash::read_d2i;
     use d2r_test_tag::tag;

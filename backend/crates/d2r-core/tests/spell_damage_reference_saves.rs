@@ -4,17 +4,18 @@
 
 use std::path::Path;
 
-use d2r_core::game_mode::GameKind;
 use d2r_core::placement::attributes::WeaponSet;
-use d2r_core::skills_and_classes::SkillsAndClasses;
 use d2r_core::statistics::Source;
 use d2r_core::statistics::auras::{AuraChoice, AuraOrigin};
 use d2r_core::statistics::damage::{Damage, DamageKind, DamagePart};
 use d2r_core::statistics::selected_skill::{
     ItemAura, SelectedSkill, character_item_auras, character_selected_skill,
 };
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::item_stat::ItemStat;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
 use d2r_save::character::{Character, read_d2s};
-use d2r_save::item::{Item, ItemStat, Mode};
+use d2r_save::item::{Item, Mode};
 use d2r_test_tag::tag;
 
 const KIND: GameKind = GameKind::Warlock;

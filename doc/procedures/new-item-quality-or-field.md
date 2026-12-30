@@ -189,6 +189,7 @@ The content hash of the move buffer (`d2r_core::move_buffer::content_hash`) hash
 | | `QualityData` | a new variant holding exactly the saved data, and its arm in `kind()` |
 | | `read_quality_data` | a new arm reading the data |
 | | doc comments of `Unknown` | the values "0, 10 to 15" |
+| **`d2r-game-data`** | a module of the new table | only when the quality names its items with a table of its own |
 | **`d2r-core`** | `describe/described_item.rs` `quality()` | key and label |
 | | `describe/name.rs` `own_name` | the name of the item |
 | | `describe/required_level.rs` | the level given by the quality |
@@ -434,16 +435,16 @@ File `backend/crates/d2r-save/src/item.rs`.
 2. **Texts**: `backend/crates/d2r-core/translations/en.json` and `fr.json`, key `quality.mythic`:
    - in its alphabetical place (keys sorted), same key in both files;
    - the tests of `d2r_core::translations` check parity, order, and that every key appears as a literal in `crates/*/src` (here, in `quality()`);
-   - take the game's own word: search the string tables (`backend/crates/d2r-core/donnees/strings/`, `enUS` / `frFR`).
+   - take the game's own word: search the string tables (`backend/crates/d2r-game-data/donnees/strings/`, `enUS` / `frFR`).
 3. **Name**: `describe/name.rs`, `own_name`. Decide how the game names the item:
 
    | The game names it by | Change |
    |---|---|
-   | a row of a new table | add a table to `d2r-core` and return its name (see below) |
+   | a row of a new table | add a table to `d2r-game-data` and return its name (see below) |
    | name words, like rare and tempered | join the `QualityData::Rare(..) \| Crafted(..) \| Tempered(name)` arm |
    | the base name | join the `Normal { charm_affix: None } \| Unknown(_) => None` arm |
 
-   Load a new table like `uniques_and_sets.rs`: embedded with `include_str!` from `donnees/excel/reign-of-the-warlock/` (and its copy of `donnees/excel/expansion/`, see [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)), with only the columns it reads.
+   Load a new table like `uniques_and_sets.rs`: embedded with the macro `excel!` from `d2r-game-data/donnees/excel/reign-of-the-warlock/` (and its copy of `donnees/excel/expansion/`, see [Tables of each kind of game](game-data-update.md#tables-of-each-kind-of-game)), with only the columns it reads. Declare the module in `lib.rs` of `d2r-game-data`. The text of the file stays private to this crate: `name.rs` of `d2r-core` calls a function of the module.
 
    Write the tests in `name.rs`'s `mod tests`, with names checked against the game. Its helpers are `item(code, quality)` and `names(&item)`, which returns `(en, fr)`.
 4. **Required level**: `describe/required_level.rs`.
@@ -569,7 +570,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    | `read_u8` / `read_u16` / `read_u32` | a whole number of bytes |
    | `read_bits(n)` | n bits, returns `u32` |
    | `skip_bits(n)` | for B1: skips n bits, no check of the skipped bits |
-   | `read_value(reader, tables.stat(<id>)?)` | a value whose width comes from `itemstatcost.txt` (subtracts `Save Add`) |
+   | `read_value(reader, stat_of(tables, <id>)?)` | a value whose width comes from `itemstatcost.txt` (subtracts `Save Add`). `stat_of` (`codec_tables.rs`) gives the row of the stat |
 
 5. **Tests first**, in item.rs's `mod tests`:
    1. Build the item bit by bit with `BitWriter` (`stored(…)`, `complete_item(flags, code, quality)`, `.write(value, bits)`, `.write_code("xyz ")`).
@@ -717,7 +718,7 @@ For **B2 and beyond**, keep the value:
 | `doc/technical/api.md` | a new filter parameter of `GET /items`, a new grouping key. A new quality: its key in "Lists of values", its place in "Order of the rows" |
 | `doc/technical/openapi.yaml` (×2) | see [Contract](#contract-and-golden-files) |
 | `doc/technical/storage.md` | a field added to the favourites snapshot |
-| `doc/technical/architecture.md` | a new module or table of `d2r-core` (for a quality with its own table), the item reading if its structure changes |
+| `doc/technical/architecture.md` | a new table of `d2r-game-data` (for a quality with its own table), a new module of `d2r-core`, the item reading if its structure changes |
 | `doc/technical/ui-design.md` | the colour of the new quality in the "Item qualities" list; a new badge |
 | `doc/technical/frontend.md` | a new filter, badge or tooltip line, new i18n keys |
 | `doc/development/testing.md` | "Current state", once the checks are green |
@@ -748,6 +749,7 @@ For **B2 and beyond**, keep the value:
 
 - [ ] Saved layout known: value or flag, widths, version, place in the item, compact or complete
 - [ ] `d2r-save`: `Quality` / `QualityData` / `read_quality_data`, or the field read in `read_complete` / `read_compact` (version-gated), `Item` and `Item::new`; tests prove the width with a following rune
+- [ ] `d2r-game-data`: the module of the new table, if the quality has one
 - [ ] `d2r-core`: key and label (`quality()`), `quality.<key>` in `en.json` and `fr.json`, name, required level, the `_` arms reviewed; or the `DescribedItem` field and `golden_describe.rs`
 - [ ] `d2r-app`: `QUALITY_ORDER`, `Sheet::of` (and a sheet if decided), grouping and counts reviewed; search text, filter, export column, favourites snapshot as decided
 - [ ] `d2r-http`: filter parameter if any

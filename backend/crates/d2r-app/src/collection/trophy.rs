@@ -61,7 +61,7 @@ mod tests {
     use std::num::NonZeroU32;
 
     use d2r_core::collection_catalogue::Catalogue;
-    use d2r_core::game_mode::GameKind;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
 
     use super::Trophy;

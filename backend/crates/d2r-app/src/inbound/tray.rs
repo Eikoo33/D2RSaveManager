@@ -1,7 +1,7 @@
 //! What the menu of the icon of the notification area (`d2r-server`) reads and runs in the
 //! application.
 
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 
 use crate::backup::BackupError;
 use crate::time::local_time::DateTime;

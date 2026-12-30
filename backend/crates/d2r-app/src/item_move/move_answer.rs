@@ -1,12 +1,12 @@
 //! The answer of the item move (`MovePreview` of the API): where the item goes, in the format
 //! of `ItemRecord`, and the warnings of an equipment, in the interface language.
 
-use d2r_core::language::Language;
 use d2r_core::placement::equipment::{EquipWarning, Wearer};
 use d2r_core::scan_labels::Location;
-use d2r_core::skills_and_classes::class_name;
-use d2r_core::string_table::StringTable;
 use d2r_core::translations::text_with;
+use d2r_game_data::language::Language;
+use d2r_game_data::skills_and_classes::class_name;
+use d2r_game_data::string_table::StringTable;
 use d2r_save::item_position::Placement;
 use serde::Serialize;
 
@@ -238,9 +238,9 @@ pub(crate) fn reserved_for_class(class_id: u8, language: Language) -> String {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::language::Language::{self, En, Fr};
     use d2r_core::placement::equipment::{EquipWarning, Slot, Wearer};
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_save::item_position::{Placement, StoragePage};
     use d2r_test_tag::tag;
 

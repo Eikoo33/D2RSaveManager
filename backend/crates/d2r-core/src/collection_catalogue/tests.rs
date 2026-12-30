@@ -1,6 +1,13 @@
 use std::collections::BTreeSet;
 
-use d2r_save::codec_tables::CodecSources;
+use d2r_game_data::codec_sources::CodecSources;
+use d2r_game_data::codec_tables::CodecTables;
+use d2r_game_data::game_kind::GameKind::{self, Expansion, Warlock};
+use d2r_game_data::language::Language::{self, En, Fr};
+use d2r_game_data::runewords::Runewords;
+use d2r_game_data::skills_and_classes::SkillsAndClasses;
+use d2r_game_data::string_table::StringTable;
+use d2r_game_data::uniques_and_sets::UniquesAndSets;
 use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
 use d2r_test_tag::tag;
 
@@ -8,14 +15,7 @@ use super::{
     Catalogue, CatalogueEntry, CatalogueTables, EntryKind, Localized, TABLES_CATALOGUE,
     UniqueFamily,
 };
-use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
-use crate::game_mode::GameKind::{self, Expansion, Warlock};
-use crate::language::Language::{self, En, Fr};
-use crate::runewords::Runewords;
-use crate::skills_and_classes::SkillsAndClasses;
-use crate::string_table::StringTable;
-use crate::uniques_and_sets::UniquesAndSets;
 
 const ITEM_TYPES: &str = "Code\tEquiv1\tEquiv2\n\
                           weap\t\t\nswor\tweap\t\nhelm\t\t\nchar\t\t\nlcha\tchar\t\n\

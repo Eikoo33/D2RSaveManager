@@ -1,8 +1,8 @@
 //! The export of the inventory: every indexed item of a snapshot, archived ones included,
 //! sorted into sheets and written in the format asked for.
 
-use d2r_core::language::Language;
 use d2r_core::translations::text;
+use d2r_game_data::language::Language;
 
 use crate::export::export_dto::ExportSheet;
 use crate::export::format::ExportFormat;
@@ -113,17 +113,17 @@ pub fn file_name(format: ExportFormat, language: Language, day: DateTime) -> Str
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::game_mode::GameKind;
+    use d2r_game_data::game_kind::GameKind;
     use d2r_test_tag::tag;
     use std::collections::{BTreeSet, HashMap};
     use std::path::PathBuf;
 
-    use d2r_core::codec_tables::CodecTables;
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::codec_tables::CodecTables;
 
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::language::Language::{self, En, Fr};
     use d2r_core::scan_labels::Location;
+    use d2r_game_data::language::Language::{self, En, Fr};
     use d2r_save::item::{Item, QualityData};
 
     use super::{ExportContent, ExportFile, InventoryExport, file_name, groups, tables};
