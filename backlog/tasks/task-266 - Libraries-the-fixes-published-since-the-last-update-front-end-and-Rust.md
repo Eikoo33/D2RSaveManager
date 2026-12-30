@@ -4,7 +4,7 @@ title: 'Libraries: the fixes published since the last update, front end and Rust
 status: In Progress
 assignee: []
 created_date: '2026-12-30T12:52:15Z'
-updated_date: '2026-12-30T13:04:55Z'
+updated_date: '2026-12-30T13:09:59Z'
 labels:
   - frontend
   - backend
@@ -25,15 +25,13 @@ The user asked on 2026-12-30 whether the libraries of the project had new versio
 | Front end | vue 3.5.48, vite 8.4.6, @vitejs/plugin-vue 6.1.2, vue-tsc 3.4.4, marked 18.4.5, typescript 6.0.3 |
 | Rust | what `cargo update` gives inside the ranges of the `Cargo.toml` files (tokio, zip, tracing, thiserror, hyper-util…), except flate2 |
 | Rust compiler | 1.101.0 instead of 1.100.1 |
+| Rust, larger versions | tower-http 0.7.1 (was 0.6.11), tray-icon 0.29.0 (was 0.28.0), rust_xlsxwriter 0.107.0 (was 0.105.0) |
 
 Left out, for a later task:
 
 | Library | Now | Published | Why it waits |
 |---|---|---|---|
 | flate2 | 1.1.11 | 1.2.0 | it brings two libraries that are ten weeks old, sirocco and adler32furious; sirocco 0.4.3 was three days old |
-| tower-http | 0.6 | 0.7 | larger change: web server |
-| tray-icon | 0.28 | 0.29 | larger change: notification area |
-| rust_xlsxwriter | 0.105 | 0.107 | larger change: Excel export |
 | typescript | 6.0 | 7.1 | the tools of Vue do not support it yet: a task of its own |
 | vue-tsc | 3.4.4 | 3.4.5 | it needs an alpha version of Volar (2.5.0-alpha.3) |
 
@@ -46,6 +44,7 @@ Left out, for a later task:
 - [ ] #2 Cargo.lock holds the fixes inside the current ranges; flate2 stays at 1.1.11, and neither sirocco nor adler32furious enters it
 - [ ] #3 No library of the second table changes, and no licence is added to deny.toml
 - [ ] #4 The start-up, a scan, an Excel export and an export of the data work on a copy of the reference saves
+- [ ] #5 The browser still reads the interface again after an update: the answers of the static files keep their cache rule, 304 included
 <!-- AC:END -->
 
 ## Definition of Done
@@ -62,9 +61,12 @@ Left out, for a later task:
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | package.json, package-lock.json | | | in progress |
-| 1 | 2 | rust-developer | Cargo.lock, check on a copy of the saves | | | in progress |
-| 2 | 3 | orchestrator | Both runners on the merged branch, merge into main, Groma | | | to do |
+| 1 | 1 | frontend-developer | Fixes of the front-end libraries, vue-tsc 3.4.4 | 513cfbb06, 196514fc1 | | done, runner to come |
+| 1 | 2 | frontend-developer | TypeScript 6.0.3 | f98045e41 | | done, runner to come |
+| 1 | 3 | rust-developer | Cargo.lock, check on a copy of the saves | 7f1c67179 | | done, runner to come |
+| 1 | 4 | rust-developer | Rust 1.101.0 | | | in progress |
+| 1 | 5 | rust-developer | tower-http, tray-icon, rust_xlsxwriter | | | to do |
+| 2 | 6 | orchestrator | Both runners on the merged branch, merge into main, Groma | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -79,4 +81,6 @@ Left out, for a later task:
 
 | 2026-12-30 | TypeScript 6.0.3 joins the task, after a trial without any error. TypeScript 7 gets a task of its own, without a version | user |
 | 2026-12-30 | Rust 1.101.0 joins the task | user |
+
+| 2026-12-30 | tower-http 0.7, tray-icon 0.29 and rust_xlsxwriter 0.107 join the task. A trial in a copy built without any change of code, and 367 tests passed | user |
 <!-- SECTION:NOTES:END -->
