@@ -921,4 +921,22 @@ mod tests {
         assert!(expansion.unique(430).is_none());
         assert!(warlock.unique(430).is_some());
     }
+
+    #[tag(unit)]
+    #[test]
+    fn the_own_bonuses_of_a_set_item_always_count_without_an_add_func_alone() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let permanent = |id| -> Vec<&Property> {
+                let item = UniquesAndSets::game(kind).set_item(id).expect("a set item");
+                assert!(!item.own_bonuses.is_empty());
+                item.permanent_bonuses().collect()
+            };
+            // Civerb's Cudgel (`aprop1a`) and Trang-Oul's Claws (`aprop3a`)
+            assert_eq!(permanent(2), [&range("dmg/lvl", 8, 0, 0)]);
+            assert_eq!(permanent(88), [&range("extra-pois", 0, 25, 25)]);
+            // `add func` 1, Civerb's Ward, then 2, Civerb's Icon
+            assert!(permanent(0).is_empty());
+            assert!(permanent(1).is_empty());
+        }
+    }
 }

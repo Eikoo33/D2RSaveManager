@@ -1502,4 +1502,24 @@ mod tests {
         assert!(!has_charm(GameKind::Expansion));
         assert!(has_charm(GameKind::Warlock));
     }
+
+    #[tag(unit)]
+    #[test]
+    fn a_chance_to_cast_or_to_reanimate_makes_an_item_act_by_itself() {
+        for kind in [GameKind::Expansion, GameKind::Warlock] {
+            let acts_by_itself = |name: &str| {
+                let tables = CodecTables::game(kind);
+                let id = tables.stat_id(name).expect(name);
+                tables.stat(id).expect(name).acts_by_itself()
+            };
+            // `descfunc` 15 and 23
+            assert!(acts_by_itself("item_skillonhit"), "{kind:?}");
+            assert!(acts_by_itself("item_skillongethit"), "{kind:?}");
+            assert!(acts_by_itself("item_reanimate"), "{kind:?}");
+            // 19, an aura (16) and the charges of a skill (24)
+            assert!(!acts_by_itself("strength"), "{kind:?}");
+            assert!(!acts_by_itself("item_aura"), "{kind:?}");
+            assert!(!acts_by_itself("item_charged_skill"), "{kind:?}");
+        }
+    }
 }

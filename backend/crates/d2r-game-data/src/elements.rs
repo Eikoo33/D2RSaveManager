@@ -34,3 +34,49 @@ impl<T> Elements<T> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use d2r_test_tag::tag;
+
+    use super::Elements;
+
+    /// A value for each element, all different.
+    const RESISTANCES: Elements<i32> = Elements {
+        fire: 10,
+        cold: 20,
+        lightning: 30,
+        poison: 40,
+    };
+
+    #[tag(unit)]
+    #[test]
+    fn map_makes_a_new_value_for_each_element() {
+        let texts = RESISTANCES.map(|value| format!("{value}%"));
+        let expected = Elements {
+            fire: "10%".to_owned(),
+            cold: "20%".to_owned(),
+            lightning: "30%".to_owned(),
+            poison: "40%".to_owned(),
+        };
+        assert_eq!(texts, expected);
+    }
+
+    #[tag(unit)]
+    #[test]
+    fn zip_pairs_the_two_values_of_each_element() {
+        let names = Elements {
+            fire: "fire",
+            cold: "cold",
+            lightning: "lightning",
+            poison: "poison",
+        };
+        let expected = Elements {
+            fire: (10, "fire"),
+            cold: (20, "cold"),
+            lightning: (30, "lightning"),
+            poison: (40, "poison"),
+        };
+        assert_eq!(RESISTANCES.zip(names), expected);
+    }
+}
