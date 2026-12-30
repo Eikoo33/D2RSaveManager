@@ -11,10 +11,10 @@ import ButtonIcon from '../../common/ButtonIcon.vue'
 /**
  * Search of items to add to a favourite list: the engine of the Items tab (first page), each copy of a group on its
  * row, which carries the id of the copy (`data-item-id`); above the rows, the number of items found on every page. The
- * row is a button, with "+ Add" beside it, since a button cannot hold another one: a click on either (or Enter, Space)
+ * row is a button, with "Add" beside it, since a button cannot hold another one: a click on either (or Enter, Space)
  * emits `pick` with the copy. A compact item is refused: both buttons are disabled, with the reason as their hint.
  * `marked` gives the reason to mark an item (✓ followed by the reason, at the end of the row and as its hint): the row
- * is not greyed, but it has no "+ Add" and its click emits nothing. `hover` emits the copy hovered or taken by the
+ * is not greyed, but it has no "Add" and its click emits nothing. `hover` emits the copy hovered or taken by the
  * keyboard.
  * `disabled` closes the field. `shownId` marks the row of the item whose card was shown last. Nothing is remembered.
  */

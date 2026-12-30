@@ -2358,7 +2358,7 @@ Moving items between saves, and inside one save.
       | ✕ or Escape closes a card | its item keeps no mark |
 
     - **Closing by itself**: a card closes once the mouse has been off its item and off the card for 0.5 second. This holds for the items of the grids, of the dolls, of the buffer and of the Favourites panel.
-      - The mouse can come back on the item or on the card within this second. The card then stays. The count starts again the next time the mouse leaves.
+      - The mouse can come back on the item or on the card within this time. The card then stays. The count starts again the next time the mouse leaves.
       - A pinned card stays open. Once unpinned, it follows the rule again.
       - The card stays while the keyboard focus is on its item or inside the card. A click of the mouse can also leave the focus there. This focus does not count.
       - The item keeps its gold mark when its card was in front. It always keeps its tick for a move.
