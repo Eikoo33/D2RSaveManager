@@ -649,7 +649,7 @@ describe('FavouritesView, floating cards', () => {
     it.each([
       ['.entry', 'Venom Grip'],
       ['.result', 'Arachnid Mesh'],
-    ])('closes the card of %s 1 second after it is left, and keeps it marked', async (row, name) => {
+    ])('closes the card of %s 0.5 second after it is left, and keeps it marked', async (row, name) => {
       const w = await opened()
       await search(w)
       await pointAt(w, row)
@@ -657,7 +657,7 @@ describe('FavouritesView, floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual([name])
       await pointAt(w, '.lists-column')
-      await wait(999)
+      await wait(499)
       expect(names(w)).toEqual([name])
       await wait(1)
       expect(names(w)).toEqual([])
@@ -682,9 +682,9 @@ describe('FavouritesView, floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Venom Grip'])
       await pointAt(w, '.lists-column')
-      await wait(500)
+      await wait(250)
       await emptyIt()
-      await wait(499)
+      await wait(249)
       expect(names(w)).toEqual(['Venom Grip'])
       await wait(1)
       expect(names(w)).toEqual([])
@@ -697,7 +697,7 @@ describe('FavouritesView, floating cards', () => {
       await wait(5000)
       expect(names(w)).toEqual(['Arachnid Mesh'])
       w.get<HTMLElement>('.add-items input[type=search]').element.focus()
-      await wait(1000)
+      await wait(500)
       expect(names(w)).toEqual([])
     })
   })

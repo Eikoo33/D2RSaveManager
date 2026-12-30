@@ -353,7 +353,7 @@ frontend/src/
                     has been on it and has left it, or has been on another item. A card already open stays open.
                     MoveView and ItemMoveDialog call it.
                     useHoverCards() is used by MoveView and FavouritesView
-  cardAutoClose.ts  useCardAutoClose(): closes a card 1 second after the pointer and the keyboard focus have left
+  cardAutoClose.ts  useCardAutoClose(): closes a card 0.5 second after the pointer and the keyboard focus have left
                     its item and the card. A pinned card stays. Used by hoverCards.ts
   keptScroll.ts     keepScroll(), putBackScroll(), forgetScroll(): keep, put back and forget the scroll positions of
                     a tab behind another one. An element can say what it shows in data-shows. Used by App
