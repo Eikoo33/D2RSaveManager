@@ -298,17 +298,17 @@ Then open `http://127.0.0.1:18192/` in a Windows browser. Ctrl+C stops it. Confi
 
 The page loads two JavaScript files at the start: `index-*.js` and `ButtonIcon-*.js`. The others are loaded with the views.
 
-A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `dropdown-*.js` mostly holds the addresses of the item images.
+A shared file holds the code that several views use. The browser loads it with the first view that needs it. The build names it after one of its modules. So its name does not say all it holds: `itemTypeIcons-*.js` mostly holds the addresses of the item images.
 
 The main files, for reference:
 
 | File | Holds | Size |
 |---|---|---|
 | `ButtonIcon-*.js` | Vue, the texts of the interface, the code shared by the whole application | 213 kB |
-| `CharacterDetail-*.js` | the character sheet | 63 kB |
-| `index-*.js` | the header, the settings, the dialogs | 51 kB |
-| `dropdown-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 50 kB |
-| `TransferView-*.js` | the largest tab | 36 kB |
+| `CharacterDetail-*.js` | the character sheet | 93 kB |
+| `index-*.js` | the header, the settings, the dialogs | 52 kB |
+| `itemTypeIcons-*.js` | shared code: the addresses of the item images, the icons of the item types, the drop-down menus, the badge of an archive folder | 51 kB |
+| `TransferView-*.js` | the largest tab | 37 kB |
 
 ### The two executables
 
