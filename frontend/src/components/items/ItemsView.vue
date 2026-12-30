@@ -410,7 +410,10 @@ followFavourites()
         <div ref="listEl" class="list scroll" tabindex="-1" :data-shows="searches">
           <div v-if="!loading && failure" class="empty">
             <p class="error-text" role="alert">{{ failure }}</p>
-            <button class="small" @click="retry">{{ t('items.retry') }}</button>
+            <button class="small" @click="retry">
+              <ButtonIcon name="refresh" />
+              {{ t('items.retry') }}
+            </button>
           </div>
           <div v-else-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
           <template v-for="g in entries" :key="g.key">

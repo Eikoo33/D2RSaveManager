@@ -1158,7 +1158,7 @@ The image and three lines are the component `ItemTile`, shared with the item til
 
 Other content:
 
-- an unverified reference has its message and a framed "Remove from the buffer" button;
+- an unverified reference has its message and a framed "Remove from the buffer" button, with the icon `remove`;
 - "Empty the buffer" asks a confirmation (`confirmDialog`). It is not `danger`, since the items stay in their saves. It is hidden when there is nothing to empty. It closes the messages of the unverified references only;
 - the panel reads the buffer at opening and when `store.revision` changes (`followBuffer`);
 - a read failure is a lasting `.load-error.error-text`;
@@ -1401,7 +1401,7 @@ It is a `div.menu.floats` (`role="menu"`). `favourite.listsTitle` is its `aria-l
 2. one line per list (`.lines`): the name of the list and its number of items (`itemCount`). The lines scroll when there are many;
 3. the form `.create-form`, always visible:
    - a field (`favourites.newPlaceholder`);
-   - a `small` button "Create" (`favourite.create`), disabled while the field is blank. It emits `create` with the trimmed name;
+   - a `small` button "Create" (`favourite.create`) with the icon `add`, disabled while the field is blank. It emits `create` with the trimmed name;
 4. with `checked` only, `.foot`, with `button.link.manage` "Manage the lists" (`favourite.manage`). It emits `manage`.
 
 | Mode | One line per list | Emits |
@@ -1491,7 +1491,7 @@ From top to bottom:
 5. the refusal of the last action (`.refused.error-text`), out of the part that scrolls;
 6. the foot (`.window-foot`), with the form `.new-list`:
    - the field `favourites.newList`;
-   - the button `favourites.create`, disabled while the field is blank.
+   - the button `favourites.create` with the icon `add`, disabled while the field is blank.
 
 "Show every list" goes away with the filter. Before that, it gives its focus to the `.window-body` of the lists (`tabindex="-1"`). So the next Tab reaches the first button of the first list. With the keyboard, this part then has a gold outline on its inside.
 

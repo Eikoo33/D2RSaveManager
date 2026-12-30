@@ -5,6 +5,7 @@ import { dialog } from '../../../dialogs'
 import { GRIP, list, RING, VIEW } from '../../../favourites.fixture'
 import { store } from '../../../store'
 import BackButton from '../../common/BackButton.vue'
+import ButtonIcon from '../../common/ButtonIcon.vue'
 import ItemTypeIcon from '../../common/item-list/ItemTypeIcon.vue'
 import FavouriteLists from './FavouriteLists.vue'
 import source from './FavouriteLists.vue?raw'
@@ -146,7 +147,9 @@ describe('FavouriteLists, management of the lists', { tags: ['component'] }, () 
     expect(label().find('input[type=text]').exists()).toBe(true)
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     expect(label().get('.field-label').text()).toBe('Nouvelle liste')
-    expect(lists().get('.new-list button').text()).toBe('Créer')
+    const create = lists().get('.new-list button')
+    expect(create.text()).toBe('Créer')
+    expect(create.getComponent(ButtonIcon).props('name')).toBe('add')
   })
 
   it('creates nothing for an empty name', async () => {

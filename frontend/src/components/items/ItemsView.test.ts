@@ -1766,6 +1766,7 @@ describe('search', () => {
       store.status = { ...store.status!, language }
       await flushPromises()
       expect(retry(w).text()).toBe(label)
+      expect(retry(w).getComponent(ButtonIcon).props('name')).toBe('refresh')
       expect(retry(w).classes()).toEqual(['small'])
       const answer = deferred<ItemPage>()
       items.mockReturnValueOnce(answer.promise)

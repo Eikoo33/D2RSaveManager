@@ -301,6 +301,7 @@ describe('buffer panel: messages of the references removed or not checked', () =
     expect(panel(w).get('.notice button.close').attributes('title')).toBe('Fermer')
     const removeReference = panel(w).get('.notice.unverified button.remove-reference')
     expect(removeReference.text()).toBe('Retirer du tampon')
+    expect(removeReference.getComponent(ButtonIcon).props('name')).toBe('remove')
     expect(removeReference.attributes('title')).toBe(
       'Retire du tampon cet objet non vérifié ; il reste dans sa sauvegarde',
     )

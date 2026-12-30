@@ -2877,7 +2877,7 @@ So a rule of `style.css` or `textures.css` wins over an equally specific rule of
 The page loads two JavaScript files at the start:
 
 - `index-*.js`: the header, the settings, the dialogs;
-- `_plugin-vue_export-helper-*.js`: Vue, the texts of the interface and the shared modules `i18n.ts`, `api.ts` and `store.ts`. It is the largest file.
+- `ButtonIcon-*.js`: Vue, the texts of the interface and the shared modules `i18n.ts`, `api.ts` and `store.ts`. It is the largest file.
 
 The other shared files are loaded with the first view that needs them (see [Size of the JavaScript files](../development/development.md#size-of-the-javascript-files)).
 
@@ -3227,16 +3227,17 @@ For an aura of the mercenary, `SkillDetails` shows a plain button "Close" instea
 | `importFile` | `DataPanel`: "Import data…" |
 | `resetFilters` | `ItemsView`: "Reset filters" |
 | `openScreen` | `FavouriteEntries`: "Open Move" |
-| `remove` | `FavouriteEntries`: "Remove from the list", the text button of an item not found |
-| `add` | `ItemSearchPicker`: "Add" |
+| `remove` | `FavouriteEntries`: "Remove from the list", the text button of an item not found. `BufferPanel`: "Remove from the buffer", the text button of an unverified reference |
+| `add` | `ItemSearchPicker`: "Add". `FavouriteLists` and `FavouriteListMenu`: "Create" |
 | `defaultText` | `BackupSettings`: "Default message" |
-| `refresh` | `ScanState`: "Scan now". `LogPanel`: "Refresh" |
+| `refresh` | `ScanState`: "Scan now". `LogPanel`: "Refresh". `ItemsView`: "Retry". `ViewFailed`: "Reload the page" |
 | `openFolder` | `BackupState`: "Open the backup folder". `LogPanel` and `DataPanel`: "Open the logs folder" |
 | `back` | `BackButton` |
 
 - The icon is the first child of its `<button>`, before the text. The rule `button:has(> .button-icon)` of `style.css` then sets both on one line. A button needs no class for it.
 - `moveBuffer.ts` holds the drawings of the buffer. `BUFFER_TRAY` is the tray alone. `BUFFER_ICON` is the tray with its arrow. The icon `emptyBuffer` of `ButtonIcon` adds a cross to `BUFFER_TRAY`.
 - `sharedIcons.ts` holds two drawings that another component shows too. `BIN_ICON` is the bin of `BinIcon` and of the icon `delete`. `ACTIVE_CHARACTERS_ICON` is the crossed arrows of `FolderSidebar` and of the icon `toActive`.
+- `ViewFailed` is in the files loaded at the start, so `ButtonIcon` is too. The icon shows even when the file of a view cannot be loaded.
 - A new action gets a new name in `ButtonIcon`. An action that already has an icon takes the same name.
 - `BinIcon` stays the bin of the icon-only buttons.
 - `SelectAllButton`, `FolderIcon`, `ExternalIcon` and `BufferToggle` keep their own drawings.

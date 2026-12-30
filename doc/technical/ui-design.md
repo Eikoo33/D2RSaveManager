@@ -1159,10 +1159,10 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   | a file with an arrow up | import | "Import data…" |
   | a funnel with a cross | remove every filter | "Reset filters" |
   | an arrow in a frame | open another screen | "Open Move" |
-  | a cross | remove from a list | "Remove from the list" (item not found) |
-  | a plus | add to the open list | "Add" (window "Add items") |
+  | a cross | remove from a list or from the buffer | "Remove from the list" (item not found), "Remove from the buffer" (notice of an item that could not be checked) |
+  | a plus | add an item to the open list, or a new list | "Add" (window "Add items"), "Create" (field "New list", menu of the lists) |
   | an arrow that turns back | put the default text back | "Default message" |
-  | a round arrow, like the sign of "Scan" in the header | read again | "Scan now", "Refresh" (Log tab) |
+  | a round arrow, like the sign of "Scan" in the header | read again | "Scan now", "Refresh" (Log tab), "Retry" (search that failed), "Reload the page" (view that could not be loaded) |
   | an arrow with two right angles | go back | the back buttons (below) |
 
   - The icon is an SVG of 16 px, 8 px before the text. The tray of the buffer and the crossed arrows are 17 px. The arrow of the back buttons is a little smaller (see "Back button" below).
@@ -1170,7 +1170,7 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - The icon has the colour of the text of its button, also when the button is disabled. It is decorative (`aria-hidden`).
   - The icon does not change the height of the button. In a button wider than its text, the icon and the text are centred together.
   - The icon takes the place of a "+" in the text: "New folder" and "Add" have none. The choice "+ New folder…" of a drop-down list keeps its "+", because a list of choices cannot hold an icon.
-  - The buttons that end a dialog have no icon: "Cancel", "Close", "Save", "Create", "Move", and the confirm button of a question.
+  - The buttons that end a dialog have no icon: "Cancel", "Close", "Save", "Move", and the confirm button of a question, such as "Create" of a new folder.
   - On the main button, the icon is between the left gem and the text.
 - **Back button.** A small text button goes back to what was shown before (`BackButton`). It starts with an arrow with two right angles. The arrow is an SVG of 15 px, 7 px before the text. These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
@@ -1516,7 +1516,7 @@ The new version banner comes after the red and yellow banners.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
 - **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place. The text appears only after 200 ms. It is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing. The text has no minimum time: a load just over 200 ms shows it briefly.
-- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error.
+- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page", with its round arrow, is 12 px under the error.
 
 #### Place of the toasts
 
@@ -1815,7 +1815,7 @@ Top → bottom:
    - then the small "Reset filters" button;
    - or "No filter." alone;
    - at the right end, the help line "Click a row to see the item. ↑ ↓ to navigate." (12.5 px). It goes under the filters when the width is too short.
-3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry" is 12 px under the error.
+3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry", with its round arrow, is 12 px under the error.
 4. **Foot** (13 px, `--muted`, 42 px high at least, a `--border` line above it): "7 of 7 rows shown", then the small "Show more" button while rows remain. The next rows load by themselves near the end of the list. The foot stays in place. Its numbers follow each load. The foot has the same height with and without the button. After a new search that failed, the foot stays, but it is empty.
 
 **Row.** A grid `36px · minmax(190px, 1.15fr) · minmax(0, 1.35fr) · minmax(150px, 0.9fr)`, gap 12, 46 px high at least, a `--border` line under it. Its cells:
@@ -2748,7 +2748,7 @@ Hovering a found tile opens the floating card of its first copy. A click does no
      - 10 px on its right, two lines, centred on the picture. The first one is "Lists of {item}", in `--gold-pale`, the name in semi-bold. The second one is "2 of 5 lists hold this item." (muted, 12.5 px);
      - a long name wraps inside the box;
 2. one line per list (below);
-3. in the foot, the field "New list". Its label is above it, the button "Create" beside it.
+3. in the foot, the field "New list". Its label is above it, the button "Create" beside it, with its plus.
 
 **A list line** (square, padding 5 × 8, transparent border, pointer cursor, hover `--panel-3`, 4 px between two lines). Left → right, 8 px apart:
 
@@ -3070,7 +3070,7 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - under the star of a row, each line starts with a checkbox. The line of a list that holds the item is `--gold-pale` on `--chosen-bg`, with a 2 px gold bar on its left;
 - under "Add to a list…", a line has no checkbox;
 - hovered or focused, a line has the `--chosen-bg` background;
-- then the field of a new list and a small "Create", on one line. They stay visible, under a `--gold-deep` line;
+- then the field of a new list and a small "Create" with its plus, on one line. They stay visible, under a `--gold-deep` line;
 - under the star of a row only, last, a link "Manage the lists";
 - the keyboard focus goes to its first field or button at opening.
 
