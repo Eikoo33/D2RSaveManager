@@ -278,6 +278,13 @@ describe('two cards side by side', { tags: ['integration'] }, () => {
     expect(rule(cards, '.compared-cards > :deep(.tools)')).toContain('z-index: 2;')
   })
 
+  it('have their tools on the line of the titles of the bands', () => {
+    const px = (text: string | undefined, name: string) => Number(new RegExp(`${name}: (-?\\d+)px;`).exec(text!)![1])
+    const middle = px(rule(cards, '.cards'), '--band') / 2
+    const buttons = px(rule(scoped('CardTools'), '.tools'), 'height') / 2
+    expect(px(rule(cards, '.compared-cards > :deep(.tools)'), 'top')).toBe(middle - buttons)
+  })
+
   it('scroll together, never each one on its own', () => {
     expect(rule(cards, '.scroll')).toMatch(/max-height: var\(--pair-height, none\);[^}]*overflow-y: auto;/)
     expect(cards.match(/overflow/g)).toHaveLength(1)

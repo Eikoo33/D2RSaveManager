@@ -113,9 +113,10 @@ function label({ title, note, record }: CardSide) {
   align-self: start;
   height: var(--band);
 }
+/* 21 px high, in the middle of the band of 31 px */
 .compared-cards > :deep(.tools) {
   z-index: 2;
-  top: -2px;
+  top: 5px;
 }
 .with-tools .card:last-child .band {
   padding-right: 98px;
