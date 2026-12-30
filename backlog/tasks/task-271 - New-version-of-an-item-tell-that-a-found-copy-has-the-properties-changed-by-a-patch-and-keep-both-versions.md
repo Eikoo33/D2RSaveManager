@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-30T19:56:55Z'
-updated_date: '2026-12-30T20:03:45Z'
+updated_date: '2026-12-30T20:04:00Z'
 labels:
   - backend
   - frontend
@@ -97,6 +97,7 @@ A property that did not exist in the game before the patch (a new row of `itemst
 - [ ] #8 The rules are in business-rules.md with their sources, the visible behaviour in functional-specification.md
 - [ ] #9 A new version made by a patch later than the application is detected without an update of the application, as long as the save can be read: checked with a copy whose properties are not in the embedded tables
 - [ ] #10 An item that cannot be read because the game is newer than the application is not ignored: a message says so and tells the user what to update
+- [ ] #11 The reflection and the choices of this task are carried over to the documentation, each in the document of its level, and nothing of them stays only in the task (table below)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -130,4 +131,18 @@ Cases to test with tables older than the item:
 | 2026-12-30 | An unreadable item is announced, with a message that tells the user to update | user |
 
 Wording to confirm at the start of the task. The user wrote "mettez votre jeu à jour". The orchestrator understands the application: the game is then newer than the application, and updating the game would not help. Proposal: "Objet illisible : le jeu est plus récent que l'application. Mettez D2R Save Manager à jour." / "Unreadable item: the game is newer than the application. Update D2R Save Manager."
+
+**What goes to the documentation (request of the user, 2026-12-30).** Everything thought out and chosen here is written in `doc/` in the same task.
+
+| Content | Document |
+|---|---|
+| Study: the three ways to detect (copies compared, installed game read, tables downloaded), what each can and cannot see, the way chosen and why | a study in `doc/design/`, indexed in `llm.md` and `doc/index.md` |
+| Rules: what makes a version of an item, what stays out of the comparison (sockets, personalisation, ethereal), the sure and less sure cases, both versions kept | `business-rules.md`, with the sources and the two examples |
+| What the user sees: marks, card, announcement of a find, message of an unreadable item | `functional-specification.md`, then `user-guide.md` |
+| Look and place of the marks | `ui-design.md`, `frontend.md` |
+| Code, fields and routes that realise the rules | `rules-implementation.md`, `api.md`, `data-model.md`, `openapi.yaml` |
+| Signatures already seen, if they are written on the disk | `storage.md` |
+| What still needs new tables after a patch, and what does not | `doc/procedures/game-data-update.md` |
+
+The date and the author of each decision stay in this task, as `documentation.md` asks.
 <!-- SECTION:NOTES:END -->
