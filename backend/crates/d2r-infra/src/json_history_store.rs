@@ -69,7 +69,7 @@ mod tests {
     use d2r_app::history::history_store::HistoryStore;
     use d2r_app::scan::scan_history::{ScanBase, ScanHistoryData};
     use d2r_app::time::timestamp::Timestamp;
-    use d2r_core::language::Language;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
 
     use super::JsonHistoryStore;

@@ -3,8 +3,9 @@
 
 use d2r_app::backup::git_sync::GitRepo;
 use d2r_app::scan::library::ScanTrigger;
-use d2r_core::game_mode::{GameKind, GameMode};
-use d2r_core::language::Language;
+use d2r_core::game_mode::GameMode;
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use serde::Serialize;
 
 use super::history::BackupRunRow;
@@ -148,8 +149,9 @@ pub(crate) struct BackupOverview {
 mod tests {
     use d2r_app::backup::git_sync::GitRepo;
     use d2r_app::scan::library::ScanTrigger;
-    use d2r_core::game_mode::{GameKind, GameMode};
-    use d2r_core::language::Language;
+    use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
 
     use super::{BackupOverview, SettingsView, Status};

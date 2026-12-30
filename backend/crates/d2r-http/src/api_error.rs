@@ -7,7 +7,7 @@ use axum::http::StatusCode;
 use d2r_app::error_chain::ErrorChain;
 use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
 use d2r_app::time::timestamp::Timestamp;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use serde::Serialize;
 
 use crate::json_time::rfc3339_millis;
@@ -207,7 +207,7 @@ mod tests {
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::timestamp::Timestamp;
-    use d2r_core::language::Language;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
     use serde::Serialize;
     use serde_json::Value;

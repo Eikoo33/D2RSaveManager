@@ -8,8 +8,8 @@ use d2r_app::error_messages::save_error_message;
 use d2r_app::scan::library::ScanTrigger;
 use d2r_app::scan::scan_history::{FileChange, ScanDetail, ScanRecord};
 use d2r_app::time::millis;
-use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
+use d2r_game_data::language::Language;
 use serde::Serialize;
 
 use crate::json_time::rfc3339_millis;
@@ -218,8 +218,8 @@ mod tests {
     use d2r_app::scan::library::ScanTrigger;
     use d2r_app::scan::scan_history::{FileChange, ScanDetail, ScanRecord};
     use d2r_app::time::timestamp::Timestamp;
-    use d2r_core::language::Language;
     use d2r_core::text::utf16_len;
+    use d2r_game_data::language::Language;
     use d2r_save::error::ReadError;
     use d2r_test_tag::tag;
 

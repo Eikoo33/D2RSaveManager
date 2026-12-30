@@ -69,7 +69,7 @@ mod tests {
     use super::*;
     use d2r_app::export::sheet::Sheet;
     use d2r_app::testing::clock::FakeClock;
-    use d2r_core::language::Language;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
     use std::io::{Cursor, Read};
 

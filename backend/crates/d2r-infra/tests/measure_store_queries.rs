@@ -13,7 +13,7 @@ use d2r_app::save_store::{FileMetadata, ListedEntry, SaveStore, SaveStoreError};
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::system_clock::SystemClock;
 use d2r_test_tag::tag;

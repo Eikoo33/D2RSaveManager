@@ -157,7 +157,7 @@ mod tests {
     use d2r_app::testing::folder_opener::FakeFolderOpener;
     use d2r_app::testing::trash::FakeTrash;
     use d2r_app::time::clock::Clock;
-    use d2r_core::language::Language;
+    use d2r_game_data::language::Language;
     use d2r_infra::system_clock::SystemClock;
     use d2r_test_tag::tag;
     use tracing_subscriber::fmt::writer::BoxMakeWriter;

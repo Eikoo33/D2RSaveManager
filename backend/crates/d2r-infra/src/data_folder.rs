@@ -337,8 +337,8 @@ mod tests {
     };
     use d2r_app::scan::scan_history::ScanHistoryData;
     use d2r_app::time::timestamp::Timestamp;
-    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind::{Expansion, Warlock};
     use d2r_test_tag::tag;
     use tempfile::TempDir;
     use zip::write::SimpleFileOptions;

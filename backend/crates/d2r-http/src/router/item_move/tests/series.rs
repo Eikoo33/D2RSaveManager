@@ -10,9 +10,9 @@ use d2r_app::item_move::move_service::{
 };
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::item_key::ItemKey;
-use d2r_core::language::Language;
 use d2r_core::placement::Cell;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
+use d2r_game_data::language::Language;
 use d2r_save::item_position::{Placement, StoragePage};
 use d2r_test_tag::tag;
 use serde_json::{Value, json};

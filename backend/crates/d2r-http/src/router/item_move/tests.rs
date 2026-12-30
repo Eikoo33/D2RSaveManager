@@ -14,10 +14,11 @@ use d2r_app::item_move::move_service::{
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::item_id::{ItemId, OwnerId};
 use d2r_app::scan::item_key::ItemKey;
-use d2r_core::game_mode::{GameKind, GameMode};
-use d2r_core::language::Language;
+use d2r_core::game_mode::GameMode;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
+use d2r_game_data::game_kind::GameKind;
+use d2r_game_data::language::Language;
 use d2r_save::error::ReadError;
 use d2r_save::graft::{GraftError, ListKind};
 use d2r_save::item_position::{Placement, StoragePage};

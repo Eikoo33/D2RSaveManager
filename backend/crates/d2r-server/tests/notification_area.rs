@@ -6,7 +6,7 @@ use std::sync::Arc;
 use d2r_app::backup::BackupError;
 use d2r_app::inbound::{LastCopy, TrayFacade};
 use d2r_app::testing::log_capture::captured;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_server::browser::Browser;
 use d2r_server::notification_area;
 use d2r_server::overlay_control::{Executable, OverlayControl};

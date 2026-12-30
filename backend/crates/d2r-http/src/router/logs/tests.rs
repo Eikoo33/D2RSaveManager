@@ -9,7 +9,7 @@ use axum::http::header::CONTENT_TYPE;
 use d2r_app::logs::logs_dto::{LogEntry, RecentLogs};
 use d2r_app::logs::recent_logs::{LogLineCount, LogQuery, LogSource};
 use d2r_app::settings::log_level::LogLevel;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use d2r_test_tag::tag;
 use serde_json::{Value, json};
 use tower::ServiceExt;

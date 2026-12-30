@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use d2r_app::backup::BackupError;
 use d2r_app::inbound::{LastCopy, TrayFacade};
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 
 use super::Tray;
 use crate::browser::Browser;

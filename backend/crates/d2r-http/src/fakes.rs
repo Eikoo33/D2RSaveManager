@@ -27,7 +27,7 @@ use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
-use d2r_core::language::Language;
+use d2r_game_data::language::Language;
 use serde_json::Value;
 use tracing::Level;
 

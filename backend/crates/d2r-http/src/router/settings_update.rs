@@ -120,8 +120,9 @@ mod tests {
     use d2r_app::settings::overlay_place::OverlayPlace;
     use d2r_app::settings::overlay_shortcut::OverlayShortcut;
     use d2r_app::settings::{SettingsError, SettingsUpdate};
-    use d2r_core::game_mode::{GameKind, GameMode};
-    use d2r_core::language::Language;
+    use d2r_core::game_mode::GameMode;
+    use d2r_game_data::game_kind::GameKind;
+    use d2r_game_data::language::Language;
     use d2r_test_tag::tag;
     use tower::ServiceExt;
 
