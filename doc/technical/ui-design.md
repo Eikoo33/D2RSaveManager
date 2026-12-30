@@ -1169,8 +1169,8 @@ A tab is a button too, with its own look (below). The rule of the text buttons l
   - The lines are thin, with square ends and sharp corners. The tray keeps the rounded lines of the buffer button of the rows. The bin keeps the rounded lines of the icon-only bins.
   - The icon has the colour of the text of its button, also when the button is disabled. It is decorative (`aria-hidden`).
   - The icon does not change the height of the button. In a button wider than its text, the icon and the text are centred together.
-  - The icon takes the place of a "+" in the text: "New folder" and "Add" have none. The choice "+ New folder…" of a drop-down list keeps its "+", because a list of choices cannot hold an icon.
-  - The buttons that end a dialog have no icon: "Cancel", "Close", "Save", "Move", and the confirm button of a question, such as "Create" of a new folder.
+  - The icon takes the place of a "+" in the text. So "New folder" and "Add" have no "+". The choice "+ New folder…" of a drop-down list keeps its "+". A drop-down list cannot hold an icon.
+  - The buttons that end a dialog have no icon. They are "Cancel", "Close", "Save", "Move" and the confirm button of a question. "Create" of a new folder is such a confirm button. "Restore" of the choice between two dated collections has its icon, because it does not end the dialog.
   - On the main button, the icon is between the left gem and the text.
 - **Back button.** A small text button goes back to what was shown before (`BackButton`). It starts with an arrow with two right angles. The arrow is an SVG of 15 px, 7 px before the text. These buttons are "Show every list", "All backups" and "Summary". A button that closes, undoes, turns a page or gives a character back to the game does not carry this sign.
 - **Titles of the item move buttons** *(item move)*. Every button of the item move interface has a native `title`: Transfer tab, buffer window, selection bar, "Move to…" window.
@@ -1516,7 +1516,7 @@ The new version banner comes after the red and yellow banners.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
 - **A view that loads** (a tab, or the sheet in its window) shows "Loading…" in its place. The text appears only after 200 ms. It is centred at the top, in `--muted` (`.empty`). A shorter load shows nothing. The text has no minimum time: a load just over 200 ms shows it briefly.
-- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page", with its round arrow, is 12 px under the error.
+- **A view that could not be loaded** shows its error in the same place, in `.error-text`. The small framed button "Reload the page" is 12 px under the error. It starts with a round arrow.
 
 #### Place of the toasts
 
@@ -1815,7 +1815,7 @@ Top → bottom:
    - then the small "Reset filters" button;
    - or "No filter." alone;
    - at the right end, the help line "Click a row to see the item. ↑ ↓ to navigate." (12.5 px). It goes under the filters when the width is too short.
-3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry", with its round arrow, is 12 px under the error.
+3. **Rows**: the rest of the height. They scroll. The card stands at their right. After a new search that failed, a centred block (`.empty`) takes the place of the rows. It holds the error in `.error-text`. The small framed button "Retry" is 12 px under the error. It starts with a round arrow.
 4. **Foot** (13 px, `--muted`, 42 px high at least, a `--border` line above it): "7 of 7 rows shown", then the small "Show more" button while rows remain. The next rows load by themselves near the end of the list. The foot stays in place. Its numbers follow each load. The foot has the same height with and without the button. After a new search that failed, the foot stays, but it is empty.
 
 **Row.** A grid `36px · minmax(190px, 1.15fr) · minmax(0, 1.35fr) · minmax(150px, 0.9fr)`, gap 12, 46 px high at least, a `--border` line under it. Its cells:
@@ -2748,7 +2748,7 @@ Hovering a found tile opens the floating card of its first copy. A click does no
      - 10 px on its right, two lines, centred on the picture. The first one is "Lists of {item}", in `--gold-pale`, the name in semi-bold. The second one is "2 of 5 lists hold this item." (muted, 12.5 px);
      - a long name wraps inside the box;
 2. one line per list (below);
-3. in the foot, the field "New list". Its label is above it, the button "Create" beside it, with its plus.
+3. in the foot, the field "New list". Its label is above it. The button "Create" is beside it. This button starts with a plus.
 
 **A list line** (square, padding 5 × 8, transparent border, pointer cursor, hover `--panel-3`, 4 px between two lines). Left → right, 8 px apart:
 
