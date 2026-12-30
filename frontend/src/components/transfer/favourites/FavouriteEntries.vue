@@ -41,7 +41,7 @@ const props = defineProps<{
   list?: FavouriteList
   /** API id of an item: the favourite that has this copy is highlighted */
   askedId?: string
-  /** API id of the item whose card was shown last: the row of the favourite that has this copy is marked */
+  /** API id of the item whose card is in front: the row of the favourite that has this copy is marked */
   shownId?: string
 }>()
 /** refusal of the last action on the items, shown above them; kept by the parent, which clears it for another list */
@@ -330,7 +330,7 @@ ul {
   border-color: var(--gold);
   box-shadow: inset 0 0 0 1px var(--gold);
 }
-/* item whose card was shown last: the lit row of style.css, in a gold frame */
+/* item whose card is in front: the lit row of style.css, in a gold frame */
 .entry.shown {
   border-color: var(--gold);
 }

@@ -2510,7 +2510,7 @@ A card holds:
 
 It has no block of copies.
 
-The sub-tab marks the item of the front card in gold. The mark stays when this card closes by itself. The sub-tab shows it everywhere it draws this item:
+The sub-tab marks the item of the front card in gold. The mark goes away with the card. The sub-tab shows it everywhere it draws this item:
 
 | Where | Mark |
 |---|---|
@@ -3755,9 +3755,9 @@ The floating card of an item can be moved, so that it never hides what the user 
 - a card opened by a hover takes the focus only when its tile had it;
 - the card closes by itself once the pointer has been off the item and off the card for 0.5 second;
 - a pinned card does not close by itself. A card also stays while its item or its content has the keyboard focus;
-- when the front card closes by itself, its item keeps the gold mark. The mark stays until another card opens or comes to the front;
-- a card that closes by itself behind another one leaves no mark;
-- Escape closes one card at a time, the one focused last. Its item loses the gold mark;
+- the gold mark of the item goes away with its card, however the card closes. When another card is still open, its item gets the mark;
+- a picked or ticked item keeps its gold frame and its tick without a card;
+- Escape closes one card at a time, the one focused last;
 - a resize, a message above the grids, another stash tab or a change of the buffer can move the grid or the tile. The card then stays beside it. The card of a favourite stays above the Favourites panel. A card moved by the user keeps its place;
 - the card of the item hovered may already be open. It then comes to the front, without the focus;
 - for an item of the buffer, the card opens beside its tile;

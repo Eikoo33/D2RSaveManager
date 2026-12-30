@@ -1,4 +1,4 @@
-import { computed, onMounted, shallowRef } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useCardAutoClose } from './cardAutoClose'
 import { useFloatingCards, type FloatingCard } from './floatingCards'
 import { itemDrag } from './itemDrag'
@@ -76,23 +76,14 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
     keep: page.keep,
   })
 
-  /** item whose card closed by itself: it stays the one shown */
-  const left = shallowRef<Shown>()
   useCardAutoClose({
     root: page.root,
     cards,
     elementOf,
     close: (card) => {
-      if (card === front.value) left.value = card.item
       cards.value = cards.value.filter((c) => c !== card)
     },
   })
-
-  /** the user takes this open card: it comes to the front, without the focus, and its item is the one shown */
-  function take(card: FloatingCard<Shown>) {
-    left.value = undefined
-    bind(card).onMousedown()
-  }
 
   const idAt = (spot?: ItemSpot) => spot && page.idAt?.(spot)
   /**
@@ -126,8 +117,7 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
     pointAt(item.id)
     if (moved.some(({ from, to }) => [idAt(from), idAt(to)].includes(item.id))) return
     const already = cardOf(item.id)
-    if (already) return take(already)
-    left.value = undefined
+    if (already) return bind(already).onMousedown()
     open(item)
   }
 
@@ -140,20 +130,13 @@ export function useHoverCards<S, T extends HoveredItem<S>>(page: HoverPage<S, T>
 
   return {
     cards,
-    /** id of the item to mark: the one of the card in front, or the last one whose card closed by itself */
-    shownId: computed(() => (left.value ?? front.value?.item)?.id),
+    /** id of the item to mark: the one of the card in front, none without an open card */
+    shownId: computed(() => front.value?.item.id),
     hover,
     closeUnpinned,
     /** the items have been read again: each card shows its item as it is now, and closes when the item is gone */
-    refresh() {
-      refresh(readAgain)
-      left.value = left.value && readAgain(left.value)
-    },
+    refresh: () => refresh(readAgain),
     follow,
-    bind: (card: FloatingCard<Shown>) => ({
-      ...bind(card),
-      onFocusin: () => take(card),
-      onMousedown: () => take(card),
-    }),
+    bind,
   }
 }
