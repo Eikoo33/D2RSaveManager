@@ -1,10 +1,10 @@
 ---
 id: TASK-185
-title: 'Overlay wave 7: while fighting (pinned card, goals on screen, new-find alert)'
+title: 'Overlay wave 7: while fighting (pinned card, new-find alert)'
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:11:01Z'
-updated_date: '2026-12-26T07:05:13Z'
+updated_date: '2026-12-31T15:03:13Z'
 labels:
   - backend
   - frontend
@@ -26,9 +26,8 @@ Seventh wave: what stays on screen while the overlay is folded. Part of the over
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A pinned card stays on screen when the overlay is folded, according to its setting
-- [ ] #2 The mouse goes through the pinned cards and the goals, according to its setting
-- [ ] #3 The goals marked as shown while playing stay on screen
-- [ ] #4 A save that brings a new item of the Collection raises an alert, according to its setting, and the alert is logged
+- [ ] #2 A save that brings a new item of the Collection raises an alert, according to its setting, and the alert is logged
+- [ ] #3 The mouse goes through the pinned cards, according to its setting
 <!-- AC:END -->
 
 ## Definition of Done
@@ -44,4 +43,6 @@ Seventh wave: what stays on screen while the overlay is folded. Part of the over
 
 <!-- SECTION:NOTES:BEGIN -->
 Idea of the user (2026-12-26), a "lock" of the sub-windows: the item cards stay displayed, let the clicks through and never take the keyboard. Staying when the panel is folded, without taking the keyboard, is built in TASK-180 (user decision of 2026-12-26). The clicks going through stay here (criterion #2).
+
+Decision of the user (2026-12-31): the goals are abandoned, so no goal stays on screen while playing. The clicks going through the pinned cards are now the last criterion.
 <!-- SECTION:NOTES:END -->

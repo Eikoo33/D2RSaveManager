@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-22T17:57:31Z'
-updated_date: '2026-12-23T22:28:40Z'
+updated_date: '2026-12-31T15:03:26Z'
 labels:
   - backend
   - frontend
@@ -300,4 +300,6 @@ Corrections after the check of the study against the repository and the prototyp
 | The backend must serve the overlay page | it already serves every file of its web folder; only the Vite entry is missing | repository |
 
 Two more findings, read in the sources of `tao` 0.38 and not observed in game: `Window::set_focus` asks Windows which window is in the foreground (`GetForegroundWindow`) to compare it with its own, and when Windows refuses the foreground it simulates a press of the left Alt key (`SendInput`), which the game could receive. `wry` does not support the suspension of a hidden page on Windows (`with_background_throttling` is unsupported there).
+
+Decision of the user (2026-12-31): the goals leave the overlay (their view, their storage, the goals on screen and the button "Set as a goal"). It replaces their lines in the tables above. TASK-184 and TASK-185 are updated.
 <!-- SECTION:NOTES:END -->

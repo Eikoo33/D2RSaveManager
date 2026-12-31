@@ -4,8 +4,10 @@ title: 'Floating item card: the name of the item gets more room beside the butto
 status: To Do
 assignee: []
 created_date: '2026-12-29T23:05:08Z'
+updated_date: '2026-12-31T14:59:22Z'
 labels:
   - frontend
+milestone: m-13
 dependencies:
   - TASK-257
 references:
