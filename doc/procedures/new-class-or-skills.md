@@ -518,7 +518,7 @@ Then update [Skills of the two buttons](../functional/calculation-engine.md#skil
 | Test | When it fails | What to do |
 |---|---|---|
 | `every_missile_of_the_description_of_a_skill_is_a_missile_of_the_same_kind_of_game` | a description names a missile that `missiles.txt` does not have, or the number of the names changed | take both tables from the same version of the game. Then set the number of names |
-| `no_missile_of_the_game_has_a_synergy_on_its_physical_damage` | a missile has a formula in `DmgSymPerCalc`. This column holds the synergy of its physical damage | read this column in `Missile::read`, and add it to the physical damage |
+| `no_missile_of_the_game_has_a_synergy_on_its_physical_damage` | a missile has a formula in `DmgSymPerCalc`. This column holds the synergy of its physical damage | read this column in `Missile::read`. The application does not calculate the physical damage of a missile yet: the calculation that is added uses this synergy |
 | the tests of the damage and of the length | the values of a missile changed | check the new values by hand from the table |
 
 Then update [Damage of a missile](../functional/calculation-engine.md#damage-of-a-missile).
