@@ -1,10 +1,10 @@
 ---
 id: TASK-259
 title: A crate of its own for the tables of the game
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-30T23:45:16Z'
+updated_date: '2026-12-31T00:04:00Z'
 labels:
   - backend
   - game-data
@@ -100,11 +100,11 @@ The widths depend on the version of the save. An old save is read with the table
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 - [x] #6 architecture.md, rules-implementation.md, testing.md, CLAUDE.md, .gitattributes and the procedures of doc/procedures that name the files or the modules are up to date
 <!-- DOD:END -->
 
@@ -227,3 +227,17 @@ The times after a change of the tables or of the engine were not compared in the
 
 **Left by the control.** The full mutation run of `d2r-core` and `d2r-save` was not done, only the 27 mutants of B3. Three functions of `Missile` are called by their tests only (`physical_damage`, `elemental_length`, `elemental_damage`), already before this task.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Every file of the game and the code that reads it are in the crate `d2r-game-data`, at the bottom of the workspace. The raw texts are closed to the other crates. No value of the application changes.
+
+- Merged into `main` by `0c4cbb0a2`, figures of the tests in `6e09958b4`. It ships in release 2.0.
+- Runners on the merged result: `xtask verify --without-mutants` GATES OK, 4868 tests passed, 3 ignored (3981 unit, 834 integration, 54 golden, 2 measure). Front end: 6298 tests passed, coverage gate and build OK.
+- Three functions of `Missile` used by their tests only are removed, with the user's approval (`71e027618`).
+- Criterion 8 (times of a build) is given up by the user on 2026-12-31. It stays unchecked.
+- The full mutation run of `d2r-core` and `d2r-save` was not done.
+- No change visible to the user: the user guide is unchanged.
+- The crate of the engine (TASK-258) waits for a request of the user. Its study is `doc/design/tables-and-engine-crates-study.md`.
+<!-- SECTION:FINAL_SUMMARY:END -->
