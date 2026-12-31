@@ -1,9 +1,10 @@
 ---
 id: TASK-272
-title: 'Reference card: the values that vary are written in turquoise'
+title: 'Reference card: the values that vary are written in purple'
 status: To Do
 assignee: []
 created_date: '2026-12-31T13:44:46Z'
+updated_date: '2026-12-31T13:56:05Z'
 labels:
   - frontend
   - docs
@@ -20,14 +21,14 @@ ordinal: 280000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-User request of 2026-12-31: write in turquoise the fields whose value can vary, in the Collection tab, on the missing items.
+User request of 2026-12-31: write in purple the fields whose value can vary, in the Collection tab, on the missing items. The user first asked for turquoise, then chose purple the same day.
 
 Today, the card of a missing unique or set item (CollectionReferenceCard, text drawn by ReferenceItemText) writes a property with a range in the gold of the rolls (--gold), among the blue of the fixed properties. Gold is also the colour of the names of the uniques and of what is chosen in the interface, so a value that varies does not stand out enough (reason deduced, the user only gave the colour).
 
 Points to ask the user before development, with a proposal for each:
 
-1. Shade. Cyan already means the move buffer (--buffer, #4fc3d9), and the notice of a new version is turquoise (#5fd6cc). ui-design.md says that a colour never has two meanings. Proposal: a variable of its own in style.css, a greener turquoise, compared on a screenshot with the blue of the fixed properties and the green of the sets.
-2. Defense and sockets. Their range is shown today in the colour of an ordinary line, without any mark. Proposal: turquoise too when the minimum and the maximum differ.
+1. Shade. The only purple of the interface today is the one of the Assassin (#c58ae6, classIcons.ts). ui-design.md says that a colour never has two meanings. Proposal: a variable of its own in style.css, a purple distinct from the one of the Assassin, compared on a screenshot with the blue of the fixed properties and readable on the dark background.
+2. Defense and sockets. Their range is shown today in the colour of an ordinary line, without any mark. Proposal: purple too when the minimum and the maximum differ.
 3. Whole line or range alone. Today the whole line is coloured. Proposal: keep the whole line.
 4. Overlay. Its reference card (OverlayReferenceCard) uses the same component. Proposal: the same colour there.
 <!-- SECTION:DESCRIPTION:END -->
@@ -35,9 +36,9 @@ Points to ask the user before development, with a proposal for each:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The four points of the description are asked to the user before development, and the answers are written in the notes
-- [ ] #2 On the card of a missing unique or set item of the Collection tab, a property whose value varies is written in turquoise
+- [ ] #2 On the card of a missing unique or set item of the Collection tab, a property whose value varies is written in purple
 - [ ] #3 On the same card, a property whose value is fixed keeps its present colour
-- [ ] #4 The turquoise is a colour variable of style.css, and no component writes its literal value
+- [ ] #4 The purple is a colour variable of style.css, and no component writes its literal value
 - [ ] #5 ui-design.md gives the colour and its meaning, and the passage of functional-specification.md on the reference card agrees with it
 <!-- AC:END -->
 
