@@ -1499,7 +1499,6 @@ describe('commands', () => {
       ['/fav', 'Open your favourite lists', ''],
       ['/run', 'Count one more run', 'soon'],
       ['/cube', 'List the runes you can upgrade', 'soon'],
-      ['/goals', 'Open your goals', 'soon'],
       ['/char', 'Show the resistances, speeds and quests of a character', 'soon'],
       ['/rw', 'List the runewords you can make with your runes', 'soon'],
       ['/grail', 'Show what the Collection still misses', 'soon'],

@@ -1505,7 +1505,7 @@ The column "Exists" was checked in this repository. A requirement is linked when
 | `rest` | the time of the last scan, the move buffer (`/buffer`) | the window |
 | `search` | the search `/items` ([`EF-RECH-02`](../functional/functional-specification.md#ef-rech-02)), the search in the panel ([`EF-OVL-03`](../functional/functional-specification.md#ef-ovl-03)), the recent searches ([`EF-OVL-06`](../functional/functional-specification.md#ef-ovl-06)) | the number of items found beside each recent search |
 | `card` | the search, the item card, the list of the copies, the card of the overlay with its buffer button and its favourite button ([`EF-OVL-04`](../functional/functional-specification.md#ef-ovl-04)). The application also shows the lines that differ between copies | the lines that differ, in the card of the overlay, two chosen values shown for each copy |
-| `commands` | the list of the 18 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Ten work: `/fold`, `/backup`, `/room`, `/spare`, `/scan`, `/settings`, `/close`, `/quit`, `/buffer` and `/fav` | the 8 other commands. The list shows them greyed, with "soon" |
+| `commands` | the list of the 17 commands ([`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07)). Ten work: `/fold`, `/backup`, `/room`, `/spare`, `/scan`, `/settings`, `/close`, `/quit`, `/buffer` and `/fav` | the 7 other commands. The list shows them greyed, with "soon" |
 | `settings` | the opacity, the place, the shortcut and the start with the game, in the settings view of the overlay ([`EF-OVL-01`](../functional/functional-specification.md#ef-ovl-01)) | the other settings of the mockup |
 
 The front end reads the commands. Each command works once the view or the function it needs exists. Until then, the list shows it greyed. The available commands come first, `/fold` before `/backup`. So "/" then Enter never starts a backup. To run `/quit`, the user types it in full or chooses its row. The start of its name, such as "/q", is not enough. Enter then does nothing.
@@ -1517,7 +1517,6 @@ The front end reads the commands. Each command works once the view or the functi
 | `/room 2x3` | finds a mule with room for this size | nothing: it works |
 | `/spare` | lists the spare copies | nothing: it works |
 | `/cube` | lists the runes to upgrade | the list of the possible upgrades, which is missing |
-| `/goals` | nothing. The overlay has no goals | its removal, in Backlog task TASK-184 |
 | `/char` | opens the character | the view of the character |
 | `/fold` | folds the overlay | nothing: it works |
 | `/scan` | reads the saves again now | nothing: it works |

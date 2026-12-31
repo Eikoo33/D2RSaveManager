@@ -1291,7 +1291,6 @@ const messages = {
   'overlay.command.room': 'Find a mule with room for an item: /room 2x3',
   'overlay.command.spare': 'List the copies that are not as good or the same',
   'overlay.command.cube': 'List the runes you can upgrade',
-  'overlay.command.goals': 'Open your goals',
   'overlay.command.char': 'Show the resistances, speeds and quests of a character',
   'overlay.command.fold': 'Fold the overlay',
   'overlay.command.scan': 'Read the saves again now',
