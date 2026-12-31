@@ -4791,7 +4791,6 @@ The overlay is a small window above Diablo II: Resurrected. The application star
   | `/fav` | "Open your favourite lists" / "Ouvrir vos listes de favoris" | yes |
   | `/run` | "Count one more run" / "Compter une partie de plus" | no |
   | `/cube` | "List the runes you can upgrade" / "Lister les runes à améliorer" | no |
-  | `/goals` | "Open your goals" / "Ouvrir vos objectifs" | no |
   | `/char` | "Show the resistances, speeds and quests of a character" / "Voir les résistances, les vitesses et les quêtes d'un personnage" | no |
   | `/rw` | "List the runewords you can make with your runes" / "Lister les mots runiques faisables avec vos runes" | no |
   | `/grail` | "Show what the Collection still misses" / "Voir ce qui manque encore à la Collection" | no |

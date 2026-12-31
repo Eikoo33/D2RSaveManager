@@ -5641,7 +5641,7 @@ The search never finds a copy set in a socket. So `OverlayCopies` removes `socke
 
 (`overlayCommands.ts`, [`EF-OVL-07`](../functional/functional-specification.md#ef-ovl-07))
 
-`COMMANDS` holds the 18 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has four fields:
+`COMMANDS` holds the 17 commands. The available ones come first. `/fold` leads them, because Enter runs the first available command. A command has four fields:
 
 | Field | Role |
 |---|---|

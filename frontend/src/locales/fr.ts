@@ -1294,7 +1294,6 @@ const messages: Record<Key, string> = {
   'overlay.command.room': 'Trouver une mule qui a de la place pour un objet : /room 2x3',
   'overlay.command.spare': 'Lister les exemplaires moins bons ou pareils',
   'overlay.command.cube': 'Lister les runes à améliorer',
-  'overlay.command.goals': 'Ouvrir vos objectifs',
   'overlay.command.char': "Voir les résistances, les vitesses et les quêtes d'un personnage",
   'overlay.command.fold': "Replier l'overlay",
   'overlay.command.scan': 'Relire les sauvegardes maintenant',

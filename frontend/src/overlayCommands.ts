@@ -76,7 +76,6 @@ const COMMANDS: OverlayCommand[] = [
   { name: '/room', label: 'overlay.command.room', run: room },
   { name: '/spare', label: 'overlay.command.spare', run: showSpare },
   { name: '/cube', label: 'overlay.command.cube' },
-  { name: '/goals', label: 'overlay.command.goals' },
   { name: '/char', label: 'overlay.command.char' },
   { name: '/scan', label: 'overlay.command.scan', run: () => void ask(overlayScan, rescan) },
   { name: '/settings', label: 'overlay.command.settings', run: () => sendToShell({ type: 'openSettings' }) },
