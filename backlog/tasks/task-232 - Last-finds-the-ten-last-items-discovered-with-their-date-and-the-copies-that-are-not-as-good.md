@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-28T17:27:31Z'
-updated_date: '2026-12-28T17:27:53Z'
+updated_date: '2026-12-31T14:52:24Z'
 labels:
   - backend
   - frontend
@@ -15,6 +15,7 @@ dependencies:
 references:
   - doc/functional/business-rules.md
   - doc/technical/storage.md
+  - doc/design/last-finds-mockup/README.md
 type: feature
 ordinal: 240000
 ---
@@ -22,6 +23,8 @@ ordinal: 240000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
+**MOCKUP TO BE REWORKED.** A first mockup is in `doc/design/last-finds-mockup/`. The user is not satisfied with it yet (2026-12-31). It is a draft, not a reference: do not build the screen from it. Ask the user what to change, draw it again, and get their approval before any code.
+
 User's request (2026-12-28): follow the discovery date of the items, but only for the ten last scanned items that have a unique identifier. A tab shows them, in the overlay and in the application (user decision, 2026-12-28). It also tells whether a mule or a character holds a copy that is not as good, so that the player knows at once whether a find replaces something.
 
 What was found in the save format when the user asked the question:
@@ -60,6 +63,7 @@ Open points, to ask the user when the task is launched (proposals of the orchest
 - [ ] #6 The record of the dates survives a restart of the application, stays of a bounded size, and its format is in storage.md
 - [ ] #7 A failed write of the record is logged and does not stop the scan
 - [ ] #8 The list and its comparison are shown both in the overlay and in the application
+- [ ] #9 The mockup doc/design/last-finds-mockup is reworked with the user and approved by them before any code
 <!-- AC:END -->
 
 ## Definition of Done
@@ -70,3 +74,20 @@ Open points, to ask the user when the task is launched (proposals of the orchest
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+**State of the mockup (2026-12-31): to be reworked.** `doc/design/last-finds-mockup/` keeps the draft. The user did not say yet what does not suit them.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-31 | The mockup is saved in `doc/design/`, but it is to be reworked: the user is not satisfied with it for the moment | user |
+| 2026-12-31 | The list holds 50 finds, and this number can be changed. It replaces the ten items of the title, of the description and of criterion #4 | user |
+
+| Point | State |
+|---|---|
+| Place in the application | Not decided. The user hesitated about a sub-tab of Collection. The mockup draws it there, on the advice of the orchestrator, instead of the sub-tab of Transfer proposed in point 7 |
+| Record of the finds on the disk | Not decided. The user began to describe a separate file, then withdrew the request. To ask again |
+| Largest number of finds | 200 in the mockup, a choice of the orchestrator. To confirm |
+<!-- SECTION:NOTES:END -->
