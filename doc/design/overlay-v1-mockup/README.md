@@ -68,7 +68,7 @@ The state `card` shows the search with the card of an item. It is the best start
 |---|---|---|
 | `character` | [character](shots/character.webp) | the resistances, the speed steps and the quests of a character |
 | `collection` | [collection](shots/collection.webp) | the progress of the Collection and the missing items |
-| `goals` | [goals](shots/goals.webp) | the goals of the player |
+| `goals` | [goals](shots/goals.webp) | the goals of the player. The overlay leaves the goals out |
 | `session` | [session](shots/session.webp) | the runs, the gains of the session and the backup |
 | `favourites` | [favourites](shots/favourites.webp) | the favourite lists. The overlay has this view, without the button "Put in the buffer" |
 
@@ -77,7 +77,7 @@ The state `card` shows the search with the card of an item. It is the best start
 | State | Screenshot | What it shows |
 |---|---|---|
 | `pinned` | [pinned](shots/pinned.webp) | a card that stays on the screen, on the left, with one goal on the right |
-| `hud` | [hud](shots/hud.webp) | several goals on the screen |
+| `hud` | [hud](shots/hud.webp) | several goals on the screen. The overlay leaves them out |
 | `toast` | [toast](shots/toast.webp) | the alert for a new find of the Collection |
 
 ## Limits of the overlay

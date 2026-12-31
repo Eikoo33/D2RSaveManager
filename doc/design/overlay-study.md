@@ -174,7 +174,7 @@ flowchart TB
         Band["Band window and its button"]
         Panel["Panel window"]
         Cards["Card windows"]
-        Hud["Goals and alert windows, to build"]
+        Alert["Alert window, to build"]
     end
     Engine["WebView2 processes"]
     Player -->|"menu"| Icon
@@ -188,11 +188,11 @@ flowchart TB
     Loop --> Band
     Loop --> Panel
     Loop --> Cards
-    Loop --> Hud
+    Loop --> Alert
     Band --> Engine
     Panel --> Engine
     Cards --> Engine
-    Hud --> Engine
+    Alert --> Engine
     Engine -->|"page and /api, 127.0.0.1"| Backend
     Watch -->|"does it still answer? which shortcut, which place, how many cards?"| Backend
     Watch -->|"shortcut, place, limit of the cards"| Loop
@@ -437,11 +437,11 @@ The application starts the overlay in a job. A job is a group of processes that 
 |---|---|---|
 | Entry | a second page of the front end, `overlay.html`, built by Vite after the first one | exists. `npm run build` writes it. It has a build of its own ([why](../technical/frontend.md#build-of-the-overlay-page)) |
 | Serving | the backend serves every file of its web folder outside `/api` | exists. `overlay.html` needs no new route |
-| Views | one address per view, see the table of the views below | all exist, except the one of the goals. The table below gives the state of each view |
+| Views | one address per view, see the table of the views below | all exist. The table below gives the state of each view |
 | Shell bridge | a module `overlayShell.ts` between the page and its window | exists. See its [messages and its orders](../technical/frontend.md#bridge-to-the-window) |
 | Shared screen state | `BroadcastChannel`, a channel of the browser between pages of one address | not verified. The fallback is a relay by the process |
 
-**The views.** `View` of `d2r-overlay` writes every address of this table, except the one of the goals.
+**The views.** `View` of `d2r-overlay` writes every address of this table.
 
 | Address | What the view shows | State |
 |---|---|---|
@@ -453,7 +453,6 @@ The application starts the overlay in a job. A job is a group of processes that 
 | `#/card/<key>/copy/<id>/with/<with>`, with or without `/pinned` | a [pair](#place-of-a-pair): two copies of an item, side by side. `<with>` is the encoded text of the field `with` of the message `openCard` | built |
 | `#/card/reference%3A<key>`, with or without `/pinned` | the card of an item without a copy to show. `<key>` is the encoded key of its entry in the Collection | built |
 | `#/copies/<key>` | the list of the copies of this row. `<key>` is an encoded identifier. It holds the key of the row and the text of the search: `<key>?q=<text>`. A click on a copy opens its card | built |
-| `#/hud` (proposed name) | the goals | to build |
 
 The page can reuse these parts of the front end:
 
@@ -586,7 +585,7 @@ Windows lets the mouse go through a whole window, or not at all. `tao` sets it w
 
 The small windows are therefore the only choice with this technology.
 
-The first five windows exist. The goals and the alert are to build. One part of the table is only a proposal: the alert never takes the keyboard. Nobody has decided it.
+The first five windows exist. The alert is to build. One part of the table is only a proposal: the alert never takes the keyboard. Nobody has decided it.
 
 | Window | Content | Takes the keyboard | Mouse |
 |---|---|---|---|
@@ -595,7 +594,6 @@ The first five windows exist. The goals and the alert are to build. One part of 
 | panel | search, views, settings | when the player opens it | normal |
 | card | the card of an item. Each card has its window | never by itself. See [The keyboard and the cards](#the-keyboard-and-the-cards) | normal while the panel is open. The mouse goes through a pinned card while the overlay is folded |
 | list of the copies | the copies of a row of the search. It works like a menu. A click or Enter in the panel opens it | never by itself. It has the measures of a card. The panel sends it the arrows and Enter | normal. The list closes when the overlay folds |
-| goals | the goals shown while playing | never | the mouse goes through it, according to a setting |
 | alert | a new find | never | undecided. The mockup has a close button on the alert. This button needs a window that receives the mouse |
 
 **Places.** `Places` of `d2r-overlay` computes the size and the place of each window. The figures are in logical pixels. At a Windows scale of 150 %, one logical pixel is 1.5 physical pixels. The table gives the places of an overlay at the centre. [Place on the top edge](#place-on-the-top-edge) gives the places at the left and at the right.
@@ -1008,7 +1006,6 @@ The background of a WebView2 page is opaque or fully transparent, with nothing b
 | choosing a result | the arrows and Enter choose a result. Its card opens. With several copies, the [list of its copies](#list-of-the-copies) opens too | the page of the panel |
 | folding | Escape, the shortcut, the arrow of the band or a [return to the game](#automatic-folding). When the list of the copies is open, Escape closes the list first. The shortcut, the arrow and the return to the game fold at once, and the list closes too. An Escape held down acts once. The cards that are not pinned close at the fold | the panel is hidden. Windows gives the keyboard to another window. In the test, it was the game |
 | pinned card | it stays on the screen. While the overlay is folded, it receives neither the mouse nor the keyboard. The clicks on it go to the game | see [The keyboard and the cards](#the-keyboard-and-the-cards) |
-| goals | they stay on the screen, and the mouse goes through them | window that ignores the mouse |
 | shortcut already taken by another program | the log records the refusal. The overlay keeps its former shortcut. If Windows has granted none since the start of the overlay, it goes on without a shortcut. The page can show the refusal | `register` of `global-hotkey` answers the error `AlreadyRegistered` |
 
 The panel opens on its last view. This view is the search or the settings.
@@ -1170,7 +1167,6 @@ The game writes its saves only from time to time. The overlay shows the last sav
 | alert | new keys of `settings.json` |
 | place of a moved card, pin of a card | the memory of the overlay, until the card closes |
 | recent searches | the local storage of the page |
-| goals | one file per game mode in the data folder, like the move buffer |
 | session: runs, state at its start | the memory of the backend. How long it lasts is an [open point](#open-points) |
 | files of WebView2 | the folder `webview2` of the data folder |
 | log of the overlay | `logs/d2r-overlay.log` of the data folder |
@@ -1521,7 +1517,7 @@ The front end reads the commands. Each command works once the view or the functi
 | `/room 2x3` | finds a mule with room for this size | nothing: it works |
 | `/spare` | lists the spare copies | nothing: it works |
 | `/cube` | lists the runes to upgrade | the list of the possible upgrades, which is missing |
-| `/goals` | opens the goals | the goals, which are missing |
+| `/goals` | nothing. The overlay has no goals | its removal, in Backlog task TASK-184 |
 | `/char` | opens the character | the view of the character |
 | `/fold` | folds the overlay | nothing: it works |
 | `/scan` | reads the saves again now | nothing: it works |
@@ -1561,7 +1557,7 @@ The front end reads the commands. Each command works once the view or the functi
 |---|---|---|
 | `character` | the resistances, the speeds, the magic find, the gold, the quests with a pending reward, the waypoints, the experience of the level and of the next one (`CharacterDetail`) | the speed breakpoints, the display |
 | `collection` | the progress, the last finds, the missing entries | the display |
-| `goals` | nothing | the storage and the computing of the goals: a runeword, a set, a level |
+| `goals` | nothing | nothing: this state of the mockup is left out |
 | `session` | a backup now, the last backup | the [counter of runs](#runs-of-a-session), the gains, the new items of the saves |
 | `favourites` | the favourite lists, in the view Lists ([`EF-OVL-09`](../functional/functional-specification.md#ef-ovl-09)) | the button that puts a list in the buffer. It stays in the application |
 
@@ -1570,7 +1566,7 @@ The front end reads the commands. Each command works once the view or the functi
 | State | Exists | Missing |
 |---|---|---|
 | `pinned` | the item card, its window and the button that pins it. The window of a pinned card stays when the overlay is folded. The mouse then goes through it | nothing |
-| `hud` | nothing | the window of the goals, and the goals themselves |
+| `hud` | nothing | nothing: it shows the goals, which are left out |
 | `toast` | each scan records the new finds ([`EF-COL-03`](../functional/functional-specification.md#ef-col-03)) and marks them as new ([`EF-COL-04`](../functional/functional-specification.md#ef-col-04)) | the window, and showing each find once |
 
 ## New rules and their sources
@@ -1587,7 +1583,6 @@ These rules serve the overlay and the ordinary application. Each one goes into [
 | cube upgrades | `cubemain.txt`, the cube recipes of the game, to embed with its licence | low |
 | [spare copies](../functional/business-rules.md#spare-copies) | a choice of the application: the rolls of two copies compared one by one, without a score | low: the rule is written |
 | speed breakpoints | not in the embedded tables. Tables known to the players, to cite as a source | high: they depend on the class, the shape and the weapon |
-| goals | a choice of the application | medium |
 | runs of a session | the writes of the saves: see [Runs of a session](#runs-of-a-session) | high: no reliable sign is known |
 | gains of a session | the state at its start, compared with the present one | medium |
 
@@ -1649,8 +1644,8 @@ The work is cut into eight waves. Each wave is one Backlog task. The task holds 
 | TASK-181 | wave 3, judge a find: already owned, reference card, rolls, try-on, sets | TASK-180 |
 | TASK-182 | wave 4, store: free room, buffer, favourites, spare copies | TASK-181 |
 | TASK-183 | wave 5, craft: runes, runewords, cube | TASK-180 |
-| TASK-184 | wave 6, follow: character, breakpoints, collection, goals, session | TASK-183, TASK-178 |
-| TASK-185 | wave 7, while fighting: goals on screen, alert | TASK-184 |
+| TASK-184 | wave 6, follow: character, breakpoints, collection, session | TASK-183, TASK-178 |
+| TASK-185 | wave 7, while fighting: pinned card, alert | TASK-184 |
 | TASK-186 | wave 8, finish: several screens, measurements, user guide, release | TASK-182, TASK-185 |
 
 ```mermaid
@@ -1689,8 +1684,6 @@ flowchart LR
 | reference card | the ranges of the values |
 | score of the rolls (Backlog task TASK-200) | the ranges of the values |
 | spare copies | the ranges of the values |
-| goal on a runeword | the runewords that can be made |
-| goals on screen | the goals |
 | a command typed after "/" | the view it opens |
 
 The rules of the backend do not need the window. They can be built before it.
@@ -1701,7 +1694,7 @@ The rules of the backend do not need the window. They can be built before it.
 |---|---|
 | TASK-179 | overlay started, stopped, ended by force or crashed. Program of the overlay not installed. Second start refused. Lock that cannot be taken. Backend that no longer answers. Order of the icon received or refused. Pipe that cannot be created or that stops working. Shortcut refused. WebView2 missing. Settings of the overlay written |
 | TASK-180 | shortcut taken or refused. Place taken. Band shown for the first time. Band that cannot be shown. Opening ignored before the band shows. Stop asked in the panel. Settings of the overlay written. Card closed by the limit. Card that cannot be shown or changed. Keyboard left to a card by Windows. Item put in the buffer from the overlay (nothing to add). The backend already logs each addition (`Item added to the buffer`, category `move`) |
-| TASK-184 | goal created, changed or deleted. Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
+| TASK-184 | Session started. Run proposed, with its reason. Count of runs corrected. Backup asked from the overlay |
 | TASK-185 | alert of a new find shown |
 
 The study found no event to log for the other waves.
