@@ -2,7 +2,7 @@
 
 This folder holds what the mockups of `doc/design/` share: the style layers, the graphic components, the fonts and the textures.
 
-Once its screen is finished, a mockup keeps only its README. Only four mockups still read this folder:
+Once its screen is finished, a mockup keeps only its README. Only five mockups still read this folder:
 
 | Mockup | What it reads |
 |---|---|
@@ -10,6 +10,7 @@ Once its screen is finished, a mockup keeps only its README. Only four mockups s
 | [first version of the overlay](../overlay-v1-mockup/README.md) | the fonts and the textures |
 | [trial of an item](../try-item-mockup/README.md) | the fonts and the textures |
 | [runeword workshop](../runeword-workshop-mockup/README.md) | the fonts and the textures |
+| [last finds](../last-finds-mockup/README.md) | the fonts and the textures |
 
 The other files stay with them, because the tables below describe the look that the finished mockups decided.
 

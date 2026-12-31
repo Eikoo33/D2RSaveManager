@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>The messages of the last finds</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../common/fonts/cinzel-var.ttf);font-weight:400 900}
+@font-face{font-family:'Source Sans 3';src:url(../common/fonts/sourcesans3-var.ttf);font-weight:200 900}
+body{margin:0;background:#0b0a09}a{color:#e3c98a}a:hover{color:#fff3d0}
+.app{color-scheme:dark;scrollbar-color:#8a6d3b #0b0a09;color:#e9dcc0;font:14px/1.45 'Source Sans 3','Segoe UI',sans-serif;font-variant-numeric:lining-nums tabular-nums;background:#080706 url(../common/img/stone-page.webp) 0 0/512px;min-height:100vh;box-sizing:border-box;padding-bottom:8px}
+.app *{box-sizing:border-box}.app button,.app input,.app select{font:inherit;color:inherit}.app :focus-visible{outline:2px solid #ffc433;outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;padding:10px 16px 13px;background:url(../common/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.45)),#1d1a17 url(../common/img/metal-worn.webp) 0 0/512px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px 22px}.tab{position:relative;min-height:44px;padding:0 2px;background:none;border:0;cursor:pointer;font:600 15px Cinzel,serif!important;letter-spacing:.06em;color:#cdbf9e!important;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center}
+.tab:hover{color:#fff3d0!important}.tab.on{color:#e3c98a!important;box-shadow:inset 0 -2px #c9a45c}.tab.on:after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#a9d2ff,#2a5fc0);border:1px solid #c9a45c}
+.sub{padding:8px 20px 6px;border:0}.sub .tab{font-size:13px!important;min-height:40px}
+.win{min-width:0;border:24px solid transparent;border-image:url(img/frame.svg) 24;margin:0;position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.34)) 0 0/1310px 890px border-box,#141210 url(../common/img/stone-window.webp) 0 0/768px border-box}
+.win.side{background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)) border-box,#1d1a17 url(../common/img/metal-worn.webp) 0 0/512px border-box}.win>*{margin-left:-10px;margin-right:-10px}
+.ttl{margin:-19px -19px 14px!important;padding:11px 16px 13px;text-align:center;font:600 15px Cinzel,serif;letter-spacing:.09em;text-transform:uppercase;color:#e3c98a;text-shadow:0 1px 2px #000,0 0 6px #000;background:url(../common/img/gold-trim.webp) left bottom/128px 2px repeat-x,linear-gradient(rgba(0,0,0,.5),transparent 18%,transparent 74%,rgba(0,0,0,.55)),#0b0a09 url(../common/img/band-ornament.webp) center/auto 100% repeat-x}
+.h{margin:0;font:600 13px Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;color:#d8b875}.win>.h{margin-left:-10px;margin-right:-10px}.win>.t,.win>.card{width:calc(100% + 20px)}.mut{color:#bcb09a}.sm{font-size:13px}.gold{color:#e3c98a}.ok{color:#9fd49a}.bad{color:#ff8a7e}.amb{color:#f0b765}.q-u{color:#c8b07a}.q-s{color:#4fd04f}.q-m{color:#9a9aff}.q-r{color:#f2e35a}.q-n{color:#e6e6e6}.trial{color:#ffc433}
+.btn{min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #5a4a30;text-shadow:0 1px 1px #000;background:linear-gradient(transparent,rgba(0,0,0,.3)),#26221d url(../common/img/stone-button.webp) 0 0/256px;box-shadow:inset 0 0 0 1px #000,inset 0 2px rgba(255,255,255,.22),inset 0 -2px rgba(0,0,0,.7);color:#e9dcc0;text-decoration:none}
+.btn:hover{border-color:#c9a45c;color:#fff3d0}.btn.main{border-color:#c9a45c;color:#fff3d0;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #8a6d3b,inset 0 2px 8px rgba(227,201,138,.35)}.btn:disabled{opacity:.55;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;gap:0}.sg{min-height:44px;padding:0 13px;background:#0d0b0a;border:1px solid #5a4a30;margin-right:-1px;cursor:pointer;color:#cdbf9e}.sg.on{background:#2a2118;border-color:#c9a45c;color:#e3c98a;position:relative;z-index:1}.sg:hover{color:#fff3d0}
+.fld{min-height:44px;padding:0 12px;background:#0b0a09;border:1px solid #5a4a30;color:#e9dcc0;min-width:0}
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px;border:1px solid #5a4a30;border-radius:12px;cursor:pointer;background:linear-gradient(rgba(0,0,0,.58),rgba(0,0,0,.72)),#1d1a17 url(../common/img/stone-button.webp) 0 0/256px;color:#e9dcc0}
+.card:hover{border-color:#8a6d3b}.card.on{border-color:#c9a45c;background:linear-gradient(90deg,#3d301a,#241c11)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border:1px solid #5a4a30;font-size:13px;color:#d9cba9;background:rgba(8,7,6,.7);white-space:nowrap}.tag.ok{border-color:#35603a;color:#9fd49a}.tag.amb{border-color:#6b5320;color:#ffcc66}.tag.new{border-color:#4f7fb8;color:#a9d2f3}.tag.bad{border-color:#7a3a34;color:#ff9a8f}
+.im{display:block;flex:none;background-position:center;background-repeat:no-repeat;background-size:contain}
+.card .im:not(.port),.t .im,.ic{background-color:#080706;border:1px solid #3f3933;padding:2px;background-origin:content-box;box-shadow:inset 0 2px 6px #000}
+.well{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;border:1px solid #000;background:#080706;box-shadow:inset 0 2px 6px #000,0 0 0 1px #3f3933}
+.tile{display:flex;align-items:center;justify-content:center;padding:2px;border:1px solid currentColor;background:rgba(30,25,19,.85);outline-offset:-2px}button.tile.q-u{color:#c8b07a}button.tile.q-m{color:#8484ff}button.tile.q-n{color:#e6e6e6}
+.cells{border:1px solid #000;background:linear-gradient(to right,#000 1px,transparent 1px) 0 0/33px 33px,linear-gradient(#000 1px,transparent 1px) 0 0/33px 33px,#080706 url(../common/img/cell-slot.png) 0 0/33px 33px;box-shadow:0 0 0 1px #3f3933}
+.slot{background:#0a0908 url(../common/img/cell-slot.png) 0 0/28px;border:1px solid #3a3127;display:flex;align-items:center;justify-content:center;flex:none}
+.pan{padding:14px;background:url(../common/img/gold-trim.webp) left top/128px 3px repeat-x,linear-gradient(rgba(8,7,6,.82),rgba(8,7,6,.55))}
+.bar{height:6px;background:#080706;border:1px solid #5a4a30}.bar>i{display:block;height:100%;background:#c9a45c}
+.t{width:100%;border-collapse:separate;border-spacing:0}.t th,.t td{padding:7px 8px;text-align:left;border-bottom:1px solid #3a3127;font-weight:400;vertical-align:middle}.t thead th{color:#bcb09a;font-size:13px}.t tbody tr:last-child>*{border-bottom:0}
+.port{width:52px;height:52px;object-fit:cover;border:1px solid #8a6d3b;flex:none}.num{text-align:right!important}
+@media(max-width:1300px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.g3>:last-child{grid-column:1/-1}}
+@media(max-width:1000px){.g{grid-template-columns:minmax(0,1fr)!important}.app .hide{display:none!important}}
+.app .card .im{background-color:transparent;border:0;box-shadow:none;padding:0}.nb{display:inline-block;min-width:19px;padding:0 5px;margin-left:7px;border:1px solid #c9a45c;background:#2a2118;color:#ffc433;font:600 12px/17px 'Source Sans 3',sans-serif;text-align:center;letter-spacing:0}.msg{border:1px solid;padding:11px 14px}.msg.ok{background:#0d1c10;border-color:#35603a;color:#e9dcc0}.msg.amb{background:#211806;border-color:#6b5320;color:#e9dcc0}.msg.new{background:#0f1c29;border-color:#4f7fb8;color:#e9dcc0}.msg.bad{background:#260d0b;border-color:#7a3a34;color:#e9dcc0}.msg.no{background:#12100e;border-color:#5a4a30;color:#e9dcc0}.msg h3{margin:0 0 4px;font:600 16px 'Source Sans 3',sans-serif}.msg.ok h3{color:#9fd49a}.msg.amb h3{color:#f0b765}.msg.new h3{color:#a9d2f3}.msg.bad h3{color:#ff9a8f}.msg.no h3{color:#e3c98a}.ro{display:grid;grid-template-columns:92px minmax(0,1fr);gap:3px 10px}.cmp{min-width:0;border:1px solid;border-radius:12px;overflow:hidden;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),#080706 url(../common/img/stone-page.webp) -120px -40px/512px;box-shadow:0 10px 24px rgba(0,0,0,.6)}.cmp header{padding:8px 12px 9px;border-bottom:1px solid}.gp{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 2px;background:none;border:0;border-bottom:1px solid #3a3127;cursor:pointer;text-align:left}.app .top+div .tab{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app" id="screen"></div>
+<!-- the markup of the screen: src/runtime.js fills the {{ values }}, the sc-if and the sc-for -->
+<script type="text/plain" id="markup">
+<header class="top"><img src="img/favicon.svg" alt="D2R Save Manager" style="width: 32px; height: 32px"><nav class="tabs" aria-label="Onglets"><button type="button" class="tab">Personnages</button><button type="button" class="tab">Objets</button><button type="button" class="tab on">Collection</button><button type="button" class="tab">Transfert</button><button type="button" class="tab">Sauvegardes</button><button type="button" class="tab">Scans</button></nav><div class="hide" style="margin-left: auto; text-align: right; font-size: 13px"><div class="gold">Reign of the Warlock · Softcore</div><div class="mut">13 actifs · 1 archivé · 619 objets</div></div></header><main class="g g3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 8px 0">
+<section class="win"><h2 class="ttl">Premier jour</h2><div class="msg no"><h3>Aucune trouvaille pour l’instant</h3><div class="ro"><span class="mut">Depuis</span><span>Le suivi a commencé le 31/12 à 15:40.</span><span class="mut">Vos objets</span><span>Les 619 objets déjà là ne sont pas des trouvailles.</span></div></div></section>
+<section class="win"><h2 class="ttl">Jeu sans l’application</h2><div class="msg no"><h3>La date est celle du scan</h3><div class="ro"><span class="mut">Pourquoi</span><span>Un objet ne garde pas sa date dans la sauvegarde.</span><span class="mut">Ici</span><span>Trouvés entre le 28/12 à 23:05 et le 30/12 à 20:12.</span></div></div></section>
+<section class="win"><h2 class="ttl">Sauvegarde restaurée</h2><div class="msg no"><h3>Un objet déjà vu garde sa date</h3><div class="ro"><span class="mut">Restaurés</span><span>Les objets de Picsou reprennent leur ancienne date.</span><span class="mut">Inconnus</span><span>Un objet jamais vu compte comme une trouvaille.</span></div></div></section>
+<section class="win"><h2 class="ttl">Version impossible à dire</h2><div class="msg no"><h3>Ancienne ou nouvelle version ?</h3><div class="ro"><span class="mut">Pourquoi</span><span>Les valeurs sont possibles dans les deux.</span><span class="mut">Conseil</span><span>Gardez les deux exemplaires.</span></div></div></section>
+<section class="win"><h2 class="ttl">Chacun son avantage</h2><div class="msg amb"><h3>Ni meilleur, ni moins bon</h3><div class="ro"><span class="mut">Écart</span><span>Plus de dégâts, mais moins de vie volée.</span><span class="mut">Conseil</span><span>C’est à vous de choisir. Aucun n’est proposé au tri.</span></div></div></section>
+<section class="win"><h2 class="ttl">Dates illisibles</h2><div class="msg bad"><h3>Les dates des trouvailles sont illisibles</h3><div class="ro"><span class="mut">Vos objets</span><span>Rien n’est perdu : seules les dates manquent.</span><span class="mut">Suite</span><span>Le suivi reprend au prochain scan.</span></div></div></section>
+</main>
+</script>
+<script src="src/runtime.js"></script>
+<script>
+class Component extends Mockup {
+state = {}; renderVals() { return {}; }
+}
+
+// ?start=<state> opens the page in one of these states
+const STATES = {
+  all: () => {},
+};
+
+show(Component, STATES);
+</script>
+</body>
+</html>

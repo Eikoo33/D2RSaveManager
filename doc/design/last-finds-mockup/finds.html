@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>The last finds</title>
+<style>
+@font-face{font-family:Cinzel;src:url(../common/fonts/cinzel-var.ttf);font-weight:400 900}
+@font-face{font-family:'Source Sans 3';src:url(../common/fonts/sourcesans3-var.ttf);font-weight:200 900}
+body{margin:0;background:#0b0a09}a{color:#e3c98a}a:hover{color:#fff3d0}
+.app{color-scheme:dark;scrollbar-color:#8a6d3b #0b0a09;color:#e9dcc0;font:14px/1.45 'Source Sans 3','Segoe UI',sans-serif;font-variant-numeric:lining-nums tabular-nums;background:#080706 url(../common/img/stone-page.webp) 0 0/512px;min-height:100vh;box-sizing:border-box;padding-bottom:8px}
+.app *{box-sizing:border-box}.app button,.app input,.app select{font:inherit;color:inherit}.app :focus-visible{outline:2px solid #ffc433;outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;padding:10px 16px 13px;background:url(../common/img/gold-trim.webp) left bottom/128px 3px repeat-x,linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.45)),#1d1a17 url(../common/img/metal-worn.webp) 0 0/512px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px 22px}.tab{position:relative;min-height:44px;padding:0 2px;background:none;border:0;cursor:pointer;font:600 15px Cinzel,serif!important;letter-spacing:.06em;color:#cdbf9e!important;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center}
+.tab:hover{color:#fff3d0!important}.tab.on{color:#e3c98a!important;box-shadow:inset 0 -2px #c9a45c}.tab.on:after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#a9d2ff,#2a5fc0);border:1px solid #c9a45c}
+.sub{padding:8px 20px 6px;border:0}.sub .tab{font-size:13px!important;min-height:40px}
+.win{min-width:0;border:24px solid transparent;border-image:url(img/frame.svg) 24;margin:0;position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.34)) 0 0/1310px 890px border-box,#141210 url(../common/img/stone-window.webp) 0 0/768px border-box}
+.win.side{background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)) border-box,#1d1a17 url(../common/img/metal-worn.webp) 0 0/512px border-box}.win>*{margin-left:-10px;margin-right:-10px}
+.ttl{margin:-19px -19px 14px!important;padding:11px 16px 13px;text-align:center;font:600 15px Cinzel,serif;letter-spacing:.09em;text-transform:uppercase;color:#e3c98a;text-shadow:0 1px 2px #000,0 0 6px #000;background:url(../common/img/gold-trim.webp) left bottom/128px 2px repeat-x,linear-gradient(rgba(0,0,0,.5),transparent 18%,transparent 74%,rgba(0,0,0,.55)),#0b0a09 url(../common/img/band-ornament.webp) center/auto 100% repeat-x}
+.h{margin:0;font:600 13px Cinzel,serif;letter-spacing:.08em;text-transform:uppercase;color:#d8b875}.win>.h{margin-left:-10px;margin-right:-10px}.win>.t,.win>.card{width:calc(100% + 20px)}.mut{color:#bcb09a}.sm{font-size:13px}.gold{color:#e3c98a}.ok{color:#9fd49a}.bad{color:#ff8a7e}.amb{color:#f0b765}.q-u{color:#c8b07a}.q-s{color:#4fd04f}.q-m{color:#9a9aff}.q-r{color:#f2e35a}.q-n{color:#e6e6e6}.trial{color:#ffc433}
+.btn{min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #5a4a30;text-shadow:0 1px 1px #000;background:linear-gradient(transparent,rgba(0,0,0,.3)),#26221d url(../common/img/stone-button.webp) 0 0/256px;box-shadow:inset 0 0 0 1px #000,inset 0 2px rgba(255,255,255,.22),inset 0 -2px rgba(0,0,0,.7);color:#e9dcc0;text-decoration:none}
+.btn:hover{border-color:#c9a45c;color:#fff3d0}.btn.main{border-color:#c9a45c;color:#fff3d0;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #8a6d3b,inset 0 2px 8px rgba(227,201,138,.35)}.btn:disabled{opacity:.55;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;gap:0}.sg{min-height:44px;padding:0 13px;background:#0d0b0a;border:1px solid #5a4a30;margin-right:-1px;cursor:pointer;color:#cdbf9e}.sg.on{background:#2a2118;border-color:#c9a45c;color:#e3c98a;position:relative;z-index:1}.sg:hover{color:#fff3d0}
+.fld{min-height:44px;padding:0 12px;background:#0b0a09;border:1px solid #5a4a30;color:#e9dcc0;min-width:0}
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 12px;border:1px solid #5a4a30;border-radius:12px;cursor:pointer;background:linear-gradient(rgba(0,0,0,.58),rgba(0,0,0,.72)),#1d1a17 url(../common/img/stone-button.webp) 0 0/256px;color:#e9dcc0}
+.card:hover{border-color:#8a6d3b}.card.on{border-color:#c9a45c;background:linear-gradient(90deg,#3d301a,#241c11)}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border:1px solid #5a4a30;font-size:13px;color:#d9cba9;background:rgba(8,7,6,.7);white-space:nowrap}.tag.ok{border-color:#35603a;color:#9fd49a}.tag.amb{border-color:#6b5320;color:#ffcc66}.tag.new{border-color:#4f7fb8;color:#a9d2f3}.tag.bad{border-color:#7a3a34;color:#ff9a8f}
+.im{display:block;flex:none;background-position:center;background-repeat:no-repeat;background-size:contain}
+.card .im:not(.port),.t .im,.ic{background-color:#080706;border:1px solid #3f3933;padding:2px;background-origin:content-box;box-shadow:inset 0 2px 6px #000}
+.well{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;border:1px solid #000;background:#080706;box-shadow:inset 0 2px 6px #000,0 0 0 1px #3f3933}
+.tile{display:flex;align-items:center;justify-content:center;padding:2px;border:1px solid currentColor;background:rgba(30,25,19,.85);outline-offset:-2px}button.tile.q-u{color:#c8b07a}button.tile.q-m{color:#8484ff}button.tile.q-n{color:#e6e6e6}
+.cells{border:1px solid #000;background:linear-gradient(to right,#000 1px,transparent 1px) 0 0/33px 33px,linear-gradient(#000 1px,transparent 1px) 0 0/33px 33px,#080706 url(../common/img/cell-slot.png) 0 0/33px 33px;box-shadow:0 0 0 1px #3f3933}
+.slot{background:#0a0908 url(../common/img/cell-slot.png) 0 0/28px;border:1px solid #3a3127;display:flex;align-items:center;justify-content:center;flex:none}
+.pan{padding:14px;background:url(../common/img/gold-trim.webp) left top/128px 3px repeat-x,linear-gradient(rgba(8,7,6,.82),rgba(8,7,6,.55))}
+.bar{height:6px;background:#080706;border:1px solid #5a4a30}.bar>i{display:block;height:100%;background:#c9a45c}
+.t{width:100%;border-collapse:separate;border-spacing:0}.t th,.t td{padding:7px 8px;text-align:left;border-bottom:1px solid #3a3127;font-weight:400;vertical-align:middle}.t thead th{color:#bcb09a;font-size:13px}.t tbody tr:last-child>*{border-bottom:0}
+.port{width:52px;height:52px;object-fit:cover;border:1px solid #8a6d3b;flex:none}.num{text-align:right!important}
+.i-victorssilk{background-image:url(img/victorssilk.png)}
+.i-greathelm{background-image:url(img/greathelm.png)}
+.i-cap{background-image:url(img/cap.png)}
+.i-lightplateboots{background-image:url(img/lightplateboots.png)}
+.i-amu2{background-image:url(img/amu2.png)}
+.i-flail{background-image:url(img/flail.png)}
+.i-ring4{background-image:url(img/ring4.png)}
+.i-smallcharm02{background-image:url(img/smallcharm02.png)}
+.i-sash{background-image:url(img/sash.png)}
+.i-lightgauntlets{background-image:url(img/lightgauntlets.png)}
+.i-diadem{background-image:url(img/diadem.png)}
+.i-kiteshield{background-image:url(img/kiteshield.png)}
+.i-platemail{background-image:url(img/platemail.png)}
+.i-lightplate{background-image:url(img/lightplate.png)}
+.i-crystalsword{background-image:url(img/crystalsword.png)}
+.i-maidenjavelin{background-image:url(img/maidenjavelin.png)}
+.i-stagbow{background-image:url(img/stagbow.png)}
+.i-ring1{background-image:url(img/ring1.png)}
+.i-ring2{background-image:url(img/ring2.png)}
+.i-ring3{background-image:url(img/ring3.png)}
+.i-heavybelt{background-image:url(img/heavybelt.png)}
+.i-hellfiretorch{background-image:url(img/hellfiretorch.png)}
+.i-katar{background-image:url(img/katar.png)}
+.i-dagger{background-image:url(img/dagger.png)}
+.i-wand{background-image:url(img/wand.png)}
+.i-helm{background-image:url(img/helm.png)}
+.i-waraxe{background-image:url(img/waraxe.png)}
+.i-ugca{background-image:url(img/ugca.png)}
+.i-usca{background-image:url(img/usca.png)}
+.i-uscb{background-image:url(img/uscb.png)}
+.i-warscepter{background-image:url(img/warscepter.png)}
+@media(max-width:1300px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.g3>:last-child{grid-column:1/-1}}
+@media(max-width:1000px){.g{grid-template-columns:minmax(0,1fr)!important}.app .hide{display:none!important}}
+.app .card .im{background-color:transparent;border:0;box-shadow:none;padding:0}.nb{display:inline-block;min-width:19px;padding:0 5px;margin-left:7px;border:1px solid #c9a45c;background:#2a2118;color:#ffc433;font:600 12px/17px 'Source Sans 3',sans-serif;text-align:center;letter-spacing:0}.msg{border:1px solid;padding:11px 14px}.msg.ok{background:#0d1c10;border-color:#35603a;color:#e9dcc0}.msg.amb{background:#211806;border-color:#6b5320;color:#e9dcc0}.msg.new{background:#0f1c29;border-color:#4f7fb8;color:#e9dcc0}.msg.bad{background:#260d0b;border-color:#7a3a34;color:#e9dcc0}.msg.no{background:#12100e;border-color:#5a4a30;color:#e9dcc0}.msg h3{margin:0 0 4px;font:600 16px 'Source Sans 3',sans-serif}.msg.ok h3{color:#9fd49a}.msg.amb h3{color:#f0b765}.msg.new h3{color:#a9d2f3}.msg.bad h3{color:#ff9a8f}.msg.no h3{color:#e3c98a}.ro{display:grid;grid-template-columns:92px minmax(0,1fr);gap:3px 10px}.cmp{min-width:0;border:1px solid;border-radius:12px;overflow:hidden;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),#080706 url(../common/img/stone-page.webp) -120px -40px/512px;box-shadow:0 10px 24px rgba(0,0,0,.6)}.cmp header{padding:8px 12px 9px;border-bottom:1px solid}.gp{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:0 2px;background:none;border:0;border-bottom:1px solid #3a3127;cursor:pointer;text-align:left}.app .top+div .tab{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app" id="screen"></div>
+<!-- the markup of the screen: src/runtime.js fills the {{ values }}, the sc-if and the sc-for -->
+<script type="text/plain" id="markup">
+<header class="top"><img src="img/favicon.svg" alt="D2R Save Manager" style="width: 32px; height: 32px"><nav class="tabs" aria-label="Onglets"><button type="button" class="tab">Personnages</button><button type="button" class="tab">Objets</button><button type="button" class="tab on">Collection</button><button type="button" class="tab">Transfert</button><button type="button" class="tab">Sauvegardes</button><button type="button" class="tab">Scans</button></nav><div class="hide" style="margin-left: auto; text-align: right; font-size: 13px"><div class="gold">Reign of the Warlock · Softcore</div><div class="mut">13 actifs · 1 archivé · 619 objets</div></div></header><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px"><nav class="tabs sub" aria-label="Sous-onglets"><button type="button" class="tab">Mur</button><button type="button" class="tab on">Dernières trouvailles<sc-if value="{{ hasNew }}"><span class="nb" title="Pas encore regardées">{{ nNew }}</span></sc-if></button><button type="button" class="tab">Atelier des mots runiques</button></nav><span class="mut" style="padding: 0 20px">Les derniers objets vus pour la première fois par un scan.</span></div>
+<main class="g" style="display: grid; grid-template-columns: minmax(0, 1fr) 700px; gap: 8px; padding: 4px 8px 0">
+<section class="win"><h2 class="ttl">{{ ti }}</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px"><input class="fld" id="tq" aria-label="Chercher une trouvaille" placeholder="Nom, propriété ou lieu…" value="{{ q }}" onInput="{{ setQ }}" style="flex: 1 1 100%"><div class="seg" role="group" aria-label="Afficher"><sc-for list="{{ fs }}" as="f"><button type="button" class="sg {{ f.on }}" onClick="{{ f.go }}">{{ f.n }} <b>{{ f.q }}</b></button></sc-for></div><div style="display: flex; gap: 8px"><button type="button" class="btn" style="min-height: 34px; padding: 0 10px; font-size: 13px" onClick="{{ unf }}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex: none"><path d="M2 2.8H14M2 13.2H14"></path><path d="M8 5.8V10.2"></path><path d="M5.9 8.4L8 10.5L10.1 8.4"></path></svg><span>Tout déplier</span></button><button type="button" class="btn" style="min-height: 34px; padding: 0 10px; font-size: 13px" onClick="{{ fol }}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex: none"><path d="M2 2.8H14M2 13.2H14"></path><path d="M8 10.2V5.8"></path><path d="M5.9 7.6L8 5.5L10.1 7.6"></path></svg><span>Tout replier</span></button></div></div>
+<div style="max-height: 810px; overflow-y: auto; padding-right: 6px"><sc-for list="{{ days }}" as="g"><div style="margin-bottom: 10px"><button type="button" class="gp" aria-expanded="{{ g.ex }}" onClick="{{ g.go }}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#a89a80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{ g.tr }}"><path d="M6 9l6 6 6-6"></path></svg><span class="h">{{ g.d }}</span><b>{{ g.q }}</b><span class="mut sm">{{ g.t }}</span></button><sc-if value="{{ g.open }}"><div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px"><sc-for list="{{ g.l }}" as="r"><button type="button" class="card {{ r.on }}" onClick="{{ r.go }}"><span class="mut sm" style="width: 36px; flex: none">{{ r.h }}</span><span class="im i-{{ r.k }}" style="width: 38px; height: 46px"></span><span style="flex: 1; min-width: 0"><span style="display: flex; align-items: center; gap: 8px"><b class="{{ r.q }}" style="font-size: 15px">{{ r.n }}</b><sc-if value="{{ r.nw }}"><span class="nb" style="margin-left: 0">Nouveau</span></sc-if></span><span class="mut sm" style="display: block">{{ r.w }}</span></span><span class="tag {{ r.tc }}">{{ r.t }}</span></button></sc-for></div></sc-if></div></sc-for>
+<sc-if value="{{ none }}"><p class="mut" style="margin: 14px 0">Aucune trouvaille dans ce choix.</p></sc-if></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 12px"><label for="nk">Montrer les</label><input class="fld" id="nk" type="number" min="1" max="200" value="{{ kt }}" onInput="{{ setK }}" style="width: 84px"><span>dernières trouvailles</span><span class="{{ kc }} sm" style="flex: 1 1 200px; text-align: right">{{ kn }}</span></div></section>
+<section class="win"><h2 class="ttl">{{ s.n }}</h2><div class="msg {{ s.mc }}" role="status"><h3>{{ s.mt }}</h3><div class="ro"><sc-for list="{{ s.mr }}" as="r"><span class="mut">{{ r.a }}</span><span>{{ r.b }}</span></sc-for></div></div>
+<sc-if value="{{ s.many }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px"><span class="mut">Comparer avec</span><div class="seg" role="group" aria-label="Comparer avec"><sc-for list="{{ s.others }}" as="o"><button type="button" class="sg {{ o.on }}" onClick="{{ o.go }}">{{ o.w }}</button></sc-for></div></div></sc-if>
+<div class="g" style="display: grid; grid-template-columns: repeat({{ s.nb }}, minmax(0, 1fr)); gap: 10px; margin-top: 12px"><sc-for list="{{ s.cards }}" as="c"><article class="cmp" style="border-color: {{ c.b }}"><header style="border-color: {{ c.b }}; background: {{ c.bg }}"><div style="display: flex; justify-content: space-between; gap: 8px"><b class="h" style="color: {{ c.hc }}">{{ c.h }}</b><span class="sm" style="color: {{ c.hc }}">{{ c.v }}</span></div><div class="sm">{{ c.w }}</div></header><div style="padding: 14px 12px 16px; text-align: center"><span class="im i-{{ c.k }}" style="width: 84px; height: 104px; margin: 0 auto 8px"></span><b class="{{ c.q }}" style="font-size: 17px">{{ c.n }}</b><div class="mut sm" style="margin-bottom: 8px">{{ c.base }}</div><sc-for list="{{ c.l }}" as="l"><div style="margin-bottom: 3px"><span style="padding: 1px 7px; border-radius: 4px; color: {{ l.c }}; background: {{ l.bg }}">{{ l.t }}</span></div></sc-for></div></article></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><sc-if value="{{ s.aAt }}"><button type="button" class="btn main"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7.6 2.400 15.400 1.800 18.600 4.200 22.300 17.600 20.600 21.400 12.500 22.300 3.200 21.500 1.700 18.200 5.200 4.600z" fill="currentColor" fill-opacity=".2"></path><path d="M9.800 18V6.400M9.800 6.600 14.800 10.200M9.800 11.200 14.800 14.800" stroke-width="2"></path></svg><span>Voir dans l’atelier</span></button></sc-if><sc-if value="{{ s.aCo }}"><button type="button" class="btn main"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex: none"><path d="M2.2 2.6H13.8V13.4H2.2Z"></path><path d="M5.4 8H10.2M8.2 5.8L10.4 8L8.2 10.2"></path></svg><span>Voir sur le mur</span></button></sc-if><sc-if value="{{ s.aAu }}"><button type="button" class="btn main"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 13v6h16v-6"></path><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"></path><path d="M12 3v9"></path><path d="M8.5 8.5 12 12l3.5-3.5"></path></svg><span>Mettre les autres dans le tampon</span></button></sc-if><sc-if value="{{ s.aA1 }}"><button type="button" class="btn main"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 13v6h16v-6"></path><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"></path><path d="M12 3v9"></path><path d="M8.5 8.5 12 12l3.5-3.5"></path></svg><span>Mettre l’autre dans le tampon</span></button></sc-if><sc-if value="{{ s.aTa }}"><button type="button" class="btn main"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 13v6h16v-6"></path><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"></path><path d="M12 3v9"></path><path d="M8.5 8.5 12 12l3.5-3.5"></path></svg><span>Mettre dans le tampon</span></button></sc-if><sc-if value="{{ s.here }}"><button type="button" class="btn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8.5 3.5 3.5 6.5l2 4.5 2.5-1V20.5h8V10l2.5 1 2-4.5-5-3c-1 2.6-6 2.6-7 0z"></path></svg><span>Essayer sur…</span></button><button type="button" class="btn"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex: none"><path d="M8 2.8L9.6 6.3L13.4 6.7L10.5 9.4L11.4 13.1L8 11.1L4.6 13.1L5.5 9.4L2.6 6.7L6.4 6.3Z"></path></svg><span>Favoris</span></button><button type="button" class="btn"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex: none"><path d="M2.2 2.6H13.8V13.4H2.2Z"></path><path d="M5.4 8H10.2M8.2 5.8L10.4 8L8.2 10.2"></path></svg><span>Ouvrir le propriétaire</span></button></sc-if></div></section></main>
+</script>
+<script src="src/runtime.js"></script>
+<script>
+class Component extends Mockup {
+
+state = { i: 0, f: 0, o: 0, cl: this.OLD(), seen: {}, q: '', k: 50, kt: '50' };
+OLD() { return { '27/12': 1, '26/12': 1, '24/12': 1, '22/12': 1, '20/12': 1, '18/12': 1 }; }
+/* day, time, picture, colour, name, place, verdict, message, base, properties, other copies, action */
+X = [
+['30/12','22:41','victorssilk','q-u','Couleurs du vainqueur','Ilda, inventaire','new',['Nouvelle version : gardez les deux',['Ajouté','Quatre propriétés, en bleu.'],['L’ancienne','MuleItemIII, coffre. « Faire le tri » ne la propose jamais.']],'Armure ancienne',['Vitesse de course +20 %|n','Vitesse d’attaque +30 %|n','Dégâts augmentés de 88 %|n','15 % d’objets magiques en plus|n','+1 à toutes les compétences','5 % de mana volée par coup','Défense augmentée de 112 %'],[['MuleItemIII, coffre','Ancienne version','',['+1 à toutes les compétences','5 % de mana volée par coup','Défense augmentée de 118 %']]],''],
+['30/12','22:17','lightplateboots','q-u','Foule-guerre','Ilda, coffre','ok',['Meilleur que les vôtres',['Écart','48 % d’objets magiques. Les autres : 43 % et 36 %.'],['À trier','Les deux autres prennent 8 cases.']],'Bottes de bataille',['48 % d’objets magiques en plus|b','Vitesse de course +25 %','+10 à la force','+10 à la vitalité'],[['MuleItemVI, coffre','L’autre','moins bon',['43 % d’objets magiques en plus ▼ 5|w','Vitesse de course +25 %','+10 à la force','+10 à la vitalité']],['Coffre partagé, onglet 4','L’autre','moins bon',['36 % d’objets magiques en plus ▼ 12|w','Vitesse de course +25 %','+10 à la force','+10 à la vitalité']]],'au'],
+['30/12','21:58','greathelm','q-u','Voile d’acier','Picsou, inventaire','new',['Nouvelle version : gardez les deux',['Ajouté','Trois propriétés, en bleu.'],['L’ancienne','Coffre partagé, onglet 4. « Faire le tri » ne la propose jamais.']],'Morion',['+2 à toutes les compétences|n','Dégâts physiques reçus réduits de 21 %|n','Résistance à la magie +33 %|n','Toutes les résistances +50','Défense augmentée de 60 %','+15 à la force','+15 à la vitalité'],[['Coffre partagé, onglet 4','Ancienne version','',['Toutes les résistances +50','Défense augmentée de 60 %','+15 à la force','+15 à la vitalité']]],''],
+['30/12','21:30','smallcharm02','q-m','Charme mineur de vita','Ilda, inventaire','no',['Rien à comparer',['Pourquoi','Un objet magique n’a pas d’autre exemplaire.'],['Pour juger','Essayez-le sur un personnage.']],'Charme mineur',['+19 à la vie'],[],''],
+['29/12','23:12','amu2','q-u','Kaléidoscope de Mara','Coffre partagé, onglet 1','je',['Jamais eu',['Collection','Ajouté au mur : 371 uniques sur 409.']],'Amulette',['+2 à toutes les compétences','+5 à toutes les caractéristiques','Toutes les résistances +28'],[],'co'],
+['29/12','22:46','sash','q-u','Maillon de l’araignée','Eikar, inventaire','amb',['Moins bon que celui d’Eikar',['Écart','Défense augmentée de 97 %, contre 100 %.'],['À trier','Il prend 2 cases.']],'Ceinture en toile d’araignée',['Défense augmentée de 97 % ▼ 3|w','+1 à toutes les compétences','Vitesse d’incantation +20 %'],[['Eikar, porté','Gardé','le meilleur',['Défense augmentée de 100 %|b','+1 à toutes les compétences','Vitesse d’incantation +20 %']]],'ta'],
+['29/12','22:05','lightgauntlets','q-u','Poings du mage','Ilda, coffre','sa',['Pareil que celui d’Ilda',['Écart','Aucun : toutes les valeurs sont les mêmes.'],['À trier','Il prend 4 cases.']],'Gantelets légers',['+1 aux compétences de feu','Vitesse d’incantation +20 %','Défense augmentée de 24 %'],[['Ilda, porté','Gardé','pareil',['+1 aux compétences de feu','Vitesse d’incantation +20 %','Défense augmentée de 24 %']]],'ta'],
+['28/12','21:39','ring4','q-u','La Pierre de Jordanie','plus dans les sauvegardes','bad',['Plus dans les sauvegardes',['Dernière vue','Le 30/12 à 21:00, Ilda, inventaire.'],['Collection','La trouvaille reste comptée.']],'Anneau',['+1 à toutes les compétences','+20 à la mana','Mana maximale +25 %'],[],'co'],
+['28/12','21:20','cap','q-r','Casque du destin','MuleItemV, coffre','no',['Rien à comparer',['Pourquoi','Un objet rare n’a pas d’autre exemplaire.'],['Pour juger','Essayez-le sur un personnage.']],'Shako',['Récupération rapide +17 %','Résistance au feu +31 %','+24 à la vie'],[],''],
+['28/12','20:54','flail','q-n','Fléau','Coffre partagé, onglet 2','at',['Utile à l’atelier',['Mot runique','« Haut chêne » est prêt avec cette base.']],'4 châsses vides',['Dégâts 1 à 24'],[],'at']].concat(this.more());
+/* the older finds: day, time, picture, colour, name, place, base, property, value, value of the other, place of the other, the rest */
+more() { const U = 'q-u', M = 'q-m', R = 'q-r', C = 'coffre'; return [
+['27/12','23:40','diadem',U,'Œil du Griffon','Lydia, coffre','Diadème','Résistance à la foudre ennemie -{} %',19,16,'MuleItemVI, coffre',['+1 à toutes les compétences','Vitesse d’incantation +25 %']],
+['27/12','23:02','ring2',U,'Corbeau gelé','Valhara, inventaire','Anneau','+{} à la dextérité',18,20,'Valhara, porté',['Absorption du froid 20 %','Ne peut être gelé']],
+['27/12','22:31','ring1',R,'Anneau rare','Ilda, inventaire','Anneau','Vitesse d’incantation +10 %',0,null,'',['+14 à la force','Résistance au feu +22 %']],
+['27/12','21:50','lightgauntlets',U,'Gardes des chances','MuleItemV, coffre','Gants en anneaux','{} % d’objets magiques en plus',33,39,'Picsou, porté',['Vitesse d’attaque +20 %']],
+['27/12','21:12','ugca',U,'Fortune de Gheed','Coffre partagé, onglet 5','Grand charme','{} % d’objets magiques en plus',37,35,'Qarom, inventaire',['Prix des marchands réduits de 13 %']],
+['27/12','20:45','smallcharm02',M,'Charme mineur du serpent','Lydia, inventaire','Charme mineur','+15 à la mana',0,null,'',['Récupération rapide +5 %']],
+['27/12','20:21','waraxe','q-n','Hache mystérieuse','MuleItemV, coffre','Sans châsse','Dégâts 33 à 150',0,null,'',[]],
+['26/12','23:18','cap',U,'Cimier arlequin','MuleItemVI, coffre','Shako','+{} à toutes les compétences',2,2,'Lydia, porté',['50 % d’objets magiques en plus','Dégâts physiques reçus réduits de 10 %']],
+['26/12','22:52','lightplate',U,'Peau des vipères-magi','MuleItemIII, coffre','Armure en peau de serpent','Toutes les résistances +{}',34,28,'Ilda, coffre',['+1 à toutes les compétences','Vitesse d’incantation +30 %']],
+['26/12','22:20','amu2',R,'Amulette rare','Lydia, inventaire','Amulette','+2 aux compétences de sorcière',0,null,'',['Vitesse d’incantation +10 %','+31 à la vie']],
+['26/12','21:44','heavybelt',U,'Écharpe dorée','Picsou, inventaire','Ceinture lourde','{} % d’or en plus',62,78,'Picsou, porté',['30 % d’objets magiques en plus','Vitesse d’attaque +10 %']],
+['26/12','21:09','katar',M,'Griffes de maître','Mule-OneHand, coffre','Katar','+3 aux compétences de l’ombre',0,null,'',[]],
+['26/12','20:33','ring3',U,'Étoile naine','Baltazar, coffre','Anneau','Dégâts magiques reçus réduits de {}',14,14,'Picsou, porté',['+40 à la vie','Absorption du feu 15 %']],
+['24/12','22:58','kiteshield',U,'Bouclier de la tempête','Clood, coffre','Bouclier de monarque','Dégâts physiques reçus réduits de {} %',35,null,'',['+30 à la force','Résistance au froid +60 %'],1],
+['24/12','22:14','lightplateboots',U,'Marche-flots','MuleItemV, coffre','Bottes','+{} à la vie',63,51,'Valhara, porté',['Vitesse de course +20 %','+15 à la dextérité']],
+['24/12','21:37','crystalsword','q-n','Épée de cristal','Mule-OneHand, coffre','5 châsses vides','Dégâts 5 à 15',0,null,'',[]],
+['24/12','21:01','usca',M,'Charme mineur de veine','Eikar, inventaire','Charme mineur','7 % d’objets magiques en plus',0,null,'',[]],
+['24/12','20:26','platemail',U,'Muraille','MuleItemIII, coffre','Armure maillée','Défense augmentée de {} %',188,214,'Baltazar, coffre',['Dégâts physiques reçus réduits de 30 %','+60 à la vie']],
+['22/12','23:33','maidenjavelin',U,'Revanche du Titan','Valhara, inventaire','Javelot de cérémonie','Dégâts augmentés de {} %',192,171,'Valhara, porté',['+2 aux compétences de javelot','Vitesse de course +30 %']],
+['22/12','22:49','ring4',U,'Anneau de Nagel','Picsou, inventaire','Anneau','{} % d’objets magiques en plus',21,30,'Picsou, porté',['Dégâts magiques reçus réduits de 3']],
+['22/12','22:10','helm',R,'Casque rare','Clood, coffre','Heaume','Récupération rapide +10 %',0,null,'',['Résistance au froid +27 %']],
+['22/12','21:35','diadem',U,'Gardien de Kira','MuleItemVI, coffre','Tiare','Toutes les résistances +{}',66,66,'Ilda, mercenaire',['Ne peut être gelé','Récupération rapide +20 %']],
+['22/12','21:03','stagbow',U,'Ouragan','Valhara, coffre','Arc de l’hydre','{} % de mana volée par coup',8,7,'MuleItemV, coffre',['Vitesse d’attaque +20 %','+10 à la force']],
+['22/12','20:18','amu2',M,'Amulette magique','Eikar, inventaire','Amulette','+3 aux malédictions',0,null,'',[]],
+['20/12','23:47','amu2',U,'Courroux du Seigneur','MuleItemVI, coffre','Amulette','+{} à toutes les compétences',1,1,'Valhara, porté',['Vitesse d’attaque +20 %','Résistance à la foudre +35 %']],
+['20/12','23:11','lightgauntlets',U,'Engeleurs','MuleItemV, coffre','Gantelets','Défense augmentée de {} %',19,13,'Lydia, coffre',['Mana maximale +40 %']],
+['20/12','22:40','ring1',R,'Anneau rare','Baltazar, inventaire','Anneau','6 % de vie volée par coup',0,null,'',['+18 à la dextérité']],
+['20/12','22:05','greathelm',U,'Visage de Corne-Noire','Clood, inventaire','Masque de mort','Défense augmentée de {} %',194,209,'Clood, porté',['Résistance à la foudre +15 %']],
+['20/12','21:38','lightplateboots',U,'Orteils de Gobelin','Baltazar, coffre','Bottes en plaques légères','Défense augmentée de {} %',58,52,'Clood, porté',['25 % de chances de coup écrasant']],
+['20/12','21:02','wand',M,'Baguette magique','Eikar, coffre','Baguette brûlée','+2 aux compétences de poison et d’os',0,null,'',[]],
+['20/12','20:36','uscb',M,'Charme mineur de vita','Lydia, inventaire','Charme mineur','+18 à la vie',0,null,'',[]],
+['20/12','20:09','lightplate','q-n','Harnois d’Archonte','MuleItemV, coffre','4 châsses vides','Défense 512',0,null,'',[]],
+['18/12','23:52','ring3',U,'Alliance de Bul-Kathos','Coffre partagé, onglet 1','Anneau','{} % de vie volée par coup',5,4,'Baltazar, porté',['+1 à toutes les compétences']],
+['18/12','23:15','dagger',U,'Dague-sorcière','Lydia, coffre','Coutelas en os','Toutes les résistances +{}',75,75,'MuleItemVI, coffre',['Vitesse d’incantation +50 %']],
+['18/12','22:37','hellfiretorch',U,'Torche des flammes infernales','Coffre partagé, onglet 1','Charme large','Toutes les résistances +{}',17,14,'Ilda, inventaire',['+3 aux compétences de sorcière']],
+['18/12','22:01','platemail',U,'Courroux de Skullder','Picsou, coffre','Armure de cuir roux','Défense augmentée de {} %',171,197,'Picsou, porté',['+1 à toutes les compétences']],
+['18/12','21:33','helm',R,'Casque rare','MuleItemV, coffre','Heaume','+2 aux compétences de barbare',0,null,'',[]],
+['18/12','21:00','cap',U,'Œil vampirique','MuleItemVI, coffre','Casque sinistre','{} % de vie volée par coup',8,7,'Clood, mercenaire',['Dégâts physiques reçus réduits de 18 %']],
+['18/12','20:28','flail',M,'Fléau magique','Mule-OneHand, coffre','Fléau','Dégâts augmentés de 61 %',0,null,'',[]],
+['18/12','20:02','warscepter','q-n','Sceptre de guerre','Mule-OneHand, coffre','3 châsses vides','Dégâts 10 à 17',0,null,'',[]]
+].map(([d, h, k, q, n, w, b, p, v, u, y, l, first]) => { const t = x => p.replace('{}', x), who = y.split(',')[0], cut = ' ▼ ' + Math.abs(v - u);
+if (first) return [d, h, k, q, n, w, 'je', ['Jamais eu', ['Collection', 'Ajouté au mur.']], b, [t(v), ...l], [], 'co'];
+if (u === null) return [d, h, k, q, n, w, 'no', ['Rien à comparer', ['Pourquoi', { [M]: 'Un objet magique', [R]: 'Un objet rare' }[q] ? { [M]: 'Un objet magique', [R]: 'Un objet rare' }[q] + ' n’a pas d’autre exemplaire.' : 'Une base ne se compare pas.'], ['Pour juger', q === 'q-n' ? 'Regardez les mots runiques dans l’atelier.' : 'Essayez-le sur un personnage.']], b, [p, ...l], [], q === 'q-n' ? 'at' : ''];
+const best = v > u, same = v === u; return [d, h, k, q, n, w, best ? 'ok' : same ? 'sa' : 'amb', [best ? 'Meilleur que le vôtre' : same ? 'Pareil que le vôtre' : 'Moins bon que le vôtre', ['Écart', same ? 'Aucun : toutes les valeurs sont les mêmes.' : v + ' contre ' + u + '.'], ['L’autre', y + '.']], b, [t(v) + (best ? '|b' : same ? '' : cut + '|w'), ...l], [[y, best ? 'L’autre' : 'Gardé', best ? 'moins bon' : same ? 'pareil' : 'le meilleur', [t(u) + (best ? cut + '|w' : same ? '' : '|b'), ...l]]], best ? 'a1' : 'ta']; }); }
+TG = { je: ['ok', 'Jamais eu'], new: ['new', 'Nouvelle version'], ok: ['ok', 'Meilleur'], amb: ['amb', 'Moins bon'], sa: ['amb', 'Pareil'], bad: ['bad', 'Disparu'], no: ['', 'Rien à comparer'], at: ['ok', 'Utile à l’atelier'] };
+NW = [0, 1, 2];
+renderVals() { const s = this.state, X = this.X, isNew = i => this.NW.includes(i) && !s.seen[i], T = [() => true, i => this.NW.includes(i), i => ['new', 'ok', 'at', 'je'].includes(X[i][6]), i => ['amb', 'sa'].includes(X[i][6])], ids = X.map((_, i) => i).filter(i => i < s.k), nq = s.q.trim().toLowerCase(), hit = i => !nq || [X[i][4], X[i][5], X[i][8], ...X[i][9]].join(' ').toLowerCase().includes(nq), pick = (f, q) => ids.filter(T[f]).filter(i => !q || [X[i][4], X[i][5], X[i][8], ...X[i][9]].join(' ').toLowerCase().includes(q)), vis = ids.filter(T[s.f]).filter(hit);
+const go = (f, q) => { const l = pick(f, q.trim().toLowerCase()); this.setState({ f, q, o: 0, cl: f || q.trim() ? {} : this.OLD(), i: l.includes(s.i) || !l.length ? s.i : l[0] }); };
+const x = X[s.i], see = i => this.setState({ i, o: 0, seen: { ...s.seen, [s.i]: 1 } });
+const ln = l => { const [t, m] = l.split('|'); return { t, c: m === 'n' ? '#bfe0ff' : m === 'b' ? '#b6e8b1' : m === 'w' ? '#ffd08a' : '#9a9aff', bg: m === 'n' ? '#16314a' : m === 'b' ? '#16301a' : m === 'w' ? '#3a2a12' : 'transparent' }; };
+const G = ['#58a05c', '#16301a', '#b6e8b1'], A = ['#c98a35', '#3a2a12', '#ffd08a'], B = ['#4f7fb8', '#13263a', '#bfe0ff'], N = ['#5a4a30', '#1d1a17', '#e3c98a'];
+const card = (h, v, w, l, c) => ({ h, v, w, k: x[2], q: x[3], n: x[4], base: x[8], l: l.map(ln), b: c[0], bg: c[1], hc: c[2] }), o = x[10][s.o] || x[10][0], v = x[6];
+const mine = card('Celui-ci', { ok: 'meilleur', amb: 'moins bon', sa: 'pareil', new: 'nouvelle version' }[v] || '', x[5], x[9], { new: B, ok: G, je: G, at: G, amb: A, sa: A }[v] || N);
+const tag = i => this.TG[X[i][6]], nNew = ids.filter(isNew).length;
+return { q: s.q, setQ: e => go(s.f, e.target.value), ti: Math.min(s.k, X.length) + (s.k > 1 ? ' dernières trouvailles' : ' dernière trouvaille'), kt: s.kt, kc: +s.kt >= 1 && +s.kt <= 200 ? 'mut' : 'amb', kn: !(+s.kt >= 1 && +s.kt <= 200) ? 'Un nombre de 1 à 200.' : s.k < X.length ? 'Les plus anciennes sont masquées, pas oubliées.' : 'De 1 à 200.',
+setK: e => { const kt = e.target.value, k = Math.floor(+kt); this.setState(k >= 1 && k <= 200 ? { kt, k, i: s.i < k ? s.i : 0, o: 0 } : { kt }); }, nNew, hasNew: nNew > 0, none: !vis.length,
+fs: ['Tout', 'Nouvelles', 'À garder', 'Moins bons ou pareils'].map((n, i) => ({ n, q: ids.filter(T[i]).length, on: s.f === i ? 'on' : '', go: () => go(i, s.q) })),
+unf: () => this.setState({ cl: {} }), fol: () => this.setState({ cl: { ...this.OLD(), '30/12': 1, '29/12': 1, '28/12': 1 } }),
+days: [['30/12', 'Aujourd’hui'], ['29/12', 'Hier'], ['28/12', 'Lundi 28 décembre'], ['27/12', 'Dimanche 27 décembre'], ['26/12', 'Samedi 26 décembre'], ['24/12', 'Jeudi 24 décembre'], ['22/12', 'Mardi 22 décembre'], ['20/12', 'Dimanche 20 décembre'], ['18/12', 'Vendredi 18 décembre']].map(([d, n]) => { const l = vis.filter(i => X[i][0] === d); return { d: n, q: l.length, t: l.length > 1 ? 'trouvailles' : 'trouvaille', open: !s.cl[d], ex: String(!s.cl[d]), tr: s.cl[d] ? 'rotate(-90deg)' : 'none', go: () => this.setState({ cl: { ...s.cl, [d]: !s.cl[d] } }), l: l.map(i => { const r = X[i], t = tag(i); return { h: r[1], k: r[2], q: r[3], n: r[4], w: r[5], tc: t[0], t: t[1], nw: isNew(i), on: i === s.i ? 'on' : '', go: () => see(i) }; }) }; }).filter(g => g.q),
+s: { n: x[4], mc: v === 'sa' ? 'amb' : v === 'at' || v === 'je' ? 'ok' : v, mt: x[7][0], mr: x[7].slice(1).map(r => ({ a: r[0], b: r[1] })), many: x[10].length > 1, others: x[10].map((e, j) => ({ w: e[0], on: j === s.o ? 'on' : '', go: () => this.setState({ o: j }) })), nb: o ? 2 : 1, cards: [mine].concat(o ? [card(o[1], o[2], o[0], o[3], v === 'ok' ? A : v === 'amb' || v === 'sa' ? G : N)] : []), aTa: x[11] === 'ta', aAu: x[11] === 'au', aA1: x[11] === 'a1', aCo: x[11] === 'co', aAt: x[11] === 'at', here: v !== 'bad' } }; }
+}
+
+// ?start=<state> opens the page in one of these states
+const STATES = {
+  'new-version': () => {},
+  better: (screen) => { screen.state.i = 1; },
+  'less-good': (screen) => screen.renderVals().fs[3].go(),
+  gone: (screen) => { screen.state.i = screen.X.findIndex((find) => find[6] === 'bad'); },
+  workshop: (screen) => { screen.state.i = screen.X.findIndex((find) => find[6] === 'at'); },
+  search: (screen) => screen.renderVals().setQ({ target: { value: 'objets magiques' } }),
+  thirty: (screen) => screen.renderVals().setK({ target: { value: '30' } }),
+};
+
+show(Component, STATES);
+</script>
+</body>
+</html>
