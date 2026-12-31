@@ -2,13 +2,14 @@
 
 This folder holds what the mockups of `doc/design/` share: the style layers, the graphic components, the fonts and the textures.
 
-Once its screen is finished, a mockup keeps only its README. Only three mockups still read this folder:
+Once its screen is finished, a mockup keeps only its README. Only four mockups still read this folder:
 
 | Mockup | What it reads |
 |---|---|
 | [first sketch of the overlay](../overlay-mockup/README.md) | the style layers (without `screen.css`), `cards.py`, `drag.js`, `svgs.py` and the fonts |
 | [first version of the overlay](../overlay-v1-mockup/README.md) | the fonts and the textures |
 | [trial of an item](../try-item-mockup/README.md) | the fonts and the textures |
+| [runeword workshop](../runeword-workshop-mockup/README.md) | the fonts and the textures |
 
 The other files stay with them, because the tables below describe the look that the finished mockups decided.
 
@@ -38,7 +39,7 @@ A build script joins the layers in the order of the table, with the style sheet 
 
 Source Sans carries the reserved font name "Source". A subset or a modified version of it must take another name.
 
-The pages of the three mockups load the fonts from this folder. They lose their fonts when this folder moves.
+The pages of the four mockups load the fonts from this folder. They lose their fonts when this folder moves.
 
 ## Textures
 
