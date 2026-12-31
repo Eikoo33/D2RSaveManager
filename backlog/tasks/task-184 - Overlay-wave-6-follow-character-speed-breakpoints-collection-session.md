@@ -4,7 +4,7 @@ title: 'Overlay wave 6: follow (character, speed breakpoints, collection, sessio
 status: To Do
 assignee: []
 created_date: '2026-12-23T22:10:56Z'
-updated_date: '2026-12-31T15:03:13Z'
+updated_date: '2026-12-31T15:10:36Z'
 labels:
   - backend
   - frontend
@@ -32,7 +32,7 @@ Sixth wave: the progress of a character and of the player. Shown in the overlay 
 - [ ] #3 The Collection view shows progress, last finds and missing items
 - [ ] #4 The Session view shows the runs counted as decided by the runs study, the gains since its start, the new items of the saves and a backup button
 - [ ] #5 The start of a session and a backup asked from the overlay are logged
-- [ ] #6 The command /goals of the overlay, announced as not available yet, is removed with its texts, its tests and its line in functional-specification.md
+- [x] #6 The command /goals of the overlay, announced as not available yet, is removed with its texts, its tests and its line in functional-specification.md
 <!-- AC:END -->
 
 ## Definition of Done
@@ -51,4 +51,6 @@ Sixth wave: the progress of a character and of the player. Shown in the overlay 
 |---|---|---|
 | 2026-12-31 | The goals (a runeword, a set, a level) are abandoned: the user sees no interest in them. Their storage, their view and their log lines leave this task | user |
 | 2026-12-31 | The command /goals, already listed in the overlay as not available yet, is removed in this task | orchestrator (consequence of the line above) |
+
+Done ahead of the wave (2026-12-31): the command /goals is removed, commit 9a7b4dbd, merge d3609872. Runner green on the merged content: 6298 tests in 223 files, coverage gate without gap, build without warning.
 <!-- SECTION:NOTES:END -->
