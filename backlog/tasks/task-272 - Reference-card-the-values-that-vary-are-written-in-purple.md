@@ -4,10 +4,11 @@ title: 'Reference card: the values that vary are written in purple'
 status: To Do
 assignee: []
 created_date: '2026-12-31T13:44:46Z'
-updated_date: '2026-12-31T13:56:05Z'
+updated_date: '2026-12-31T14:58:12Z'
 labels:
   - frontend
   - docs
+milestone: m-13
 dependencies: []
 references:
   - frontend/src/components/common/item-card/ReferenceItemText.vue

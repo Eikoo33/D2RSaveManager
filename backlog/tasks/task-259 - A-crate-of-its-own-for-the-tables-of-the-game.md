@@ -4,10 +4,11 @@ title: A crate of its own for the tables of the game
 status: Done
 assignee: []
 created_date: '2026-12-29T22:42:24Z'
-updated_date: '2026-12-31T00:04:00Z'
+updated_date: '2026-12-31T14:55:39Z'
 labels:
   - backend
   - game-data
+milestone: m-13
 dependencies: []
 type: refactor
 ordinal: 267000

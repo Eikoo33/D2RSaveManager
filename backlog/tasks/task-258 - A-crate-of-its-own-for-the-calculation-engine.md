@@ -4,9 +4,10 @@ title: A crate of its own for the calculation engine
 status: To Do
 assignee: []
 created_date: '2026-12-29T22:34:07Z'
-updated_date: '2026-12-30T20:22:16Z'
+updated_date: '2026-12-31T14:57:34Z'
 labels:
   - backend
+milestone: m-13
 dependencies:
   - TASK-259
 type: refactor

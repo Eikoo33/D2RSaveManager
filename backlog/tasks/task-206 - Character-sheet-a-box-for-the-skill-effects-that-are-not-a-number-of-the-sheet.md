@@ -6,11 +6,12 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-26T18:10:20Z'
-updated_date: '2026-12-28T19:38:13Z'
+updated_date: '2026-12-31T14:56:17Z'
 labels:
   - backend
   - frontend
   - docs
+milestone: m-15
 dependencies: []
 type: feature
 ordinal: 214000
