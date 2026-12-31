@@ -70,6 +70,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Mockup of the cards and the rows of the characters](design/character-card-mockup/README.md) | what the mockup decided for the card and the row of a character |
 | [Mockup of the overlay above the game](design/overlay-mockup/README.md) | a first sketch of the small window shown above the game, in four states; nothing of it is built |
 | [Mockup of the first version of the overlay](design/overlay-v1-mockup/README.md) | the reference of the overlay: a clickable page and a screenshot of each state. The page and the windows of the overlay exist. They were tried in the game |
+| [Mockup of the trial of an item](design/try-item-mockup/README.md) | the reference of the trial of an item on a character: clickable pages and their screenshots. Nothing of it is built |
 | [Study of the overlay above the game](design/overlay-study.md) | how the overlay is to be built: technology, architecture, measurements, missing parts, risks. The windows of the overlay exist. They were tried in the game |
 | [Study of the crates of the tables and of the engine](design/tables-and-engine-crates-study.md) | how to take the tables of the game and the calculation engine out of the backend into two crates: boundary, order, increments |
 | [Textured mockup of the Characters tab](design/textured-mockup/README.md) | the study of the interface dressed with free textures, in two variants: sources, licences and contrast. Variant B is built: see [Textures](technical/ui-design.md#textures) |
